@@ -49,6 +49,7 @@
 #endif
       use buffer, only : init_buffer
       use croco_namelist_read, only : read_nml, read_nml_fname
+      use cppdefs_info, only : print_cppdefs
       use croco_namelist, only : dt, ndtfast, ntimes, ninfo
       use croco_namelist, only : ldefhis, nrrec, nrst
       use croco_namelist, only : end_date
@@ -208,7 +209,7 @@
       call read_nml_fname ()
       call read_nml (ierr)
       if (ierr /= 0) return
-      call read_inp (ierr)
+      call print_cppdefs (ierr)
       if (ierr /= 0) return
 !
 !----------------------------------------------------------------------
