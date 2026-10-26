@@ -296,7 +296,7 @@
 # else
               cff=1.
 # endif
-              THmix(i,j,k,itrc)=THmix(i,j,k,itrc)*cff1
+              THmix(i,j,k,itrc)=THmix(i,j,k,itrc)*cff
      &                         +FX(i+1,j)-FX(i,j)
      &                         +FE(i,j+1)-FE(i,j)
 #  ifdef MASKING
