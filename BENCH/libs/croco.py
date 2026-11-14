@@ -206,8 +206,21 @@ class Croco:
         # case and variant keys must be merged into one option.
         cppkeys = dict(self.case.get("cppkeys", {}))
         cppkeys.update(self.variant.get("cppkeys", {}))
-        if cppkeys:
-            reshape = [f"{'+' if value else '-'}{key}" for key, value in cppkeys.items()]
+        reshape = []
+        for key, value in cppkeys.items():
+            # bool -> enable/disable, integer -> `#define KEY value`.
+            # Strings are not supported: a C preprocessor key cannot hold
+            # one (see `libs/schema.json`).
+            if isinstance(value, bool):
+                reshape.append(f"+{key}" if value else f"-{key}")
+            elif isinstance(value, int):
+                reshape.append(f"+{key}={value}")
+            else:
+                raise ValueError(
+                    f"Cpp key '{key}' of case '{self.case_name}' has the value "
+                    f"{value!r}, but only booleans and integers are supported"
+                )
+        if reshape:
             configure_cppkeys_options = f"--with-keys={','.join(reshape)}"
 
         # build command
