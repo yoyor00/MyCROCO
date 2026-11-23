@@ -216,6 +216,9 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   now defaults to -1 (restart file written once, at the end of the run,
   instead of every 720 time steps) and `nrpfrst` now defaults to 0 (#553)
 
+- STEP2D : recompute `knew` from `kstp` locally, so that constraint solvers see
+  the relation between the two temporal indices (no change in results)
+
 - OUTPUTS : output variable indices in ncscrum.h no longer differ between
   2D and 3D configurations (#500)
 
