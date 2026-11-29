@@ -104,7 +104,8 @@ function show_help() {
    echo "  --jobs <flags>              Number of processes for compilation (default: 1)"
    echo "  --timings                   Enable wall-clock timing regions (Experimental feature)."
    echo "  --strict-implicit           Assume IMPLICIT NONE everywhere: reject variables that are"
-   echo "                              not explicitly declared (gfortran: -fimplicit-none)."
+   echo "                              not explicitly declared. ENABLED BY DEFAULT."
+   echo "  --no-strict-implicit        Disable the above (allow implicit typing)."
    echo "  --netcdf-inc <path>         Specify the NetCDF include directory. (default: nf-config --includedir)"
    echo "  --netcdf-lib <path>         Specify the NetCDF library directory. (default: nf-config --flibs)"
    echo "  --xios-dir <path>           Specify the XIOS root directory. (default: $HOME/xios)"
@@ -162,6 +163,10 @@ while [[ $# -gt 0 ]]; do
             CROCO_STRICT_IMPLICIT=1
             shift
             ;;
+        --no-strict-implicit|--no-implicit-none)
+            CROCO_STRICT_IMPLICIT=0
+            shift
+            ;;
         *)
             echo "Unknown option: $1"
             show_help
@@ -173,7 +178,7 @@ done
 
 NPROCS="${NPROCS:-1}"
 CROCO_TIMINGS="${CROCO_TIMINGS:-0}"
-CROCO_STRICT_IMPLICIT="${CROCO_STRICT_IMPLICIT:-0}"
+CROCO_STRICT_IMPLICIT="${CROCO_STRICT_IMPLICIT:-1}"
 SOURCE="${CROCO_SRC-$SOURCE1}"
 SCRDIR="./Compile"
 RUNDIR="`pwd`"
@@ -313,21 +318,35 @@ CFT1="${CROCO_CFT1-$CFT1}"
 
 #
 # Enforce IMPLICIT NONE: reject implicitly typed variables unless a source
-# explicitly opts out with its own IMPLICIT statement. Applied after the
-# CROCO_FFLAGS1 override so it holds regardless of where FFLAGS1 came from.
+# explicitly opts out with its own IMPLICIT statement. Enabled by default;
+# disable with --no-strict-implicit. Applied after the CROCO_FFLAGS1 override
+# so it holds regardless of where FFLAGS1 came from.
 #
 if [[ "$CROCO_STRICT_IMPLICIT" == "1" ]] ; then
    case "$FC" in
       gfortran|gfortran-*)
-         FFLAGS1="$FFLAGS1 -fimplicit-none"
-         echo "Strict implicit: enabled (-fimplicit-none)"
+         IMPLICIT_NONE_FLAGS="-fimplicit-none"
+         ;;
+      ifort|ifc|ifx)
+         # -implicitnone sets the rule, -warn declarations diagnoses it and
+         # -warn errors makes the diagnostic fatal rather than a warning.
+         IMPLICIT_NONE_FLAGS="-implicitnone -warn declarations -warn errors"
+         ;;
+      nvfortran|pgfortran)
+         # Closest equivalent: error on undeclared (implicitly typed) names.
+         IMPLICIT_NONE_FLAGS="-Mdclchk"
          ;;
       *)
-         echo "Strict implicit: not supported for compiler '$FC' (gfortran only); ignored"
+         IMPLICIT_NONE_FLAGS=""
+         echo "Strict implicit: no known flag for compiler '$FC'; ignored"
          ;;
    esac
+   if [[ -n "$IMPLICIT_NONE_FLAGS" ]] ; then
+      FFLAGS1="$FFLAGS1 $IMPLICIT_NONE_FLAGS"
+      echo "Strict implicit: enabled ($IMPLICIT_NONE_FLAGS)"
+   fi
 else
-   echo "Strict implicit: disabled"
+   echo "Strict implicit: disabled (implicit typing allowed)"
 fi
 
 # PISCES Business
