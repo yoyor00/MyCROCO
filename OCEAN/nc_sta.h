@@ -30,8 +30,8 @@
       parameter(stafield=5)
       integer indxstaGrd, indxstaTemp, indxstaSalt
       integer indxstaRho, indxstaVel
-      parameter (indxstaGrd=1, indxstaTemp=2)
-      parameter (indxstaSalt=3, indxstaRho=4,  indxstaVel=5)
+      parameter (indxstaGrd=1, indxstaTemp=2, indxstaSalt=3)
+      parameter (indxstaRho=4, indxstaVel=5)
 
 
       integer ncidsta,    nrecsta,    staGlevel
@@ -60,23 +60,21 @@
       common/incscrum_sta/staTstep,   staTime,    staXgrd,   staYgrd
       common/incscrum_sta/staZgrd,    staZeta,    staU,      staV
 #ifdef SPHERICAL
-      common/incscrum_sta/ staLon,     staLat
+      common/incscrum_sta/staLon,     staLat
 #else
-      common/incscrum_sta/ staX,       staY
+      common/incscrum_sta/staX,       staY
 #endif
 #ifdef SOLVE3D
-      common/incscrum_sta/ staDepth,   staDen
+      common/incscrum_sta/staDepth,   staDen
 # ifdef TEMPERATURE
-      common/incscrum_sta/ staTemp
+      common/incscrum_sta/staTemp
 # endif
 # ifdef SALINITY
       common/incscrum_sta/staSal
 # endif
 # ifdef MUSTANG
-      common/incscrum_sta/ staMUS
+      common/incscrum_sta/staMUS
 # endif
-
 #endif
-      common/incscrum_sta/ wrtsta
-
+      common/incscrum_sta/wrtsta
 
