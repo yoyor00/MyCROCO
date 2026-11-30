@@ -453,37 +453,6 @@ C$OMP END MASTER
       enddo
 # endif /* ZNUDGING */
 
-
-!
-!-----------------------------------------------------------------------
-! Apply mass point sources (volume vertical influx)
-!-----------------------------------------------------------------------
-# ifdef PSOURCE_MASS
-      do is=1,Nsrc
-#  ifdef MPI
-        i=Isrc_mpi(is,mynode)
-        j=Jsrc_mpi(is,mynode)
-#  else
-        i=Isrc(is)
-        j=Jsrc(is)
-#  endif
-        if (IstrR.le.i .and. i.le.IendR .and.
-     &      JstrR.le.j .and. j.le.JendR) then
-          zeta_new(i,j)=zeta_new(i,j)+
-     &    Qbar(is)*pm(i,j)*pn(i,j)*dtfast
-        endif
-      enddo
-# endif
-!-----------------------------------------------------------------------
-! Apply Rain flux
-!-----------------------------------------------------------------------
-# ifdef RAIN_FLUX
-      do j=JstrV-1,Jend
-       do i=IstrU-1,Iend
-        zeta_new(i,j)=zeta_new(i,j)-EmP(i,j)*dtfast
-       enddo
-      enddo
-# endif
 !
 !-----------------------------------------------------------------------
 ! Mask land cells & ensure that total depth in masked cells is > Dcrit
@@ -520,6 +489,37 @@ C$OMP END MASTER
 # endif
         enddo
       enddo
+!
+!-----------------------------------------------------------------------
+! Apply mass point sources (volume vertical influx)
+!-----------------------------------------------------------------------
+!
+# ifdef PSOURCE_MASS
+      do is=1,Nsrc
+#  ifdef MPI
+        i=Isrc_mpi(is,mynode)
+        j=Jsrc_mpi(is,mynode)
+#  else
+        i=Isrc(is)
+        j=Jsrc(is)
+#  endif
+        if (IstrU-1.le.i .and. i.le.Iend .and.
+     &      JstrV-1.le.j .and. j.le.Jend) then
+          zeta_new(i,j)=zeta_new(i,j)+
+     &    Qbar(is)*pm(i,j)*pn(i,j)*dtfast
+        endif
+      enddo
+# endif
+!-----------------------------------------------------------------------
+! Apply Rain flux
+!-----------------------------------------------------------------------
+# ifdef RAIN_FLUX
+      do j=JstrV-1,Jend
+       do i=IstrU-1,Iend
+        zeta_new(i,j)=zeta_new(i,j)-EmP(i,j)*dtfast
+       enddo
+      enddo
+# endif
 !
 !-----------------------------------------------------------------------
 ! Load new free-surface values into shared array
