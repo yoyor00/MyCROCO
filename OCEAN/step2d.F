@@ -201,7 +201,8 @@ C$    trd=omp_get_thread_num()
         irhoy = Agrif_Irhoy()
         irhot = Agrif_Irhot()
 # endif
-! Recompute 'knew' to support compilers
+      ! Recompute 'knew' to allow compile-time optimizations related
+      ! to shared array slices.
       knew=kstp+1
       if (knew.gt.4) knew=1
 
