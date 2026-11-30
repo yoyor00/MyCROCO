@@ -79,6 +79,11 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 - RAIN_FLUX : fix MPI reproducibility when BULK_FLUX and RAIN_FLUX were activated (Issue #549)
 
+- PSOURCE_MASS : fix OpenMP and MPI reproducibility and restartability.
+  Move the discharge introduction to after the pressure-gradient calc, 
+  so the source correctly reaches the free surface without 
+  contaminating the momentum forcing (Issue #634)
+
 - BULK_FLUX : fix compilation error when SALINITY was not defined (Issue #549)
 
 - SUBSTANCE/MUSTANG/RAIN_FLUX : fix restart not bit-exact (Issue #610)
