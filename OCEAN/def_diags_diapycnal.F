@@ -12,12 +12,12 @@
 #ifndef AVRH
 # include "cppdefs.h"
 #endif
-#ifdef DIAGNOSTICS_PV
+#ifdef DIAGNOSTICS_DIAPYCNAL
 
 # ifndef AVRH
-      subroutine def_diags_pv (ncid, total_rec, ierr)
+      subroutine def_diags_diapycnal (ncid, total_rec, ierr)
 # else
-      subroutine def_diags_pv_avg(ncid, total_rec, ierr)
+      subroutine def_diags_diapycnal_avg(ncid, total_rec, ierr)
 # endif
 !
 !---------------------------------------------------------------
@@ -25,12 +25,10 @@
 ! Define its variables, dimensions, and attributes
 !---------------------------------------------------------------
 !
-#ifdef DIAGNOSTICS_PV
-      use croco_namelist, only: ldefdiags_pv, nwrtdiags_pv,
-     &     nrpfdiags_pv, diags_pvname, ldefdiags_pv_avg,
-     &     ntsdiags_pv_avg, nwrtdiags_pv_avg, nrpfdiags_pv_avg,
-     &     diags_pvname_avg
-#endif
+      use croco_namelist, only: ldefdiags_diapycnal, nwrtdiags_diapycnal,
+     &     nrpfdiags_diapycnal, diags_diapycnalname, ldefdiags_diapycnal_avg,
+     &     ntsdiags_diapycnal_avg, nwrtdiags_diapycnal_avg, nrpfdiags_diapycnal_avg,
+     &     diags_diapycnalname_avg
       use tools_calendar, only: tool_check_output_origin
 
 # ifdef NC4PAR
@@ -42,7 +40,7 @@
 # include "ncscrum.h"
 # include "scalars.h"
 # include "strings.h"
-# include "diags_pv.h"
+# include "diags_diapycnal.h"
 # include "netcdf.inc"
 # ifdef NC4PAR
 #  include "mpi_cpl.h"
@@ -63,35 +61,29 @@
 !
 # ifndef AVRH
 
-#  define ncname diags_pvname
-#  define rec_per_file nrpfdiags_pv
-#  define wrt wrtdiags_pv
-#  define vidTime diags_pvTime
-#  define vidOrigin dia_pv_origin_in_sec
-#  define vidTstep diags_pvTstep
+#  define ncname diags_diapycnalname
+#  define rec_per_file nrpfdiags_diapycnal
+#  define wrt wrtdiags_diapycnal
+#  define vidTime diags_diapycnalTime
+#  define vidOrigin dia_diapycnal_origin_in_sec
+#  define vidTstep diags_diapycnalTstep
 
-#  ifdef DIAGNOSTICS_PV_FULL
-#   define viddiags_pv diags_pvpv
-#   define viddiags_pvd diags_pvpvd
-#  endif
-#  define viddiags_Mrhs diags_pvMrhs
-#  define viddiags_Trhs diags_pvTrhs
+#   define viddiags_bflux diags_diapycnalbflux
+#   define viddiags_diff diags_diapycnaldiff
+#  define viddiags_Trhs diags_diapycnalTrhs
 
 # else
 
-#  define ncname diags_pvname_avg
-#  define rec_per_file nrpfdiags_pv_avg
-#  define wrt wrtdiags_pv_avg
-#  define vidTime diags_pvTime_avg
-#  define vidOrigin dia_pv_avg_origin_in_sec
-#  define vidTstep diags_pvTstep_avg
+#  define ncname diags_diapycnalname_avg
+#  define rec_per_file nrpfdiags_diapycnal_avg
+#  define wrt wrtdiags_diapycnal_avg
+#  define vidTime diags_diapycnalTime_avg
+#  define vidOrigin dia_diapycnal_avg_origin_in_sec
+#  define vidTstep diags_diapycnalTstep_avg
 
-#  ifdef DIAGNOSTICS_PV_FULL
-#   define viddiags_pv diags_pvpv_avg
-#   define viddiags_pvd diags_pvpvd_avg
-#  endif
-#  define viddiags_Mrhs diags_pvMrhs_avg
-#  define viddiags_Trhs diags_pvTrhs_avg
+#   define viddiags_bflux diags_diapycnalbflux_avg
+#   define viddiags_diff diags_diapycnaldiff_avg
+#  define viddiags_Trhs diags_diapycnalTrhs_avg
 
 # endif
 !
@@ -115,9 +107,9 @@
 ! that already holds records from a previous run segment).
       if (lvar.eq.total_rec-1) then
 #  ifndef AVRH
-         create_new_file=ldefdiags_pv
+         create_new_file=ldefdiags_diapycnal
 #  else
-         create_new_file=ldefdiags_pv_avg
+         create_new_file=ldefdiags_diapycnal_avg
 #  endif
       else
         create_new_file=.false.
@@ -270,44 +262,43 @@
 
         vidOrigin=start_date_in_sec
 !
-! PV diagnostics variables.
+! Diapycnal diagnostics variables.
 ! -------- ----------- --------
 
 
 
-        do itrc=1,NTA
-
-          if (wrt(itrc)) then
+        do itrc=1,ntrc_diapycnal_trhs
+          if (wrt(1)) then
 
 !------------------------------
 !
-! indxpvTrhs
+! indxdiapycnalTrhs
 !
-           lvar=lenstr(vname(1,indxpvTrhs+itrc-1))
-           ierr=nf_def_var (ncid, vname(1,indxpvTrhs+itrc-1)(1:lvar),
+           lvar=lenstr(vname(1,indxdiapycnalTrhs+itrc-1))
+           ierr=nf_def_var (ncid, vname(1,indxdiapycnalTrhs+itrc-1)(1:lvar),
      &                      NF_FOUT, 4, r3dgrd, viddiags_Trhs(itrc))
 # ifdef NC4PAR
           ierr=nf_var_par_access(ncid,viddiags_Trhs(itrc),nf_collective)
 # endif
 # ifndef AVRH
-           lvar=lenstr(vname(2,indxpvTrhs+itrc-1))
+           lvar=lenstr(vname(2,indxdiapycnalTrhs+itrc-1))
            ierr=nf_put_att_text (ncid, viddiags_Trhs(itrc), 'long_name',
-     &                       lvar, vname(2,indxpvTrhs+itrc-1)(1:lvar))
+     &                       lvar, vname(2,indxdiapycnalTrhs+itrc-1)(1:lvar))
 # else
-           text='averaged '/ /vname(2,indxpvTrhs+itrc-1)
+           text='averaged '/ /vname(2,indxdiapycnalTrhs+itrc-1)
            lvar=lenstr(text)
            ierr=nf_put_att_text (ncid, viddiags_Trhs(itrc), 'long_name',
      &                                            lvar, text(1:lvar))
 # endif
-           lvar=lenstr(vname(3,indxpvTrhs+itrc-1))
+           lvar=lenstr(vname(3,indxdiapycnalTrhs+itrc-1))
            ierr=nf_put_att_text (ncid, viddiags_Trhs(itrc), 'units',
-     &                          lvar,vname(3,indxpvTrhs+itrc-1)(1:lvar))
-           lvar=lenstr(vname(4,indxpvTrhs+itrc-1))
+     &                          lvar,vname(3,indxdiapycnalTrhs+itrc-1)(1:lvar))
+           lvar=lenstr(vname(4,indxdiapycnalTrhs+itrc-1))
            ierr=nf_put_att_text (ncid,viddiags_Trhs(itrc), 'field',
-     &                       lvar, vname(4,indxpvTrhs+itrc-1)(1:lvar))
+     &                       lvar, vname(4,indxdiapycnalTrhs+itrc-1)(1:lvar))
 
        call nf_add_attribute(ncid,viddiags_Trhs(itrc)
-     &                       ,vname(:,indxpvTrhs+itrc-1),5,NF_FOUT, ierr)
+     &                       ,vname(:,indxdiapycnalTrhs+itrc-1),5,NF_FOUT, ierr)
 !
 !------------------------------
 
@@ -317,123 +308,64 @@
 
           if (wrt(1)) then
 
-# if defined DIAGNOSTICS_PV_FULL
-
-            itrc = 1
 
 !------------------------------
 !
-! indxpvpv
+! indxdiapycnalbflux
 !
-          lvar=lenstr(vname(1,indxpvpv))
-          ierr=nf_def_var (ncid, vname(1,indxpvpv)(1:lvar),
-     &                     NF_FOUT, 4, u3dgrd, viddiags_pv(itrc))
+          lvar=lenstr(vname(1,indxdiapycnalbflux))
+          ierr=nf_def_var (ncid, vname(1,indxdiapycnalbflux)(1:lvar),
+     &                     NF_FOUT, 4, r3dgrd, viddiags_bflux)
 #  ifdef NC4PAR
-          ierr=nf_var_par_access(ncid,viddiags_pv(itrc),nf_collective)
+          ierr=nf_var_par_access(ncid,viddiags_bflux,nf_collective)
 #  endif
 #  ifdef AVRH
-          text='averaged '/ /vname(2,indxpvpv)
+          text='averaged '/ /vname(2,indxdiapycnalbflux)
 #  else
-          text=vname(2,indxpvpv)
+          text=vname(2,indxdiapycnalbflux)
 #  endif
           lvar=lenstr(text)
-          ierr=nf_put_att_text (ncid, viddiags_pv(itrc), 'long_name',
+          ierr=nf_put_att_text (ncid, viddiags_bflux, 'long_name',
      &                          lvar, text(1:lvar))
-
-          lvar=lenstr(vname(3,indxpvpv))
-          ierr=nf_put_att_text (ncid, viddiags_pv(itrc), 'units', lvar,
-     &                          vname(3,indxpvpv)(1:lvar))
-          lvar=lenstr(vname(4,indxpvpv))
-          ierr=nf_put_att_text (ncid,viddiags_pv(itrc), 'field',
-     &                      lvar, vname(4,indxpvpv)(1:lvar))
-
-        call nf_add_attribute(ncid, viddiags_pv(itrc),
-     &                       vname(:,indxpvpv), 5,
-     &                        NF_FOUT, ierr)
-
+          lvar=lenstr(vname(3,indxdiapycnalbflux))
+          ierr=nf_put_att_text (ncid, viddiags_bflux, 'units', lvar,
+     &                          vname(3,indxdiapycnalbflux)(1:lvar))
+          lvar=lenstr(vname(4,indxdiapycnalbflux))
+          ierr=nf_put_att_text (ncid, viddiags_bflux, 'field',
+     &                          lvar, vname(4,indxdiapycnalbflux)(1:lvar))
+          call nf_add_attribute(ncid, viddiags_bflux,
+     &                          vname(:,indxdiapycnalbflux), 5,
+     &                          NF_FOUT, ierr)
 
 !------------------------------
 !
-! indxpvpvd
+! indxdiapycnaldiffusivity
 !
-          lvar=lenstr(vname(1,indxpvpvd))
-          ierr=nf_def_var (ncid, vname(1,indxpvpvd)(1:lvar),
-     &                     NF_FOUT, 4, v3dgrd, viddiags_pvd(itrc))
+          lvar=lenstr(vname(1,indxdiapycnaldiffusivity))
+          ierr=nf_def_var (ncid, vname(1,indxdiapycnaldiffusivity)(1:lvar),
+     &                     NF_FOUT, 4, r3dgrd, viddiags_diff)
 #  ifdef NC4PAR
-           ierr=nf_var_par_access(ncid,viddiags_pvd(itrc),nf_collective)
+          ierr=nf_var_par_access(ncid,viddiags_diff,nf_collective)
 #  endif
 #  ifdef AVRH
-          text='averaged '/ /vname(2,indxpvpvd)
+          text='averaged '/ /vname(2,indxdiapycnaldiffusivity)
 #  else
-          text=vname(2,indxpvpvd)
+          text=vname(2,indxdiapycnaldiffusivity)
 #  endif
           lvar=lenstr(text)
-          ierr=nf_put_att_text (ncid, viddiags_pvd(itrc), 'long_name',
+          ierr=nf_put_att_text (ncid, viddiags_diff, 'long_name',
      &                          lvar, text(1:lvar))
-
-          lvar=lenstr(vname(3,indxpvpvd))
-          ierr=nf_put_att_text (ncid, viddiags_pvd(itrc), 'units', lvar,
-     &                          vname(3,indxpvpvd)(1:lvar))
-          lvar=lenstr(vname(4,indxpvpvd))
-          ierr=nf_put_att_text (ncid,viddiags_pvd(itrc), 'field',
-     &                      lvar, vname(4,indxpvpvd)(1:lvar))
-
-        call nf_add_attribute(ncid, viddiags_pvd(itrc),
-     &                       vname(:,indxpvpvd), 5,
-     &                        NF_FOUT, ierr)
+          lvar=lenstr(vname(3,indxdiapycnaldiffusivity))
+          ierr=nf_put_att_text (ncid, viddiags_diff, 'units', lvar,
+     &                          vname(3,indxdiapycnaldiffusivity)(1:lvar))
+          lvar=lenstr(vname(4,indxdiapycnaldiffusivity))
+          ierr=nf_put_att_text (ncid, viddiags_diff, 'field',
+     &                          lvar, vname(4,indxdiapycnaldiffusivity)(1:lvar))
+          call nf_add_attribute(ncid, viddiags_diff,
+     &                          vname(:,indxdiapycnaldiffusivity), 5,
+     &                          NF_FOUT, ierr)
 
 
-# endif
-
-!------------------------------
-
-        do itrc=1,2  ! use itrc indice = 1 for u_momentum
-!                    !                 = 2 for v_momentum
-!
-! indxMXadv
-!
-          if (itrc.eq.1) then
-            r3dgrd=u3dgrd
-          else
-            r3dgrd=v3dgrd
-          endif
-!
-
-!------------------------------
-!
-! indxpvMrhs
-!
-
-          lvar=lenstr(vname(1,indxpvMrhs+itrc-1))
-          ierr=nf_def_var (ncid, vname(1,indxpvMrhs+itrc-1)(1:lvar),
-     &                     NF_FOUT, 4, r3dgrd, viddiags_Mrhs(itrc))
-# ifdef NC4PAR
-           ierr=nf_var_par_access(ncid,viddiags_Mrhs(itrc),nf_collective)
-# endif
-# ifndef AVRH
-          lvar=lenstr(vname(2,indxpvMrhs+itrc-1))
-          ierr=nf_put_att_text (ncid, viddiags_Mrhs(itrc), 'long_name',
-     &                    lvar, vname(2,indxpvMrhs+itrc-1)(1:lvar))
-# else
-          text='averaged '/ /vname(2,indxpvMrhs+itrc-1)
-          lvar=lenstr(text)
-          ierr=nf_put_att_text (ncid, viddiags_Mrhs(itrc), 'long_name',
-     &                          lvar, text(1:lvar))
-# endif
-          lvar=lenstr(vname(3,indxpvMrhs+itrc-1))
-          ierr=nf_put_att_text (ncid, viddiags_Mrhs(itrc),'units',
-     &                    lvar, vname(3,indxpvMrhs+itrc-1)(1:lvar))
-          lvar=lenstr(vname(4,indxpvMrhs+itrc-1))
-          ierr=nf_put_att_text (ncid, viddiags_Mrhs(itrc),'field',
-     &                    lvar, vname(4,indxpvMrhs+itrc-1)(1:lvar))
-
-        call nf_add_attribute(ncid, viddiags_Mrhs(itrc),
-     &         vname(:,indxpvMrhs+itrc-1), 5, NF_FOUT, ierr)
-
-
-!------------------------------
-
-          enddo
         endif
 
 !
@@ -443,9 +375,9 @@
         ierr=nf_enddef(ncid)
         MPI_master_only write(stdout,'(6x,4A,1x,A,i4)')
 # ifdef AVRH
-     &        'DEF_DIAGS_PV_AVG - Created ',
+     &        'DEF_DIAGS_DIAPYCNAL_AVG - Created ',
 # else
-     &        'DEF_DIAGS_PV - Created ',
+     &        'DEF_DIAGS_DIAPYCNAL - Created ',
 # endif /*AVRH*/
      &                'new netCDF file ''',
      &                 ncname(1:lstr), '''.'
@@ -480,7 +412,7 @@
             if (ierr.gt.0) then
               MPI_master_only write( stdout,
      &                 '(/1x,A,I5,1x,A/8x,3A,I5,/8x,A,I5,1x,A/)'
-     &           ) 'WARNING: def_diags_pv: Actual number of records',
+     &           ) 'WARNING: def_diags_diapycnal: Actual number of records',
      &               rec,  'in netCDF file',  '''',  ncname(1:lstr),
      &             ''' exceeds the record number from restart data',
      &             rec+1-ierr,'/', total_rec,', restart is assumed.'
@@ -541,81 +473,56 @@
         call tool_check_output_origin(ncid, vidTime, start_date_in_sec,
      &                                 vidOrigin)
 !
-! momentum flux diagnostics variables :
-! -------- ---- ----------- ----------
+! diapycnal diagnostics variables :
+! --------- ----------- ----------
 
       if (wrt(1)) then
 
 
 
-# ifdef DIAGNOSTICS_PV_FULL
-        itrc=1
-
 !
-! indxpvpv
+! indxdiapycnalbflux
 !
-         lvar=lenstr(vname(1,indxpvpv))
-         ierr=nf_inq_varid (ncid, vname(1,indxpvpv)(1:lvar),
-     &                      viddiags_pv(itrc))
+         lvar=lenstr(vname(1,indxdiapycnalbflux))
+         ierr=nf_inq_varid (ncid, vname(1,indxdiapycnalbflux)(1:lvar),
+     &                      viddiags_bflux)
          if (ierr .ne. nf_noerr) then
-           write(stdout,1) vname(1,indxpvpv)(1:lvar),
+           write(stdout,1) vname(1,indxdiapycnalbflux)(1:lvar),
      &                     ncname(1:lstr)
            goto 99                                       !--> ERROR
          endif
 #  ifdef NC4PAR
-         ierr=nf_var_par_access(ncid,viddiags_pv(itrc),nf_collective)
+         ierr=nf_var_par_access(ncid,viddiags_bflux,nf_collective)
 #  endif
-
-
 !
-! indxpvpvd
+! indxdiapycnaldiffusivity
 !
-         lvar=lenstr(vname(1,indxpvpvd))
-         ierr=nf_inq_varid (ncid, vname(1,indxpvpvd)(1:lvar),
-     &                      viddiags_pvd(itrc))
+         lvar=lenstr(vname(1,indxdiapycnaldiffusivity))
+         ierr=nf_inq_varid (ncid, vname(1,indxdiapycnaldiffusivity)(1:lvar),
+     &                      viddiags_diff)
          if (ierr .ne. nf_noerr) then
-           write(stdout,1) vname(1,indxpvpvd)(1:lvar),
+           write(stdout,1) vname(1,indxdiapycnaldiffusivity)(1:lvar),
      &                     ncname(1:lstr)
            goto 99                                       !--> ERROR
          endif
 #  ifdef NC4PAR
-         ierr=nf_var_par_access(ncid,viddiags_pvd(itrc),nf_collective)
+         ierr=nf_var_par_access(ncid,viddiags_diff,nf_collective)
 #  endif
-
-# endif
-! ---------------------------------
-
-        do itrc=1,2
-!
-! indxpvMrhs
-!
-         lvar=lenstr(vname(1,indxpvMrhs+itrc-1))
-         ierr=nf_inq_varid (ncid, vname(1,indxpvMrhs+itrc-1)(1:lvar),
-     &                      viddiags_Mrhs(itrc))
-         if (ierr .ne. nf_noerr) then
-           write(stdout,1) vname(1,indxpvMrhs+itrc-1)(1:lvar),
-     &                     ncname(1:lstr)
-           goto 99                                       !--> ERROR
-         endif
-# ifdef NC4PAR
-         ierr=nf_var_par_access(ncid,viddiags_Mrhs(itrc),nf_collective)
-# endif
-        enddo
       endif
 
 ! ---------------------------------
 
-      do itrc=1,NTA
-        if (wrt(itrc)) then
+      do itrc=1,ntrc_diapycnal_trhs
+        if (wrt(1)) then
 !
 !
-! indxpvTrhs
+! indxdiapycnalTrhs
 !
-          lvar=lenstr(vname(1,indxpvTrhs+itrc-1))
-          ierr=nf_inq_varid (ncid, vname(1,indxpvTrhs+itrc-1)(1:lvar),
+          lvar=lenstr(vname(1,indxdiapycnalTrhs+itrc-1))
+          ierr=nf_inq_varid (ncid, vname(1,indxdiapycnalTrhs+itrc-1)(1:lvar),
      &                                            viddiags_Trhs(itrc))
           if (ierr .ne. nf_noerr) then
-            write(stdout,1) vname(1,indxpvTrhs+itrc-1)(1:lvar),
+            write(stdout,1) vname(1,indxdiapycnalTrhs+itrc-1)(1:lvar),
      &                                         ncname(1:lstr)
             goto 99                                       !--> ERROR
           endif
@@ -630,7 +537,7 @@
 
 !
         MPI_master_only write(*,'(6x,2A,i4,1x,A,i4)')
-     &                     'DEF_DIAGS_PV -- Opened ',
+     &                     'DEF_DIAGS_DIAPYCNAL -- Opened ',
      &                     'existing file  from record =', rec
      &                      MYID
 !
@@ -639,7 +546,7 @@
         ierr=nf_open (ncname(1:lstr), nf_write, ncid)
         if (ierr .ne. nf_noerr) then
           MPI_master_only write(stdout,'(/1x,4A,2x,A,I4/)')
-     &                'def_diags_pv: ERROR: ',
+     &                'def_diags_diapycnal: ERROR: ',
      &                'Cannot open file ''', ncname(1:lstr), '''.'
      &                 MYID
           goto 99                                         !--> ERROR
@@ -651,15 +558,15 @@
       ierr=nf_set_fill (ncid, nf_nofill, lvar)
       if (ierr .ne. nf_noerr) then
         MPI_master_only write(*,'(6x,2A,i4,1x,A,i4)')
-     &    'def_diags_pv ERROR: Cannot ',
+     &    'def_diags_diapycnal ERROR: Cannot ',
      &    'switch to ''nf_nofill'' more; netCDF error code =', ierr
       endif
-   1  format(/1x,'def_diags_pv ERROR: Cannot find variable ''',
+   1  format(/1x,'def_diags_diapycnal ERROR: Cannot find variable ''',
      &                   A, ''' in netCDF file ''', A, '''.'/)
 
 !
-  11  format(/' def_diags_pv - unable to create diag file: ',a)
-  20  format(/' def_diags_pv - error while writing variable: ',a,
+  11  format(/' def_diags_diapycnal - unable to create diag file: ',a)
+  20  format(/' def_diags_diapycnal - error while writing variable: ',a,
      &        /,15x,'into diag  file: ',a)
 !
   99  return
@@ -672,24 +579,21 @@
 # undef vidOrigin
 # undef vidTstep
 !
-# ifdef DIAGNOSTICS_PV_FULL
-#  undef viddiags_pv
-#  undef viddiags_pvd
-# endif
 
-# undef viddiags_Mrhs
+#  undef viddiags_bflux
+#  undef viddiags_diff
 # undef viddiags_Trhs
 !
 # ifdef AVERAGES
 #  ifndef AVRH
 #   define AVRH
-#   include "def_diags_pv.F"
+#   include "def_diags_diapycnal.F"
 #  endif
 # endif /* AVERAGES */
 !
-#else /*DIAGNOSTICS_PV */
-      subroutine def_diags_pv_empty()
+#else /*DIAGNOSTICS_DIAPYCNAL */
+      subroutine def_diags_diapycnal_empty()
       return
       end
-#endif /* DIAGNOSTICS_PV */
+#endif /* DIAGNOSTICS_DIAPYCNAL */
 

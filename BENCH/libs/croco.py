@@ -500,13 +500,13 @@ class Croco:
 
         self.change_nml(filename_nml, "croco_diags_ek", "nwrtdiags_ek", 1)
         self.change_nml(filename_nml, "croco_diags_vrt", "nwrtdiags_vrt", 1)
-        self.change_nml(filename_nml, "croco_diags_pv", "nwrtdiags_pv", 1)
+        self.change_nml(filename_nml, "croco_diags_diapycnal", "nwrtdiags_diapycnal", 1)
         self.change_nml(filename_nml, "croco_averages", "navg", 3)
         self.change_nml(filename_nml, "croco_diag_avg", "nwrtdia_avg", 3)
         self.change_nml(filename_nml, "croco_diagM_avg", "nwrtdiaM_avg", 3)
         self.change_nml(filename_nml, "croco_diags_ek_avg", "nwrtdiags_ek_avg", 3)
         self.change_nml(filename_nml, "croco_diags_vrt_avg", "nwrtdiags_vrt_avg", 3)
-        self.change_nml(filename_nml, "croco_diags_pv_avg", "nwrtdiags_pv_avg", 3)
+        self.change_nml(filename_nml, "croco_diags_diapycnal_avg", "nwrtdiags_diapycnal_avg", 3)
         self.change_nml(filename_nml, "croco_diags_eddy_avg", "nwrtdiags_eddy_avg", 3)
 
         # end_date drives ntimes (computed at runtime)

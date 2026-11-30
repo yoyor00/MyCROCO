@@ -988,6 +988,11 @@
 # error "AGRIF + XIOS + OASIS coupling is not yet implemented"
 #endif
 
+#if defined DIAGNOSTICS_DIAPYCNAL && \
+      ( defined OPENACC || defined XIOS || ! defined SOLVE3D )
+# error "DIAGNOSTICS_DIAPYCNAL requires SOLVE3D, and is not yet implemented with OPENACC or XIOS"
+#endif
+
 /*
 ======================================================================
                             Standard I/O

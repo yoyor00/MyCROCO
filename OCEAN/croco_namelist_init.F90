@@ -129,10 +129,10 @@ contains
       call init_diags_ek_avg(ierr)
 #  endif
 #endif
-#ifdef DIAGNOSTICS_PV
-      call init_diags_pv(ierr)
+#ifdef DIAGNOSTICS_DIAPYCNAL
+      call init_diags_diapycnal(ierr)
 #  ifdef AVERAGES
-      call init_diags_pv_avg(ierr)
+      call init_diags_diapycnal_avg(ierr)
 #  endif
 #endif
 #if defined DIAGNOSTICS_EDDY && !defined XIOS
@@ -290,8 +290,8 @@ contains
 #ifdef DIAGNOSTICS_KE
       call init_diags_ek_fields()
 #endif
-#ifdef DIAGNOSTICS_PV
-      call init_diags_pv_fields()
+#ifdef DIAGNOSTICS_DIAPYCNAL
+      call init_diags_diapycnal_fields()
 #endif
 #if defined DIAGNOSTICS_EDDY && !defined XIOS && defined AVERAGES
       call init_diags_eddy_fields()
@@ -1278,26 +1278,26 @@ contains
 #  endif
 #endif
 
-#ifdef DIAGNOSTICS_PV
-   subroutine init_diags_pv(ierr)
-      use croco_namelist, ONLY: diags_pvname, nwrtdiags_pv, nwrt
+#ifdef DIAGNOSTICS_DIAPYCNAL
+   subroutine init_diags_diapycnal(ierr)
+      use croco_namelist, ONLY: diags_diapycnalname, nwrtdiags_diapycnal, nwrt
       implicit none
       integer, intent(inout) :: ierr
-      call adjust_filename_parallel(diags_pvname, "diags_pvname", ierr)
-      call adjust_filename_ensemble(diags_pvname)
+      call adjust_filename_parallel(diags_diapycnalname, "diags_diapycnalname", ierr)
+      call adjust_filename_ensemble(diags_diapycnalname)
       if (ierr /= 0) return
-      if (nwrtdiags_pv == 0) nwrtdiags_pv = nwrt
-   end subroutine init_diags_pv
+      if (nwrtdiags_diapycnal == 0) nwrtdiags_diapycnal = nwrt
+   end subroutine init_diags_diapycnal
 #  ifdef AVERAGES
-   subroutine init_diags_pv_avg(ierr)
-      use croco_namelist, ONLY: diags_pvname_avg, nwrtdiags_pv_avg, navg
+   subroutine init_diags_diapycnal_avg(ierr)
+      use croco_namelist, ONLY: diags_diapycnalname_avg, nwrtdiags_diapycnal_avg, navg
       implicit none
       integer, intent(inout) :: ierr
-      call adjust_filename_parallel(diags_pvname_avg, "diags_pvname_avg", ierr)
-      call adjust_filename_ensemble(diags_pvname_avg)
+      call adjust_filename_parallel(diags_diapycnalname_avg, "diags_diapycnalname_avg", ierr)
+      call adjust_filename_ensemble(diags_diapycnalname_avg)
       if (ierr /= 0) return
-      if (nwrtdiags_pv_avg == 0) nwrtdiags_pv_avg = navg
-   end subroutine init_diags_pv_avg
+      if (nwrtdiags_diapycnal_avg == 0) nwrtdiags_diapycnal_avg = navg
+   end subroutine init_diags_diapycnal_avg
 #  endif
 #endif
 
@@ -1939,14 +1939,14 @@ contains
    end subroutine init_diags_ek_fields
 #endif
 
-#ifdef DIAGNOSTICS_PV
-   subroutine init_diags_pv_fields()
+#ifdef DIAGNOSTICS_DIAPYCNAL
+   subroutine init_diags_diapycnal_fields()
 # ifdef TRACERS
-      use croco_namelist, ONLY: out_his_diags_pv_tracer
-      use ncscrum, ONLY: wrtdiags_pv
+      use croco_namelist, ONLY: out_his_diags_diapycnal_tracer
+      use ncscrum, ONLY: wrtdiags_diapycnal
 #  ifdef AVERAGES
-      use croco_namelist, ONLY: out_avg_diags_pv_tracer
-      use ncscrum, ONLY: wrtdiags_pv_avg
+      use croco_namelist, ONLY: out_avg_diags_diapycnal_tracer
+      use ncscrum, ONLY: wrtdiags_diapycnal_avg
 #  endif
       use param, ONLY: NT
 # endif
@@ -1954,17 +1954,17 @@ contains
       integer :: itrc
 # ifdef TRACERS
       do itrc = 1, NT
-         wrtdiags_pv(itrc) = out_his_diags_pv_tracer(itrc)
-         if (out_his_diags_pv_tracer(itrc)) wrtdiags_pv(NT + 1) = .true.
+         wrtdiags_diapycnal(itrc) = out_his_diags_diapycnal_tracer(itrc)
+         if (out_his_diags_diapycnal_tracer(itrc)) wrtdiags_diapycnal(NT + 1) = .true.
       end do
 #  ifdef AVERAGES
       do itrc = 1, NT
-         wrtdiags_pv_avg(itrc) = out_avg_diags_pv_tracer(itrc)
-         if (out_avg_diags_pv_tracer(itrc)) wrtdiags_pv_avg(NT + 1) = .true.
+         wrtdiags_diapycnal_avg(itrc) = out_avg_diags_diapycnal_tracer(itrc)
+         if (out_avg_diags_diapycnal_tracer(itrc)) wrtdiags_diapycnal_avg(NT + 1) = .true.
       end do
 #  endif
 # endif
-   end subroutine init_diags_pv_fields
+   end subroutine init_diags_diapycnal_fields
 #endif
 
 #if defined DIAGNOSTICS_EDDY && !defined XIOS && defined AVERAGES

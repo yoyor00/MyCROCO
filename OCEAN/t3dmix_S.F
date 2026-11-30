@@ -94,8 +94,8 @@
 #ifdef DIAGNOSTICS_TS
 # include "diagnostics.h"
 #endif
-#ifdef DIAGNOSTICS_PV
-# include "diags_pv.h"
+#ifdef DIAGNOSTICS_DIAPYCNAL
+# include "diags_diapycnal.h"
 #endif
 !
 #ifdef AGRIF
@@ -249,7 +249,7 @@
           enddo
         enddo
 
-# if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+# if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
 !
 ! Tracer diagnostics
 !
@@ -271,6 +271,24 @@
 #  endif
           enddo
         enddo
+#  ifdef DIAGNOSTICS_DIAPYCNAL
+!
+! Diffusive tracer fluxes for diapycnal diagnostics
+! (advective sign convention)
+!
+        if (itrc.le.NTA) then
+          do j=Jstr,Jend
+            do i=Istr,Iend+1
+              TF_xHmix(i,j,k,itrc)=TF_xHmix(i,j,k,itrc)-FX(i,j)
+            enddo
+          enddo
+          do j=Jstr,Jend+1
+            do i=Istr,Iend
+              TF_yHmix(i,j,k,itrc)=TF_yHmix(i,j,k,itrc)-FE(i,j)
+            enddo
+          enddo
+        endif
+#  endif
 # endif /* DIAGNOSTICS */
 
 #endif /* TS_DIF2 */
@@ -442,7 +460,7 @@
           enddo
         enddo
 
-# if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+# if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
 !
 ! Tracer diagnostics
 !
@@ -471,6 +489,24 @@
 #  endif
           enddo
         enddo
+#  ifdef DIAGNOSTICS_DIAPYCNAL
+!
+! Diffusive tracer fluxes for diapycnal diagnostics
+! (advective sign convention)
+!
+        if (itrc.le.NTA) then
+          do j=Jstr,Jend
+            do i=Istr,Iend+1
+              TF_xHmix(i,j,k,itrc)=TF_xHmix(i,j,k,itrc)-FX(i,j)
+            enddo
+          enddo
+          do j=Jstr,Jend+1
+            do i=Istr,Iend
+              TF_yHmix(i,j,k,itrc)=TF_yHmix(i,j,k,itrc)-FE(i,j)
+            enddo
+          enddo
+        endif
+#  endif
 # endif /* DIAGNOSTICS_TS */
 
 #endif /* TS_DIF4 */

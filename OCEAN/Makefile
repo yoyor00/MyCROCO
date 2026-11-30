@@ -79,8 +79,8 @@ include Makedefs
 	set_diags_vrt.F	set_diags_vrt_avg.F	wrt_diags_vrt_avg.F\
 	def_diags_ek.F	wrt_diags_ek.F\
 	set_diags_ek.F	set_diags_ek_avg.F	wrt_diags_ek_avg.F\
-	def_diags_pv.F	wrt_diags_pv.F\
-	set_diags_pv.F	set_diags_pv_avg.F	wrt_diags_pv_avg.F\
+	def_diags_diapycnal.F	wrt_diags_diapycnal.F\
+	set_diags_diapycnal.F	set_diags_diapycnal_avg.F	wrt_diags_diapycnal_avg.F\
 	def_diags_eddy.F\
 	set_diags_eddy_avg.F	wrt_diags_eddy_avg.F\
 	def_surf.F	wrt_surf.F\

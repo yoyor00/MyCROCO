@@ -196,8 +196,8 @@
 #ifdef DIAGNOSTICS_TS
 # include "diagnostics.h"
 #endif
-#ifdef DIAGNOSTICS_PV
-# include "diags_pv.h"
+#ifdef DIAGNOSTICS_DIAPYCNAL
+# include "diags_diapycnal.h"
 #endif
 #ifdef AGRIF
 # include "zoom.h"
@@ -872,7 +872,7 @@
 
 
 
-#if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+#if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
 !
 ! Tracer diagnostics
 !
@@ -886,6 +886,30 @@
      &                                   SWITCH rmask(i,j)
             enddo
           enddo
+#endif
+#ifdef DIAGNOSTICS_DIAPYCNAL
+!
+! Diffusive tracer fluxes for diapycnal diagnostics
+! (advective sign convention, in (unit of tracer) m3 s-1)
+!
+        if (itrc.le.NTA) then
+          do j=Jstr,Jend
+            do i=Istr,Iend+1
+              TF_xHmix(i,j,k,itrc)=TF_xHmix(i,j,k,itrc)-FX(i,j)
+            enddo
+          enddo
+          do j=Jstr,Jend+1
+            do i=Istr,Iend
+              TF_yHmix(i,j,k,itrc)=TF_yHmix(i,j,k,itrc)-FE(i,j)
+            enddo
+          enddo
+          do j=Jstr,Jend
+            do i=Istr,Iend
+              TF_zHmix(i,j,k,itrc)=TF_zHmix(i,j,k,itrc)
+     &                            -FC(i,j,k)/(pm(i,j)*pn(i,j))
+            enddo
+          enddo
+        endif
 #endif
 
       enddo   ! --> k
@@ -914,7 +938,7 @@
 #undef diff3u 
 #undef diff3v 
 
-#if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+#if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
 !
 ! Tracer diagnostics
 !

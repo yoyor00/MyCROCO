@@ -73,6 +73,14 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - TIMINGS : add wall-clock timing regions in OCEAN/timings.F90 (nested regions,
   per-rank JSON output), enabled at build time with `jobcomp --timings`
 
+- DIAGNOSTICS_DIAPYCNAL : online diagnostics of diapycnal diffusivity,
+  diapycnal velocity and buoyancy budget (`K_dia`, `b_flux_dia`, `w_dia`,
+  `b_rhs`, `b_rate`, `b_adv` and r.h.s. of passive tracers), written in
+  croco\_diags\_diapycnal(\_avg).nc and controlled by the
+  &croco\_diags\_diapycnal(\_avg) namelist blocks. Diffusive fluxes
+  include lateral and vertical mixing and the diffusive part of the
+  advection schemes. Replaces DIAGNOSTICS\_PV and DIAGNOSTICS\_DISS (#635)
+
 ### Fixed
 - RAIN_FLUX : fix history and average outputs of freshwater flux when RAIN_FLUX is activated.
   Before the fix, the outputs were zero everywhere (Issue #549) 
@@ -351,6 +359,12 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 
 ### Removed
+- DIAGNOSTICS_PV and DIAGNOSTICS_DISS cpp keys have been removed, replaced by
+  DIAGNOSTICS\_DIAPYCNAL. The momentum r.h.s. (`u_rhs`, `v_rhs`) and the
+  DIAGNOSTICS\_PV\_FULL outputs are no longer available. The
+  &croco\_diags\_pv(\_avg) namelist blocks are renamed
+  &croco\_diags\_diapycnal(\_avg) (#635)
+
 - EXACT_RESTART cpp key has been removed, exact bit-reproducible restart
   is now always active by default (#553)
 

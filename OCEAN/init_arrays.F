@@ -78,8 +78,8 @@ C$    integer omp_get_thread_num
 # include "diags_ek.h"
 #endif
 
-#ifdef DIAGNOSTICS_PV
-# include "diags_pv.h"
+#ifdef DIAGNOSTICS_DIAPYCNAL
+# include "diags_diapycnal.h"
 #endif
 
 #if defined DIAGNOSTICS_EDDY && ! defined XIOS
@@ -236,7 +236,7 @@ C$    integer omp_get_thread_num
             Mfast(i,j,k,2)=init
 #  endif
 # endif
-# if defined DIAGNOSTICS_UV || defined DIAGNOSTICS_KE || defined DIAGNOSTICS_PV
+# if defined DIAGNOSTICS_UV || defined DIAGNOSTICS_KE
             MXadv(i,j,k,1)=init ! indice 1 for u_momentum
             MXadv(i,j,k,2)=init ! indice 2 for v_momentum
             MYadv(i,j,k,1)=init ! ...
@@ -251,7 +251,7 @@ C$    integer omp_get_thread_num
             MHdiff(i,j,k,2)=init
 # endif
 
-# if defined DIAGNOSTICS_UV || defined DIAGNOSTICS_PV
+# if defined DIAGNOSTICS_UV
             MVmix2(i,j,k,1)=init
             MVmix2(i,j,k,2)=init
             Mrate(i,j,k,1)=init
@@ -456,7 +456,7 @@ C$    integer omp_get_thread_num
       enddo
 # endif /* ABL1D */
 
-# if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+# if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
       do itrc=1,NT
         do k=1,N
           do j=JstrR,JendR
@@ -469,7 +469,21 @@ C$    integer omp_get_thread_num
           enddo
         enddo
       enddo
-# endif /*DIAGNOSTICS_TS || DIAGNOSTICS_PV*/
+# endif /*DIAGNOSTICS_TS || DIAGNOSTICS_DIAPYCNAL*/
+
+# if defined DIAGNOSTICS_DIAPYCNAL && ! defined DIAGNOSTICS_TS
+      do itrc=1,NT
+        do k=1,N
+          do j=JstrR,JendR
+            do i=IstrR,IendR
+              TXadv(i,j,k,itrc)=init
+              TYadv(i,j,k,itrc)=init
+              TVadv(i,j,k,itrc)=init
+            enddo
+          enddo
+        enddo
+      enddo
+# endif
 
 # ifdef DIAGNOSTICS_TS
       do itrc=1,NT
@@ -664,30 +678,55 @@ C$    integer omp_get_thread_num
       enddo
 # endif /* DIAGNOSTICS_KE */
 
-# ifdef DIAGNOSTICS_PV
-#  if defined DIAGNOSTICS_PV_FULL
+# ifdef DIAGNOSTICS_DIAPYCNAL
       do k=1,N
-        do j=jstrR,jendR             ! 3-D primitive
-          do i=istrR,iendR           ! variables.
-            pv(i,j,k)=init
+        do j=jstrR,jendR
+          do i=istrR,iendR
+            bflux(i,j,k)=init
+            diffusivity(i,j,k)=init
+            dbdx(i,j,k)=0.
+            dbdy(i,j,k)=0.
 #   ifdef AVERAGES
-            pv_avg(i,j,k)=init
+            bflux_avg(i,j,k)=init
+            diffusivity_avg(i,j,k)=init
 #   endif /* AVERAGES */
           enddo
         enddo
       enddo
-      do k=1,N
-        do j=jstrR,jendR             ! 3-D primitive
-          do i=istrR,iendR           ! variables.
-            pvd(i,j,k)=init
-#   ifdef AVERAGES
-            pvd_avg(i,j,k)=init
-#   endif /* AVERAGES */
+      do k=0,N
+        do j=jstrR,jendR
+          do i=istrR,iendR
+            dbdz(i,j,k)=0.
           enddo
         enddo
       enddo
-#  endif
       do itrc=1,NTA
+        do k=1,N
+          do j=jstrR,jendR
+            do i=istrR,iendR
+              TF_xHmix(i,j,k,itrc)=0.
+              TF_yHmix(i,j,k,itrc)=0.
+            enddo
+          enddo
+        enddo
+        do k=0,N
+          do j=jstrR,jendR
+            do i=istrR,iendR
+              TF_zHmix(i,j,k,itrc)=0.
+            enddo
+          enddo
+        enddo
+      enddo
+      do itrc=1,NT
+        do k=0,N
+          do j=jstrR,jendR
+            do i=istrR,iendR
+              TF_zVmix(i,j,k,itrc)=0.
+            enddo
+          enddo
+        enddo
+      enddo
+      do itrc=1,ntrc_diapycnal_trhs
         do k=1,N
           do j=JstrR,JendR
             do i=IstrR,IendR
@@ -699,19 +738,7 @@ C$    integer omp_get_thread_num
           enddo
         enddo
       enddo
-      do itrc=1,2
-        do k=1,N
-          do j=JstrR,JendR
-            do i=IstrR,IendR
-              Mrhs(i,j,k,itrc)=init
-#  ifdef AVERAGES
-              Mrhs_avg(i,j,k,itrc)=init
-#  endif /* AVERAGES*/
-            enddo
-          enddo
-        enddo
-      enddo
-# endif /* DIAGNOSTICS_PV */
+# endif /* DIAGNOSTICS_DIAPYCNAL */
 
 # ifdef DIAGNOSTICS_BIO
       do k=1,N

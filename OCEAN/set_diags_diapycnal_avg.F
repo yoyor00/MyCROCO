@@ -10,23 +10,23 @@
 !======================================================================
 !
 #include "cppdefs.h"
-#if (defined DIAGNOSTICS_PV && defined AVERAGES)
+#if (defined DIAGNOSTICS_DIAPYCNAL && defined AVERAGES)
 
-      subroutine set_diags_pv_avg(tile)
+      subroutine set_diags_diapycnal_avg(tile)
 
 !      USE param
       implicit none
       integer tile
 # include "param.h"
 # include "compute_tile_bounds.h"
-      call set_diags_pv_avg_tile(Istr,Iend,Jstr,Jend)
+      call set_diags_diapycnal_avg_tile(Istr,Iend,Jstr,Jend)
       return
       end
 
-      subroutine set_diags_pv_avg_tile(Istr,Iend,Jstr,Jend)
-#ifdef DIAGNOSTICS_PV
-      use croco_namelist, only: ldefdiags_pv_avg, ntsdiags_pv_avg,
-     &     nwrtdiags_pv_avg
+      subroutine set_diags_diapycnal_avg_tile(Istr,Iend,Jstr,Jend)
+#ifdef DIAGNOSTICS_DIAPYCNAL
+      use croco_namelist, only: ldefdiags_diapycnal_avg, ntsdiags_diapycnal_avg,
+     &     nwrtdiags_diapycnal_avg
 #endif
 !
 ! Compute time-averaged fields within a tile.
@@ -51,7 +51,7 @@
 ! contribution and scaling.
 !
       implicit none
-      integer Istr,Iend,Jstr,Jend, i,j, itrc, iflux, k, ilc
+      integer Istr,Iend,Jstr,Jend, i,j, itrc, k, ilc
       real    cff, cff1
 # include "param.h"
 # include "scalars.h"
@@ -60,55 +60,43 @@
 # include "ocean2d.h"
 # include "ocean3d.h"
 # include "averages.h"
-# include "diags_pv.h"
+# include "diags_diapycnal.h"
 !
 # include "compute_auxiliary_bounds.h"
 !
       ilc=1+iic-ntstart   ! number of time step since restart
 !
-! calculation of averaged fluxes will only be performed if ntsdiags_pv_avg
+! calculation of averaged fluxes will only be performed if ntsdiags_diapycnal_avg
 ! is a positive number
 !
-      if (ilc.gt.ntsdiags_pv_avg) then
+      if (ilc.gt.ntsdiags_diapycnal_avg) then
 
-        if (mod(ilc-ntsdiags_pv_avg,nwrtdiags_pv_avg).eq.1
-     &                    .OR. nwrtdiags_pv_avg.eq.1) then
+        if (mod(ilc-ntsdiags_diapycnal_avg,nwrtdiags_diapycnal_avg).eq.1
+     &                    .OR. nwrtdiags_diapycnal_avg.eq.1) then
           cff =1.0
           cff1=0.0
           if (ZEROTH_TILE) then
-            timediags_pv_avg=time
+            timediags_diapycnal_avg=time
 !             MPI_master_only write(*,*) 'started averaging pv',iic,
-!     &                             ntsdiags_pv_avg,nwrtdiags_pv_avg
+!     &                             ntsdiags_diapycnal_avg,nwrtdiags_diapycnal_avg
           endif
-        elseif (mod(ilc-ntsdiags_pv_avg,nwrtdiags_pv_avg).gt.1) then
+        elseif (mod(ilc-ntsdiags_diapycnal_avg,nwrtdiags_diapycnal_avg).gt.1) then
           cff =1.0
           cff1=1.0
           if (ZEROTH_TILE) then
-           timediags_pv_avg=timediags_pv_avg+time
+           timediags_diapycnal_avg=timediags_diapycnal_avg+time
           endif
-        elseif (mod(ilc-ntsdiags_pv_avg,nwrtdiags_pv_avg).eq.0) then
-          cff =1.0/float(nwrtdiags_pv_avg)
+        elseif (mod(ilc-ntsdiags_diapycnal_avg,nwrtdiags_diapycnal_avg).eq.0) then
+          cff =1.0/float(nwrtdiags_diapycnal_avg)
           cff1=1.0
           if (ZEROTH_TILE) then
-            timediags_pv_avg=cff*(timediags_pv_avg+time)
+            timediags_diapycnal_avg=cff*(timediags_diapycnal_avg+time)
 !            MPI_master_only write(*,*) 'finished averaging pv',
-!     &                 iic,ntsdiags_pv_avg,nwrtdiags_pv_avg
+!     &                 iic,ntsdiags_diapycnal_avg,nwrtdiags_diapycnal_avg
           endif
         endif
 
-        do iflux=1,2
-          do k=1,N
-            do j=JstrR,JendR
-              do i=IstrR,IendR
-                Mrhs_avg(i,j,k,iflux) = cff *
-     &                     ( cff1*Mrhs_avg(i,j,k,iflux) +
-     &                            Mrhs(i,j,k,iflux) )
-              enddo
-            enddo
-          enddo
-        enddo
-
-        do itrc=1,NTA
+        do itrc=1,ntrc_diapycnal_trhs
           do k=1,N
             do j=JstrR,JendR
               do i=IstrR,IendR
@@ -120,27 +108,27 @@
           enddo
         enddo
 
-# if defined DIAGNOSTICS_PV_FULL
-
-          do k=0,N
+# if defined DIAGNOSTICS_DIAPYCNAL
+          do k=1,N
             do j=JstrR,JendR
               do i=IstrR,IendR
-                pv_avg(i,j,k) = cff *
-     &                     ( cff1*pv_avg(i,j,k) +
-     &                            pv(i,j,k) )
-                pvd_avg(i,j,k) = cff *
-     &                     ( cff1*pvd_avg(i,j,k) +
-     &                            pvd(i,j,k) )
+                bflux_avg(i,j,k) = cff *
+     &                     ( cff1*bflux_avg(i,j,k) +
+     &                            bflux(i,j,k) )
+                diffusivity_avg(i,j,k) = cff *
+     &                     ( cff1*diffusivity_avg(i,j,k) +
+     &                            diffusivity(i,j,k) )
               enddo
             enddo
           enddo
 # endif
 
+
       endif
 
       return
       end
-#else /* DIAGNOSTICS_PV && AVERAGES */
-      subroutine set_diags_pv_avg_empty
+#else /* DIAGNOSTICS_DIAPYCNAL && AVERAGES */
+      subroutine set_diags_diapycnal_avg_empty
       end
-#endif /* DIAGNOSTICS_PV && AVERAGES */
+#endif /* DIAGNOSTICS_DIAPYCNAL && AVERAGES */

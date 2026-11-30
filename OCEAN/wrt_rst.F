@@ -185,10 +185,10 @@
       ibuffdg(8)=nrecdiags_ek_avg
 #  endif
 # endif
-# ifdef DIAGNOSTICS_PV
-      ibuffdg(9)=nrecdiags_pv
+# ifdef DIAGNOSTICS_DIAPYCNAL
+      ibuffdg(9)=nrecdiags_diapycnal
 #  ifdef AVERAGES
-      ibuffdg(10)=nrecdiags_pv_avg
+      ibuffdg(10)=nrecdiags_diapycnal_avg
 #  endif
 # endif
 # ifdef DIAGNOSTICS_EDDY

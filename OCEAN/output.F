@@ -107,12 +107,12 @@
      &    .and. wrtdiags_ek_avg(indxTime))
 # endif
 #endif
-#if defined DIAGNOSTICS_PV
-     &    .or. (mod(iic-ntstart,nwrtdiags_pv).eq.0
-     &    .and. wrtdiags_pv(indxTime))
+#if defined DIAGNOSTICS_DIAPYCNAL
+     &    .or. (mod(iic-ntstart,nwrtdiags_diapycnal).eq.0
+     &    .and. wrtdiags_diapycnal(indxTime))
 # ifdef AVERAGES
-     &    .or. (mod(ilc-ntsdiags_pv_avg,nwrtdiags_pv_avg).eq.0
-     &    .and. wrtdiags_pv_avg(indxTime))
+     &    .or. (mod(ilc-ntsdiags_diapycnal_avg,nwrtdiags_diapycnal_avg).eq.0
+     &    .and. wrtdiags_diapycnal_avg(indxTime))
 # endif
 #endif
 #if defined DIAGNOSTICS_EDDY && ! defined XIOS
@@ -198,12 +198,12 @@
      &                            nrecdiags_ek_avg=nrecdiags_ek_avg+1
 # endif
 #endif
-#if defined DIAGNOSTICS_PV
-        if (mod(iic-ntstart,nwrtdiags_pv) .eq.0)
-     &                                    nrecdiags_pv=nrecdiags_pv+1
+#if defined DIAGNOSTICS_DIAPYCNAL
+        if (mod(iic-ntstart,nwrtdiags_diapycnal) .eq.0)
+     &                                    nrecdiags_diapycnal=nrecdiags_diapycnal+1
 # ifdef AVERAGES
-        if (mod(ilc-ntsdiags_pv_avg,nwrtdiags_pv_avg) .eq.0)
-     &                            nrecdiags_pv_avg=nrecdiags_pv_avg+1
+        if (mod(ilc-ntsdiags_diapycnal_avg,nwrtdiags_diapycnal_avg) .eq.0)
+     &                            nrecdiags_diapycnal_avg=nrecdiags_diapycnal_avg+1
 # endif
 #endif
 #if defined DIAGNOSTICS_EDDY && ! defined XIOS
@@ -306,16 +306,16 @@
 #  endif
 # endif
 
-# if defined DIAGNOSTICS_PV
-        if (mod(iic-ntstart,nwrtdiags_pv).eq.0
-     &      .and. ldefdiags_pv
-     &      .and. wrtdiags_pv(indxTime))
-     &                  call wrt_diags_pv
+# if defined DIAGNOSTICS_DIAPYCNAL
+        if (mod(iic-ntstart,nwrtdiags_diapycnal).eq.0
+     &      .and. ldefdiags_diapycnal
+     &      .and. wrtdiags_diapycnal(indxTime))
+     &                  call wrt_diags_diapycnal
 #  ifdef AVERAGES
-        if (mod(ilc-ntsdiags_pv_avg,nwrtdiags_pv_avg) .eq.0
-     &      .and. ldefdiags_pv_avg
-     &      .and. wrtdiags_pv_avg(indxTime))
-     &      call wrt_diags_pv_avg
+        if (mod(ilc-ntsdiags_diapycnal_avg,nwrtdiags_diapycnal_avg) .eq.0
+     &      .and. ldefdiags_diapycnal_avg
+     &      .and. wrtdiags_diapycnal_avg(indxTime))
+     &      call wrt_diags_diapycnal_avg
 #  endif
 # endif
 

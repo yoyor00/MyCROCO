@@ -194,19 +194,19 @@
   diags_ekname_avg = "croco_diags_ek_avg.nc.1"
 /
 
-&croco_diags_pv
-  ldefdiags_pv = .true.
-  nwrtdiags_pv = NUMHIS
-  nrpfdiags_pv = 0
-  diags_pvname = "croco_diags_pv.nc.1"
+&croco_diags_diapycnal
+  ldefdiags_diapycnal = .true.
+  nwrtdiags_diapycnal = NUMHIS
+  nrpfdiags_diapycnal = 0
+  diags_diapycnalname = "croco_diags_diapycnal.nc.1"
 /
 
-&croco_diags_pv_avg
-  ldefdiags_pv_avg = .true.
-  ntsdiags_pv_avg = 1
-  nwrtdiags_pv_avg = NUMAVG
-  nrpfdiags_pv_avg = 0
-  diags_pvname_avg = "croco_diags_pv_avg.nc.1"
+&croco_diags_diapycnal_avg
+  ldefdiags_diapycnal_avg = .true.
+  ntsdiags_diapycnal_avg = 1
+  nwrtdiags_diapycnal_avg = NUMAVG
+  nrpfdiags_diapycnal_avg = 0
+  diags_diapycnalname_avg = "croco_diags_diapycnal_avg.nc.1"
 /
 
 &croco_diags_eddy_avg
@@ -450,8 +450,8 @@
   out_his_diags_ek = .true.
 /
 
-&croco_diags_pv_history_fields
-  out_his_diags_pv_tracer = 2*.true.
+&croco_diags_diapycnal_history_fields
+  out_his_diags_diapycnal_tracer = 2*.true.
 /
 
 &croco_primary_average_fields
@@ -586,8 +586,8 @@
   out_avg_diags_ek = .true.
 /
 
-&croco_diags_pv_average_fields
-  out_avg_diags_pv_tracer = 2*.true.
+&croco_diags_diapycnal_average_fields
+  out_avg_diags_diapycnal_tracer = 2*.true.
 /
 
 &croco_diags_eddy_average_fields

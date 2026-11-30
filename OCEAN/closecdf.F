@@ -60,10 +60,10 @@
 # endif
 #endif
 
-#if defined DIAGNOSTICS_PV
-      if (nciddiags_pv.ne.-1) ierr=nf_close(nciddiags_pv)
+#if defined DIAGNOSTICS_DIAPYCNAL
+      if (nciddiags_diapycnal.ne.-1) ierr=nf_close(nciddiags_diapycnal)
 # ifdef AVERAGES
-      if (nciddiags_pv_avg.ne.-1) ierr=nf_close(nciddiags_pv_avg)
+      if (nciddiags_diapycnal_avg.ne.-1) ierr=nf_close(nciddiags_diapycnal_avg)
 # endif
 #endif
 
@@ -138,14 +138,14 @@
      &                                                 nrecdiags_ek_avg
 # endif
 #endif /* DIAGNOSTICS_KE */
-#if defined DIAGNOSTICS_PV
-     &  ,'number of records written into diags_pv  file(s):',
-     &                                                     nrecdiags_pv
+#if defined DIAGNOSTICS_DIAPYCNAL
+     &  ,'number of records written into diags_diapycnal  file(s):',
+     &                                                     nrecdiags_diapycnal
 # ifdef AVERAGES
-     &  ,'number of records written into avg diags_pv file(s):',
-     &                                                 nrecdiags_pv_avg
+     &  ,'number of records written into avg diags_diapycnal file(s):',
+     &                                                 nrecdiags_diapycnal_avg
 # endif
-#endif /* DIAGNOSTICS_PV */
+#endif /* DIAGNOSTICS_DIAPYCNAL */
 #if defined OUTPUTS_SURFACE && ! defined XIOS
      &  ,'number of records written into surf  file(s):',
      &                                                     nrecsurf

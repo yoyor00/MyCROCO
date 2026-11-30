@@ -2351,9 +2351,6 @@ C 				  endif
 # ifdef DIAGNOSTICS_KE
 #  include "diags_ek.h"
 # endif
-# ifdef DIAGNOSTICS_PV
-#  include "diags_pv.h"
-# endif
 # ifdef MASKING
 #  define SWITCH *
 # else
@@ -3600,32 +3597,6 @@ c !$acc wait
 #  endif
 
 
-# ifdef DIAGNOSTICS_PV
-      if (xios_field_is_active("u_rhs")) then
-          call xios_send_field("u_rhs", Mrhs(:,:,:,1))
-      endif
-      if (xios_field_is_active("v_rhs")) then
-          call xios_send_field("v_rhs", Mrhs(:,:,:,2))
-      endif
-# ifdef TEMPERATURE          
-      if (xios_field_is_active("T_rhs")) then
-          call xios_send_field("T_rhs", Trhs(:,:,:,1))
-      endif
-#  endif
-#  ifdef SALINITY
-      if (xios_field_is_active("S_rhs")) then
-          call xios_send_field("S_rhs", Trhs(:,:,:,2))
-      endif
-#  endif
-# ifdef DIAGNOSTICS_PV_FULL
-      if (xios_field_is_active("u_vmix_trans")) then
-          call xios_send_field("u_vmix_trans", pv(:,:,:))
-      endif
-      if (xios_field_is_active("v_vmix_trans")) then
-          call xios_send_field("v_vmix_trans", pvd(:,:,:))
-      endif
-#  endif
-#  endif
 
 #  if defined BIOLOGY
 #   if defined PISCES

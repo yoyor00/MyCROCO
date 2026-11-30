@@ -377,10 +377,10 @@
          text='WRT_DIAGS_EK'
       elseif (typefile ==filetype_diags_ek_avg) then
          text='WRT_DIAGS_EK_AVG'
-      elseif (typefile ==filetype_diags_pv) then    ! next 4 lines NJAL
-         text='WRT_DIAGS_PV'
-      elseif (typefile ==filetype_diags_pv_avg) then
-         text='WRT_DIAGS_PV_AVG'
+      elseif (typefile ==filetype_diags_diapycnal) then    ! next 4 lines NJAL
+         text='WRT_DIAGS_DIAPYCNAL'
+      elseif (typefile ==filetype_diags_diapycnal_avg) then
+         text='WRT_DIAGS_DIAPYCNAL_AVG'
       elseif (typefile ==filetype_surf) then
          text='WRT_SURF'
       elseif (typefile ==filetype_surf_avg) then

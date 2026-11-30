@@ -207,7 +207,7 @@
 !
 #if defined SOLVE3D
       integer   ntrc_diats, ntrc_diauv, ntrc_diabio
-      integer   ntrc_diavrt, ntrc_diaek, ntrc_diapv
+      integer   ntrc_diavrt, ntrc_diaek, ntrc_diapycnal
       integer   ntrc_diaeddy, ntrc_surf
 # ifdef BIOLOGY
      &          , itrc_bio
@@ -653,10 +653,18 @@
 # else
       parameter (ntrc_diaek=0)
 # endif
-# ifdef DIAGNOSTICS_PV
-      parameter (ntrc_diapv=12)
+# ifdef DIAGNOSTICS_DIAPYCNAL
+!
+! ntrc_diapycnal_trhs: number of Trhs fields (buoyancy r.h.s.,
+!   diapycnal velocity, buoyancy rate, buoyancy advection
+!   + r.h.s. of each passive tracer)
+! ntrc_diapycnal: Trhs + buoyancy flux + diffusivity
+!
+      integer ntrc_diapycnal_trhs
+      parameter (ntrc_diapycnal_trhs=4+ntrc_pas)
+      parameter (ntrc_diapycnal=ntrc_diapycnal_trhs+2)
 # else
-      parameter (ntrc_diapv=0)
+      parameter (ntrc_diapycnal=0)
 # endif
 # if defined DIAGNOSTICS_EDDY && ! defined XIOS
       parameter (ntrc_diaeddy=15)
@@ -677,7 +685,7 @@
       integer, parameter :: ntrc_diabio = 0
       integer, parameter :: ntrc_diavrt = 0
       integer, parameter :: ntrc_diaek = 0
-      integer, parameter :: ntrc_diapv = 0
+      integer, parameter :: ntrc_diapycnal = 0
       integer, parameter :: ntrc_diaeddy = 0
       integer, parameter :: ntrc_surf = 0
       integer, parameter :: NTA = 0

@@ -144,11 +144,12 @@
 !  indxekBaro                    : Barotropic coupling term
 !  indxekfast                    : Fast term
 !
-! ** DIAGNOSTICS_PV **
-!  indxpvpv                      : Potential vorticity
-!  indxpvpvd                     : Potential vorticity (using alternative formulation)
-!  indxpvTrhs                    : right hand side of tracer equation
-!  indxpvMrhs                    : right hand side of momentum equation
+! ** DIAGNOSTICS_DIAPYCNAL **
+!  indxdiapycnalTrhs             : buoyancy rhs, diapycnal velocity,
+!                                  buoyancy rate, buoyancy advection,
+!                                  passive tracers rhs
+!  indxdiapycnalbflux            : diapycnal buoyancy flux
+!  indxdiapycnaldiffusivity      : diapycnal diffusivity
 !
 !
 ! ** DIAGNOSTICS_EDDY **
@@ -160,7 +161,7 @@
      &       ,filetype_diaM, filetype_diaM_avg
      &       ,filetype_diags_vrt, filetype_diags_vrt_avg
      &       ,filetype_diags_ek, filetype_diags_ek_avg
-     &       ,filetype_diags_pv, filetype_diags_pv_avg
+     &       ,filetype_diags_diapycnal, filetype_diags_diapycnal_avg
      &       ,filetype_diags_eddy_avg
      &       ,filetype_surf, filetype_surf_avg
      &       ,filetype_diabio, filetype_diabio_avg
@@ -170,7 +171,7 @@
      &           filetype_diaM=5, filetype_diaM_avg=6,
      &           filetype_diags_vrt=7, filetype_diags_vrt_avg=8,
      &           filetype_diags_ek=9, filetype_diags_ek_avg=10,
-     &           filetype_diags_pv=11, filetype_diags_pv_avg=12,
+     &           filetype_diags_diapycnal=11, filetype_diags_diapycnal_avg=12,
      &           filetype_diags_eddy_avg=17,
      &           filetype_surf=13, filetype_surf_avg=14,
      &           filetype_diabio=15,filetype_diabio_avg=16,
@@ -461,16 +462,13 @@
       parameter (indxekfast=indxekDrag+2)
 #  endif
 # endif
-# ifdef DIAGNOSTICS_PV
-      integer indxpvMrhs,indxpvTrhs
-      parameter (indxpvTrhs=indxStoLast+ntrc_diats+ntrc_diauv+
-     &                ntrc_diavrt+ntrc_diaek+1,
-     &           indxpvMrhs=indxpvTrhs+2)
-#  ifdef DIAGNOSTICS_PV_FULL
-      integer indxpvpv,indxpvpvd
-      parameter (indxpvpv=indxpvMrhs+2,
-     &           indxpvpvd=indxpvpv+1)
-#  endif
+# ifdef DIAGNOSTICS_DIAPYCNAL
+      integer indxdiapycnalTrhs
+      parameter (indxdiapycnalTrhs=indxStoLast+ntrc_diats+ntrc_diauv+
+     &                ntrc_diavrt+ntrc_diaek+1)
+      integer indxdiapycnalbflux,indxdiapycnaldiffusivity
+      parameter (indxdiapycnalbflux=indxdiapycnalTrhs+ntrc_diapycnal_trhs,
+     &           indxdiapycnaldiffusivity=indxdiapycnalbflux+1)
 # endif
 # if defined DIAGNOSTICS_EDDY && ! defined XIOS
       integer indxeddyzz,
@@ -481,7 +479,7 @@
      &        indxeddyugsu,indxeddyvgsv
       parameter (indxeddyzz=indxStoLast
      &                           +ntrc_diats+ntrc_diauv+ntrc_diavrt
-     &                           +ntrc_diaek+ntrc_diapv+400,
+     &                           +ntrc_diaek+ntrc_diapycnal+400,
      &           indxeddyuu=indxeddyzz+1,
      &           indxeddyvv=indxeddyuu+1,
      &           indxeddyuv=indxeddyvv+1,
@@ -502,7 +500,7 @@
      &        indxsurfv
       parameter (indxsurft=indxStoLast
      &                         +ntrc_diats+ntrc_diauv+ntrc_diavrt
-     &                         +ntrc_diaek+ntrc_diapv+ntrc_diaeddy+400,
+     &                         +ntrc_diaek+ntrc_diapycnal+ntrc_diaeddy+400,
      &           indxsurfs=indxsurft+1,
      &           indxsurfz=indxsurfs+1,
      &           indxsurfu=indxsurfz+1,
@@ -515,7 +513,7 @@
 #  endif
       parameter (indxbioFlux=indxStoLast
      &                           +ntrc_diats+ntrc_diauv+ntrc_diavrt
-     &                           +ntrc_diaek+ntrc_diapv+ntrc_diaeddy
+     &                           +ntrc_diaek+ntrc_diapycnal+ntrc_diaeddy
      &                                               +ntrc_surf+400)
       parameter (indxbioVSink=indxbioFlux+NumFluxTerms)
 
@@ -527,7 +525,7 @@
       integer indxO, indxW, indxR, indxVisc, indxDiff, indxAkv, indxAkt
       parameter (indxO=indxStoLast
      &           +ntrc_diats+ntrc_diauv+ntrc_diavrt+ntrc_diaek
-     &           +ntrc_diapv+ntrc_diaeddy+ntrc_surf+ntrc_diabio+1,
+     &           +ntrc_diapycnal+ntrc_diaeddy+ntrc_surf+ntrc_diabio+1,
      &           indxW=indxO+1, indxR=indxO+2, indxVisc=indxO+3,
      &           indxDiff=indxO+4,indxAkv=indxO+5, indxAkt=indxO+6)
 
@@ -1308,13 +1306,11 @@
      &      , diags_ekBaro_mld(2)
 #  endif
 # endif
-# ifdef DIAGNOSTICS_PV
-      integer nciddiags_pv, nrecdiags_pv
-     &      , diags_pvTime, diags_pvTstep
-#  ifdef DIAGNOSTICS_PV_FULL
-     &      , diags_pvpv(2), diags_pvpvd(2)
-#  endif
-     &      , diags_pvMrhs(2), diags_pvTrhs(2)
+# ifdef DIAGNOSTICS_DIAPYCNAL
+      integer nciddiags_diapycnal, nrecdiags_diapycnal
+     &      , diags_diapycnalTime, diags_diapycnalTstep
+     &      , diags_diapycnalbflux, diags_diapycnaldiff
+     &      , diags_diapycnalTrhs(ntrc_diapycnal_trhs)
 # endif
 
 # if defined DIAGNOSTICS_EDDY && ! defined XIOS
@@ -1508,13 +1504,11 @@
      &      , diags_ekfast_avg(2)
 #   endif
 #  endif
-#  ifdef DIAGNOSTICS_PV
-       integer nciddiags_pv_avg, nrecdiags_pv_avg
-     &      , diags_pvTime_avg, diags_pvTstep_avg
-#   ifdef DIAGNOSTICS_PV_FULL
-     &      , diags_pvpv_avg(2), diags_pvpvd_avg(2)
-#   endif
-     &      , diags_pvMrhs_avg(2), diags_pvTrhs_avg(2)
+#  ifdef DIAGNOSTICS_DIAPYCNAL
+       integer nciddiags_diapycnal_avg, nrecdiags_diapycnal_avg
+     &      , diags_diapycnalTime_avg, diags_diapycnalTstep_avg
+     &      , diags_diapycnalbflux_avg, diags_diapycnaldiff_avg
+     &      , diags_diapycnalTrhs_avg(ntrc_diapycnal_trhs)
 #  endif
 #  if defined DIAGNOSTICS_EDDY && ! defined XIOS
        integer nciddiags_eddy_avg, nrecdiags_eddy_avg
@@ -1598,10 +1592,10 @@
      &      , wrtdiags_ek_avg(3)
 # endif
 #endif
-#ifdef DIAGNOSTICS_PV
-     &      , wrtdiags_pv(NT+1)
+#ifdef DIAGNOSTICS_DIAPYCNAL
+     &      , wrtdiags_diapycnal(NT+1)
 # ifdef AVERAGES
-     &      , wrtdiags_pv_avg(NT+1)
+     &      , wrtdiags_diapycnal_avg(NT+1)
 # endif
 #endif
 #if defined DIAGNOSTICS_EDDY && ! defined XIOS
@@ -1897,20 +1891,16 @@
 #  endif
 # endif
 #endif
-#ifdef DIAGNOSTICS_PV
-     &      , nciddiags_pv, nrecdiags_pv
-     &      , diags_pvTime, diags_pvTstep
-# ifdef DIAGNOSTICS_PV_FULL
-     &      , diags_pvpv, diags_pvpvd
-# endif
-     &      , diags_pvTrhs, diags_pvMrhs
+#ifdef DIAGNOSTICS_DIAPYCNAL
+     &      , nciddiags_diapycnal, nrecdiags_diapycnal
+     &      , diags_diapycnalTime, diags_diapycnalTstep
+     &      , diags_diapycnalbflux, diags_diapycnaldiff
+     &      , diags_diapycnalTrhs
 # ifdef AVERAGES
-     &      , nciddiags_pv_avg, nrecdiags_pv_avg
-     &      , diags_pvTime_avg, diags_pvTstep_avg
-#  ifdef DIAGNOSTICS_PV_FULL
-     &      , diags_pvpv_avg, diags_pvpvd_avg
-#  endif
-     &      , diags_pvTrhs_avg, diags_pvMrhs_avg
+     &      , nciddiags_diapycnal_avg, nrecdiags_diapycnal_avg
+     &      , diags_diapycnalTime_avg, diags_diapycnalTstep_avg
+     &      , diags_diapycnalbflux_avg, diags_diapycnaldiff_avg
+     &      , diags_diapycnalTrhs_avg
 # endif
 #endif
 #if defined DIAGNOSTICS_EDDY && ! defined XIOS
@@ -2075,10 +2065,10 @@
      &      , wrtdiags_ek_avg
 # endif
 #endif
-#ifdef DIAGNOSTICS_PV
-     &      , wrtdiags_pv
+#ifdef DIAGNOSTICS_DIAPYCNAL
+     &      , wrtdiags_diapycnal
 # ifdef AVERAGES
-     &      , wrtdiags_pv_avg
+     &      , wrtdiags_diapycnal_avg
 # endif
 #endif
 #if defined DIAGNOSTICS_EDDY && ! defined XIOS
@@ -2118,7 +2108,7 @@
      &              , avg_origin_in_sec
      &              , sta_origin_in_sec
      &              , dia_origin_in_sec, dia_avg_origin_in_sec
-     &              , dia_pv_origin_in_sec, dia_pv_avg_origin_in_sec
+     &              , dia_diapycnal_origin_in_sec, dia_diapycnal_avg_origin_in_sec
      &              , dia_vrt_origin_in_sec, dia_vrt_avg_origin_in_sec
      &              , dia_ek_origin_in_sec, dia_ek_avg_origin_in_sec
      &              , dia_eddy_origin_in_sec, dia_eddy_avg_origin_in_sec
@@ -2190,7 +2180,7 @@
      &         ,   avg_origin_in_sec
      &         ,   sta_origin_in_sec
      &         ,   dia_origin_in_sec, dia_avg_origin_in_sec
-     &         ,   dia_pv_origin_in_sec, dia_pv_avg_origin_in_sec
+     &         ,   dia_diapycnal_origin_in_sec, dia_diapycnal_avg_origin_in_sec
      &         ,   dia_vrt_origin_in_sec, dia_vrt_avg_origin_in_sec
      &         ,   dia_ek_origin_in_sec, dia_ek_avg_origin_in_sec
      &         ,   dia_eddy_origin_in_sec, dia_eddy_avg_origin_in_sec

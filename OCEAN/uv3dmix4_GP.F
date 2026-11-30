@@ -146,9 +146,6 @@
 # if defined DIAGNOSTICS_KE
 #  include "diags_ek.h"
 # endif
-# if defined DIAGNOSTICS_PV
-#  include "diags_pv.h"
-# endif
 !
       integer   Iend, Istr, Jend, Jstr, i, j, k, k1, k2,
      &          imin,imax,jmin,jmax,iminU,JminV, indx
@@ -988,7 +985,6 @@
               u(i,j,k,indx)=u(i,j,k,indx) - dt*(cff1+UFs(i,j,k2)
      &                                              -UFs(i,j,k1))
 #if defined DIAGNOSTICS_UV || defined DIAGNOSTICS_KE \
-                           || defined DIAGNOSTICS_PV \
                            || defined DIAGNOSTICS_VRT
 !            if (nnew.ne.3) then
               MHmix(i,j,k,1,indx) = -(cff1+UFs(i,j,k2)-UFs(i,j,k1))
@@ -1007,7 +1003,6 @@
               v(i,j,k,indx)=v(i,j,k,indx) - dt*(cff1+VFs(i,j,k2)
      &                                              -VFs(i,j,k1))
 #if defined DIAGNOSTICS_UV || defined DIAGNOSTICS_KE \
-                           || defined DIAGNOSTICS_PV \
                            || defined DIAGNOSTICS_VRT
 !            if (nnew.ne.3) then
               MHmix(i,j,k,2,indx) = -(cff1+VFs(i,j,k2)-VFs(i,j,k1))

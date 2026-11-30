@@ -78,7 +78,7 @@
 # else
           indx=min(itrc,itemp)
 # endif
-# if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+# if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
           do k=1,N
             do i=Istr,Iend
                TVmix(i,j,k,itrc)=t(i,j,k,nnew,itrc)
@@ -314,7 +314,7 @@
 #endif
 !###########################
 
-# if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+# if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
           do k=1,N
             do i=Istr,Iend
               TVmix(i,j,k,itrc) =
@@ -335,7 +335,7 @@
               t(i,j,k,nnew,itrc)=t(i,j,k,nstp,itrc)
             enddo
           enddo
-#  if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+#  if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
           do k=1,N
             do i=Istr,Iend
                TVmix(i,j,k,itrc)=0.0

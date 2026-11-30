@@ -189,8 +189,8 @@
 # ifdef DIAGNOSTICS_TS
 #  include "diagnostics.h"
 # endif
-# ifdef DIAGNOSTICS_PV
-#  include "diags_pv.h"
+# ifdef DIAGNOSTICS_DIAPYCNAL
+#  include "diags_diapycnal.h"
 # endif
 # ifdef AGRIF
 #  include "zoom.h"
@@ -296,7 +296,7 @@
           enddo
         enddo
 
-#  if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+#  if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
 !
 ! Tracer diagnostics
 !
@@ -308,6 +308,24 @@
      &                                SWITCH rmask(i,j)
             enddo
           enddo
+#  endif
+#  ifdef DIAGNOSTICS_DIAPYCNAL
+!
+! Diffusive tracer fluxes for diapycnal diagnostics
+! (advective sign convention, in (unit of tracer) m3 s-1)
+!
+        if (itrc.le.NTA) then
+          do j=Jstr,Jend
+            do i=Istr,Iend+1
+              TF_xHmix(i,j,k,itrc)=TF_xHmix(i,j,k,itrc)-FX(i,j)
+            enddo
+          enddo
+          do j=Jstr,Jend+1
+            do i=Istr,Iend
+              TF_yHmix(i,j,k,itrc)=TF_yHmix(i,j,k,itrc)-FE(i,j)
+            enddo
+          enddo
+        endif
 #  endif
       enddo
 
@@ -532,7 +550,7 @@
           
 
 
-#  if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+#  if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
 !
 ! Tracer diagnostics
 !
@@ -546,6 +564,30 @@
      &                                   SWITCH rmask(i,j)
             enddo
           enddo
+#  endif
+#  ifdef DIAGNOSTICS_DIAPYCNAL
+!
+! Diffusive tracer fluxes for diapycnal diagnostics
+! (advective sign convention, in (unit of tracer) m3 s-1)
+!
+        if (itrc.le.NTA) then
+          do j=Jstr,Jend
+            do i=Istr,Iend+1
+              TF_xHmix(i,j,k,itrc)=TF_xHmix(i,j,k,itrc)-FX(i,j)
+            enddo
+          enddo
+          do j=Jstr,Jend+1
+            do i=Istr,Iend
+              TF_yHmix(i,j,k,itrc)=TF_yHmix(i,j,k,itrc)-FE(i,j)
+            enddo
+          enddo
+          do j=Jstr,Jend
+            do i=Istr,Iend
+              TF_zHmix(i,j,k,itrc)=TF_zHmix(i,j,k,itrc)
+     &                            -FC(i,j,k)/(pm(i,j)*pn(i,j))
+            enddo
+          enddo
+        endif
 #  endif
 
       enddo   ! --> k
@@ -568,7 +610,7 @@
 !  Initialize TVmix diag computation: 
 !  --> use Trate which needs recomputing anyway
 !
-#   if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+#   if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
           do k=1,N
             do i=Istr,Iend
                Trate(i,j,k,itrc)=t(i,j,k,nnew,itrc)
@@ -628,7 +670,7 @@
 #   undef FC 
 
 
-#   if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+#   if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
 !
 !  Add TVmix correction term to previous TVmix computation
 !
@@ -643,6 +685,28 @@
             enddo
           enddo
 #   endif /* DIAGNOSTICS_TS */
+#   ifdef DIAGNOSTICS_DIAPYCNAL
+!
+! Add the implicit correction to the vertical diffusive flux
+! at w-points (advective sign convention, no flux at the bottom)
+!
+          if (itrc.le.NTA) then
+            do i=Istr,Iend
+              FFC(i,0)=0.
+            enddo
+            do k=1,N
+              do i=Istr,Iend
+                FFC(i,k)=FFC(i,k-1)
+     &            +(Trate(i,j,k,itrc)-t(i,j,k,nnew,itrc)*Hz(i,j,k))
+     &                                        /(dt*pm(i,j)*pn(i,j))
+#    ifdef MASKING
+     &                                                 * rmask(i,j)
+#    endif
+                TF_zVmix(i,j,k,itrc)=TF_zVmix(i,j,k,itrc)+FFC(i,k)
+              enddo
+            enddo
+          endif
+#   endif /* DIAGNOSTICS_DIAPYCNAL */
 
           ENDDOLOOP2D ! j loop
 #  endif /* TS_SPONGE_IMP */
@@ -671,7 +735,7 @@
         enddo
 # endif
 
-# if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+# if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
 !
 ! Tracer diagnostics
 !
@@ -870,7 +934,7 @@
             enddo
           enddo
         enddo
-#  if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+#  if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
         do k=1,N
           do j=jstr,jend
             do i=Istr,Iend

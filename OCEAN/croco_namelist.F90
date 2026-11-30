@@ -631,28 +631,28 @@ MODULE croco_namelist
 #  endif
 #endif
 
-#ifdef DIAGNOSTICS_PV
-   ! &croco_diags_pv
-   logical :: ldefdiags_pv = .true.
-   !! Flag (T/F) for writing potential vorticity diagnostics file
-   integer :: nwrtdiags_pv = 0
-   !! Number of time-steps between writing of PV diagnostics (0 = use nwrt)
-   integer :: nrpfdiags_pv = 0
-   !! PV diagnostics file cycling switch
-   character(len=180) :: diags_pvname = "CROCO_FILES/croco_diags_pv.nc"
-   !! Name of potential vorticity diagnostics file
+#ifdef DIAGNOSTICS_DIAPYCNAL
+   ! &croco_diags_diapycnal
+   logical :: ldefdiags_diapycnal = .true.
+   !! Flag (T/F) for writing diapycnal diagnostics file
+   integer :: nwrtdiags_diapycnal = 0
+   !! Number of time-steps between writing of diapycnal diagnostics (0 = use nwrt)
+   integer :: nrpfdiags_diapycnal = 0
+   !! Diapycnal diagnostics file cycling switch
+   character(len=180) :: diags_diapycnalname = "CROCO_FILES/croco_diags_diapycnal.nc"
+   !! Name of diapycnal diagnostics file
 #  ifdef AVERAGES
-   ! &croco_diags_pv_avg
-   logical :: ldefdiags_pv_avg = .true.
-   !! Flag (T/F) for writing averaged PV diagnostics
-   integer :: ntsdiags_pv_avg = 1
-   !! Starting time-step for accumulation of averaged PV diagnostics
-   integer :: nwrtdiags_pv_avg = 0
-   !! Number of time-steps between writing of averaged PV diagnostics (0 = use navg)
-   integer :: nrpfdiags_pv_avg = 0
-   !! Averaged PV diagnostics file cycling switch
-   character(len=180) :: diags_pvname_avg = "CROCO_FILES/croco_diags_pv_avg.nc"
-   !! Name of averaged PV diagnostics file
+   ! &croco_diags_diapycnal_avg
+   logical :: ldefdiags_diapycnal_avg = .true.
+   !! Flag (T/F) for writing averaged diapycnal diagnostics
+   integer :: ntsdiags_diapycnal_avg = 1
+   !! Starting time-step for accumulation of averaged diapycnal diagnostics
+   integer :: nwrtdiags_diapycnal_avg = 0
+   !! Number of time-steps between writing of averaged diapycnal diagnostics (0 = use navg)
+   integer :: nrpfdiags_diapycnal_avg = 0
+   !! Averaged Diapycnal diagnostics file cycling switch
+   character(len=180) :: diags_diapycnalname_avg = "CROCO_FILES/croco_diags_diapycnal_avg.nc"
+   !! Name of averaged diapycnal diagnostics file
 #  endif
 #endif
 
@@ -841,12 +841,12 @@ MODULE croco_namelist
 # endif
 #endif
 
-#if defined DIAGNOSTICS_PV && defined TRACERS
-   ! &croco_diags_pv_history_fields
-   logical, allocatable :: out_his_diags_pv_tracer(:)
+#if defined DIAGNOSTICS_DIAPYCNAL && defined TRACERS
+   ! &croco_diags_diapycnal_history_fields
+   logical, allocatable :: out_his_diags_diapycnal_tracer(:)
 # ifdef AVERAGES
-   ! &croco_diags_pv_average_fields
-   logical, allocatable :: out_avg_diags_pv_tracer(:)
+   ! &croco_diags_diapycnal_average_fields
+   logical, allocatable :: out_avg_diags_diapycnal_tracer(:)
 # endif
 #endif
 

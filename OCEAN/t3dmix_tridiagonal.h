@@ -75,7 +75,7 @@
 #else
           indx=min(itrc,itemp)
 #endif
-#if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+#if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
           do k=1,N
             do i=Istr,Iend
                TVmix(i,j,k,itrc)=t(i,j,k,nnew,itrc)
@@ -243,7 +243,7 @@
 #endif
 !###########################
 
-#if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+#if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
           do k=1,N
             do i=Istr,Iend
               TVmix(i,j,k,itrc) =
@@ -255,6 +255,39 @@
             enddo
           enddo
 #endif /* DIAGNOSTICS_TS */
+#ifdef DIAGNOSTICS_DIAPYCNAL
+!
+! Diapycnal diagnostics:
+! - convert the vertical mixing term into a vertical flux at
+!   w-points (advective sign convention, no flux at the bottom):
+!   FC(k) = FC(k-1) - TVmix(k)
+! - add the diffusive part of the vertical advection scheme
+!   (flux stored in TF_zVmix in step3d_t) to TVmix
+! - TF_zVmix becomes the total diffusive vertical flux
+!
+          do i=Istr,Iend
+            FC(i,0)=0.
+          enddo
+          do k=1,N
+            do i=Istr,Iend
+              FC(i,k)=FC(i,k-1)-TVmix(i,j,k,itrc)
+            enddo
+          enddo
+          do k=1,N
+            do i=Istr,Iend
+              TVmix(i,j,k,itrc)=TVmix(i,j,k,itrc)
+     &            -(TF_zVmix(i,j,k,itrc)-TF_zVmix(i,j,k-1,itrc))
+# ifdef MASKING
+     &                                                 * rmask(i,j)
+# endif
+            enddo
+          enddo
+          do k=0,N
+            do i=Istr,Iend
+              TF_zVmix(i,j,k,itrc)=TF_zVmix(i,j,k,itrc)+FC(i,k)
+            enddo
+          enddo
+#endif /* DIAGNOSTICS_DIAPYCNAL */
 !
 ! CONSTANT TRACERS
 !
@@ -264,7 +297,7 @@
               t(i,j,k,nnew,itrc)=t(i,j,k,nstp,itrc)
             enddo
           enddo
-# if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+# if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
           do k=1,N
             do i=Istr,Iend
                TVmix(i,j,k,itrc)=0.0

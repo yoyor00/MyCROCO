@@ -10,7 +10,7 @@
 !======================================================================
 !
 #include "cppdefs.h"
-#if defined DIAGNOSTICS_PV
+#if defined DIAGNOSTICS_DIAPYCNAL && defined AVERAGES
 !
 !---------------------------------------------------------------
 ! Write diagnostics fields at requested levels into diagnostics
@@ -18,9 +18,9 @@
 
 !---------------------------------------------------------------
 !
-      subroutine wrt_diags_pv
+      subroutine wrt_diags_diapycnal_avg
 
-      USE croco_namelist, ONLY: nrpfdiags_pv, diags_pvname
+      USE croco_namelist, ONLY: nrpfdiags_diapycnal_avg, diags_diapycnalname_avg
 # if defined MPI & !defined PARALLEL_FILES
       use mpi
 # endif
@@ -38,8 +38,7 @@
 # include "ocean2d.h"
 # include "ocean3d.h"
 # include "mixing.h"
-# include "diags_pv.h"
-# include "diagnostics.h"
+# include "diags_diapycnal.h"
 # include "mpi_cpl.h"
 # ifdef SEDIMENT
 #  include "sediment.h"
@@ -48,7 +47,7 @@
 #  include "bbl.h"
 # endif
 # ifdef SOLVE3D
-      integer tile,itrc,i,j,k,ivar
+      integer tile,itrc,i,j,k
 #  ifdef SEDIMENT
      &      , indxWrk
 #  endif
@@ -64,18 +63,18 @@
 !
 ! Create/open diagnostic file; write grid arrays, if so needed.
 !
-      call def_diags_pv (nciddiags_pv, nrecdiags_pv, ierr)
+      call def_diags_diapycnal_avg (nciddiags_diapycnal_avg, nrecdiags_diapycnal_avg, ierr)
       if (ierr .ne. nf_noerr) goto 99
-      lstr=lenstr(diags_pvname)
+      lstr=lenstr(diags_diapycnalname_avg)
 !                                          !!! WARNING: Once time
 ! Set record within the file.              !!! stepping has been
 !
                                            !!! started, it is assumed
-      if (iic.eq.0) nrecdiags_pv=nrecdiags_pv+1  !!! that global history
-      if (nrpfdiags_pv.eq.0) then            !!! record index "nrecdiags_pv"
-        record=nrecdiags_pv                  !!! is advanced by main.
+      if (iic.eq.0) nrecdiags_diapycnal_avg=nrecdiags_diapycnal_avg+1  !!! that global history
+      if (nrpfdiags_diapycnal_avg.eq.0) then            !!! record index "nrecdiags_diapycnal"
+        record=nrecdiags_diapycnal_avg                  !!! is advanced by main.
       else
-        record=1+mod(nrecdiags_pv-1, nrpfdiags_pv)
+        record=1+mod(nrecdiags_diapycnal_avg-1, nrpfdiags_diapycnal_avg)
       endif
 !
 !---------------------------------------------------------------
@@ -84,28 +83,31 @@
 !
 ! Time step number and record numbers.
 !
-      type=filetype_diags_pv
+      type=filetype_diags_diapycnal_avg
 !
       ibuff(1)=iic
       ibuff(2)=nrecrst
       ibuff(3)=nrechis
-      ibuff(4)=nrecdiags_pv
+      ibuff(4)=nrecdiags_diapycnal_avg
       start(1)=1
       start(2)=record
       count(1)=4
       count(2)=1
-      ierr=nf_put_vara_int (nciddiags_pv, diags_pvTstep,
-     &                                            start, count, ibuff)
+      ierr=nf_put_vara_int (nciddiags_diapycnal_avg,
+     &                       diags_diapycnalTstep_avg,
+     &                       start, count, ibuff)
       if (ierr .ne. nf_noerr) then
-        write(stdout,1) 'time_step', record, ierr
+        write(stdout,1) 'time_step_avg', record, ierr
      &                  MYID
         goto 99                                           !--> ERROR
       endif
 !
-! Time
+! Averaged diag Time
 !
-      ierr=nf_put_var1_FTYPE (nciddiags_pv, diags_pvTime, record, time
-     &  - dia_pv_origin_in_sec
+      ierr=nf_put_var1_FTYPE (nciddiags_diapycnal_avg,
+     &                       diags_diapycnalTime_avg,
+     &                       record, timediags_diapycnal_avg
+     &  - dia_diapycnal_avg_origin_in_sec
      & )
       if (ierr .ne. nf_noerr) then
         lvar=lenstr(vname(1,indxTime))
@@ -115,74 +117,46 @@
       endif
 
 !---------------------------------------------------------------
-! PV diagnostic variables.
+! Diapycnal diagnostic variables.
 !---------------------------------------------------------------
 !
 !
-      if (wrtdiags_pv(1)) then
 
+      if (wrtdiags_diapycnal_avg(1)) then
 
-# if defined DIAGNOSTICS_PV_FULL
+         call fillvalue3d(bflux_avg,nciddiags_diapycnal_avg,
+     &                      diags_diapycnalbflux_avg,
+     &                      vname(1,indxdiapycnalbflux),
+     &                      record,r3dvar,type)
 
-         itrc=1
-
-
-         call fillvalue3d(pv,nciddiags_pv,diags_pvpv(itrc),
-     &                      vname(1,indxpvpv),
-     &                      record,u3dvar,type)
-
-
-         call fillvalue3d(pvd,nciddiags_pv,diags_pvpvd(itrc),
-     &                      vname(1,indxpvpvd),
-     &                      record,v3dvar,type)
-
-# endif
-!---------------------------------------------------------------
-
-        do itrc=1,2
-
-          if (itrc.eq.1) then
-            ivar=u3dvar
-          else
-            ivar=v3dvar
-          endif
-!
-! indxMrhs
-!
-
-
-           workr=Mrhs(:,:,:,itrc)
-           call fillvalue3d(workr,nciddiags_pv,diags_pvMrhs(itrc),
-     &                      vname(1,indxpvMrhs+itrc-1),
-     &                      record,ivar,type)
-
-        enddo
-!---------------------------------------------------------------
+         call fillvalue3d(diffusivity_avg,nciddiags_diapycnal_avg,
+     &                      diags_diapycnaldiff_avg,
+     &                      vname(1,indxdiapycnaldiffusivity),
+     &                      record,r3dvar,type)
 
       endif
 
 !---------------------------------------------------------------
 
-        do itrc=1,NTA
-          if (wrtdiags_pv(itrc)) then
+        do itrc=1,ntrc_diapycnal_trhs
+          if (wrtdiags_diapycnal_avg(1)) then
 
 !
 ! indxTrhs
 !
-
-           workr=Trhs(:,:,:,itrc)
-!           workr=TXadv(:,:,:,itrc)
-           call fillvalue3d(workr,nciddiags_pv,diags_pvTrhs(itrc),
-     &                      vname(1,indxpvTrhs+itrc-1),
+           workr=Trhs_avg(:,:,:,itrc)
+           call fillvalue3d(workr,nciddiags_diapycnal_avg,
+     &                      diags_diapycnalTrhs_avg(itrc),
+     &                      vname(1,indxdiapycnalTrhs+itrc-1),
      &                      record,r3dvar,type)
-
-
           endif
         enddo
 !---------------------------------------------------------------
 
+!
 
-  1   format(/1x,'WRT_DIAGS_PV ERROR while writing variable ''', A,
+
+  1   format(/1x,'WRT_DIAGS_DIAPYCNAL_AVG ERROR while writing variable ''', A,
      &          ''' into diag file.', /11x, 'Time record:',
      &                   I6,3x,'netCDF error code',i4,3x,a,i4)
       goto 100
@@ -196,26 +170,27 @@
 !---------------------------------------------------------------
 !
 # if defined MPI & !defined PARALLEL_FILES & !defined NC4PAR
-      ierr=nf_close (nciddiags_pv)
-      if (nrpfdiags_pv.gt.0 .and. record.ge.nrpfdiags_pv) nciddiags_pv=-1
+      ierr=nf_close (nciddiags_diapycnal_avg)
+      if (nrpfdiags_diapycnal_avg.gt.0 .and. record.ge.nrpfdiags_diapycnal_avg)
+     &            nciddiags_diapycnal_avg=-1
 # else
-      if (nrpfdiags_pv.gt.0 .and. record.ge.nrpfdiags_pv) then
-        ierr=nf_close (nciddiags_pv)
-        nciddiags_pv=-1
+      if (nrpfdiags_diapycnal_avg.gt.0 .and. record.ge.nrpfdiags_diapycnal_avg) then
+        ierr=nf_close (nciddiags_diapycnal_avg)
+        nciddiags_diapycnal_avg=-1
       else
-        ierr=nf_sync(nciddiags_pv)
+        ierr=nf_sync(nciddiags_diapycnal_avg)
       endif
 # endif
 
 
       if (ierr .eq. nf_noerr) then
         MPI_master_only write(stdout,'(6x,A,2(A,I4,1x),A,I3)')
-     &            'WRT_DIAGS_PV -- wrote',
+     &            'WRT_DIAGS_DIAPYCNAL_AVG -- wrote',
      &            ' diag fields into time record =', record, '/',
-     &             nrecdiags_pv  MYID
+     &             nrecdiags_diapycnal_avg  MYID
       else
         MPI_master_only write(stdout,'(/1x,2A/)')
-     &             'WRT_DIAGS_PV ERROR: Cannot ',
+     &             'WRT_DIAGS_DIAPYCNAL_AVG ERROR: Cannot ',
      &             'synchronize/close diag netCDF file.'
         may_day_flag=3
       endif
@@ -230,6 +205,6 @@
       end
 
 #else
-      subroutine wrt_diags_pv_empty
+      subroutine wrt_diags_diapycnal_avg_empty
       end
-#endif /* (DIAGNOSTICS_PV) */
+#endif /* (DIAGNOSTICS_DIAPYCNAL) */

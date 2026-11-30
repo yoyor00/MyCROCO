@@ -149,9 +149,6 @@
 # if defined DIAGNOSTICS_KE
 #  include "diags_ek.h"
 # endif
-# if defined DIAGNOSTICS_PV
-#  include "diags_pv.h"
-# endif
 #ifdef AGRIF
 # include "zoom.h"
 #endif
@@ -253,7 +250,6 @@
             rufrc(i,j)=rufrc(i,j) + cff
             u(i,j,k,indx)=u(i,j,k,indx) + dt*cff1
 #if defined DIAGNOSTICS_UV || defined DIAGNOSTICS_KE \
-                           || defined DIAGNOSTICS_PV \
                            || defined DIAGNOSTICS_VRT
 !            if (nnew.ne.3) then
             MHmix(i,j,k,1,indx) = cff1 * om_u(i,j)*on_u(i,j)
@@ -270,7 +266,6 @@
             rvfrc(i,j)=rvfrc(i,j) + cff
             v(i,j,k,indx)=v(i,j,k,indx) + dt*cff1
 #if defined DIAGNOSTICS_UV || defined DIAGNOSTICS_KE \
-                           || defined DIAGNOSTICS_PV \
                            || defined DIAGNOSTICS_VRT
 !            if (nnew.ne.3) then
             MHmix(i,j,k,2,indx) =  cff1 * om_v(i,j)*on_v(i,j)

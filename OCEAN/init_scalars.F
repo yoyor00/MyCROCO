@@ -40,8 +40,8 @@
 #ifdef DIAGNOSTICS_KE
 # include "diags_ek.h"
 #endif
-#ifdef DIAGNOSTICS_PV
-# include "diags_pv.h"
+#ifdef DIAGNOSTICS_DIAPYCNAL
+# include "diags_diapycnal.h"
 #endif
 #ifdef DIAGNOSTICS_EDDY
 # include "diags_eddy.h"
@@ -241,12 +241,12 @@ C$OMP END PARALLEL
       nrecdiags_ek_avg=0
 # endif
 #endif
-#ifdef DIAGNOSTICS_PV
-      nciddiags_pv=-1
-      nrecdiags_pv=0
+#ifdef DIAGNOSTICS_DIAPYCNAL
+      nciddiags_diapycnal=-1
+      nrecdiags_diapycnal=0
 # ifdef AVERAGES
-      nciddiags_pv_avg=-1
-      nrecdiags_pv_avg=0
+      nciddiags_diapycnal_avg=-1
+      nrecdiags_diapycnal_avg=0
 # endif
 #endif
 #if defined DIAGNOSTICS_EDDY && ! defined XIOS
@@ -3578,75 +3578,76 @@ CR       write(stdout,'(20x,A)') vname(1,indxekfast)
 
 #endif /* DIAGNOSTICS_KE */
 
-#ifdef DIAGNOSTICS_PV
-# ifdef DIAGNOSTICS_PV_FULL
-CR       write(stdout,'(1x,A,I3)') 'indxpvpv = ',indxpvpv
-       nametrc='u_vmix_trans'
-       unitt='meter second-1 second-1'
-       write(vname1,*) trim(nametrc)
-       vname(1,indxpvpv)=vname1
-CR       write(stdout,'(20x,A)') vname(1,indxpvpv)
-       vname(2,indxpvpv)='                                '
-       write(vname3,*) trim(unitt)
-       vname(3,indxpvpv)=vname3
-       vname(4,indxpvpv)='                                        '
-       vname(5,indxpvpv)='                                        '
-       vname(7,indxpvpv)='                                        '
-
-CR       write(stdout,'(1x,A,I3)') 'indxpvpvd = ',indxpvpvd
-       nametrc='v_vmix_trans'
-       unitt='meter second-1 second-1'
-       write(vname1,*) trim(nametrc)
-       vname(1,indxpvpvd)=vname1
-CR       write(stdout,'(20x,A)') vname(1,indxpvpvd)
-       vname(2,indxpvpvd)='                                '
-       write(vname3,*) trim(unitt)
-       vname(3,indxpvpvd)=vname3
-       vname(4,indxpvpvd)='                                       '
-       vname(5,indxpvpvd)='                                       '
-       vname(7,indxpvpvd)='                                       '
-# endif
-
-      do itrc=1,NTA
-
-CR       write(stdout,'(1x,A,I3)') 'indxpvTrhs = ',indxpvTrhs+itrc-1
-       lvar=lenstr(vname(1,indxT+itrc-1))
-       nametrc=vname(1,indxT+itrc-1)(1:lvar)
-       lvar=lenstr(nametrc)
-       unitt=vname(3,indxT+itrc-1)
+#ifdef DIAGNOSTICS_DIAPYCNAL
+!
+! Diapycnal diagnostics: Trhs contains buoyancy terms
+! (+ r.h.s. of passive tracers)
+!
+       vname(1,indxdiapycnalTrhs)='b_rhs'
+       vname(2,indxdiapycnalTrhs)='diabatic rhs of buoyancy equation'
+       vname(3,indxdiapycnalTrhs)='meter second-3'
+       vname(4,indxdiapycnalTrhs)='                                        '
+       vname(5,indxdiapycnalTrhs)='                                        '
+       vname(7,indxdiapycnalTrhs)='                                        '
+CR       write(stdout,'(1x,A,I3,1x,A)') 'indxdiapycnalTrhs = ',indxdiapycnalTrhs,
+CR     &                               vname(1,indxdiapycnalTrhs)
+       vname(1,indxdiapycnalTrhs+1)='w_dia'
+       vname(2,indxdiapycnalTrhs+1)='diapycnal velocity'
+       vname(3,indxdiapycnalTrhs+1)='meter second-1'
+       vname(4,indxdiapycnalTrhs+1)='                                        '
+       vname(5,indxdiapycnalTrhs+1)='                                        '
+       vname(7,indxdiapycnalTrhs+1)='                                        '
+CR       write(stdout,'(1x,A,I3,1x,A)') 'indxdiapycnalTrhs+1 = ',indxdiapycnalTrhs+1,
+CR     &                               vname(1,indxdiapycnalTrhs+1)
+       vname(1,indxdiapycnalTrhs+2)='b_rate'
+       vname(2,indxdiapycnalTrhs+2)='rate of change of buoyancy'
+       vname(3,indxdiapycnalTrhs+2)='meter second-3'
+       vname(4,indxdiapycnalTrhs+2)='                                        '
+       vname(5,indxdiapycnalTrhs+2)='                                        '
+       vname(7,indxdiapycnalTrhs+2)='                                        '
+CR       write(stdout,'(1x,A,I3,1x,A)') 'indxdiapycnalTrhs+2 = ',indxdiapycnalTrhs+2,
+CR     &                               vname(1,indxdiapycnalTrhs+2)
+       vname(1,indxdiapycnalTrhs+3)='b_adv'
+       vname(2,indxdiapycnalTrhs+3)='advection of buoyancy'
+       vname(3,indxdiapycnalTrhs+3)='meter second-3'
+       vname(4,indxdiapycnalTrhs+3)='                                        '
+       vname(5,indxdiapycnalTrhs+3)='                                        '
+       vname(7,indxdiapycnalTrhs+3)='                                        '
+CR       write(stdout,'(1x,A,I3,1x,A)') 'indxdiapycnalTrhs+3 = ',indxdiapycnalTrhs+3,
+CR     &                               vname(1,indxdiapycnalTrhs+3)
+       vname(1,indxdiapycnalbflux)='b_flux_dia'
+       vname(2,indxdiapycnalbflux)='diapycnal buoyancy flux -F_b.grad(b)'
+       vname(3,indxdiapycnalbflux)='meter2 second-5'
+       vname(4,indxdiapycnalbflux)='                                        '
+       vname(5,indxdiapycnalbflux)='                                        '
+       vname(7,indxdiapycnalbflux)='                                        '
+CR       write(stdout,'(1x,A,I3,1x,A)') 'indxdiapycnalbflux = ',indxdiapycnalbflux,
+CR     &                               vname(1,indxdiapycnalbflux)
+       vname(1,indxdiapycnaldiffusivity)='K_dia'
+       vname(2,indxdiapycnaldiffusivity)='diapycnal diffusivity'
+       vname(3,indxdiapycnaldiffusivity)='meter2 second-1'
+       vname(4,indxdiapycnaldiffusivity)='                                        '
+       vname(5,indxdiapycnaldiffusivity)='                                        '
+       vname(7,indxdiapycnaldiffusivity)='                                        '
+CR       write(stdout,'(1x,A,I3,1x,A)') 'indxdiapycnaldiffusivity = ',indxdiapycnaldiffusivity,
+CR     &                               vname(1,indxdiapycnaldiffusivity)
+#  ifdef PASSIVE_TRACER
+      do itrc=1,ntrc_pas
+       lvar=lenstr(vname(1,indxT+itpas+itrc-2))
+       nametrc=vname(1,indxT+itpas+itrc-2)(1:lvar)
+       unitt=vname(3,indxT+itpas+itrc-2)
        write(vname1,*) trim(nametrc),'_rhs                        '
-       vname(1,indxpvTrhs+itrc-1)=vname1
-CR       write(stdout,'(20x,A)') vname(1,indxpvTrhs+itrc-1)
-       vname(2,indxpvTrhs+itrc-1)='right hand side                '
+       vname(1,indxdiapycnalTrhs+3+itrc)=vname1
+       vname(2,indxdiapycnalTrhs+3+itrc)='right hand side                '
        write(vname3,*) trim(unitt),' second-1                     '
-       vname(3,indxpvTrhs+itrc-1)=vname3
-       vname(4,indxpvTrhs+itrc-1)='                               '
-       vname(5,indxpvTrhs+itrc-1)='                               '
-       vname(7,indxpvTrhs+itrc-1)='                               '
-
+       vname(3,indxdiapycnalTrhs+3+itrc)=vname3
+       vname(4,indxdiapycnalTrhs+3+itrc)='                               '
+       vname(5,indxdiapycnalTrhs+3+itrc)='                               '
+       vname(7,indxdiapycnalTrhs+3+itrc)='                               '
+CR       write(stdout,'(20x,A)') vname(1,indxdiapycnalTrhs+3+itrc)
       enddo  ! itrc
-
-      do itrc=1,2
-CR       write(stdout,'(1x,A,I3)') 'indxpvMrhs = ',indxpvMrhs+itrc-1
-       lvar=lenstr(vname(1,indxU+itrc-1))
-       nametrc=vname(1,indxU+itrc-1)(1:lvar)
-       lvar=lenstr(nametrc)
-       unitt=vname(3,indxU+itrc-1)
-       write(vname1,*) trim(nametrc),'_rhs                        '
-       vname(1,indxpvMrhs+itrc-1)=vname1
-CR       write(stdout,'(20x,A)') vname(1,indxpvMrhs+itrc-1)
-       vname(2,indxpvMrhs+itrc-1)='right hand side                '
-       write(vname3,*) trim(unitt),' second-1                     '
-       vname(3,indxpvMrhs+itrc-1)=vname3
-       vname(4,indxpvMrhs+itrc-1)='                               '
-       write(vname3,*) 'right_hand_side_',trim(nametrc)
-     &               //'_component'
-       vname(5,indxpvMrhs+itrc-1)=vname3
-       vname(6,indxpvMrhs+itrc-1)='                               '
-       vname(7,indxpvMrhs+itrc-1)='                               '
-
-      enddo  ! 1,2
-#endif  /* DIAGNOSTICS_PV */
+#  endif
+#endif  /* DIAGNOSTICS_DIAPYCNAL */
 
 #if defined DIAGNOSTICS_EDDY && ! defined XIOS
 CR       write(stdout,'(1x,A,I3)') 'indxeddyzz = ',indxeddyzz

@@ -358,10 +358,10 @@
           nrecdiags_ek_avg=ibuffdg(8)
 #  endif
 # endif
-# ifdef DIAGNOSTICS_PV
-          nrecdiags_pv=ibuffdg(9)
+# ifdef DIAGNOSTICS_DIAPYCNAL
+          nrecdiags_diapycnal=ibuffdg(9)
 #  ifdef AVERAGES
-          nrecdiags_pv_avg=ibuffdg(10)
+          nrecdiags_diapycnal_avg=ibuffdg(10)
 #  endif
 # endif
 # ifdef DIAGNOSTICS_EDDY
@@ -475,10 +475,10 @@
           nrecdiags_ek_avg=0
 #  endif
 # endif
-# ifdef DIAGNOSTICS_PV
-          nrecdiags_pv=0
+# ifdef DIAGNOSTICS_DIAPYCNAL
+          nrecdiags_diapycnal=0
 #  ifdef AVERAGES
-          nrecdiags_pv_avg=0
+          nrecdiags_diapycnal_avg=0
 #  endif
 # endif
 # ifdef DIAGNOSTICS_EDDY
@@ -548,8 +548,8 @@
 # ifdef DIAGNOSTICS_TS
           ntsdia_avg = ntsavg
 # endif
-# ifdef DIAGNOSTICS_PV
-          ntsdiags_pv_avg = ntsavg
+# ifdef DIAGNOSTICS_DIAPYCNAL
+          ntsdiags_diapycnal_avg = ntsavg
 # endif
 # if defined DIAGNOSTICS_EDDY && ! defined XIOS
           ntsdiags_eddy_avg = ntsavg

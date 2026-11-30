@@ -57,12 +57,9 @@
 # ifdef DIAGNOSTICS_KE
 #  include "diags_ek.h"
 # endif
-# ifdef DIAGNOSTICS_PV
-#  include "diags_pv.h"
-# endif
 
 # if (defined DIAGNOSTICS_UV  || defined DIAGNOSTICS_KE  || \
-      defined DIAGNOSTICS_VRT || defined DIAGNOSTICS_PV) && \
+      defined DIAGNOSTICS_VRT) && \
       !defined UV_HADV_C4
       real  UFx4(PRIVATE_2D_SCRATCH_ARRAY),
      &      UFe4(PRIVATE_2D_SCRATCH_ARRAY),
@@ -70,7 +67,7 @@
      &      VFe4(PRIVATE_2D_SCRATCH_ARRAY)
 # endif
 # if defined DIAGNOSTICS_UV || defined DIAGNOSTICS_VRT ||\
-     defined DIAGNOSTICS_KE || defined DIAGNOSTICS_PV
+     defined DIAGNOSTICS_KE
       real  UFxCor(PRIVATE_2D_SCRATCH_ARRAY),
      &      VFeCor(PRIVATE_2D_SCRATCH_ARRAY)
 # endif
@@ -588,7 +585,7 @@
 !
 #   if defined UV_HADV_UP5 || defined UV_HADV_WENO5
 #    if defined DIAGNOSTICS_UV  || defined DIAGNOSTICS_KE  || \
-        defined DIAGNOSTICS_VRT || defined DIAGNOSTICS_PV
+        defined DIAGNOSTICS_VRT
 #     define FLUX5 flux6
 #     define FLUX3 flux4
 #     define FLUX2 flux2
@@ -672,7 +669,7 @@
 
 #   else
 #    if defined DIAGNOSTICS_UV  || defined DIAGNOSTICS_KE || \
-        defined DIAGNOSTICS_VRT || defined DIAGNOSTICS_PV
+        defined DIAGNOSTICS_VRT
             if (nnew.ne.3) then
             UFx4(i,j)=0.25*( u(i,j,k,nrhs)+u(i+1,j,k,nrhs)
      &                       -0.125*(uxx(i,j)+uxx(i+1,j)))
@@ -757,7 +754,7 @@
 
 #   else
 #    if defined DIAGNOSTICS_UV  || defined DIAGNOSTICS_KE || \
-        defined DIAGNOSTICS_VRT || defined DIAGNOSTICS_PV
+        defined DIAGNOSTICS_VRT
             if (nnew.ne.3) then
             VFe4(i,j)=0.25*( v(i,j,k,nrhs)+v(i,j+1,k,nrhs)
      &                       -0.125*(vee(i,j)+vee(i,j+1)))
@@ -841,7 +838,7 @@
      &                    -0.125*(Hvxx(i,j)+Hvxx(i-1,j)))
 #   else
 #    if defined DIAGNOSTICS_UV  || defined DIAGNOSTICS_KE  || \
-        defined DIAGNOSTICS_VRT || defined DIAGNOSTICS_PV
+        defined DIAGNOSTICS_VRT
             if (nnew.ne.3) then
             UFe4(i,j)=0.25*( u(i,j,k,nrhs)+u(i,j-1,k,nrhs)
      &                       -0.125*(uee(i,j)+uee(i,j-1)))
@@ -928,7 +925,7 @@
 
 #   else
 #    if defined DIAGNOSTICS_UV  || defined DIAGNOSTICS_KE  || \
-        defined DIAGNOSTICS_VRT || defined DIAGNOSTICS_PV
+        defined DIAGNOSTICS_VRT
             if (nnew.ne.3) then
             VFx4(i,j)=0.25*( v(i,j,k,nrhs)+v(i-1,j,k,nrhs)
      &                       -0.125*(vxx(i,j)+vxx(i-1,j)))
@@ -1006,7 +1003,6 @@
 !----------------------------------------------------------
 !
 #  if defined DIAGNOSTICS_UV || defined DIAGNOSTICS_KE \
-                             || defined DIAGNOSTICS_PV \
                              || defined DIAGNOSTICS_VRT
         if (nnew.ne.3) then
           do j=Jstr,Jend
@@ -1028,7 +1024,6 @@
           do j=JstrV,Jend
             do i=Istr,Iend
 #   if defined DIAGNOSTICS_UV || defined DIAGNOSTICS_KE \
-                              || defined DIAGNOSTICS_PV \
                               || defined DIAGNOSTICS_VRT
               MXadv(i,j,k,2) = (-VFx(i+1,j)+VFx(i,j))
      &                        SWITCH vmask(i,j)

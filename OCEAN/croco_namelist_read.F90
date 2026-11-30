@@ -212,12 +212,12 @@ contains
          nwrtdiags_ek_avg, nrpfdiags_ek_avg, diags_ekname_avg
 #  endif
 #endif
-#ifdef DIAGNOSTICS_PV
-      namelist /croco_diags_pv/ ldefdiags_pv, nwrtdiags_pv, nrpfdiags_pv, &
-         diags_pvname
+#ifdef DIAGNOSTICS_DIAPYCNAL
+      namelist /croco_diags_diapycnal/ ldefdiags_diapycnal, nwrtdiags_diapycnal, nrpfdiags_diapycnal, &
+         diags_diapycnalname
 #  ifdef AVERAGES
-      namelist /croco_diags_pv_avg/ ldefdiags_pv_avg, ntsdiags_pv_avg, &
-         nwrtdiags_pv_avg, nrpfdiags_pv_avg, diags_pvname_avg
+      namelist /croco_diags_diapycnal_avg/ ldefdiags_diapycnal_avg, ntsdiags_diapycnal_avg, &
+         nwrtdiags_diapycnal_avg, nrpfdiags_diapycnal_avg, diags_diapycnalname_avg
 #  endif
 #endif
 #if defined DIAGNOSTICS_EDDY && !defined XIOS
@@ -284,10 +284,10 @@ contains
       namelist /croco_diags_ek_average_fields/ out_avg_diags_ek
 # endif
 #endif
-#if defined DIAGNOSTICS_PV && defined TRACERS
-      namelist /croco_diags_pv_history_fields/ out_his_diags_pv_tracer
+#if defined DIAGNOSTICS_DIAPYCNAL && defined TRACERS
+      namelist /croco_diags_diapycnal_history_fields/ out_his_diags_diapycnal_tracer
 # ifdef AVERAGES
-      namelist /croco_diags_pv_average_fields/ out_avg_diags_pv_tracer
+      namelist /croco_diags_diapycnal_average_fields/ out_avg_diags_diapycnal_tracer
 # endif
 #endif
 #if defined DIAGNOSTICS_EDDY && !defined XIOS
@@ -590,13 +590,13 @@ contains
 #    endif
 #   endif
 #  endif
-#  ifdef DIAGNOSTICS_PV
-      if (.not. allocated(out_his_diags_pv_tracer)) then
-         allocate (out_his_diags_pv_tracer(NT)); out_his_diags_pv_tracer = .true.
+#  ifdef DIAGNOSTICS_DIAPYCNAL
+      if (.not. allocated(out_his_diags_diapycnal_tracer)) then
+         allocate (out_his_diags_diapycnal_tracer(NT)); out_his_diags_diapycnal_tracer = .true.
       end if
 #   ifdef AVERAGES
-      if (.not. allocated(out_avg_diags_pv_tracer)) then
-         allocate (out_avg_diags_pv_tracer(NT)); out_avg_diags_pv_tracer = .true.
+      if (.not. allocated(out_avg_diags_diapycnal_tracer)) then
+         allocate (out_avg_diags_diapycnal_tracer(NT)); out_avg_diags_diapycnal_tracer = .true.
       end if
 #   endif
 #  endif
@@ -1185,25 +1185,25 @@ contains
       end if
 #  endif
 #endif
-#ifdef DIAGNOSTICS_PV
-      ! --- croco_diags_pv (optional) ---
-      call check_nml_presence(nmlunit, "croco_diags_pv", .false., found, ierr)
+#ifdef DIAGNOSTICS_DIAPYCNAL
+      ! --- croco_diags_diapycnal (optional) ---
+      call check_nml_presence(nmlunit, "croco_diags_diapycnal", .false., found, ierr)
       if (found) then
-         read (nmlunit, nml=croco_diags_pv, iostat=ios, iomsg=iomsg); rewind (nmlunit)
+         read (nmlunit, nml=croco_diags_diapycnal, iostat=ios, iomsg=iomsg); rewind (nmlunit)
          if (ios /= 0) then
-            call fatal_nml_error("croco_diags_pv (parse error)", nmlunit, ios, iomsg)
-            MPI_master_only WRITE (stdout, nml=croco_diags_pv)
+            call fatal_nml_error("croco_diags_diapycnal (parse error)", nmlunit, ios, iomsg)
+            MPI_master_only WRITE (stdout, nml=croco_diags_diapycnal)
             ierr = ierr + 1
          end if
       end if
 #  ifdef AVERAGES
-      ! --- croco_diags_pv_avg (optional) ---
-      call check_nml_presence(nmlunit, "croco_diags_pv_avg", .false., found, ierr)
+      ! --- croco_diags_diapycnal_avg (optional) ---
+      call check_nml_presence(nmlunit, "croco_diags_diapycnal_avg", .false., found, ierr)
       if (found) then
-         read (nmlunit, nml=croco_diags_pv_avg, iostat=ios, iomsg=iomsg); rewind (nmlunit)
+         read (nmlunit, nml=croco_diags_diapycnal_avg, iostat=ios, iomsg=iomsg); rewind (nmlunit)
          if (ios /= 0) then
-            call fatal_nml_error("croco_diags_pv_avg (parse error)", nmlunit, ios, iomsg)
-            MPI_master_only WRITE (stdout, nml=croco_diags_pv_avg)
+            call fatal_nml_error("croco_diags_diapycnal_avg (parse error)", nmlunit, ios, iomsg)
+            MPI_master_only WRITE (stdout, nml=croco_diags_diapycnal_avg)
             ierr = ierr + 1
          end if
       end if
@@ -1742,23 +1742,23 @@ contains
       end if
 # endif
 #endif
-#if defined DIAGNOSTICS_PV && defined TRACERS
-      call check_nml_presence(nmlunit, "croco_diags_pv_history_fields", .false., found, ierr)
+#if defined DIAGNOSTICS_DIAPYCNAL && defined TRACERS
+      call check_nml_presence(nmlunit, "croco_diags_diapycnal_history_fields", .false., found, ierr)
       if (found) then
-         read (nmlunit, nml=croco_diags_pv_history_fields, iostat=ios, iomsg=iomsg); rewind (nmlunit)
+         read (nmlunit, nml=croco_diags_diapycnal_history_fields, iostat=ios, iomsg=iomsg); rewind (nmlunit)
          if (ios /= 0) then
-            call fatal_nml_error("croco_diags_pv_history_fields (parse error)", nmlunit, ios, iomsg)
-            MPI_master_only WRITE (stdout, nml=croco_diags_pv_history_fields)
+            call fatal_nml_error("croco_diags_diapycnal_history_fields (parse error)", nmlunit, ios, iomsg)
+            MPI_master_only WRITE (stdout, nml=croco_diags_diapycnal_history_fields)
             ierr = ierr + 1
          end if
       end if
 # ifdef AVERAGES
-      call check_nml_presence(nmlunit, "croco_diags_pv_average_fields", .false., found, ierr)
+      call check_nml_presence(nmlunit, "croco_diags_diapycnal_average_fields", .false., found, ierr)
       if (found) then
-         read (nmlunit, nml=croco_diags_pv_average_fields, iostat=ios, iomsg=iomsg); rewind (nmlunit)
+         read (nmlunit, nml=croco_diags_diapycnal_average_fields, iostat=ios, iomsg=iomsg); rewind (nmlunit)
          if (ios /= 0) then
-            call fatal_nml_error("croco_diags_pv_average_fields (parse error)", nmlunit, ios, iomsg)
-            MPI_master_only WRITE (stdout, nml=croco_diags_pv_average_fields)
+            call fatal_nml_error("croco_diags_diapycnal_average_fields (parse error)", nmlunit, ios, iomsg)
+            MPI_master_only WRITE (stdout, nml=croco_diags_diapycnal_average_fields)
             ierr = ierr + 1
          end if
       end if
@@ -2482,10 +2482,10 @@ contains
       MPI_master_only WRITE (stdout, nml=croco_diags_ek_avg)
 #  endif
 #endif
-#ifdef DIAGNOSTICS_PV
-      MPI_master_only WRITE (stdout, nml=croco_diags_pv)
+#ifdef DIAGNOSTICS_DIAPYCNAL
+      MPI_master_only WRITE (stdout, nml=croco_diags_diapycnal)
 #  ifdef AVERAGES
-      MPI_master_only WRITE (stdout, nml=croco_diags_pv_avg)
+      MPI_master_only WRITE (stdout, nml=croco_diags_diapycnal_avg)
 #  endif
 #endif
 #if defined DIAGNOSTICS_EDDY && !defined XIOS
@@ -2687,8 +2687,8 @@ contains
 #ifdef DIAGNOSTICS_KE
       MPI_master_only WRITE (stdout, nml=croco_diags_ek_history_fields)
 #endif
-#if defined DIAGNOSTICS_PV && defined TRACERS
-      MPI_master_only WRITE (stdout, nml=croco_diags_pv_history_fields)
+#if defined DIAGNOSTICS_DIAPYCNAL && defined TRACERS
+      MPI_master_only WRITE (stdout, nml=croco_diags_diapycnal_history_fields)
 #endif
 #ifdef DIAGNOSTICS_BIO
       MPI_master_only WRITE (stdout, nml=croco_diagbioFlux_history_fields)
@@ -2794,8 +2794,8 @@ contains
 #if defined DIAGNOSTICS_KE && defined AVERAGES
       MPI_master_only WRITE (stdout, nml=croco_diags_ek_average_fields)
 #endif
-#if defined DIAGNOSTICS_PV && defined TRACERS && defined AVERAGES
-      MPI_master_only WRITE (stdout, nml=croco_diags_pv_average_fields)
+#if defined DIAGNOSTICS_DIAPYCNAL && defined TRACERS && defined AVERAGES
+      MPI_master_only WRITE (stdout, nml=croco_diags_diapycnal_average_fields)
 #endif
 #if defined DIAGNOSTICS_EDDY && !defined XIOS && defined AVERAGES
       MPI_master_only WRITE (stdout, nml=croco_diags_eddy_average_fields)

@@ -529,8 +529,7 @@ Budget diagnostics for tracers, momentum, vorticity, energy, etc.
 - `DIAGNOSTICS_VRT` — Depth-mean vorticity budget
 - `DIAGNOSTICS_KE` — Kinetic energy budget
 - `DIAGNOSTICS_BARO` — Isolate barotropic/baroclinic coupling contribution for momentum, vorticity and kinetic energy budgets
-- `DIAGNOSTICS_PV` — Potential vorticity budget
-- `DIAGNOSTICS_DISS` — Dissipation _(auto-activates DIAGNOSTICS\_PV)_
+- `DIAGNOSTICS_DIAPYCNAL` — Online diapycnal diffusivity, diapycnal velocity and buoyancy budget
 - `DIAGNOSTICS_EDDY` — Reynolds-stress eddy terms
 
 ---

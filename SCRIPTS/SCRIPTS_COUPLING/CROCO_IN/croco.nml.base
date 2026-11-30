@@ -212,19 +212,19 @@
   diags_ekname_avg = "./croco_diags_ek_avg.nc"
 /
 
-&croco_diags_pv
-  ldefdiags_pv = .true.
-  nwrtdiags_pv = <oce_nhis>
-  nrpfdiags_pv = 0
-  diags_pvname = "./croco_diags_pv.nc"
+&croco_diags_diapycnal
+  ldefdiags_diapycnal = .true.
+  nwrtdiags_diapycnal = <oce_nhis>
+  nrpfdiags_diapycnal = 0
+  diags_diapycnalname = "./croco_diags_diapycnal.nc"
 /
 
-&croco_diags_pv_avg
-  ldefdiags_pv_avg = .true.
-  ntsdiags_pv_avg = 1
-  nwrtdiags_pv_avg = <oce_navg>
-  nrpfdiags_pv_avg = 0
-  diags_pvname_avg = "./croco_diags_pv_avg.nc"
+&croco_diags_diapycnal_avg
+  ldefdiags_diapycnal_avg = .true.
+  ntsdiags_diapycnal_avg = 1
+  nwrtdiags_diapycnal_avg = <oce_navg>
+  nrpfdiags_diapycnal_avg = 0
+  diags_diapycnalname_avg = "./croco_diags_diapycnal_avg.nc"
 /
 
 &croco_diags_eddy_avg

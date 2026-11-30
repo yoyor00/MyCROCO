@@ -154,8 +154,6 @@
 # endif
 # ifdef DIAGNOSTICS_KE
 # endif
-# ifdef DIAGNOSTICS_PV
-# endif
 # ifdef MASKING
 #  define SWITCH *
 # else
@@ -902,32 +900,6 @@ c       endif
 #  ifdef K3FAST
       if (xios_field_is_active("ekfast")) then
 !$acc update host( ekfast ) 
-      endif
-#  endif
-#  endif
-# ifdef DIAGNOSTICS_PV
-      if (xios_field_is_active("u_rhs")) then
-!$acc update host( u_rhs ) 
-      endif
-      if (xios_field_is_active("v_rhs")) then
-!$acc update host( v_rhs ) 
-      endif
-# ifdef TEMPERATURE          
-      if (xios_field_is_active("T_rhs")) then
-!$acc update host( T_rhs ) 
-      endif
-#  endif
-#  ifdef SALINITY
-      if (xios_field_is_active("S_rhs")) then
-!$acc update host( S_rhs ) 
-      endif
-#  endif
-# ifdef DIAGNOSTICS_PV_FULL
-      if (xios_field_is_active("u_vmix_trans")) then
-!$acc update host( u_vmix_trans ) 
-      endif
-      if (xios_field_is_active("v_vmix_trans")) then
-!$acc update host( v_vmix_trans ) 
       endif
 #  endif
 #  endif

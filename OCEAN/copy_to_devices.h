@@ -40,8 +40,6 @@
 #endif
 #ifdef DIAGNOSTICS_KE
 #endif
-#ifdef DIAGNOSTICS_PV
-#endif
 #if defined DIAGNOSTICS_EDDY && ! defined XIOS
 #endif
 #if defined OUTPUTS_SURFACE && ! defined XIOS
@@ -64,8 +62,6 @@
 #if defined DIAGNOSTICS_VRT
 #endif
 #if defined DIAGNOSTICS_KE
-#endif
-#if defined DIAGNOSTICS_PV
 #endif
 #if defined DIAGNOSTICS_EDDY && ! defined XIOS
 #endif
@@ -93,8 +89,6 @@
 #ifdef DIAGNOSTICS_VRT
 #endif
 #ifdef DIAGNOSTICS_KE
-#endif
-#ifdef DIAGNOSTICS_PV
 #endif
 #if defined DIAGNOSTICS_EDDY && ! defined XIOS
 #endif
@@ -666,8 +660,6 @@
 #  ifdef DIAGNOSTICS_KE_MLD
 #  endif
 # endif
-# ifdef DIAGNOSTICS_PV
-# endif
 # if defined BIOLOGY && defined DIAGNOSTICS_BIO
 # endif /* BIOLOGY && DIAGNOSTICS_BIO */
 # ifdef MUSTANG
@@ -877,12 +869,6 @@
 !$acc&, diags_ekBaro_mld
 #  endif
 # endif
-# ifdef DIAGNOSTICS_PV
-#  ifdef DIAGNOSTICS_PV_FULL
-!$acc&, diags_pvpv, diags_pvpvd
-#  endif
-!$acc&, diags_pvMrhs, diags_pvTrhs
-# endif
 # if defined DIAGNOSTICS_EDDY && ! defined XIOS
 !$acc&, diags_eddyzz
 !$acc&, diags_eddyuu, diags_eddyvv, diags_eddyuv
@@ -996,12 +982,6 @@
 !$acc&, diags_ekBaro_mld_avg
 #   endif
 #  endif
-#  ifdef DIAGNOSTICS_PV
-#   ifdef DIAGNOSTICS_PV_FULL
-!$acc&, diags_pvpv_avg, diags_pvpvd_avg
-#   endif
-!$acc&, diags_pvMrhs_avg, diags_pvTrhs_avg
-#  endif
 #  if defined DIAGNOSTICS_EDDY && ! defined XIOS
 !$acc&, diags_eddyzz_avg
 !$acc&, diags_eddyuu_avg, diags_eddyvv_avg, diags_eddyuv_avg
@@ -1068,12 +1048,6 @@
 !$acc&, wrtdiags_ek_avg
 # endif
 #endif
-#ifdef DIAGNOSTICS_PV
-!$acc&, wrtdiags_pv
-# ifdef AVERAGES
-!$acc&, wrtdiags_pv_avg
-# endif
-#endif
 #if defined DIAGNOSTICS_EDDY && ! defined XIOS
 !$acc&, wrtdiags_eddy
 # ifdef AVERAGES
@@ -1133,10 +1107,6 @@
 #  endif
 # endif
 #endif
-#ifdef DIAGNOSTICS_PV
-# ifdef AVERAGES
-# endif
-#endif
 #if defined DIAGNOSTICS_EDDY && ! defined XIOS
 #endif
 #if defined OUTPUTS_SURFACE && ! defined XIOS
@@ -1166,8 +1136,6 @@
 #endif
 #ifdef DIAGNOSTICS_KE
 #endif
-#ifdef DIAGNOSTICS_PV
-#endif
 #if defined DIAGNOSTICS_EDDY && ! defined XIOS
 #endif
 #if defined OUTPUTS_SURFACE && ! defined XIOS
@@ -1183,8 +1151,6 @@
 #ifdef DIAGNOSTICS_VRT
 #endif
 #ifdef DIAGNOSTICS_KE
-#endif
-#ifdef DIAGNOSTICS_PV
 #endif
 #if defined DIAGNOSTICS_EDDY && ! defined XIOS
 #endif
@@ -1217,8 +1183,6 @@
 #ifdef DIAGNOSTICS_VRT
 #endif
 #ifdef DIAGNOSTICS_KE
-#endif
-#ifdef DIAGNOSTICS_PV
 #endif
 #if defined DIAGNOSTICS_EDDY && ! defined XIOS
 #endif

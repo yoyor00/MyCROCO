@@ -76,8 +76,8 @@
 #  ifdef DIAGNOSTICS_TS
 #   include "diagnostics.h"
 #  endif
-#  ifdef DIAGNOSTICS_PV
-#   include "diags_pv.h"
+#  ifdef DIAGNOSTICS_DIAPYCNAL
+#   include "diags_diapycnal.h"
 #  endif
       integer Istr,Iend,Jstr,Jend, itrc, i,j,k, indx, kmld
      &       ,imin,imax,jmin,jmax,iAkt,nadv
@@ -377,15 +377,52 @@
 ! Store diagnostic transport term
 !----------------------------------------------------------
 !
-#  ifdef DIAGNOSTICS_TS
+#  if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
           do j=Jstr,Jend
             do i=Istr,Iend
               TXadv(i,j,k,itrc)=-(FX(i+1,j)-FX(i,j)) SWITCH rmask(i,j)
               TYadv(i,j,k,itrc)=-(FE(i,j+1)-FE(i,j)) SWITCH rmask(i,j)
           enddo
         enddo
+#   ifdef DIAGNOSTICS_DIAPYCNAL
+!
+! Diffusive tracer fluxes for diapycnal diagnostics:
+! initialize vertical flux due to lateral mixing (set in t3dmix)
+!
+        if (itrc.le.NTA) then
+          do j=Jstr,Jend
+            do i=Istr,Iend
+              TF_zHmix(i,j,k,itrc)=0.
+            enddo
+          enddo
+          if (k.eq.1) then
+            do j=Jstr,Jend
+              do i=Istr,Iend
+                TF_zHmix(i,j,0,itrc)=0.
+              enddo
+            enddo
+          endif
+        endif
+#   endif
 !
 #   if defined TS_HADV_WENO5 || defined TS_HADV_UP5 || defined TS_HADV_UP3
+#    ifdef DIAGNOSTICS_DIAPYCNAL
+!
+! Diffusive part of horizontal advection, step 1: store total fluxes
+!
+        if (itrc.le.NTA) then
+          do j=Jstr,Jend
+            do i=Istr,Iend+1
+              TF_xHmix(i,j,k,itrc)=FX(i,j)
+            enddo
+          enddo
+          do j=Jstr,Jend+1
+            do i=Istr,Iend
+              TF_yHmix(i,j,k,itrc)=FE(i,j)
+            enddo
+          enddo
+        endif
+#    endif
 !
 ! Compute centered scheme fluxes FX and FE to separate
 ! advection and diffusion parts of the transport term
@@ -423,23 +460,46 @@
               TYadv(i,j,k,itrc)=-(FE(i,j+1)-FE(i,j))   SWITCH rmask(i,j)
           enddo
         enddo
+#    ifdef DIAGNOSTICS_DIAPYCNAL
+!
+! Diffusive part of horizontal advection, step 2: subtract
+! centered fluxes (lateral mixing fluxes are subtracted in t3dmix)
+!
+        if (itrc.le.NTA) then
+          do j=Jstr,Jend
+            do i=Istr,Iend+1
+              TF_xHmix(i,j,k,itrc)=TF_xHmix(i,j,k,itrc)-FX(i,j)
+            enddo
+          enddo
+          do j=Jstr,Jend+1
+            do i=Istr,Iend
+              TF_yHmix(i,j,k,itrc)=TF_yHmix(i,j,k,itrc)-FE(i,j)
+            enddo
+          enddo
+        endif
+#    endif
 #   else
         do j=Jstr,Jend
           do i=Istr,Iend
               THmix(i,j,k,itrc)=0.
           enddo
         enddo
-#   endif
-#  elif defined DIAGNOSTICS_PV
-!
-! THmix is accumulated in t3dmix routines: reset it at each step
-!
-        do j=Jstr,Jend
-          do i=Istr,Iend
-              THmix(i,j,k,itrc)=0.
+#    ifdef DIAGNOSTICS_DIAPYCNAL
+        if (itrc.le.NTA) then
+          do j=Jstr,Jend
+            do i=Istr,Iend+1
+              TF_xHmix(i,j,k,itrc)=0.
+            enddo
           enddo
-        enddo
-#  endif /* DIAGNOSTICS_TS */
+          do j=Jstr,Jend+1
+            do i=Istr,Iend
+              TF_yHmix(i,j,k,itrc)=0.
+            enddo
+          enddo
+        endif
+#    endif
+#   endif
+#  endif /* DIAGNOSTICS_TS || DIAGNOSTICS_DIAPYCNAL */
 #  if !defined OPENACC
         enddo    !<-- k
 #  endif
@@ -544,7 +604,7 @@
      &                             -CF(i,0)*(FC(i,k)-FC(i,k-1))
               enddo
             enddo               !--> discard FC
-#  ifdef DIAGNOSTICS_TS
+#  if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
             do k=1,N
               do i=Istr,Iend
                 TVadv(i,j,k,itrc) = -(FC(i,k)-FC(i,k-1))
@@ -552,6 +612,41 @@
               enddo
             enddo
 #  endif /* DIAGNOSTICS_TS */
+#  ifdef DIAGNOSTICS_DIAPYCNAL
+!
+! Diffusive part of the vertical advection scheme:
+! difference between the fluxes of the advection scheme and
+! (non-diffusive) parabolic spline fluxes. It is removed from
+! TVadv, stored in TF_zVmix and added to TVmix after the
+! implicit vertical mixing step (see t3dmix_tridiagonal.h).
+!
+            do k=0,N
+              do i=Istr,Iend
+                TF_zVmix(i,j,k,itrc) = 0.
+              enddo
+            enddo
+#   ifndef TS_VADV_SPLINES
+            if (.not.lts_hadv) then
+              do k=0,N
+                do i=Istr,Iend
+                  TF_zVmix(i,j,k,itrc) = FC(i,k)
+                enddo
+              enddo
+#    include "t3dvadv_splines.h"
+              do k=0,N
+                do i=Istr,Iend
+                  TF_zVmix(i,j,k,itrc) = TF_zVmix(i,j,k,itrc)-FC(i,k)
+                enddo
+              enddo
+              do k=1,N
+                do i=Istr,Iend
+                  TVadv(i,j,k,itrc) = -(FC(i,k)-FC(i,k-1))
+     &                                   SWITCH rmask(i,j)
+                enddo
+              enddo
+            endif
+#   endif /* !TS_VADV_SPLINES */
+#  endif /* DIAGNOSTICS_DIAPYCNAL */
 #  if defined MUSTANG
           endif
 #  endif
@@ -622,14 +717,14 @@
               do i=Istr,Iend
                 t(i,j,k,nnew,itrc)=t(i,j,k,nnew,itrc)+FC(i,k )
      &                                               -FC(i,k-1)
-#   if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+#   if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
                 TForc(i,j,k,itrc)=(FC(i,k)-FC(i,k-1))
      &                                    /(dt*pm(i,j)*pn(i,j))
      &                                        SWITCH rmask(i,j)
 #   endif  /* DIAGNOSTICS_TS */
               enddo
             enddo
-#   if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+#   if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
           else
             do k=1,N
               do i=Istr,Iend
@@ -734,7 +829,7 @@
               t(i,j,k,nnew,itrc)=t(i,j,k,nstp,itrc)
             enddo
           enddo
-#   if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+#   if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
           do k=1,N
             do i=Istr,Iend
                TVmix(i,j,k,itrc)=0.0
@@ -893,7 +988,7 @@
         do k=1,N
           do j=Jstr,Jend
             do i=Istr,Iend
-#   if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+#   if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
 !
 ! Diagnostic computed before the update, with the same increment
 !
@@ -947,7 +1042,7 @@
 ! where Trate is updated accordingly
 !======================================================================
 !
-#  if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_PV
+#  if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
         do k=1,N
           do j=Jstr,Jend
             do i=Istr,Iend

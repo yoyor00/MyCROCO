@@ -545,8 +545,8 @@ C$OMP BARRIER
 # if defined DIAGNOSTICS_VRT
         call set_diags_vrt (tile)
 # endif
-# if defined DIAGNOSTICS_PV
-        call set_diags_pv (tile)
+# if defined DIAGNOSTICS_DIAPYCNAL
+        call set_diags_diapycnal (tile)
 # endif
 
 # if defined AVERAGES && ! defined XIOS
@@ -572,9 +572,9 @@ C$OMP BARRIER
         if (ldefdiags_ek_avg .and. wrtdiags_ek_avg(indxTime))
      &      call set_diags_ek_avg (tile)
 #  endif
-#  if defined DIAGNOSTICS_PV
-        if (ldefdiags_pv_avg .and. wrtdiags_pv_avg(indxTime))
-     &      call set_diags_pv_avg (tile)
+#  if defined DIAGNOSTICS_DIAPYCNAL
+        if (ldefdiags_diapycnal_avg .and. wrtdiags_diapycnal_avg(indxTime))
+     &      call set_diags_diapycnal_avg (tile)
 #  endif
 #  if defined DIAGNOSTICS_EDDY
         if (ldefdiags_eddy_avg .and. wrtdiags_eddy_avg(indxTime))
@@ -971,6 +971,10 @@ C$OMP BARRIER
         call omega (tile)
 
         call rho_eos (tile)
+
+# if defined DIAGNOSTICS_DIAPYCNAL
+        call compute_buoyancy_gradient (tile)
+# endif
 
       enddo
 
