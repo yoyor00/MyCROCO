@@ -125,17 +125,31 @@
 #  include "param.h"
 #  include "online.h"
 
-      ! Temperature_height_above_ground
+#  ifdef ABL1D
+      ! Air temperature
+      blk_vname(1,1)='T                                        '
+      blk_vname(2,1)='Temperature                              '
+      blk_vname(3,1)='K                                        '
+      blk_vname(4,1)='??????                                   '
+
+      ! Specific humidity
+      blk_vname(1,2)='Q                                        '
+      blk_vname(2,2)='Specific_humidity                        '
+      blk_vname(3,2)='kg/kg                                    '
+      blk_vname(4,2)='??????                                   '
+#  else
+      ! 2m air temperature
       blk_vname(1,1)='T2M                                      '
       blk_vname(2,1)='Temperature                              '
       blk_vname(3,1)='Celsius                                  '
       blk_vname(4,1)='??????                                   '
 
-      ! Relative_humidity
-      blk_vname(1,2)='R                                        '
-      blk_vname(2,2)='Relative Humidity                        '
+      ! 2m relative_humidity
+      blk_vname(1,2)='RH2M                                     '
+      blk_vname(2,2)='Relative_Humidity                        '
       blk_vname(3,2)='Fraction                                 '
       blk_vname(4,2)='??????                                   '
+#  endif
 
       ! Precipitation_rate
       blk_vname(1,3)='TP                                       '
@@ -167,25 +181,53 @@
       blk_vname(3,7)='W/m^2                                    '
       blk_vname(4,7)='??????                                   '
 
+#  ifdef ABL1D
       ! U-component_of_wind
+      blk_vname(1,8)='U                                        '
+      blk_vname(2,8)='U                                        '
+      blk_vname(3,8)='m/s                                      '
+      blk_vname(4,8)='??????                                   '
+
+      ! V-component_of_wind
+      blk_vname(1,9)='V                                        '
+      blk_vname(2,9)='V                                        '
+      blk_vname(3,9)='m/s                                      '
+      blk_vname(4,9)='??????                                   '
+#  else
+      ! 10m U-component_of_wind
       blk_vname(1,8)='U10M                                     '
       blk_vname(2,8)='U10M                                     '
       blk_vname(3,8)='m/s                                      '
       blk_vname(4,8)='??????                                   '
 
-      ! V-component_of_wind
+      ! 10m V-component_of_wind
       blk_vname(1,9)='V10M                                     '
       blk_vname(2,9)='V10M                                     '
       blk_vname(3,9)='m/s                                      '
       blk_vname(4,9)='??????                                   '
+#  endif
 
-#   ifdef READ_PATM
+#  ifdef READ_PATM
       ! Atm pressure
       blk_vname(1,10)='MSL                                     '
       blk_vname(2,10)='air_pressure_at_sea_level               '
       blk_vname(3,10)='Pa                                      '
       blk_vname(4,10)='??????                                  '
-#   endif
+#  endif
+
+#  ifdef ABL1D
+      ! U-geostrophic wind
+      blk_vname(1,11)='UHPG                                     '
+      blk_vname(2,11)='UHPG                                     '
+      blk_vname(3,11)='m/s                                      '
+      blk_vname(4,11)='??????                                   '
+
+      ! V-component_of_wind
+      blk_vname(1,12)='VHPG                                     '
+      blk_vname(2,12)='VHPG                                     '
+      blk_vname(3,12)='m/s                                      '
+      blk_vname(4,12)='??????                                   '
+#  endif
 
       return
       end
