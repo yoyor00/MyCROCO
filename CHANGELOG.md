@@ -441,6 +441,8 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   - use matrix capabilities in gitlab-ci (#519)
   - avoid misnaming ifort/ifx in gitlab-ci (#492)
 
+- Add contributing file (#483)
+
 ### Contributors on this release
 
 - Contributors already on board : 
