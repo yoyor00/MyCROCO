@@ -150,6 +150,7 @@ MODULE sed_MUSTANG
     USE sed_mustang_CROCO,    ONLY :  sed_skinstress
     USE sed_mustang_CROCO,    ONLY :  sed_gradvit
     USE sed_mustang_CROCO,    ONLY :  sed_bottom_slope
+    USE sed_mustang_CROCO,    ONLY :  sed_bedload_bc_edges
 #if defined MPI
       USE sed_mustang_CROCO,    ONLY :  sed_exchange_flxbedload
       USE sed_mustang_CROCO,    ONLY :  sed_exchange_maskbedload
@@ -358,26 +359,7 @@ ENDIF
    CALL sed_mustang_erosion(ifirst, ilast, jfirst, jlast, dtinv,     &
                            ubar, vbar, dt_true)
    IF (l_bedload) THEN
-#if defined MPI
-       if (Lm .GT. 1 .AND. float(ifirst+ii*Lm) .EQ. 1) then
-        flx_bx(:,ifirst-1,:)=flx_bx(:,ifirst,:)
-        flx_by(:,ifirst-1,:)=flx_by(:,ifirst,:)
-       endif
-       if (Mm .GT. 1 .AND. float(jfirst+jj*Mm) .EQ. 1) then
-        flx_bx(:,:,jfirst-1)=flx_bx(:,:,jfirst)
-        flx_by(:,:,jfirst-1)=flx_by(:,:,jfirst)
-       endif
-#else
-       IF (Lm .GT. 1) THEN
-        flx_bx(:,ifirst-1,:)=flx_bx(:,ifirst,:)
-        flx_by(:,ifirst-1,:)=flx_by(:,ifirst,:)
-       ENDIF
-       IF (Mm .GT. 1) THEN
-        flx_bx(:,:,jfirst-1)=flx_bx(:,:,jfirst)
-        flx_by(:,:,jfirst-1)=flx_by(:,:,jfirst)
-       ENDIF
-#endif
-
+    CALL sed_bedload_bc_edges(ifirst, ilast, jfirst, jlast)
 #if defined MPI
     call sed_exchange_flxbedload(ifirst, ilast, jfirst, jlast)
 #endif

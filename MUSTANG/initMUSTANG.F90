@@ -93,9 +93,10 @@ CONTAINS
     INTEGER               :: lenstr
     REAL(KIND=rsh)        :: sommud, cvolgrvsan, cvolp
     LOGICAL :: l_0Dcase
-    REAL(KIND=rsh)        :: mass_tot, poro_mud_new, crel_mud_new, poro_kij
+    REAL(KIND=rsh)        :: mass_tot, poro_mud_new, crel_mud_new, poro_kij, poro_raw, cfac
     REAL(KIND=rsh),DIMENSION(nvpc) :: frac_sed
     REAL(KIND=rsh),DIMENSION(1:nvp) :: mass_sed
+    LOGICAL :: l_poro_ini_warned
 
     ierrorlog = stdout
     iwarnlog = stdout
@@ -168,6 +169,7 @@ CONTAINS
     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     ! Porosity estimation
     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    l_poro_ini_warned = .FALSE.
       DO j = jfirst, jlast
         DO i = ifirst, ilast
           IF (ksma(i,j) .NE. 0) THEN
@@ -199,6 +201,7 @@ CONTAINS
                     cvolp=cvolp+cv_sed(iv,k,i,j)*typart(iv)/ros(iv)
                 ENDDO
                 poro(k,i,j)=1.0_rsh - cvolp
+                poro_raw=poro(k,i,j)
 
                 ! crel_mud/poro_mud always re-derived too, regardless of
                 ! poro_option: e.g. read directly as cmudr by erosion's
@@ -238,6 +241,31 @@ CONTAINS
                         CALL mustang_comp_poro_mixsed(frac_sed, poro_mud_new, &
                                    crel_mud_new, poro_kij)
                         poro(k,i,j)=poro_kij
+
+                        ! the initial concentration (cseduni/cini_sed_n, or a
+                        ! restart file) is read as-is: it is no longer rescaled
+                        ! to match poro_kij.
+                        ! warn once if the concentration this implies is more
+                        ! than 1% off the one consistent with poro_kij, and
+                        ! tell the user what concentration would be consistent
+                        cfac=(1.0_rsh-poro_kij)/(1.0_rsh-poro_raw)
+                        IF (.NOT. l_poro_ini_warned .AND. ABS(cfac-1.0_rsh) > 0.01_rsh) THEN
+                          MPI_master_only WRITE(iwarnlog,'(/1x,A)') &
+                            'MUSTANG WARNING: initial sediment concentration is not consistent with the porosity law'
+                          MPI_master_only WRITE(iwarnlog,'(1x,A,I0,A,I0,A,I0,A)') &
+                            '  (first seen at i=',i,', j=',j,', k=',k,')'
+                          MPI_master_only WRITE(iwarnlog,'(1x,A,F8.4)') &
+                            '  porosity implied by the given concentration = ',poro_raw
+                          MPI_master_only WRITE(iwarnlog,'(1x,A,F8.4)') &
+                            '  vs. equilibrium porosity from mustang = ',poro_kij
+                          MPI_master_only WRITE(iwarnlog,'(1x,A,F10.3,A)') &
+                            '  total sediment concentration provided = ',c_sedtot(k,i,j),' kg/m3'
+                          MPI_master_only WRITE(iwarnlog,'(1x,A,F10.3,A)') &
+                            '  a consistent value would be ',c_sedtot(k,i,j)*cfac,' kg/m3'
+                          MPI_master_only WRITE(iwarnlog,'(1x,A)') &
+                            '  => for a uniform bed (l_unised), rescale cseduni to this value (cini_sed_n fractions unchanged)'
+                          l_poro_ini_warned = .TRUE.
+                        ENDIF
                     ENDIF
                 ENDIF
             ENDDO
