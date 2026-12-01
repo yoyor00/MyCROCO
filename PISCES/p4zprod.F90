@@ -567,13 +567,13 @@ CONTAINS
         trc3d(ji,jj,jkR,jp_pbsi  )  = zprorcad(ji,jj,jk) * zysopt(ji,jj,jk) * zfact * tmask(ji,jj,jk) ! biogenic silica production
         trc3d(ji,jj,jkR,jp_pfed  )  = zprofed (ji,jj,jk) * zfact * tmask(ji,jj,jk) ! biogenic iron production by diatom
         trc3d(ji,jj,jkR,jp_pfen  )  = zprofen (ji,jj,jk) * zfact * tmask(ji,jj,jk) !  biogenic iron production by nanophyto
-        trc3d(ji,jj,jkR,jp_pnewo2  ) = ( trc3d(ji,jj,jkR,jp_pnew) + trc3d(ji,jj,jkR,jp_pnew2) ) &
+        trc3d(ji,jj,jkR,jp_pnewo2) = ( trc3d(ji,jj,jkR,jp_pnew) + trc3d(ji,jj,jkR,jp_pnew2) ) &
            &                           * ( o2ut + o2nit )
-        trc3d(ji,jj,jkR,jp_prego2  ) =  ( zprorcan(ji,jj,jk) * xnanonh4(ji,jj,jk) ) &
-           &                      / ( xnanono3(ji,jj,jk) + xnanonh4(ji,jj,jk) + rtrn )  &
-           &                      + (  zprorcad(ji,jj,jk) * xdiatnh4(ji,jj,jk) ) &
-           &                      / ( xdiatno3(ji,jj,jk) + xdiatnh4(ji,jj,jk) + rtrn )  &
-           &                      * o2ut * zfact * tmask(ji,jj,jk) ! Oxygen production by the Regen Produc
+        trc3d(ji,jj,jkR,jp_prego2) =  ( ( zprorcan(ji,jj,jk) * xnanonh4(ji,jj,jk) ) &
+           &                          / ( xnanono3(ji,jj,jk) + xnanonh4(ji,jj,jk) + rtrn )  &
+           &                          + (  zprorcad(ji,jj,jk) * xdiatnh4(ji,jj,jk) ) &
+           &                          / ( xdiatno3(ji,jj,jk) + xdiatnh4(ji,jj,jk) + rtrn )  ) &
+           &                        * o2ut * zfact * tmask(ji,jj,jk) ! Oxygen production by the Regen Produc
      END_3D
 #endif     
 

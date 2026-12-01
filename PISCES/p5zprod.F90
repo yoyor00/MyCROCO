@@ -829,19 +829,19 @@ CONTAINS
      DO_3D( 0, 0, 0, 0, 1, jpk)
         trc3d(ji,jj,jkR,jp_pphy  )  = zprorcan(ji,jj,jk) * zfact * tmask(ji,jj,jk) ! primary production by nanophyto
         trc3d(ji,jj,jkR,jp_pphy2 )  = zprorcad(ji,jj,jk) * zfact * tmask(ji,jj,jk) ! primary production by diatom
-        trc3d(ji,jj,jkR,jp_pnew  )  = ( ( zprorcan(ji,jj,jk) * xnanono3(ji,jj,jk) ) &
-           &                      / ( xnanono3(ji,jj,jk) + xnanonh4(ji,jj,jk) + rtrn ) ) * zfact * tmask(ji,jj,jk)  ! new primary production by nanophyto
-        trc3d(ji,jj,jkR,jp_pnew2 )  = ( ( zprorcad(ji,jj,jk) * xdiatno3(ji,jj,jk) ) &
-           &                       / ( xdiatno3(ji,jj,jk) + xdiatnh4(ji,jj,jk) + rtrn ) ) * zfact * tmask(ji,jj,jk) ! new primary production by nanophyto
+        trc3d(ji,jj,jkR,jp_pnew  )  = zpronmaxn(ji,jj,jk) * xnanono3(ji,jj,jk) * zfact * tmask(ji,jj,jk) ! new primary production by nanophyto
+        trc3d(ji,jj,jkR,jp_pnew2 )  = zpronmaxd(ji,jj,jk) * xdiatno3(ji,jj,jk) * zfact * tmask(ji,jj,jk) ! new primary production by diatomes
         trc3d(ji,jj,jkR,jp_pbsi  )  = zprorcad(ji,jj,jk) * zysopt(ji,jj,jk) * zfact * tmask(ji,jj,jk) ! biogenic silica production
         trc3d(ji,jj,jkR,jp_pfed  )  = zprofed (ji,jj,jk) * zfact * tmask(ji,jj,jk) ! biogenic iron production by diatom
         trc3d(ji,jj,jkR,jp_pfen  )  = zprofen (ji,jj,jk) * zfact * tmask(ji,jj,jk) !  biogenic iron production by nanophyto
-        trc3d(ji,jj,jkR,jp_pnewo2  ) = ( trc3d(ji,jj,jkR,jp_pnew) + trc3d(ji,jj,jkR,jp_pnew2) ) &
-           &                           * ( o2ut + o2nit ) ! Oxygen production by the New Produc.       
-        trc3d(ji,jj,jkR,jp_prego2)  = ( zpronmaxn(ji,jj,jk) * xnanonh4(ji,jj,jk)  &
-            &                       +  zpronmaxd(ji,jj,jk) * xdiatnh4(ji,jj,jk) &
-            &                       +  zpronmaxp(ji,jj,jk) * zpronmaxp(ji,jj,jk) ) &
-            &                       * o2ut * zfact * tmask(ji,jj,jk)
+        trc3d(ji,jj,jkR,jp_pnewo2) = ( zpronmaxn(ji,jj,jk) * xnanono3(ji,jj,jk)   & ! Oxygen production by the New Produc.
+                &                    + zpronmaxd(ji,jj,jk) * xdiatno3(ji,jj,jk)  &
+                &                    + zpronmaxp(ji,jj,jk) * xpicono3(ji,jj,jk) ) &
+                &                    * ( o2ut + o2nit ) * zfact * tmask(ji,jj,jk)
+        trc3d(ji,jj,jkR,jp_prego2)  = ( zpronmaxn(ji,jj,jk) * xnanonh4(ji,jj,jk)  & ! Oxygen production by reg prod.
+            &                        +  zpronmaxd(ji,jj,jk) * xdiatnh4(ji,jj,jk) &
+            &                        +  zpronmaxp(ji,jj,jk) * xpiconh4(ji,jj,jk) ) &
+            &                          * o2ut * zfact * tmask(ji,jj,jk)
      END_3D
 #endif     
      IF(sn_cfctl%l_prttrc)   THEN  ! print mean trends (used for debugging)
