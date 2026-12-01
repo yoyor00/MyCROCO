@@ -1580,7 +1580,8 @@ contains
 #ifdef key_oasis
                      nc_err = nf90_create(nom_fichier, cmode, nc_id, cache_size=cache_size, comm=MPI_COMM_MARS, info=MPI_INFO_NULL)
 #else
-                     nc_err = nf90_create(nom_fichier, cmode, nc_id, cache_size=cache_size, comm=MPI_COMM_WORLD, info=MPI_INFO_NULL)
+                     nc_err = nf90_create(nom_fichier, cmode, nc_id, cache_size=cache_size, &
+                                          comm=MPI_COMM_WORLD, info=MPI_INFO_NULL)
 #endif
                   else
                      nc_err = nf90_create(nom_fichier, cmode, nc_id)
@@ -1925,7 +1926,8 @@ contains
 #ifdef key_oasis
                      nc_err = nf90_create(nom_fichier, cmode, nc_id, cache_size=cache_size, comm=MPI_COMM_MARS, info=MPI_INFO_NULL)
 #else
-                     nc_err = nf90_create(nom_fichier, cmode, nc_id, cache_size=cache_size, comm=MPI_COMM_WORLD, info=MPI_INFO_NULL)
+                     nc_err = nf90_create(nom_fichier, cmode, nc_id, cache_size=cache_size, &
+                                          comm=MPI_COMM_WORLD, info=MPI_INFO_NULL)
 #endif
                   else
                      nc_err = nf90_create(nom_fichier, cmode, nc_id)
