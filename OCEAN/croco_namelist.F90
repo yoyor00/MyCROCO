@@ -559,12 +559,12 @@ MODULE croco_namelist
   !! ("turbulence" = mixing layer from turbulence scheme)
   !! ("density" = mixed layer from density threshold)
   !! ("temperature" = mixed layer from temperature threshold)
-   real :: mld_crit_D = 0.03
-   !! Density criterion to define the mixed layer depth [kg/m3]
-   real :: mld_crit_T = 0.2
-   !! Temperature criterion to define the mixed layer depth [Celsius]
-   real :: mld_crit_AKt = 2.e-5
+   real :: mld_crit_turb = 2.e-5
    !! Turbulence (AKt) criterion for mixed-layer depth [m2/s].
+   real :: mld_crit_dens = 0.03
+   !! Density criterion to define the mixed layer depth [kg/m3]
+   real :: mld_crit_temp = 0.2
+   !! Temperature criterion to define the mixed layer depth [Celsius]
    real :: mld_depth_ref_turb = 0.5
    !! Reference depth to define the turbulence mixing layer depth [m]
    real :: mld_depth_ref_dens = 10

@@ -458,12 +458,12 @@
   ! ("density" = mixed layer from density threshold)
   ! ("temperature" = mixed layer from temperature threshold)
   mld_crit_type = "turbulence"
-  ! Density criterion for mixed-layer depth [kg/m3].
-  mld_crit_D = 3.e-2
-  ! Temperature criterion for mixed-layer depth [Celsius].
-  mld_crit_T = 2.e-1
   ! Turbulence (AKt) criterion for mixed-layer depth [m2/s].
-  mld_crit_AKt = 2.e-5
+  mld_crit_turb = 2.e-5
+  ! Density criterion for mixed-layer depth [kg/m3].
+  mld_crit_dens = 3.e-2
+  ! Temperature criterion for mixed-layer depth [Celsius].
+  mld_crit_temp = 2.e-1
   ! Reference depth for turbulence mixing-layer criteria [m]
   mld_depth_ref_turb = 0.5
   ! Reference depth for density mixed-layer criteria [m]

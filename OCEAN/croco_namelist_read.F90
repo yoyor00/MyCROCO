@@ -186,8 +186,8 @@ contains
          nrpfdia_avg, dianame_avg
 #  endif
 #  if defined DIAGNOSTICS_TS_MLD
-      namelist /croco_diag_mld/ mld_crit_type, mld_crit_AKt, mld_crit_D, &
-              mld_crit_T, & 
+      namelist /croco_diag_mld/ mld_crit_type, mld_crit_turb, mld_crit_dens, &
+              mld_crit_temp, & 
               mld_depth_ref_turb, mld_depth_ref_dens, mld_depth_ref_temp
 #  endif
 #endif

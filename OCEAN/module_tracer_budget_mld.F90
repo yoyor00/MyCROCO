@@ -29,8 +29,8 @@
                          idx_mld_temperature, &
                          idx_mld_turbulence
       use croco_namelist, only: mld_crit_type, &
-              mld_crit_D, mld_crit_T, &
-              mld_crit_AKt, mld_depth_ref_turb, &
+              mld_crit_dens, mld_crit_temp, &
+              mld_crit_turb, mld_depth_ref_turb, &
               mld_depth_ref_dens, mld_depth_ref_temp
       use croco_namelist, only: dt
 
@@ -116,13 +116,13 @@
                    kmld_temp(PRIVATE_2D_SCRATCH_ARRAY) 
 
         call idx_mld_density(Istr,Iend,Jstr,Jend, &
-            mld_crit_D,mld_depth_ref_dens, &
+            mld_crit_dens,mld_depth_ref_dens, &
             kmld_dens,mld_dens)
         call idx_mld_temperature(Istr,Iend,Jstr,Jend, &
-            mld_crit_T,mld_depth_ref_temp, &
+            mld_crit_temp,mld_depth_ref_temp, &
             kmld_temp,mld_temp)
         call idx_mld_turbulence(Istr,Iend,Jstr,Jend, & 
-            mld_crit_AKt,mld_depth_ref_turb, &
+            mld_crit_turb,mld_depth_ref_turb, &
             kmld_turb,mld_turb) 
        end subroutine get_mld_idx
 
