@@ -363,6 +363,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   done over hbl from mixing scheme (only valid with SKPP, not with GLS).
   Now, the MLD criterion is chosen in namelist: turbulence (default), density or temperature
   The turbulence MLD is now recomputed using a threshold on AKt, instead of using hbl.
+  Three different reference depth are now defined in namelist, one for each criterion 
 
 - Remove duplicate `scrum_time` netCDF variable from history, restart, 
   averages, diagnostics, surf and station output files; only `time` is 

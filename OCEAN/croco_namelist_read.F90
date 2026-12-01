@@ -187,7 +187,8 @@ contains
 #  endif
 #  if defined DIAGNOSTICS_TS_MLD
       namelist /croco_diag_mld/ mld_crit_type, mld_crit_AKt, mld_crit_D, &
-              mld_crit_T, mld_depth_ref
+              mld_crit_T, & 
+              mld_depth_ref_turb, mld_depth_ref_dens, mld_depth_ref_temp
 #  endif
 #endif
 #if defined DIAGNOSTICS_UV
