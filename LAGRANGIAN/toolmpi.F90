@@ -26,6 +26,8 @@ MODULE toolmpi
    USE module_lagrangian !parametres mpi
    IMPLICIT NONE
 
+#  include "mpi_cpl.h"
+
    PRIVATE
 
    !! * Accessibility

@@ -34,6 +34,11 @@ MODULE ibm
    USE comtraj, ONLY: nb_species, duration
 
    IMPLICIT NONE
+
+#ifdef MPI
+#  include "mpi_cpl.h"
+#endif
+
    PRIVATE
 
    !! * Accessibility

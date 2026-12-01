@@ -40,6 +40,11 @@ MODULE trajinitsave
                     ionc4_var_exists
 
    IMPLICIT NONE
+
+#ifdef MPI
+#  include "mpi_cpl.h"
+#endif
+
    PRIVATE
 
    !! * Accessibility
