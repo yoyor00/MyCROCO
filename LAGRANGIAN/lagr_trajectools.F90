@@ -2,23 +2,23 @@
 ! License: CeCILL-C
 ! See LICENSES/LICENSE_LAGRANGIAN_FOIL.txt
 
-MODULE trajectools
+MODULE lagr_trajectools
 
    !!======================================================================
-   !!                   ***  MODULE trajectools  ***
+   !!                   ***  MODULE lagr_trajectools  ***
    !! Trajectories dynamics:  routines for trajectory estimates
    !! Several routines called by traject3d
    !!======================================================================
 #include "cppdefs.h"
-#include "toolcpp.h"
+#include "lagr_macros.h"
 
 #ifdef LAGRANGIAN
 
    !! * Modules used
-   USE comtraj, ONLY: imin, imax, jmin, jmax, kmax, rsh, rlg, riolg, &
+   USE lagr_comtraj, ONLY: imin, imax, jmin, jmax, kmax, rsh, rlg, riolg, &
                       htx, hty, hc_sig, dsigw, dsigu, valmanq, wz, &
                       dcusds, dcwsds, type_position
-   USE module_lagrangian !, ONLY : sc_r,sc_w,h,zeta,kstp,theta_s,theta_b,We
+   USE lagr_hydro_interface !, ONLY : sc_r,sc_w,h,zeta,kstp,theta_s,theta_b,We
 
    IMPLICIT NONE
    PRIVATE
@@ -315,7 +315,7 @@ CONTAINS
 
       ! xpos/ypos are LOCAL indices (per-rank tile), so the clamp must use
       ! the LOCAL tile bounds (limin/limax/ljmin/ljmax, passed in) - not the
-      ! GLOBAL domain bounds imin/imax/jmin/jmax (comtraj.F90), which under
+      ! GLOBAL domain bounds imin/imax/jmin/jmax (lagr_comtraj.F90), which under
       ! MPI are much larger than this rank's actual valid/halo-exchanged
       ! array range and so never actually clamp anything.
       idd = min(max(idd, limin - 1), limax + 1)

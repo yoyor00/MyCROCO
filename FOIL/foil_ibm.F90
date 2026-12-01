@@ -2,10 +2,10 @@
 ! License: CeCILL-C
 ! See LICENSES/LICENSE_LAGRANGIAN_FOIL.txt
 
-MODULE ibm
+MODULE foil_ibm
 
 !!======================================================================
-!!                   ***  MODULE ibm   ***
+!!                   ***  MODULE foil_ibm   ***
 !!
 !!         M. Huret 01/2011
 !!         IBM (Individual Based model)
@@ -19,7 +19,7 @@ MODULE ibm
 !!======================================================================
 
 #include "cppdefs.h"
-#include "toolcpp.h"
+#include "lagr_macros.h"
 
 #ifdef MPI
    use mpi
@@ -27,11 +27,11 @@ MODULE ibm
 
 #ifdef FOIL
 
-   USE module_ibm
-   USE comtraj, ONLY: kmax, rsh, rlg, lchain, type_position, &
+   USE foil_hydro_interface
+   USE lagr_comtraj, ONLY: kmax, rsh, rlg, lchain, type_position, &
                       rg_valmanq_io, dg_valmanq_io, valmanq, &
                       type_particle, type_patch, patches
-   USE comtraj, ONLY: nb_species, duration
+   USE lagr_comtraj, ONLY: nb_species, duration
 
    IMPLICIT NONE
 
@@ -110,15 +110,15 @@ CONTAINS
                        ionc4_close, ionc4_read_time, ionc4_read_dimt, &
                        ionc4_gatt_char_read, ionc4_gatt_read, ionc4_read_dimtraj, &
                        ionc4_var_exists
-      USE debmodel, ONLY: deb_init
-      USE ibmmove, ONLY: fish_move_init
-      USE ibmtools, ONLY: ibm_parameter_init
-      USE ibmtools, ONLY: alpha_sel_values => alpha_sel, beta_sel_values => beta_sel
+      USE foil_debmodel, ONLY: deb_init
+      USE foil_ibmmove, ONLY: fish_move_init
+      USE foil_ibmtools, ONLY: ibm_parameter_init
+      USE foil_ibmtools, ONLY: alpha_sel_values => alpha_sel, beta_sel_values => beta_sel
 
       ! Import variables
-      USE comtraj, ONLY: iscreenlog
-      USE comtraj, ONLY: type_particle, type_patch, patches, lagrangian_restart, dtsave_traj
-      USE comtraj, ONLY: debuse, F_Fix, ffix, file_food, file_NBSS, frac_deb_death, &
+      USE lagr_comtraj, ONLY: iscreenlog
+      USE lagr_comtraj, ONLY: type_particle, type_patch, patches, lagrangian_restart, dtsave_traj
+      USE lagr_comtraj, ONLY: debuse, F_Fix, ffix, file_food, file_NBSS, frac_deb_death, &
                          fileanchovy, filesardine, &
                          fileprobadistrib_anc, nbSizeClass_anc, &
                          sizemin_anc, fileprobadistrib_sar, nbSizeClass_sar, sizemin_sar, &
@@ -511,31 +511,31 @@ CONTAINS
 #ifdef PASSIVE_TRACERS
       !USE parameters,   ONLY : nb_var
 #endif /* PASSIVE_TRACERS */
-      USE traject3d, ONLY: LAGRANGIAN_update
-      USE trajinitsave, ONLY: init_patch
-      USE trajectools, ONLY: is_local_position
-      USE trajectools, ONLY: loc_h0, define_pos, ztosiggen, h0int, xeint, hc_sigint
+      USE lagr_traject3d, ONLY: LAGRANGIAN_update
+      USE lagr_trajinitsave, ONLY: init_patch
+      USE lagr_trajectools, ONLY: is_local_position
+      USE lagr_trajectools, ONLY: loc_h0, define_pos, ztosiggen, h0int, xeint, hc_sigint
 #ifdef MPI
-      USE toolmpi, ONLY: ex_traj, ADD_ALL_MPI_INT, ADD_ALL_MPI_REAL, MPI_gather_sort_counts
-      USE comtraj, ONLY: init_mpi_type_particle
-      USE comtraj, ONLY: down_give, up_give, right_give, left_give
+      USE lagr_trajmpi, ONLY: ex_traj, ADD_ALL_MPI_INT, ADD_ALL_MPI_REAL, MPI_gather_sort_counts
+      USE lagr_comtraj, ONLY: init_mpi_type_particle
+      USE lagr_comtraj, ONLY: down_give, up_give, right_give, left_give
 #endif
-      USE ibmtools, ONLY: ibm_loc_xyz, ibm_buoy, ibm_traint, ibm_proftraint
-      USE ibmtools, ONLY: tool_julien
-      USE ibmtools, ONLY: ibm_nycth_mig, ibm_parameter_init
-      USE ibmtools, ONLY: death_by_fishing, selec_dome_or_asymp
-      USE ibmtools, ONLY: alpha_sel, beta_sel
-      USE ibmmove, ONLY: fish_move
-      USE debmodel, ONLY: deb_egg_init, deb_cycle
-      USE debmodel, ONLY: readfood3d
-      USE comtraj, ONLY: type_particle, type_patch, patches, patch_list_append, resize_patch
-      USE comtraj, ONLY: dir_pathout, hadv
-      USE comtraj, ONLY: jjulien, struc_ad, struc_ad_dd_DEB
-      USE comtraj, ONLY: debuse, F_Fix
-      USE comtraj, ONLY: number_tot, weight_tot, biom_tot, Wdeb_mean
-      USE comtraj, ONLY: fishing_strategy
-      USE comtraj, ONLY: imax, jmax
-      USE comtraj, ONLY: init_anchovy_egg, init_sardine_egg
+      USE foil_ibmtools, ONLY: ibm_loc_xyz, ibm_buoy, ibm_traint, ibm_proftraint
+      USE foil_ibmtools, ONLY: tool_julien
+      USE foil_ibmtools, ONLY: ibm_nycth_mig, ibm_parameter_init
+      USE foil_ibmtools, ONLY: death_by_fishing, selec_dome_or_asymp
+      USE foil_ibmtools, ONLY: alpha_sel, beta_sel
+      USE foil_ibmmove, ONLY: fish_move
+      USE foil_debmodel, ONLY: deb_egg_init, deb_cycle
+      USE foil_debmodel, ONLY: readfood3d
+      USE lagr_comtraj, ONLY: type_particle, type_patch, patches, patch_list_append, resize_patch
+      USE lagr_comtraj, ONLY: dir_pathout, hadv
+      USE lagr_comtraj, ONLY: jjulien, struc_ad, struc_ad_dd_DEB
+      USE lagr_comtraj, ONLY: debuse, F_Fix
+      USE lagr_comtraj, ONLY: number_tot, weight_tot, biom_tot, Wdeb_mean
+      USE lagr_comtraj, ONLY: fishing_strategy
+      USE lagr_comtraj, ONLY: imax, jmax
+      USE lagr_comtraj, ONLY: init_anchovy_egg, init_sardine_egg
       USE tools_calendar, ONLY: tool_sectodat, tool_decompdate
 
       !! * Arguments
@@ -1306,7 +1306,7 @@ CONTAINS
                               ! child_patch%particles, not a particle identity.
                               new_particle%num = nb_part_total_before + cum_before(i, j) + k
                               new_particle%date_orig = time
-                              ! hadv set in paratraj.txt constrain all particles of a simulation
+                              ! hadv set in paralag.txt constrain all particles of a simulation
                               ! except if modified within the IBM depending on stage
                               new_particle%hadv = hadv
 
@@ -1454,10 +1454,10 @@ CONTAINS
                        ionc4_write_time, ionc4_sync, ionc4_gatt_char, &
                        ionc4_gatt_char_read, ionc4_gatt, ionc4_open, ionc4_close, &
                        ionc4_var_exists
-      USE comtraj, ONLY: patches, type_patch, type_particle, dtsave_traj
-      USE trajectools, ONLY: tool_ind2lat, tool_ind2lon
+      USE lagr_comtraj, ONLY: patches, type_patch, type_particle, dtsave_traj
+      USE lagr_trajectools, ONLY: tool_ind2lat, tool_ind2lon
 #ifdef MPI
-      USE toolmpi, ONLY: MPI_gather_sort_counts, MPI_gather_sort_perm, MPI_gather_sort_var
+      USE lagr_trajmpi, ONLY: MPI_gather_sort_counts, MPI_gather_sort_perm, MPI_gather_sort_var
 #endif
 
       !! * Arguments

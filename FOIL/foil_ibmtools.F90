@@ -2,10 +2,10 @@
 ! License: CeCILL-C
 ! See LICENSES/LICENSE_LAGRANGIAN_FOIL.txt
 
-MODULE ibmtools
+MODULE foil_ibmtools
 
 !==================================================================================
-!!                                   *** MODULE ibmtools ***
+!!                                   *** MODULE foil_ibmtools ***
 !!
 !&E ** Purpose : Generic routines and functions for IBM
 !&E
@@ -24,15 +24,15 @@ MODULE ibmtools
 !==================================================================================
 
 #include "cppdefs.h"
-#include "toolcpp.h"
+#include "lagr_macros.h"
 #ifdef MPI
    USE mpi
 #endif
 
 #ifdef FOIL
    !! * Module used
-   USE module_ibm          ! time,sc_r,sc_w,Cs_r,h,hc,g,srflx,zeta
-   USE comtraj, ONLY: imin, imax, jmin, jmax, kmax, rsh, rlg, type_particle, lchain
+   USE foil_hydro_interface          ! time,sc_r,sc_w,Cs_r,h,hc,g,srflx,zeta
+   USE lagr_comtraj, ONLY: imin, imax, jmin, jmax, kmax, rsh, rlg, type_particle, lchain
 
    IMPLICIT NONE
    PRIVATE
@@ -148,8 +148,8 @@ CONTAINS
       !&E       ! 2024     (D. Gourves) From MARS3D gathered into a function
       !&E---------------------------------------------------------------------
       !! Modules used
-      USE trajectools, ONLY: define_pos, ztosiggen
-      USE comtraj, ONLY: type_position, reproducibility
+      USE lagr_trajectools, ONLY: define_pos, ztosiggen
+      USE lagr_comtraj, ONLY: type_position, reproducibility
 
       !! Arguments
       TYPE(type_particle), INTENT(inout)  :: particle
@@ -195,7 +195,7 @@ CONTAINS
 
       ! Initialize particle's hadv
       IF (particle%stage >= 5) THEN
-         particle%hadv = .FALSE.  ! in case hadv = TRUE in paratraj.txt and initial patches are juv/adult
+         particle%hadv = .FALSE.  ! in case hadv = TRUE in paralag.txt and initial patches are juv/adult
       END IF
 
       ! Initialize particle's size, checking at species
@@ -282,8 +282,8 @@ CONTAINS
       !&E---------------------------------------------------------------------
       !&E Calculate death by fishing of a patch
 
-      USE comtraj, ONLY: catch_anc, catch_sar, fishing_strategy
-      USE comtraj, ONLY: mat_catch, number_tot, weight_tot, biom_tot, Wdeb_mean
+      USE lagr_comtraj, ONLY: catch_anc, catch_sar, fishing_strategy
+      USE lagr_comtraj, ONLY: mat_catch, number_tot, weight_tot, biom_tot, Wdeb_mean
 
       !! Arguments
       TYPE(type_particle), INTENT(inout) :: particle
@@ -740,8 +740,8 @@ CONTAINS
       !&E       ! 2024     (D. Gourves) Coupled with CROCO
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE trajectools, ONLY: define_pos
-      USE comtraj, ONLY: type_position
+      USE lagr_trajectools, ONLY: define_pos
+      USE lagr_comtraj, ONLY: type_position
 
       !! * Arguments
       REAL(KIND=rsh), INTENT(in)          :: depth1, depth2, w1, w2, alpha
@@ -800,8 +800,8 @@ CONTAINS
       !&E
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE comtraj, ONLY: dsigw, ierrorlog
-      USE trajectools, ONLY: h_int_siggen
+      USE lagr_comtraj, ONLY: dsigw, ierrorlog
+      USE lagr_trajectools, ONLY: h_int_siggen
 
       !! * Arguments
       REAL(KIND=rsh), DIMENSION(GLOBAL_2D_ARRAY, kmax), INTENT(in)  :: varint
@@ -886,7 +886,7 @@ CONTAINS
       !&E
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE comtraj, ONLY: hc_sig
+      USE lagr_comtraj, ONLY: hc_sig
 
       !! * Arguments
       REAL(KIND=rsh), DIMENSION(GLOBAL_2D_ARRAY, kmax), INTENT(in)  :: var
@@ -944,7 +944,7 @@ CONTAINS
       !&E
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE trajectools, ONLY: ksupkinf, siggentoz
+      USE lagr_trajectools, ONLY: ksupkinf, siggentoz
 
       !! * Arguments
       REAL(KIND=rsh), DIMENSION(kmax), INTENT(in)  :: var
@@ -1038,8 +1038,8 @@ CONTAINS
       !&E
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE comtraj, ONLY: valmanq
-      USE trajectools, ONLY: ksupkinf
+      USE lagr_comtraj, ONLY: valmanq
+      USE lagr_trajectools, ONLY: ksupkinf
 
       ! * Arguments
       REAL(KIND=rsh), INTENT(in)   :: xpos, ypos, spos
@@ -1125,7 +1125,7 @@ CONTAINS
       !&E ** History :
       !&E
       !&E---------------------------------------------------------------------
-      USE trajectools, ONLY: lag_random_number
+      USE lagr_trajectools, ONLY: lag_random_number
 
       REAL(rsh), INTENT(OUT) :: harvest
       LOGICAL, INTENT(in)    :: l_repro
@@ -1285,8 +1285,8 @@ CONTAINS
       !&E
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE comtraj, ONLY: dcwsds
-      USE trajectools, ONLY: CSF
+      USE lagr_comtraj, ONLY: dcwsds
+      USE lagr_trajectools, ONLY: CSF
 
       !! * Arguments
       REAL(KIND=rsh), INTENT(in) :: spos, xe_lag, h0_lag, hc_sig_lag
@@ -1342,8 +1342,8 @@ CONTAINS
       !&E         Not operational as it is in CROCO
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE comtraj, ONLY: htx
-      USE trajectools, ONLY: interpvit
+      USE lagr_comtraj, ONLY: htx
+      USE lagr_trajectools, ONLY: interpvit
       !USE comvars2d, ONLY : hx_g
       !USE comsiggen, ONLY : hcx_sig
 
@@ -1432,8 +1432,8 @@ CONTAINS
       !&E
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE comtraj, ONLY: hty
-      USE trajectools, ONLY: interpvit
+      USE lagr_comtraj, ONLY: hty
+      USE lagr_trajectools, ONLY: interpvit
       !USE comvars2d,  ONLY : hy_g
       !USE comsiggen,  ONLY : hcy_sig
 

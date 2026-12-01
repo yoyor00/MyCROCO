@@ -6,11 +6,11 @@
 
 #ifdef FOIL
 
-MODULE plug_ibm
+MODULE foil_plug_croco
    ! interface between croco and ibm module
 
-   USE module_ibm
-   USE ibm, ONLY: ibm_init, ibm_3d
+   USE foil_hydro_interface
+   USE foil_ibm, ONLY: ibm_init, ibm_3d
 
    IMPLICIT NONE
 
@@ -41,7 +41,7 @@ CONTAINS
 # include "compute_tile_bounds.h"
 
       ! Zt_avg1 (fresh here, see ibm_init_main above) and u/v at nstp
-      ! (same instant as `time`, see plug_lagrangian.F90), sliced once so
+      ! (same instant as `time`, see lagr_plug_croco.F90), sliced once so
       ! ibm_3d and everything it calls only see already-time-correct
       ! 2D/3D fields, never a raw multi-slot array.
       CALL ibm_3d(Zt_avg1, u(:, :, :, nstp), v(:, :, :, nstp), &
@@ -50,11 +50,11 @@ CONTAINS
    END SUBROUTINE
 
    !=========================================================================
-END MODULE plug_ibm
+END MODULE foil_plug_croco
 
 #else
 
-MODULE plug_ibm_empty
-END MODULE plug_ibm_empty
+MODULE foil_plug_croco
+END MODULE foil_plug_croco
 
 #endif /* FOIL */

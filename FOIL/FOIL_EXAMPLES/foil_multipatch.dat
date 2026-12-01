@@ -12,7 +12,7 @@ itypevert: initial vertical-movement scheme (may be updated later)
            < 0: vertical advection only
            > 0: vertical advection and turbulent diffusion using a random walk
 [then the fields specific to the patch type declared above -- for type 3,
-just the input NetCDF file; see traject3d_type1circ.dat/type2rect.dat for
+just the input NetCDF file; see lagrangian_patch_circle1.dat/patch_rect2.dat for
 what a circle/rectangle patch expects here instead]
 Input NetCDF file containing the initial particle positions
 

@@ -8,7 +8,7 @@
 
 #if defined LAGRANGIAN
 
-      MODULE module_lagrangian
+      MODULE lagr_hydro_interface
 
          ! pass from fix (F) to free format (F90)
          USE croco_namelist, ONLY: theta_s, theta_b, hc, dt, lagrangianname
@@ -22,11 +22,10 @@
 #include "ocean2d.h"
 #include "mixing.h"
 #include "coupling.h"
-#include "set_global_definitions.h"
 
-      END MODULE module_lagrangian
+      END MODULE lagr_hydro_interface
 #else
-      MODULE module_lagrangian_empty
-      END MODULE module_lagrangian_empty
+      MODULE lagr_hydro_interface
+      END MODULE lagr_hydro_interface
 
 #endif /* LAGRANGIAN */

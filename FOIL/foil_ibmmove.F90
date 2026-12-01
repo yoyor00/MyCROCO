@@ -2,10 +2,10 @@
 ! License: CeCILL-C
 ! See LICENSES/LICENSE_LAGRANGIAN_FOIL.txt
 
-MODULE ibmmove
+MODULE foil_ibmmove
 
 !!======================================================================
-!!                   ***  MODULE movement   ***
+!!                   ***  MODULE foil_ibmmove   ***
 !!
 !!         M. Huret 03/2012
 !!         Movement for fish IBM
@@ -17,15 +17,15 @@ MODULE ibmmove
 !&E
 !!======================================================================
 #include "cppdefs.h"
-#include "toolcpp.h"
+#include "lagr_macros.h"
 
 #ifdef FOIL
 
    USE, INTRINSIC :: IEEE_ARITHMETIC, ONLY: IEEE_IS_NAN
-   USE module_ibm         ! time,h,om_r,on_r
-   USE comtraj, ONLY: imin, imax, jmin, jmax, kmax, &
+   USE foil_hydro_interface         ! time,h,om_r,on_r
+   USE lagr_comtraj, ONLY: imin, imax, jmin, jmax, kmax, &
                       rsh, rlg, lchain, valmanq, type_particle
-   USE comtraj, ONLY:
+   USE lagr_comtraj, ONLY:
    use typeSizes
 
    IMPLICIT NONE
@@ -72,7 +72,7 @@ CONTAINS
 
       USE ionc4, ONLY: ionc4_openr, ionc4_read_dimt, ionc4_read_time, &
                        ionc4_read_subxyt, ionc4_read_subzxyt, ionc4_close
-      USE comtraj, ONLY: fileprobadistrib_anc, nbSizeClass_anc, fileprobadistrib_sar, nbSizeClass_sar
+      USE lagr_comtraj, ONLY: fileprobadistrib_anc, nbSizeClass_anc, fileprobadistrib_sar, nbSizeClass_sar
 
       !! * Arguments
       INTEGER, INTENT(in)                             :: limin, limax, ljmin, ljmax
@@ -192,11 +192,11 @@ CONTAINS
       !&E       !  2024     (M. Huret, D. Gourves) Coupled with CROCO
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE trajectools, ONLY: define_pos
-      USE comtraj, ONLY: type_position
-      USE comtraj, ONLY: sizemin_anc, sizemin_sar, nbSizeClass_anc, nbSizeClass_sar
+      USE lagr_trajectools, ONLY: define_pos
+      USE lagr_comtraj, ONLY: type_position
+      USE lagr_comtraj, ONLY: sizemin_anc, sizemin_sar, nbSizeClass_anc, nbSizeClass_sar
 #ifdef MPI
-      USE comtraj, ONLY: down_give, up_give, right_give, left_give
+      USE lagr_comtraj, ONLY: down_give, up_give, right_give, left_give
 #endif
       USE tools_calendar, ONLY: tool_sectodat, tool_decompdate
 

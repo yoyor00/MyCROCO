@@ -2,24 +2,24 @@
 ! License: CeCILL-C
 ! See LICENSES/LICENSE_LAGRANGIAN_FOIL.txt
 
-MODULE debmodel
+MODULE foil_debmodel
 
 !!======================================================================
-!!                   ***  MODULE DEB  ***
+!!                   ***  MODULE foil_debmodel  ***
 !!             DEB anchois/sardine (larves et adultes)
 !!             Martin 09/2011
 !!======================================================================
 
 #include "cppdefs.h"
-#include "toolcpp.h"
+#include "lagr_macros.h"
 #ifdef MPI
    USE mpi
 #endif
 
 #ifdef FOIL
 
-   USE module_ibm         ! time,sc_w,h
-   USE comtraj, ONLY: kmax, rsh, rlg, lchain, valmanq, nb_species, &
+   USE foil_hydro_interface         ! time,sc_w,h
+   USE lagr_comtraj, ONLY: kmax, rsh, rlg, lchain, valmanq, nb_species, &
                       type_particle, type_patch, patches
 
    IMPLICIT NONE
@@ -112,18 +112,18 @@ CONTAINS
       !! * Modules used
       USE ionc4, ONLY: ionc4_openr, ionc4_read_trajt, ionc4_close, &
                        ionc4_read_dimt, ionc4_read_dimtraj, ionc4_var_exists
-      USE ibmtools, ONLY: gasdev_s, selec_dome_or_asymp
-      USE ibmtools, ONLY: alpha_sel, beta_sel
+      USE foil_ibmtools, ONLY: gasdev_s, selec_dome_or_asymp
+      USE foil_ibmtools, ONLY: alpha_sel, beta_sel
 #ifdef MPI
-      USE toolmpi, ONLY: ADD_ALL_MPI_REAL
+      USE lagr_trajmpi, ONLY: ADD_ALL_MPI_REAL
 #endif
-      USE comtraj, ONLY: fileanchovy, filesardine, catch_anc, catch_sar
-      USE comtraj, ONLY: mat_catch, fishing_strategy
-      USE comtraj, ONLY: init_anchovy_egg, init_sardine_egg
-      USE comtraj, ONLY: reproducibility
-      USE comtraj, ONLY: iscreenlog
-      USE comtraj, ONLY: struc_ad, struc_ad_dd_DEB
-      USE comtraj, ONLY: number_tot, weight_tot, biom_tot, Wdeb_mean
+      USE lagr_comtraj, ONLY: fileanchovy, filesardine, catch_anc, catch_sar
+      USE lagr_comtraj, ONLY: mat_catch, fishing_strategy
+      USE lagr_comtraj, ONLY: init_anchovy_egg, init_sardine_egg
+      USE lagr_comtraj, ONLY: reproducibility
+      USE lagr_comtraj, ONLY: iscreenlog
+      USE lagr_comtraj, ONLY: struc_ad, struc_ad_dd_DEB
+      USE lagr_comtraj, ONLY: number_tot, weight_tot, biom_tot, Wdeb_mean
       USE tools_calendar, ONLY: tool_sectodat, tool_decompdate
 
       !! * Arguments
@@ -612,8 +612,8 @@ CONTAINS
       !&E
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE ibmtools, ONLY: gasdev_s
-      USE comtraj, ONLY: reproducibility
+      USE foil_ibmtools, ONLY: gasdev_s
+      USE lagr_comtraj, ONLY: reproducibility
       USE tools_calendar, ONLY: tool_sectodat, tool_decompdate
 
       !! * Arguments
@@ -735,9 +735,9 @@ CONTAINS
       !&E
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE comtraj, ONLY: jjulien, struc_ad, struc_ad_dd_DEB
-      USE comtraj, ONLY: type_particle
-      USE comtraj, ONLY: F_fix, ffix, frac_deb_death
+      USE lagr_comtraj, ONLY: jjulien, struc_ad, struc_ad_dd_DEB
+      USE lagr_comtraj, ONLY: type_particle
+      USE lagr_comtraj, ONLY: F_fix, ffix, frac_deb_death
 
       !! * Arguments
       TYPE(type_particle), INTENT(inout)  :: particle
@@ -1094,7 +1094,7 @@ CONTAINS
       !&E---------------------------------------------------------------------
       !! * Modules used
       USE ionc4, ONLY: ionc4_openr, ionc4_read_subxy, ionc4_close
-      USE comtraj, ONLY: file_NBSS
+      USE lagr_comtraj, ONLY: file_NBSS
 
       !! * Arguments
       INTEGER, INTENT(in)   :: limin, limax, ljmin, ljmax
@@ -1140,10 +1140,10 @@ CONTAINS
       !&E---------------------------------------------------------------------
 
       !! * Modules used
-      USE comtraj, ONLY: ierrorlog
+      USE lagr_comtraj, ONLY: ierrorlog
       USE ionc4, ONLY: ionc4_openr, ionc4_read_subzxyt, ionc4_read_dimt, ionc4_read_time, &
                        ionc4_read_subxyt
-      USE comtraj, ONLY: file_food
+      USE lagr_comtraj, ONLY: file_food
       USE tools_calendar, ONLY: tool_sectodat
 
       !! * Arguments
@@ -1321,9 +1321,9 @@ CONTAINS
       !&E       !  2024    (D. Gourves) Coupled with CROCO
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE comtraj, ONLY: hc_sig, jjulien, type_position
-      USE ibmtools, ONLY: ibm_profmean
-      USE trajectools, ONLY: ksupkinf, define_pos
+      USE lagr_comtraj, ONLY: hc_sig, jjulien, type_position
+      USE foil_ibmtools, ONLY: ibm_profmean
+      USE lagr_trajectools, ONLY: ksupkinf, define_pos
 
       !! * Arguments
       REAL(kind=rsh), INTENT(in)  :: xpos, ypos, spos, size, minprof, maxprof

@@ -2,9 +2,9 @@
 ! License: CeCILL-C
 ! See LICENSES/LICENSE_LAGRANGIAN_FOIL.txt
 
-MODULE trajinitsave
+MODULE lagr_trajinitsave
    !!======================================================================
-   !!                   ***  MODULE trajinitsave  ***
+   !!                   ***  MODULE lagr_trajinitsave  ***
    !! Initialisation and saving of particles position
    !! Read circle or rectangle boundaries to calculate initial position,
    !! or directly real position in netcdf file
@@ -23,15 +23,15 @@ MODULE trajinitsave
    !&3
    !!======================================================================
 #include "cppdefs.h"
-#include "toolcpp.h"
+#include "lagr_macros.h"
 #ifdef LAGRANGIAN
 
    !! * Modules used
 #ifdef MPI
    USE mpi
 #endif
-   USE module_lagrangian !, ONLY : LLm,MMm, mynode, NNODES
-   USE comtraj, ONLY: rsh, rlg, riosh, lchain, rg_valmanq_io, dg_valmanq_io, &
+   USE lagr_hydro_interface !, ONLY : LLm,MMm, mynode, NNODES
+   USE lagr_comtraj, ONLY: rsh, rlg, riosh, lchain, rg_valmanq_io, dg_valmanq_io, &
                       imin, imax, jmin, jmax, kmax
    USE ionc4, ONLY: ionc4_createfile_traj, ionc4_createvar_traj, &
                     ionc4_write_time, ionc4_sync, ionc4_close, &
@@ -48,7 +48,7 @@ MODULE trajinitsave
    PRIVATE
 
    !! * Accessibility
-   PUBLIC   :: LAGRANGIAN_init          ! routine called by LAGRANGIAN_init_main, ibm_init
+   PUBLIC   :: LAGRANGIAN_init          ! routine called by lagrangian_init_main, ibm_init
    PUBLIC   :: traj_save3d              ! routine called by LAGRANGIAN_update
    PUBLIC   :: init_patch
 
@@ -74,9 +74,9 @@ CONTAINS
       !&E       !  2024    (M. Caillaud, D. Gourves) Coupled with CROCO
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE comtraj, ONLY: type_patch
+      USE lagr_comtraj, ONLY: type_patch
 #ifdef MPI
-      USE toolmpi, ONLY: ADD_ALL_MPI_INT
+      USE lagr_trajmpi, ONLY: ADD_ALL_MPI_INT
 #endif
       !! * Arguments
       TYPE(type_patch), INTENT(inout)  :: patch
@@ -98,7 +98,7 @@ CONTAINS
       ! Allocation of particles of each patch
       ALLOCATE (patch%particles(patch%nb_part_alloc))
 
-      patch%particles(:) = patch%init_particle  ! get the default value of comtraj, 
+      patch%particles(:) = patch%init_particle  ! get the default value of lagr_comtraj, 
                                                 ! some were updated in LAGRANGIAN_init
       nb_part_total = nb_part
 
@@ -136,8 +136,8 @@ CONTAINS
       !&E
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE trajectools, ONLY: tool_latlon2ij
-      USE comtraj, ONLY: ierrorlog, file_trajec
+      USE lagr_trajectools, ONLY: tool_latlon2ij
+      USE lagr_comtraj, ONLY: ierrorlog, file_patch
       IMPLICIT NONE
 
       !! * Arguments
@@ -164,7 +164,7 @@ CONTAINS
 
       IF (found_anywhere) THEN
          ! i_out/j_out are REAL(kind=rsh) = double precision (rsh=8, see
-         ! comtraj.F90) -- MPI_DOUBLE_PRECISION, not MPI_REAL, to match.
+         ! lagr_comtraj.F90) -- MPI_DOUBLE_PRECISION, not MPI_REAL, to match.
          CALL MPI_Bcast(i_out, 1, MPI_DOUBLE_PRECISION, winner_rank, MPI_COMM_WORLD, ierr_mpi)
          CALL MPI_Bcast(j_out, 1, MPI_DOUBLE_PRECISION, winner_rank, MPI_COMM_WORLD, ierr_mpi)
       END IF
@@ -174,7 +174,7 @@ CONTAINS
 
       IF (.NOT. found_anywhere) THEN
          WRITE (ierrorlog, *) 'Function tool_latlon2ij_global : position (', longitude, ',', latitude, &
-            ') is outside the domain grid -- check the patch definition in file :', trim(file_trajec)
+            ') is outside the domain grid -- check the patch definition in file :', trim(file_patch)
          WRITE (ierrorlog, *) 'The simulation is stopped'
          CALL_MPI MPI_FINALIZE(ierr_mpi)
          STOP
@@ -194,7 +194,7 @@ CONTAINS
       !&E
       !&E ** Description :
       !&E
-      !&E ** Called by :  LAGRANGIAN_init_main
+      !&E ** Called by :  lagrangian_init_main
       !&E
       !&E ** External calls : h0int,xeint,loc_h0,update_htot,update_wz,compute_dsig_dcuds
       !&E                     ztosiggen,hc_sigint,lonlat2ij,tool_latlon2ij,tool_latlon2ij_global
@@ -212,27 +212,27 @@ CONTAINS
       !&E---------------------------------------------------------------------
       !! * Modules used
 
-      USE module_lagrangian !,  ONLY : pi,stdout,start_time,time_end, &
+      USE lagr_hydro_interface !,  ONLY : pi,stdout,start_time,time_end, &
       !          Eradius,h,latr,lonu,latv,sc_r,sc_w,N, lagrangianname
-      USE trajectools, ONLY: h0int, xeint, loc_h0, update_htot, update_wz, compute_dsig_dcuds, &
+      USE lagr_trajectools, ONLY: h0int, xeint, loc_h0, update_htot, update_wz, compute_dsig_dcuds, &
                              ztosiggen, hc_sigint, lonlat2ij, tool_latlon2ij, &
                              set_htot_bc, define_pos, is_local_position
 #ifdef MPI
-      USE toolmpi, ONLY: MPI_glob2loc, MPI_loc2glob
-      USE comtraj, ONLY: init_mpi_type_particle
+      USE lagr_trajmpi, ONLY: MPI_glob2loc, MPI_loc2glob
+      USE lagr_comtraj, ONLY: init_mpi_type_particle
 #endif
-      USE comtraj, ONLY: patch_list_append, patches, type_patch, file_trajec, &
+      USE lagr_comtraj, ONLY: patch_list_append, patches, type_patch, file_patch, &
                          dir_pathout, dtz, hdiff, transport_min_depth, hadv, dtsave_traj, reproducibility
-      USE comtraj, ONLY: lagrangian_restart
-      USE comtraj, ONLY: dsigu, dsigw, kmax, ierrorlog, iscreenlog
-      USE comtraj, ONLY: wz
-      USE comtraj, ONLY: type_position
+      USE lagr_comtraj, ONLY: lagrangian_restart
+      USE lagr_comtraj, ONLY: dsigu, dsigw, kmax, ierrorlog, iscreenlog
+      USE lagr_comtraj, ONLY: wz
+      USE lagr_comtraj, ONLY: type_position
       USE croco_namelist, ONLY: end_date
       USE tools_calendar, ONLY: tool_datosec, tool_sectodat
 
       !! * Arguments
       ! xe already sliced to the correct zeta time level (knew) by the
-      ! caller (plug_lagrangian.F90) - see traject3d.F90's LAGRANGIAN_update.
+      ! caller (lagr_plug_croco.F90) - see lagr_traject3d.F90's LAGRANGIAN_update.
       REAL(KIND=rsh), DIMENSION(GLOBAL_2D_ARRAY), INTENT(in) :: xe
       INTEGER, INTENT(in) :: Istr, Iend, Jstr, Jend
 
@@ -282,7 +282,7 @@ CONTAINS
 
       ! Type of the current patch (1=circle, 2=rectangle, 3=netcdf), read at
       ! the start of each patch block -- patches of different types can be
-      ! mixed within a single file_trajec file.
+      ! mixed within a single file_patch file.
       INTEGER                                     :: itypepatch
 
       ! Used to derive a decomposition-independent NUM for circle/rectangle
@@ -317,7 +317,7 @@ CONTAINS
 
       REAL(KIND=rlg), DIMENSION(5)                 :: buff_mpi
 
-      NAMELIST /namtraj/ file_trajec, dir_pathout, dtsave_traj
+      NAMELIST /namtraj/ file_patch, dir_pathout, dtsave_traj
       NAMELIST /namrestart/ lagrangian_restart
       NAMELIST /namreproducibility/ reproducibility
       NAMELIST /namtrajadiff/ hadv, dtz, hdiff, transport_min_depth
@@ -363,7 +363,7 @@ CONTAINS
       CALL exchange_w3d_tile(Istr, Iend, Jstr, Jend, wz(START_2D_ARRAY, 0))
 #endif
 
-      ! Open paratraj.dat file, given in croco.in file
+      ! Open paralag.txt file, given in croco.in file
       !------------------
       lstr = lenstr(lagrangianname)
       OPEN (50, file=lagrangianname(1:lstr), status='old', form='formatted', access='sequential')
@@ -382,20 +382,20 @@ CONTAINS
       WRITE (iscreenlog, *) '***************** TRAJ_INIT3D.F90 ****************'
       WRITE (iscreenlog, *) '**************************************************'
       WRITE (iscreenlog, *) ' '
-      WRITE (iscreenlog, *) 'fichier definissant les caracteristiques des trajectoires : ', trim(file_trajec)
+      WRITE (iscreenlog, *) 'fichier definissant les caracteristiques des trajectoires : ', trim(file_patch)
       ENDIF_MPI
 
       ! Make sure the trajectory file is correct
-      INQUIRE (file=file_trajec, exist=ex)
+      INQUIRE (file=file_patch, exist=ex)
       IF (.NOT. ex) THEN
-         PRINT *, "Trajectory file '"//trim(file_trajec)//"' does not exist."
-         PRINT *, "Check in 'paratraj.txt' "
+         PRINT *, "Trajectory file '"//trim(file_patch)//"' does not exist."
+         PRINT *, "Check in 'paralag.txt' "
          PRINT *, "Simulation stopped."
          CALL_MPI MPI_FINALIZE(ierr_mpi)
          STOP
       END IF
 
-      OPEN (49, file=file_trajec, form='formatted')
+      OPEN (49, file=file_patch, form='formatted')
       comment = 'debut'
       DO WHILE (comment /= '*****')
          READ (49, '(a)', iostat=eof) comment
@@ -427,7 +427,7 @@ CONTAINS
          READ (49, '(a)', iostat=eof) new_patch%name
 
          ! Read type of this patch (1=circle, 2=rectangle, 3=netcdf) -- patches
-         ! of different types can be mixed within a single file_trajec file.
+         ! of different types can be mixed within a single file_patch file.
          READ (49, *, iostat=eof) itypepatch
          IF (itypepatch /= 1 .AND. itypepatch /= 2 .AND. itypepatch /= 3) THEN
             PRINT *, "Type of trajectory is not defined correctly for patch number", npa
@@ -527,13 +527,13 @@ CONTAINS
                jmin_patch = NINT(y_tmp)
                IF (imin_patch < imin .OR. imin_patch > imax) THEN
                   PRINT *, 'LOCATION OUT OF THE DOMAIN'
-                  PRINT *, 'Have a look at file ', trim(file_trajec), ' patch number', new_patch%id
+                  PRINT *, 'Have a look at file ', trim(file_patch), ' patch number', new_patch%id
                   imin_patch = MIN(MAX(imin_patch, imin), imax)
                   PRINT *, ' its longitude is :', imin_patch
                END IF
                IF (jmin_patch < jmin .OR. jmin_patch > jmax) THEN
                   PRINT *, 'LOCATION OUT OF THE DOMAIN'
-                  PRINT *, 'Have a look at file ', trim(file_trajec), ' patch number', new_patch%id
+                  PRINT *, 'Have a look at file ', trim(file_patch), ' patch number', new_patch%id
                   jmin_patch = MIN(MAX(jmin_patch, jmin), jmax)
                   PRINT *, ' its latitude is :', jmin_patch
                END IF
@@ -630,7 +630,7 @@ CONTAINS
                   IF (is_local_position(REAL(imin_patch, rsh), REAL(jmin_patch, rsh), Istr, Iend, Jstr, Jend)) THEN
                      IF (h(imin_patch, jmin_patch) < kmin_patch) THEN
                         PRINT *, 'Patch on land or too deep'
-                        PRINT *, 'Check patch number', new_patch%id, 'in file "', trim(file_trajec), '"'
+                        PRINT *, 'Check patch number', new_patch%id, 'in file "', trim(file_patch), '"'
                         PRINT *, 'Simulation stopped.'
                         STOP
                      END IF
@@ -763,25 +763,25 @@ CONTAINS
 
                      IF (imin_patch < imin .OR. imin_patch > imax) THEN
                         PRINT *, 'LOCATION OUT OF THE DOMAIN'
-                        PRINT *, 'Have a look at file ', trim(file_trajec), ' patch number', new_patch%id
+                        PRINT *, 'Have a look at file ', trim(file_patch), ' patch number', new_patch%id
                         imin_patch = MIN(MAX(imin_patch, imin), imax)
                         PRINT *, ' its western longitude is :', imin_patch
                      END IF
                      IF (jmin_patch < jmin .OR. jmin_patch > jmax) THEN
                         PRINT *, 'LOCATION OUT OF THE DOMAIN'
-                        PRINT *, 'Have a look at file ', trim(file_trajec), ' patch number', new_patch%id
+                        PRINT *, 'Have a look at file ', trim(file_patch), ' patch number', new_patch%id
                         jmin_patch = MIN(MAX(jmin_patch, jmin), jmax)
                         PRINT *, ' its southern latitude is :', jmin_patch
                      END IF
                      IF (imax_patch < imin .OR. imax_patch > imax) THEN
                         PRINT *, 'LOCATION OUT OF THE DOMAIN'
-                        PRINT *, 'Have a look at file ', trim(file_trajec), ' patch number', new_patch%id
+                        PRINT *, 'Have a look at file ', trim(file_patch), ' patch number', new_patch%id
                         imax_patch = MIN(MAX(imax_patch, imin), imax)
                         PRINT *, ' its eastern longitude is :', imax_patch
                      END IF
                      IF (jmax_patch < jmin .OR. jmax_patch > jmax) THEN
                         PRINT *, 'LOCATION OUT OF THE DOMAIN'
-                        PRINT *, 'Have a look at file ', trim(file_trajec), ' patch number', new_patch%id
+                        PRINT *, 'Have a look at file ', trim(file_patch), ' patch number', new_patch%id
                         jmax_patch = MIN(MAX(jmax_patch, jmin), jmax)
                         PRINT *, ' its northern latitude is :', jmax_patch
                      END IF
@@ -1098,7 +1098,7 @@ CONTAINS
 
                ! Complete MPI initialisation
                IF_MPI(MASTER) THEN
-               INQUIRE (file=file_trajec, exist=ex)
+               INQUIRE (file=file_patch, exist=ex)
                IF (ex) THEN
                   patch => patches%first
                   write (iscreenlog, *) 'VERTICAL COMPONENT OF THE DISPLACEMENT:  '
@@ -1151,11 +1151,11 @@ CONTAINS
                   !&E
                   !&E---------------------------------------------------------------------
       !! * Modules used
-                  USE module_lagrangian
-                  USE comtraj, ONLY: patches, type_patch, type_particle, ierrorlog, dtsave_traj
-                  USE trajectools, ONLY: tool_ind2lat, tool_ind2lon
+                  USE lagr_hydro_interface
+                  USE lagr_comtraj, ONLY: patches, type_patch, type_particle, ierrorlog, dtsave_traj
+                  USE lagr_trajectools, ONLY: tool_ind2lat, tool_ind2lon
 #ifdef MPI
-                  USE toolmpi, ONLY: MPI_gather_sort_counts, MPI_gather_sort_perm, MPI_gather_sort_var
+                  USE lagr_trajmpi, ONLY: MPI_gather_sort_counts, MPI_gather_sort_perm, MPI_gather_sort_var
 #endif
       !! * Arguments
 
@@ -1335,8 +1335,8 @@ CONTAINS
                   !&E       !  2024    (M. Caillaud) Added for CROCO purpose
                   !&E
                   !&E---------------------------------------------------------------------
-                  USE module_lagrangian ! for GLOBAL_2D_ARRAY
-                  USE comtraj, ONLY: htx, hty, hc_sig, wz, dsigu, dsigw, dcusds, dcwsds
+                  USE lagr_hydro_interface ! for GLOBAL_2D_ARRAY
+                  USE lagr_comtraj, ONLY: htx, hty, hc_sig, wz, dsigu, dsigw, dcusds, dcwsds
 
                   IMPLICIT NONE
 

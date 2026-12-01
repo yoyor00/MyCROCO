@@ -2,9 +2,9 @@
 ! License: CeCILL-C
 ! See LICENSES/LICENSE_LAGRANGIAN_FOIL.txt
 
-MODULE traject3d
+MODULE lagr_traject3d
    !!======================================================================
-   !!                   ***  MODULE traject3d  ***
+   !!                   ***  MODULE lagr_traject3d  ***
    !! Trajectories dynamics:  time evolution of a patch in 3D
    !&E
    !&E Description :
@@ -29,14 +29,14 @@ MODULE traject3d
    !!======================================================================
 
 #include "cppdefs.h"
-#include "toolcpp.h"
+#include "lagr_macros.h"
 #ifdef MPI
    USE mpi
 #endif
 
 #if defined LAGRANGIAN
    !! * Modules used
-   USE comtraj, ONLY: imin, imax, jmin, jmax, kmax, rsh, rlg, riosh, lchain, valmanq
+   USE lagr_comtraj, ONLY: imin, imax, jmin, jmax, kmax, rsh, rlg, riosh, lchain, valmanq
 
    IMPLICIT NONE
    PRIVATE
@@ -63,7 +63,7 @@ CONTAINS
       !&E
       !&E ** Description : Methode de random walk version non naive
       !&E
-      !&E ** Called by : LAGRANGIAN_update_main, ibm_3d
+      !&E ** Called by : lagrangian_update_main, ibm_3d
       !&E
       !&E ** External calls : traj_save3d, h0int,xeint,ksupkinf,loc_h0,wint,dksdzint
       !&E                     splint,kzprofile,update_htot,update_wz,siggentoz, ztosiggen
@@ -90,17 +90,17 @@ CONTAINS
       !&E       !  2024    (M. Caillaud, D. Gourves) Coupled with CROCO
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE module_lagrangian ! sc_w,h,dt,time,om_r(dx),on_r(dy)
-      USE trajinitsave, ONLY: traj_save3d
-      USE trajectools, ONLY: h0int, xeint, ksupkinf, loc_h0, wint, dksdzint, &
+      USE lagr_hydro_interface ! sc_w,h,dt,time,om_r(dx),on_r(dy)
+      USE lagr_trajinitsave, ONLY: traj_save3d
+      USE lagr_trajectools, ONLY: h0int, xeint, ksupkinf, loc_h0, wint, dksdzint, &
                              splint, kzprofile, update_htot, update_wz, &
                              siggentoz, ztosiggen, hc_sigint, set_htot_bc, define_pos, &
                              lag_random_number
 #ifdef MPI
-      USE toolmpi, ONLY: ex_traj
-      USE comtraj, ONLY: down_give, up_give, right_give, left_give
+      USE lagr_trajmpi, ONLY: ex_traj
+      USE lagr_comtraj, ONLY: down_give, up_give, right_give, left_give
 #endif
-      USE comtraj, ONLY: patches, type_patch, type_particle, type_position, dtz, wz, reproducibility, &
+      USE lagr_comtraj, ONLY: patches, type_patch, type_particle, type_position, dtz, wz, reproducibility, &
                          transport_min_depth
 
       !! * Arguments
@@ -532,11 +532,11 @@ CONTAINS
       !&E
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE comtraj, ONLY: valmanq, type_position, hdiff
-      USE module_lagrangian ! on_r,om_r
-      USE trajectools, ONLY: uint, vint, define_pos, lag_random_number
+      USE lagr_comtraj, ONLY: valmanq, type_position, hdiff
+      USE lagr_hydro_interface ! on_r,om_r
+      USE lagr_trajectools, ONLY: uint, vint, define_pos, lag_random_number
 #ifdef MPI
-      USE toolmpi, ONLY: MPI_glob2loc
+      USE lagr_trajmpi, ONLY: MPI_glob2loc
 #endif
 
       !! * Arguments

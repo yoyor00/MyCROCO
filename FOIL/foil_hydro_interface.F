@@ -8,7 +8,7 @@
 
 #ifdef FOIL
 
-      MODULE module_ibm
+      MODULE foil_hydro_interface
 
          ! pass from fix (F) to free format (F90)
          USE croco_namelist, ONLY: foilname, theta_s, theta_b, hc, dt, rho0
@@ -22,11 +22,10 @@
 #include "ocean2d.h"
 #include "mixing.h"
 #include "coupling.h"
-#include "set_global_definitions.h"
 
-      END MODULE module_ibm
+      END MODULE foil_hydro_interface
 #else
-      MODULE module_ibm_empty
-      END MODULE module_ibm_empty
+      MODULE foil_hydro_interface
+      END MODULE foil_hydro_interface
 
 #endif /* FOIL */

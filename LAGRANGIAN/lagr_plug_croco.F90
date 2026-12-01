@@ -6,30 +6,30 @@
 
 #if defined LAGRANGIAN
 
-MODULE plug_LAGRANGIAN
+MODULE lagr_plug_croco
    ! interface between croco and lagrangian module
 
-   USE module_lagrangian
-   USE trajinitsave, ONLY: LAGRANGIAN_init
-   USE traject3d, ONLY: LAGRANGIAN_update
+   USE lagr_hydro_interface
+   USE lagr_trajinitsave, ONLY: LAGRANGIAN_init
+   USE lagr_traject3d, ONLY: LAGRANGIAN_update
 #ifdef MPI
-   USE toolmpi, ONLY: MPI_SETUP_LAG
+   USE lagr_trajmpi, ONLY: MPI_SETUP_LAG
 #endif
 
    IMPLICIT NONE
 
    PRIVATE
 
-   PUBLIC LAGRANGIAN_update_main
-   PUBLIC LAGRANGIAN_init_main
+   PUBLIC lagrangian_update_main
+   PUBLIC lagrangian_init_main
 #ifdef MPI
-   PUBLIC LAGRANGIAN_MPI_SETUP_main
+   PUBLIC lagrangian_mpi_setup_main
 #endif
 
 contains
 !
 !-----------------------------------------------------------------------
-   SUBROUTINE LAGRANGIAN_update_main(tile)
+   SUBROUTINE lagrangian_update_main(tile)
 
       INTEGER :: tile
 # include "compute_tile_bounds.h"
@@ -42,19 +42,19 @@ contains
    END SUBROUTINE
 
 !-----------------------------------------------------------------------
-   SUBROUTINE LAGRANGIAN_init_main(tile)
+   SUBROUTINE lagrangian_init_main(tile)
 
       INTEGER :: tile
 # include "compute_tile_bounds.h"
       ! zeta(:,:,knew), NOT Zt_avg1: LAGRANGIAN_init runs once at init time,
       ! before Zt_avg1 is refreshed from the real initial conditions - see
-      ! LAGRANGIAN_update_main's counterpart in FOIL/plug_ibm.F90.
+      ! lagrangian_update_main's counterpart in FOIL/foil_plug_croco.F90.
       CALL LAGRANGIAN_init(zeta(:, :, knew), Istr, Iend, Jstr, Jend)
    END SUBROUTINE
 
 #ifdef MPI
 !-----------------------------------------------------------------------
-   SUBROUTINE LAGRANGIAN_MPI_SETUP_main(tile)
+   SUBROUTINE lagrangian_mpi_setup_main(tile)
 
       INTEGER :: tile
 # include "compute_tile_bounds.h"
@@ -65,11 +65,11 @@ contains
    END SUBROUTINE
 #endif
 
-END MODULE plug_LAGRANGIAN
+END MODULE lagr_plug_croco
 
 #else
 
-MODULE plug_LAGRANGIAN_empty
-END MODULE plug_LAGRANGIAN_empty
+MODULE lagr_plug_croco
+END MODULE lagr_plug_croco
 
 #endif /* LAGRANGIAN */

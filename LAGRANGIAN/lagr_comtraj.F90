@@ -2,13 +2,13 @@
 ! License: CeCILL-C
 ! See LICENSES/LICENSE_LAGRANGIAN_FOIL.txt
 
-MODULE comtraj
+MODULE lagr_comtraj
 
 #include "cppdefs.h"
-#include "toolcpp.h"
+#include "lagr_macros.h"
 
    !!======================================================================
-   !!                   ***  MODULE comtraj  ***
+   !!                   ***  MODULE lagr_comtraj  ***
    !!
    !!======================================================================
 #ifdef LAGRANGIAN
@@ -73,7 +73,7 @@ MODULE comtraj
 
       LOGICAL :: active = .False. ! .True.  if particle actually active
       LOGICAL :: hadv = .True.   ! .True. if particles are transported on the horizontal
-                                 ! Default value overidden by value in paratraj.txt, 
+                                 ! Default value overidden by value in paralag.txt, 
                                  ! set for all patch/particles of a simulation, except if changed in IBM 
 #if defined MPI
       ! --- MPI managing
@@ -186,14 +186,14 @@ MODULE comtraj
 
    TYPE(type_patch_list), PUBLIC           :: patches
 
-   ! From parafoil or paratraj file
-   CHARACTER(LEN=lchain), PUBLIC          :: file_trajec                  ! name of configuration file
+   ! From parafoil or paralag file
+   CHARACTER(LEN=lchain), PUBLIC          :: file_patch                  ! name of configuration file
    CHARACTER(LEN=lchain), PUBLIC          :: dir_pathout                 ! name of output path
 
    REAL(kind=rlg), PUBLIC          :: dtz                    ! time step division for vertical subloop for diffusion
    REAL(kind=rsh), PUBLIC          :: hdiff                  ! horizontal diffusion coefficient
    REAL(kind=rsh), PUBLIC          :: transport_min_depth = 0.0_rsh ! minimum water depth for horizontal transport; 0 disables
-   LOGICAL                         :: hadv                   ! if horizontal transport or not, specified in paratraj.txt
+   LOGICAL                         :: hadv                   ! if horizontal transport or not, specified in paralag.txt
    LOGICAL, PUBLIC          :: reproducibility = .FALSE.     ! if .TRUE., random-walk draws are seeded deterministically
                                                              ! per particle/time step (particle%num, iic), so that
                                                              ! trajectories are reproducible across MPI decompositions.

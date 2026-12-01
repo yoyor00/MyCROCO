@@ -18,4 +18,4 @@ When more complex biological (and behaviour) processes need to be considered,
 the module FOIL (Fish Online IBM with Lagrangian) should be used, which calls 
 the Lagrangian module for the passive transport.
 
-Implementation in CROCO by : D.Gourves, M.Caillaud, M.Huret (2024-2026)
+Implementation in CROCO by : D.Gourves, M.Caillaud, M.Huret, S.Le Gac, C.Menu (2024-2026)

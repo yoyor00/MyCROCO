@@ -6,11 +6,11 @@
 : namtraj          GENERAL INPUT SETTINGS
 :-----------------------------------------------------------------------------
 :
-: file_trajec : path to the patch initialization file containing the initial
+: file_patch : path to the patch initialization file containing the initial
 :               particle positions, trajectory dates, movement settings, and
 :               output filenames. Each patch declares its own type (1=circle,
 :               2=rectangle, 3=NetCDF positions) as the first field of its
-:               block, so a single file_trajec can mix patches of different
+:               block, so a single file_patch can mix patches of different
 :               types.
 : dir_pathout : optional base directory for trajectory output, and restart files
 :               used by FOIL configuration
@@ -19,7 +19,7 @@
 :-----------------------------------------------------------------------------
 :
  &namtraj
- 	file_trajec = './traject3d_type2rect.dat'
+ 	file_patch = './lagrangian_patch_rect2.dat'
 	dir_pathout = './output/output_lag/'
 	dtsave_traj = 24.d0 /
 :
@@ -74,6 +74,6 @@
 :
  &namtrajadiff
       hadv = .TRUE.
-	 dtz  = 3
+      dtz  = 3
       hdiff = 5.0
       transport_min_depth = 2.0 /

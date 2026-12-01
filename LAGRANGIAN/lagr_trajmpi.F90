@@ -2,12 +2,12 @@
 ! License: CeCILL-C
 ! See LICENSES/LICENSE_LAGRANGIAN_FOIL.txt
 
-MODULE toolmpi
+MODULE lagr_trajmpi
 
 #include "cppdefs.h"
-#include "toolcpp.h"
+#include "lagr_macros.h"
    !!======================================================================
-   !!                   ***  MODULE toolmpi  ***
+   !!                   ***  MODULE lagr_trajmpi  ***
    !!
    !! NPROCS= total no of procs using  =>MYPROCS
    !! NPROCJ= number of division on J direction =>MYPROCJ
@@ -21,9 +21,9 @@ MODULE toolmpi
 
 #if defined MPI && (defined LAGRANGIAN)
    !! * Modules used
-   USE comtraj, ONLY: rsh, rlg
+   USE lagr_comtraj, ONLY: rsh, rlg
    USE mpi
-   USE module_lagrangian !parametres mpi
+   USE lagr_hydro_interface !parametres mpi
    IMPLICIT NONE
 
 #  include "mpi_cpl.h"
@@ -72,7 +72,7 @@ CONTAINS
       !&E       !  2014-12 (M. Honnorat) Refactor MPI routines
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE comtraj, ONLY: rsh, rlg, type_mpi_rsh, type_mpi_rlg
+      USE lagr_comtraj, ONLY: rsh, rlg, type_mpi_rsh, type_mpi_rlg
 
       IMPLICIT NONE
 
@@ -366,7 +366,7 @@ CONTAINS
       !&E ** History :
       !&E       !  2026-02 (C. Menu)  Adapted from ADD_ALL_MPI_INT
       !&E---------------------------------------------------------------------
-      USE comtraj, ONLY: rlg, type_mpi_rlg
+      USE lagr_comtraj, ONLY: rlg, type_mpi_rlg
       IMPLICIT NONE
       REAL(kind=rlg), INTENT(inout) :: value
 
@@ -597,7 +597,7 @@ CONTAINS
       !&E
       !&E  When a trajectory is leaving the MPI domain, its variable 'limitbye' has
       !&E  previously been set to a value between 1 and 8, according to the border
-      !&E  it touches (see 'traj_3d' subroutine in TRAJ/traject3d.F90).
+      !&E  it touches (see 'traj_3d' subroutine in LAGRANGIAN/lagr_traject3d.F90).
       !&E  [ Basically, 1=SW, 2=S, 3=SE, 4=E, 5=NE, 6=N, 7=NW, 8=W ].
       !&E
       !&E  The arguments '[durl]_give' contain the number of outgoing particles for
@@ -678,7 +678,7 @@ CONTAINS
       !&E       !  2014-12 (M. Honnorat) Adapt for IBM upgrade
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE comtraj, ONLY: patches, get_patch, type_patch, type_particle, type_mpi_particle, enlarge_patch
+      USE lagr_comtraj, ONLY: patches, get_patch, type_patch, type_particle, type_mpi_particle, enlarge_patch
       IMPLICIT NONE
 
       !! * Arguments
@@ -841,4 +841,4 @@ CONTAINS
 
 #endif
 
-END MODULE toolmpi
+END MODULE lagr_trajmpi

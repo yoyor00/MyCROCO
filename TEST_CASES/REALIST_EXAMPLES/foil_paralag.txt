@@ -6,7 +6,7 @@
 : namtraj          GENERAL INPUT SETTINGS
 :-----------------------------------------------------------------------------
 :
-: file_trajec : path to the patch initialization file containing the initial
+: file_patch : path to the patch initialization file containing the initial
 :               particle positions, trajectory dates, movement settings, and
 :               output filenames. Each patch declares its own type (1=circle,
 :               2=rectangle, 3=NetCDF positions) as the first field of its
@@ -20,7 +20,7 @@
 :-----------------------------------------------------------------------------
 :
  &namtraj
- 	file_trajec = "TEST_CASES/REALIST_EXAMPLES/foil_patch.dat"
+ 	file_patch = "TEST_CASES/REALIST_EXAMPLES/foil_patch.dat"
 	dir_pathout = "./"
 	dtsave_traj = 1.d0 /
 :

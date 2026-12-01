@@ -1046,10 +1046,10 @@ C$OMP END MASTER
       USE submassbalance, ONLY :  submassbalance_main
 #   endif
 #ifdef LAGRANGIAN
-      use plug_lagrangian, only: LAGRANGIAN_update_main
+      use lagr_plug_croco, only: lagrangian_update_main
 #endif
 #ifdef FOIL
-      USE plug_ibm,        ONLY : ibm_update_main
+      USE foil_plug_croco,     ONLY : ibm_update_main
 #endif
 #ifdef MUSTANG
       use plug_MUSTANG_CROCO, only: mustang_update_main
@@ -1207,7 +1207,7 @@ C$OMP BARRIER
 #if defined LAGRANGIAN && !defined FOIL 
 ! LAGRANGIAN directly updated by FOIL
       do tile=my_first,my_last
-       call LAGRANGIAN_update_main(tile)
+       call lagrangian_update_main(tile)
       end do
 #endif
 
