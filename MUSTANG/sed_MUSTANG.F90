@@ -4562,10 +4562,14 @@ END SUBROUTINE mustang_reconstruct_rouse2D_profile
                 cvolgrvsan=cvolgrvsan+cv_sed(iv,k,i,j)/ros(iv)
               ENDDO
               crel_mud(k,i,j)=sommud/(1.0_rsh-cvolgrvsan)
-              poro_mud(k,i,j)=1.0_rsh-sommud/ros(1)
+              IF (crel_mud(k,i,j)==0.0_rsh) THEN
+                poro_mud(k,i,j)=0.0_rsh
+              ELSE
+                poro_mud(k,i,j)=1.0_rsh-crel_mud(k,i,j)/ros(1)
+              ENDIF
 
             ENDDO
-        
+
             ! again calculation for ksmax because we vary dzs in the surface layer
             ! we lost material but c_sedtot remains constant => dzs change
             k=ksmax
@@ -4601,8 +4605,12 @@ END SUBROUTINE mustang_reconstruct_rouse2D_profile
               cvolgrvsan=cvolgrvsan+cv_sed(iv,k,i,j)/ros(iv)
              ENDDO
              crel_mud(k,i,j)=sommud/(1.0_rsh-cvolgrvsan)
-             poro_mud(k,i,j)=1.0_rsh-sommud/ros(1)
-          
+             IF (crel_mud(k,i,j)==0.0_rsh) THEN
+               poro_mud(k,i,j)=0.0_rsh
+             ELSE
+               poro_mud(k,i,j)=1.0_rsh-crel_mud(k,i,j)/ros(1)
+             ENDIF
+
              ! put in comment because useless
              ! if(porosity too small (<32%), it is increased until (1.0_rsh-cvolmaxmel):
              !IF(poro(k,i,j) < 1.0_rsh-cvolmaxmel-0.01_rsh)THEN
@@ -4661,7 +4669,11 @@ END SUBROUTINE mustang_reconstruct_rouse2D_profile
                     cvolgrvsan=cvolgrvsan+cv_sed(iv,k-1,i,j)/ros(iv)
                   ENDDO
                   crel_mud(k-1,i,j)=sommud/(1.0_rsh-cvolgrvsan)
-                  poro_mud(k-1,i,j)=1.0_rsh-sommud/ros(1)
+                  IF (crel_mud(k-1,i,j)==0.0_rsh) THEN
+                    poro_mud(k-1,i,j)=0.0_rsh
+                  ELSE
+                    poro_mud(k-1,i,j)=1.0_rsh-crel_mud(k-1,i,j)/ros(1)
+                  ENDIF
                   volak=poroa*dzsa
                   volakm1=poroam1*dzsam1
                   vola=volak+volakm1
@@ -4862,7 +4874,11 @@ END SUBROUTINE mustang_reconstruct_rouse2D_profile
                 cvolgrvsan=cvolgrvsan+cv_sed(iv,k,i,j)/ros(iv)
               ENDDO
               crel_mud(k,i,j)=sommud/(1.0_rsh-cvolgrvsan)
-              poro_mud(k,i,j)=1.0_rsh-sommud/ros(1)
+              IF (crel_mud(k,i,j)==0.0_rsh) THEN
+                poro_mud(k,i,j)=0.0_rsh
+              ELSE
+                poro_mud(k,i,j)=1.0_rsh-crel_mud(k,i,j)/ros(1)
+              ENDIF
             ENDDO
              ! mixing of particulate leads to dissolved mixing (taking into account further with winter)
           ENDIF   
@@ -6648,7 +6664,10 @@ END SUBROUTINE mustang_manage_small_mass_in_ksmax
 
           Term1 = (frac_gravsan/(1.0_rsh-poro_gravsan))*(1.0_rsh-Bi) ! Volume of the coarse size class without filling
           Term2 = frac_gravsan*Bi                                    ! Volume of the coarse size class with filling
-          Term3 = (frac_mud/(1.0_rsh-poro_mud_kij))                  ! Volume of the fine size class
+          ! clamp away from 1 : poro_mud_kij can be re-derived as exactly
+          ! 1 at init/restart for some mud compositions, which would
+          ! otherwise divide Term3 by zero
+          Term3 = (frac_mud/(1.0_rsh-MIN(poro_mud_kij,1.0_rsh-epsilon_mustang))) ! Volume of the fine size class
 
           SumTerm = Term1+Term2+Term3
           poro_kij = 1.0_rsh - (1.0_rsh/SumTerm)
