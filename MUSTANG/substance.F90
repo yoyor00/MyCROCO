@@ -56,7 +56,7 @@ CONTAINS
 
    !!======================================================================
 
-  SUBROUTINE substance_read_alloc(may_day_flag, indxT, indxTsrc)
+  SUBROUTINE substance_read_alloc()
       !!-------------------------------------------------------------------
       !!                    *** ROUTINE substance_read_alloc ***
       !!-------------------------------------------------------------------
@@ -67,14 +67,11 @@ CONTAINS
     USE bloom_initdefine , ONLY : bloom_create_vartracer
 # endif
 #endif
-
-   !! Argument
-   INTEGER,INTENT(INOUT)                     ::  may_day_flag
-   INTEGER,INTENT(IN)                        ::  indxT, indxTsrc
-   ! indxTSUBS(isubs), used below, is ncscrum.h's own vname column
-   ! for the isubs-th substance tracer -- already module-level here
-   ! via USE module_substance (which #include "ncscrum.h"s), same as
-   ! vname/wrthis/ntrc_subs, so it does not need to be passed in.
+    USE scalars, ONLY : may_day_flag
+    USE ncscrum, ONLY : indxT
+#ifdef PSOURCE_NCFILE_TS
+    USE ncscrum, ONLY : indxTsrc
+#endif
    
    !! Local declarations
    LOGICAL                                   :: l_varassoc
@@ -740,20 +737,20 @@ CONTAINS
       tocd(:)=0.0
       ros(:)=0.0
       diam_sed(:)=0.0
-      ALLOCATE(D0_funcT_opt(nvp+1:nv_tot))
-      ALLOCATE(D0_m0(nvp+1:nv_tot))
-      ALLOCATE(D0_m1(nvp+1:nv_tot))
-      D0_funcT_opt(:)=1
-      D0_m0(:)=0.
-      D0_m1(:)=0.
 
 #else
-      ALLOCATE(ws_free_min(nvp)) 
-      ALLOCATE(ws_free_max(nvp)) 
+      ALLOCATE(ws_free_min(nvp))
+      ALLOCATE(ws_free_max(nvp))
       ws_free_min(:)=0.0
       ws_free_max(:)=0.0
 #endif
    ENDIF
+   ALLOCATE(D0_funcT_opt(nvp+1:nv_tot))
+   ALLOCATE(D0_m0(nvp+1:nv_tot))
+   ALLOCATE(D0_m1(nvp+1:nv_tot))
+   D0_funcT_opt(:)=1
+   D0_m0(:)=0.
+   D0_m1(:)=0.
    ALLOCATE(l_subs2D(-1:nv_adv))
    l_subs2D(:)=.false.
 #ifdef MUSTANG
