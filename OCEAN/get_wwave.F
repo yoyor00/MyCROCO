@@ -649,7 +649,7 @@
             Dwave(i,j)=1.5*pi-Dwave(i,j) ! Dwave=0 when waves from N (meteo)
 #  endif
 #  ifdef MUSTANG
-          Dwave(i,j)=Dwave(i,j)-angler(i,j)*rad2deg
+          Dwave(i,j)=Dwave(i,j)-angler(i,j)
 #  else
           Dwave(i,j)=Dwave(i,j)-angler(i,j)
 #  endif
