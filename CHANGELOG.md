@@ -74,7 +74,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   per-rank JSON output), enabled at build time with `jobcomp --timings`
 
 - BENCH : add XIOS I/O server support, no support of runtime named 
-  variables (SUBTANCE,MUSTANG,OBSTRUCTION) for now (#380)
+  variables (SUBTANCE,MUSTANG,OBSTRUCTION) for now (#380, #637)
 
 ### Fixed
 - RAIN_FLUX : fix history and average outputs of freshwater flux when RAIN_FLUX is activated.
