@@ -4,7 +4,7 @@
 #define ELSE_MPI ELSE
 #define ENDIF_MPI ENDIF
 #define CALL_MPI CALL
-#define STOP_MPI STOPavoir
+#define STOP_MPI STOP
 #define MASTER (mynode == 0)
 #else
 #define MASTER 0
@@ -13,7 +13,7 @@
 #define ELSE_MPI !ELSE
 #define ENDIF_MPI !ENDIF
 #define CALL_MPI !CALL
-#define STOP_MPI !STOPavoir
+#define STOP_MPI !STOP
 #endif
 
 #ifdef key_printdbg

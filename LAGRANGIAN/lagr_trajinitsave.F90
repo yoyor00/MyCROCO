@@ -197,7 +197,7 @@ CONTAINS
       !&E ** Called by :  lagrangian_init_main
       !&E
       !&E ** External calls : h0int,xeint,loc_h0,update_htot,update_wz,compute_dsig_dcuds
-      !&E                     ztosiggen,hc_sigint,lonlat2ij,tool_latlon2ij,tool_latlon2ij_global
+      !&E                     ztosiggen,hc_sigint,tool_latlon2ij,tool_latlon2ij_global
       !&E                     set_htot_bc,define_pos,patch_list_append,init_mpi_type_particle
       !&E                     init_patch
       !&E
@@ -215,7 +215,7 @@ CONTAINS
       USE lagr_hydro_interface !,  ONLY : pi,stdout,start_time,time_end, &
       !          Eradius,h,latr,lonu,latv,sc_r,sc_w,N, lagrangianname
       USE lagr_trajectools, ONLY: h0int, xeint, loc_h0, update_htot, update_wz, compute_dsig_dcuds, &
-                                  ztosiggen, hc_sigint, lonlat2ij, tool_latlon2ij, &
+                                  ztosiggen, hc_sigint, tool_latlon2ij, &
                                   set_htot_bc, define_pos, is_local_position
 #ifdef MPI
       USE lagr_trajmpi, ONLY: MPI_glob2loc, MPI_loc2glob
@@ -520,6 +520,18 @@ CONTAINS
             ! Read location of initial patch
             IF (l_posit) THEN
                READ (49, *, iostat=eof) imin_patch, jmin_patch
+               IF (imin_patch < imin .OR. imin_patch > imax) THEN
+                  PRINT *, 'LOCATION OUT OF THE DOMAIN'
+                  PRINT *, 'Have a look at file ', trim(file_patch), ' patch number', new_patch%id
+                  imin_patch = MIN(MAX(imin_patch, imin), imax)
+                  PRINT *, ' its i index is :', imin_patch
+               END IF
+               IF (jmin_patch < jmin .OR. jmin_patch > jmax) THEN
+                  PRINT *, 'LOCATION OUT OF THE DOMAIN'
+                  PRINT *, 'Have a look at file ', trim(file_patch), ' patch number', new_patch%id
+                  jmin_patch = MIN(MAX(jmin_patch, jmin), jmax)
+                  PRINT *, ' its j index is :', jmin_patch
+               END IF
             ELSE
                READ (49, *, iostat=eof) gmin, phimin
                CALL tool_latlon2ij_global(gmin, phimin, x_tmp, y_tmp)
@@ -632,6 +644,7 @@ CONTAINS
                         PRINT *, 'Patch on land or too deep'
                         PRINT *, 'Check patch number', new_patch%id, 'in file "', trim(file_patch), '"'
                         PRINT *, 'Simulation stopped.'
+                        CALL_MPI MPI_FINALIZE(ierr)
                         STOP
                      END IF
                   END IF

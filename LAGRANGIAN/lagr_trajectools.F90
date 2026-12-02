@@ -27,7 +27,7 @@ MODULE lagr_trajectools
    PUBLIC h0int, xeint, ksupkinf, loc_h0, kzprofile, splint, uint, vint, wint, dksdzint, interpvit
    PUBLIC update_htot, compute_dsig_dcuds, update_wz, set_htot_bc
    PUBLIC siggentoz, ztosiggen, hc_sigint, h_int_siggen, define_pos, CSF
-   PUBLIC tool_ind2lat, tool_ind2lon, lonlat2ij, tool_latlon2ij
+   PUBLIC tool_ind2lat, tool_ind2lon, tool_latlon2ij
    PUBLIC is_local_position
    PUBLIC lag_random_number
 
@@ -473,7 +473,7 @@ CONTAINS
 
       !-- interpolation sur la verticale entre la valeur au-dessus (vintp)
       !-- et la valeur au-dessous (vintm).
-      IF (spos > sc_r(kmax)) THEN
+      IF (spos >= sc_r(kmax)) THEN
          vint = vintm
       ELSE IF (kuv == 1) THEN
          vint = ((sc_r(kuv) - spos)*vintm + (spos + 1.0_rsh)*vintp)/(sc_r(kuv) + 1.0_rsh)
@@ -1621,45 +1621,6 @@ CONTAINS
                      + (1.0_rlg - REAL(px, rlg))*(1.0_rlg - REAL(py, rlg))*latr(i1, j1)
 
    END FUNCTION tool_ind2lat
-
-   !!======================================================================
-   SUBROUTINE lonlat2ij(lon_array, lat_array, target_lon, target_lat, indexi, indexj)
-      !&E---------------------------------------------------------------------
-      !&E                 ***  FUNCTION tool_ind2lon   ***
-      !&E
-      !&E ** Purpose : find indexes in longitude and latitude arrays from given position
-      !&E
-      !&E ** Called by : None
-      !&E
-      !&E ** History :
-      !&E       !  2024     (M. Caillaud)
-      !&E
-      !&E---------------------------------------------------------------------
-
-      !!* Arguments
-      real, dimension(:, :), intent(in)     :: lon_array, lat_array
-      real, intent(in)                    :: target_lon, target_lat
-      integer, intent(inout)               :: indexi, indexj
-      !!* local declarations
-      real, dimension(:, :), allocatable     :: lon_diff, lat_diff
-      integer, dimension(2)                :: shp, tmp
-
-      shp = shape(lon_array)
-      ALLOCATE (lon_diff(shp(1), shp(2)))
-      ALLOCATE (lat_diff(shp(1), shp(2)))
-
-      lon_diff = abs(lon_array - target_lon)
-      lat_diff = abs(lat_array - target_lat)
-
-      ! Find the indices of the minimum differences
-      tmp = minloc(lon_diff)
-      indexi = tmp(1)
-      tmp = minloc(lat_diff)
-      indexj = tmp(2)
-
-      DEALLOCATE (lon_diff, lat_diff)
-
-   END SUBROUTINE lonlat2ij
 
    !!======================================================================
    SUBROUTINE tool_latlon2ij(longitude, latitude, i_out, j_out, found_local)

@@ -78,7 +78,7 @@ MODULE lagr_comtraj
 #if defined MPI
       ! --- MPI managing
       INTEGER                 :: limitbye = 0     ! Specify the direction of the boundary crossing
-      ! 1=SW, 2=S, 3=SE, 4=E, 5=NE, 6=N, 7=NW, 8=N
+      ! 1=SW, 2=S, 3=SE, 4=E, 5=NE, 6=N, 7=NW, 8=W
 #endif
       INTEGER                 :: itypevert = 1    ! type of vertical transport (z=cst, advection, diffusion)
       ! by default for a new patch set to 1 for adv + diff

@@ -313,6 +313,7 @@ CONTAINS
                   write (*, *) d3_final, h0_final, d3_mid, h0_mid, npa, npart
                   particle%xpos = pos_old%xp ! on remet dans l eau
                   particle%ypos = pos_old%yp
+                  CALL_MPI MPI_FINALIZE(ierr_mpi)
                   stop
                end if
 #ifdef MPI

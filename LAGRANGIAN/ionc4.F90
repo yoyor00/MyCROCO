@@ -2383,7 +2383,7 @@ contains
                !nc_err = nf90_put_att(nc_id, sig_id,'units', 'level')
                !call ionc4_err(nc_err,ionc_rout,'nf90_put_att','Z:units')
 
-               nc_err = nf90_put_att(nc_id, sig_id, 'long_name ', 'sigma level')
+               nc_err = nf90_put_att(nc_id, sig_id, 'long_name', 'sigma level')
                call ionc4_err(nc_err, ionc_rout, 'nf90_put_att', 'Z:long_name')
 
                !nc_err = nf90_put_att(nc_id, sig_id, 'standard_name','z_grid_index')
@@ -2584,7 +2584,7 @@ contains
                !nc_err = nf90_put_att(nc_id, sig_id,'units', 'level')
                !call ionc4_err(nc_err,ionc_rout,'nf90_put_att','Z:units')
 
-               nc_err = nf90_put_att(nc_id, sig_id, 'long_name ', 'sigma level')
+               nc_err = nf90_put_att(nc_id, sig_id, 'long_name', 'sigma level')
                call ionc4_err(nc_err, ionc_rout, 'nf90_put_att', 'Z:long_name')
 
                !nc_err = nf90_put_att(nc_id, sig_id, 'standard_name ', 'z_grid_index')
@@ -2804,7 +2804,9 @@ contains
                         chunksizes(i) = max(dimlen, 1)
                      end do
                      nc_err = nf90_def_var(nc_id, var_name, nf_type, tab_dim_var, var_id, chunksizes=chunksizes)
+                     call ionc4_err(nc_err, ionc_rout, 'nf90_def_var', var_name)
                      nc_err = nf90_var_par_access(nc_id, var_id, nf90_collective)
+                     call ionc4_err(nc_err, ionc_rout, 'nf90_var_par_access', var_name)
                   else
                      nc_err = nf90_def_var(nc_id, var_name, nf_type, tab_dim_var, var_id)
                   end if
@@ -3047,7 +3049,9 @@ contains
                         chunksizes(i) = max(dimlen, 1)
                      end do
                      nc_err = nf90_def_var(nc_id, var_name, nf_type, tab_dim_var, var_id, chunksizes=chunksizes)
+                     call ionc4_err(nc_err, ionc_rout, 'nf90_def_var', var_name)
                      nc_err = nf90_var_par_access(nc_id, var_id, nf90_collective)
+                     call ionc4_err(nc_err, ionc_rout, 'nf90_var_par_access', var_name)
                   else
                      nc_err = nf90_def_var(nc_id, var_name, nf_type, tab_dim_var, var_id)
                   end if
@@ -3280,7 +3284,9 @@ contains
                         chunksizes(i) = max(dimlen, 1)
                      end do
                      nc_err = nf90_def_var(nc_id, var_name, nf_type, tab_dim_var, var_id, chunksizes=chunksizes)
+                     call ionc4_err(nc_err, ionc_rout, 'nf90_def_var', var_name)
                      nc_err = nf90_var_par_access(nc_id, var_id, nf90_collective)
+                     call ionc4_err(nc_err, ionc_rout, 'nf90_var_par_access', var_name)
                   else
                      nc_err = nf90_def_var(nc_id, var_name, nf_type, tab_dim_var, var_id)
                   end if
@@ -4517,7 +4523,7 @@ contains
             start = (/1/)
             count = (/dimk/)
 
-            if (scale_factor /= 1.e0 .and. add_offset /= 0.e0) then
+            if (scale_factor /= 1.e0 .or. add_offset /= 0.e0) then
                indk = 1
                do k = ionc_lkmi, ionc_lkma, ionc_pask
                   bid(indk) = REAL(nint((var(k) - add_offset)/scale_factor), 8)
@@ -4668,7 +4674,7 @@ contains
 !******** FONCTIONS **************
 
 ! ******** FIN DES DECLARATIONS **************
-         ionc_rout = "ionc4_write_sig_double"
+         ionc_rout = "ionc4_write_sigw_double"
 
          call ionc4_corres(nom_fichier, nc_id)
          if (nc_id .eq. 0) then
@@ -4701,7 +4707,7 @@ contains
             start = (/1/)
             count = (/dimk/)
 
-            if (scale_factor /= 1.e0 .and. add_offset /= 0.e0) then
+            if (scale_factor /= 1.e0 .or. add_offset /= 0.e0) then
                indk = 1
                do k = ionc_lkmi, ionc_lkma, ionc_pask
                   bid(indk) = REAL(nint((var(k) - add_offset)/scale_factor), 8)
@@ -4761,7 +4767,7 @@ contains
 !******** FONCTIONS **************
 
 ! ******** FIN DES DECLARATIONS **************
-         ionc_rout = "ionc4_write_sig_real"
+         ionc_rout = "ionc4_write_sigw_real"
 
          call ionc4_corres(nom_fichier, nc_id)
          if (nc_id .eq. 0) then
@@ -5005,7 +5011,7 @@ contains
                !nc_err = nf90_put_att(nc_id, z_id,'units', 'level')
                !call ionc4_err(nc_err,ionc_rout,'nf90_put_att','Z:units')
 
-               nc_err = nf90_put_att(nc_id, z_id, 'long_name ', 'sigma level')
+               nc_err = nf90_put_att(nc_id, z_id, 'long_name', 'sigma level')
                call ionc4_err(nc_err, ionc_rout, 'nf90_put_att', 'Z:long_name')
 
                !nc_err = nf90_put_att(nc_id, z_id, 'standard_name ', 'z_grid_index')
@@ -5618,7 +5624,7 @@ contains
 
          if (scale_factor /= 1.e0 .and. present(fill_value)) then
             do i = imin, imax
-               if (bid(i) /= fill_value) then
+               if (var(i) /= fill_value) then
                   bid(i) = REAL(nint((var(i) - add_offset)/scale_factor), 4)
                else
                   ! Promotion to integer2 when writing since the variable is saved in short if l_out_pack
@@ -5702,7 +5708,7 @@ contains
 
          if (scale_factor /= 1.d0 .and. present(fill_value)) then
             do i = imin, imax
-               if (bid(i) /= fill_value) then
+               if (var(i) /= fill_value) then
                   bid(i) = REAL(nint((var(i) - add_offset)/scale_factor), 8)
                else
                   ! Promotion to integer2 when writing since the variable is saved in short if l_out_pack
@@ -5877,7 +5883,7 @@ contains
 
          if (scale_factor /= 1.e0 .and. present(fill_value)) then
             do i = imin, imax
-               if (bid(i) /= fill_value) then
+               if (var(i) /= fill_value) then
                   bid(i) = real(nint((var(i) - add_offset)/scale_factor))
                else
                   ! Promotion to integer2 when writing since the variable is saved in short if l_out_pack
@@ -5975,7 +5981,7 @@ contains
 
          if (scale_factor /= 1.d0 .and. present(fill_value)) then
             do i = imin, imax
-               if (bid(i) /= fill_value) then
+               if (var(i) /= fill_value) then
                   bid(i) = real(nint((var(i) - add_offset)/scale_factor))
                else
                   ! Promotion to integer2 when writing since the variable is saved in short if l_out_pack
@@ -6699,7 +6705,7 @@ contains
             call ionc4_err(nc_err, ionc_rout, 'nf90_inq_varid', var_name)
 
             nc_err = nf90_put_var(nc_id, var_id, var)
-            call ionc4_err(nc_err, ionc_rout, 'nf90_inq_varid', var_name)
+            call ionc4_err(nc_err, ionc_rout, 'nf90_put_var', var_name)
          end if
 
          return
@@ -6786,7 +6792,7 @@ contains
             call ionc4_err(nc_err, ionc_rout, 'nf90_inq_varid', var_name)
 
             nc_err = nf90_put_var(nc_id, var_id, var)
-            call ionc4_err(nc_err, ionc_rout, 'nf90_inq_varid', var_name)
+            call ionc4_err(nc_err, ionc_rout, 'nf90_put_var', var_name)
          end if
 
          return
@@ -6873,7 +6879,7 @@ contains
             call ionc4_err(nc_err, ionc_rout, 'nf90_inq_varid', var_name)
 
             nc_err = nf90_put_var(nc_id, var_id, var)
-            call ionc4_err(nc_err, ionc_rout, 'nf90_inq_varid', var_name)
+            call ionc4_err(nc_err, ionc_rout, 'nf90_put_var', var_name)
          end if
 
          return
@@ -7550,7 +7556,7 @@ contains
             call ionc4_err(nc_err, ionc_rout, 'nf90_inquire_variable', var_name)
 
             if (nc_type .eq. nf90_short) then
-               if (scale_factor /= 1.e0 .and. add_offset /= 0.e0) then
+               if (scale_factor /= 1.e0 .or. add_offset /= 0.e0) then
                   nc_err = nf90_put_att(nc_id, var_id, 'valid_range', &
                                         (/nint((valid_min - add_offset)/scale_factor, 2), &
                                           nint((valid_max - add_offset)/scale_factor, 2)/))
@@ -7633,7 +7639,7 @@ contains
             end if
 
             if (nc_type .eq. nf90_short) then
-               if (scale_factor /= 1.e0 .and. add_offset /= 0.e0) then
+               if (scale_factor /= 1.e0 .or. add_offset /= 0.e0) then
                   nc_err = nf90_put_att(nc_id, var_id, '_FillValue', nint((fillvalue - add_offset)/scale_factor, 2))
                   call ionc4_err(nc_err, ionc_rout, 'nf90_put_att:_FillValue', var_name)
                else
@@ -7710,7 +7716,7 @@ contains
             call ionc4_err(nc_err, ionc_rout, 'nf90_inq_varid', var_name)
 
             if (nc_type .eq. nf90_short) then
-               if (scale_factor /= 1.e0 .and. add_offset /= 0.e0) then
+               if (scale_factor /= 1.e0 .or. add_offset /= 0.e0) then
                   nc_err = nf90_put_att(nc_id, var_id, '_FillValue', nint((fillvalue - add_offset)/scale_factor, 2))
                   call ionc4_err(nc_err, ionc_rout, 'nf90_put_att:_FillValue', var_name)
                else
@@ -7833,7 +7839,7 @@ contains
             end if
 
             if (nc_type .eq. nf90_short) then
-               if (scale_factor /= 1.e0 .and. add_offset /= 0.e0) then
+               if (scale_factor /= 1.e0 .or. add_offset /= 0.e0) then
                   nc_err = nf90_put_att(nc_id, var_id, 'missing_value', nint((mvalue - add_offset)/scale_factor, 2))
                   call ionc4_err(nc_err, ionc_rout, 'nf90_put_att:missing_value', var_name)
                else
@@ -7896,7 +7902,7 @@ contains
             stop
          else
             nc_err = nf90_inq_varid(nc_id, trim(ionc_nomlon), lon_id)
-            call ionc4_err(nc_err, ionc_rout, 'nf90_inq_varid', trim(ionc_nomtime))
+            call ionc4_err(nc_err, ionc_rout, 'nf90_inq_varid', trim(ionc_nomlon))
 
             nc_err = nf90_put_var(nc_id, lon_id, var)
             call ionc4_err(nc_err, ionc_rout, 'nf90_put_var', trim(ionc_nomlon))
@@ -7943,7 +7949,7 @@ contains
             stop
          else
             nc_err = nf90_inq_varid(nc_id, trim(ionc_nomlon), lon_id)
-            call ionc4_err(nc_err, ionc_rout, 'nf90_inq_varid', trim(ionc_nomtime))
+            call ionc4_err(nc_err, ionc_rout, 'nf90_inq_varid', trim(ionc_nomlon))
 
             nc_err = nf90_put_var(nc_id, lon_id, var)
             call ionc4_err(nc_err, ionc_rout, 'nf90_put_var', trim(ionc_nomlon))
@@ -7990,7 +7996,7 @@ contains
             stop
          else
             nc_err = nf90_inq_varid(nc_id, trim(ionc_nomlat), lat_id)
-            call ionc4_err(nc_err, ionc_rout, 'nf90_inq_varid', trim(ionc_nomtime))
+            call ionc4_err(nc_err, ionc_rout, 'nf90_inq_varid', trim(ionc_nomlat))
             nc_err = nf90_put_var(nc_id, lat_id, var)
             call ionc4_err(nc_err, ionc_rout, 'nf90_put_var', trim(ionc_nomlat))
          end if
@@ -8036,7 +8042,7 @@ contains
             stop
          else
             nc_err = nf90_inq_varid(nc_id, trim(ionc_nomlat), lat_id)
-            call ionc4_err(nc_err, ionc_rout, 'nf90_inq_varid', trim(ionc_nomtime))
+            call ionc4_err(nc_err, ionc_rout, 'nf90_inq_varid', trim(ionc_nomlat))
             nc_err = nf90_put_var(nc_id, lat_id, var)
             call ionc4_err(nc_err, ionc_rout, 'nf90_put_var', trim(ionc_nomlat))
          end if
@@ -8660,7 +8666,7 @@ contains
             start = (/1, dim_time/)
             count = (/dimi, 1/)
 
-            if (scale_factor /= 1.e0 .and. add_offset /= 0.e0) then
+            if (scale_factor /= 1.e0 .or. add_offset /= 0.e0) then
                indi = 1
                do i = ionc_limi, ionc_lima, ionc_pasi
                   bid(indi) = real(nint((var(i) - add_offset)/scale_factor))
@@ -10632,7 +10638,7 @@ contains
             start = (/1, 1, 1/)
             count = (/dimi, dimj, dimk/)
 
-            if (scale_factor /= 1.e0 .and. add_offset /= 0.e0) then
+            if (scale_factor /= 1.e0 .or. add_offset /= 0.e0) then
                indk = 1
                do k = ionc_lkmi, ionc_lkma, ionc_pask
                   indi = 1
@@ -10826,7 +10832,7 @@ contains
             start = (/1, 1, 1/)
             count = (/dimi, dimj, dimk/)
 
-            if (scale_factor /= 1.e0 .and. add_offset /= 0.e0) then
+            if (scale_factor /= 1.e0 .or. add_offset /= 0.e0) then
                indk = 1
                do k = ionc_lkmi, ionc_lkma, ionc_pask
                   indi = 1
@@ -11063,7 +11069,7 @@ contains
          count(2) = dimj + 1
          count(3) = dimk + 1
 
-         if (scale_factor /= 1.e0 .and. add_offset /= 0.e0) then
+         if (scale_factor /= 1.e0 .or. add_offset /= 0.e0) then
             indk = 0
             do k = ionc_lkmi, ionc_lkma, ionc_pask
                indi = 0
@@ -11195,7 +11201,7 @@ contains
             start = (/1, 1, dim_time/)
             count = (/dimi, dimj, 1/)
 
-            if (scale_factor /= 1.e0 .and. add_offset /= 0.e0) then
+            if (scale_factor /= 1.e0 .or. add_offset /= 0.e0) then
                indi = 1
                do i = ionc_limi, ionc_lima, ionc_pasi
                   indj = 1
@@ -11331,7 +11337,7 @@ contains
             start = (/1, 1, 1, dim_time/)
             count = (/dimi, dimj, dimk, 1/)
 
-            if (scale_factor /= 1.e0 .and. add_offset /= 0.e0) then
+            if (scale_factor /= 1.e0 .or. add_offset /= 0.e0) then
                indk = 1
                do k = ionc_lkmi, ionc_lkma, ionc_pask
                   indi = 1
@@ -13682,7 +13688,7 @@ contains
             call ionc4_err(nc_err, ionc_rout, 'nf90_inquire_variable', var_name)
 
             if (nc_type .eq. nf90_short) then
-               if (scale_factor /= 1.e0 .and. add_offset /= 0.e0) then
+               if (scale_factor /= 1.e0 .or. add_offset /= 0.e0) then
                   nc_err = nf90_put_att(nc_id, var_id, 'valid_min', nint((valid_min_value - add_offset)/scale_factor, 2))
                   call ionc4_err(nc_err, ionc_rout, 'nf90_put_att:valid_min', var_name)
                else
@@ -13757,7 +13763,7 @@ contains
             call ionc4_err(nc_err, ionc_rout, 'nf90_inquire_variable', var_name)
 
             if (nc_type .eq. nf90_short) then
-               if (scale_factor /= 1.e0 .and. add_offset /= 0.e0) then
+               if (scale_factor /= 1.e0 .or. add_offset /= 0.e0) then
                   nc_err = nf90_put_att(nc_id, var_id, 'valid_min', nint((valid_min_value - add_offset)/scale_factor, 2))
                   call ionc4_err(nc_err, ionc_rout, 'nf90_put_att:valid_min', var_name)
                else
@@ -13833,7 +13839,7 @@ contains
             call ionc4_err(nc_err, ionc_rout, 'nf90_inquire_variable', var_name)
 
             if (nc_type .eq. nf90_short) then
-               if (scale_factor /= 1.e0 .and. add_offset /= 0.e0) then
+               if (scale_factor /= 1.e0 .or. add_offset /= 0.e0) then
                   nc_err = nf90_put_att(nc_id, var_id, 'valid_max', nint((valid_max_value - add_offset)/scale_factor, 2))
                   call ionc4_err(nc_err, ionc_rout, 'nf90_put_att:valid_max', var_name)
                else
@@ -13909,7 +13915,7 @@ contains
             call ionc4_err(nc_err, ionc_rout, 'nf90_inquire_variable', var_name)
 
             if (nc_type .eq. nf90_short) then
-               if (scale_factor /= 1.e0 .and. add_offset /= 0.e0) then
+               if (scale_factor /= 1.e0 .or. add_offset /= 0.e0) then
                   nc_err = nf90_put_att(nc_id, var_id, 'valid_max', nint((valid_max_value - add_offset)/scale_factor, 2))
                   call ionc4_err(nc_err, ionc_rout, 'nf90_put_att:valid_max', var_name)
                else
