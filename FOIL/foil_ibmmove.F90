@@ -24,8 +24,7 @@ MODULE foil_ibmmove
    USE, INTRINSIC :: IEEE_ARITHMETIC, ONLY: IEEE_IS_NAN
    USE foil_hydro_interface         ! time,h,om_r,on_r
    USE lagr_comtraj, ONLY: imin, imax, jmin, jmax, kmax, &
-                      rsh, rlg, lchain, valmanq, type_particle
-   USE lagr_comtraj, ONLY:
+                           rsh, rlg, lchain, valmanq, type_particle
    use typeSizes
 
    IMPLICIT NONE
@@ -360,11 +359,11 @@ CONTAINS
          CALL define_pos(pos_n)
 
          IF (h(NINT(pos_n%idx_r), NINT(pos_n%idy_r)) > 0.0_rsh .and. &
-            rmask(NINT(pos_n%idx_r),NINT(pos_n%idy_r)) > 0.5_rsh .and. &
-            (active_move_min_depth <= 0.0_rsh .or. &
-             h(NINT(pos_n%idx_r), NINT(pos_n%idy_r)) + xe(NINT(pos_n%idx_r), NINT(pos_n%idy_r)) &
-             >= active_move_min_depth) .and. &
-            particle%flag /= -valmanq) THEN
+             rmask(NINT(pos_n%idx_r), NINT(pos_n%idy_r)) > 0.5_rsh .and. &
+             (active_move_min_depth <= 0.0_rsh .or. &
+              h(NINT(pos_n%idx_r), NINT(pos_n%idy_r)) + xe(NINT(pos_n%idx_r), NINT(pos_n%idy_r)) &
+              >= active_move_min_depth) .and. &
+             particle%flag /= -valmanq) THEN
             ! test si on reste en mer (possibilite si incompatibilite de grille)
             IF ((NINT(pos_n%idx_r) > icells + 1) .or. (NINT(pos_n%idx_r) < icells - 1) .or. &
                 (NINT(pos_n%idy_r) > jcells + 1) .or. (NINT(pos_n%idy_r) < jcells - 1)) THEN

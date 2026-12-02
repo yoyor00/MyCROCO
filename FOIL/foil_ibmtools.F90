@@ -131,7 +131,6 @@ CONTAINS
 
    END FUNCTION tool_julien
 
-
    !!======================================================================
    SUBROUTINE ibm_parameter_init(particle, species, xe, sal, temp, Istr, Iend, Jstr, Jend)
       !&E---------------------------------------------------------------------
@@ -457,26 +456,26 @@ CONTAINS
             IF (year > 1970 .and. year < 2000) THEN
                IF (species == 'anchovy') THEN
                   Zfishing = particle%Wdeb*mat_catch(1, month, id_species)* &
-                     selec_dome_or_asymp(particle%size, alpha_sel(id_species), &
-                                         beta_sel(id_species)) / &
-                     (Wdeb_mean(id_species)*biom_tot(id_species))
+                             selec_dome_or_asymp(particle%size, alpha_sel(id_species), &
+                                                 beta_sel(id_species))/ &
+                             (Wdeb_mean(id_species)*biom_tot(id_species))
                ELSE IF (species == 'sardine') THEN
-                  Zfishing = particle%Wdeb*mat_catch(1, month, id_species)*&
-                     selec_dome_or_asymp(particle%size, alpha_sel(id_species), &
-                                         beta_sel(id_species)) / &
-                     (Wdeb_mean(id_species)*biom_tot(id_species))
+                  Zfishing = particle%Wdeb*mat_catch(1, month, id_species)* &
+                             selec_dome_or_asymp(particle%size, alpha_sel(id_species), &
+                                                 beta_sel(id_species))/ &
+                             (Wdeb_mean(id_species)*biom_tot(id_species))
                END IF
             ELSE IF (year >= 2000) THEN
                IF (species == 'anchovy') THEN
-                  Zfishing = particle%Wdeb*mat_catch(year-1999, month, id_species)* &
-                     selec_dome_or_asymp(particle%size, alpha_sel(id_species), &
-                                         beta_sel(id_species)) / &
-                     (Wdeb_mean(id_species)*biom_tot(id_species))
+                  Zfishing = particle%Wdeb*mat_catch(year - 1999, month, id_species)* &
+                             selec_dome_or_asymp(particle%size, alpha_sel(id_species), &
+                                                 beta_sel(id_species))/ &
+                             (Wdeb_mean(id_species)*biom_tot(id_species))
                ELSE IF (species == 'sardine') THEN
-                  Zfishing = particle%Wdeb*mat_catch(year-1999, month, id_species)* &
-                     selec_dome_or_asymp(particle%size, alpha_sel(id_species), &
-                                         beta_sel(id_species)) / &
-                     (Wdeb_mean(id_species)*biom_tot(id_species))
+                  Zfishing = particle%Wdeb*mat_catch(year - 1999, month, id_species)* &
+                             selec_dome_or_asymp(particle%size, alpha_sel(id_species), &
+                                                 beta_sel(id_species))/ &
+                             (Wdeb_mean(id_species)*biom_tot(id_species))
                END IF
             END IF
             particle%Death_FISH = particle%Death_FISH + particle%super*(1._rlg - exp(-Zfishing*coeff1))

@@ -29,8 +29,8 @@ MODULE foil_ibm
 
    USE foil_hydro_interface
    USE lagr_comtraj, ONLY: kmax, rsh, rlg, lchain, type_position, &
-                      rg_valmanq_io, dg_valmanq_io, valmanq, &
-                      type_particle, type_patch, patches
+                           rg_valmanq_io, dg_valmanq_io, valmanq, &
+                           type_particle, type_patch, patches
    USE lagr_comtraj, ONLY: nb_species, duration
 
    IMPLICIT NONE
@@ -119,10 +119,10 @@ CONTAINS
       USE lagr_comtraj, ONLY: iscreenlog
       USE lagr_comtraj, ONLY: type_particle, type_patch, patches, lagrangian_restart, dtsave_traj
       USE lagr_comtraj, ONLY: debuse, F_Fix, ffix, file_food, file_NBSS, frac_deb_death, &
-                         fileanchovy, filesardine, &
-                         fileprobadistrib_anc, nbSizeClass_anc, &
-                         sizemin_anc, fileprobadistrib_sar, nbSizeClass_sar, sizemin_sar, &
-                         catch_anc, catch_sar, fishing_strategy
+                              fileanchovy, filesardine, &
+                              fileprobadistrib_anc, nbSizeClass_anc, &
+                              sizemin_anc, fileprobadistrib_sar, nbSizeClass_sar, sizemin_sar, &
+                              catch_anc, catch_sar, fishing_strategy
       USE tools_calendar, ONLY: tool_sectodat, tool_decompdate
 
       !! * Arguments
@@ -404,7 +404,7 @@ CONTAINS
             ! CALL ionc4_read_time(trim(file_inp), 1, patch%t_beg)
             CALL ionc4_read_time(trim(file_inp), idimt, patch%t_beg)
             patch%t_save = patch%t_beg + dtsave_traj*3600.0_rlg
-               
+
             IF (.NOT. found_t_spawn) THEN
                patch%t_spawn = patch%t_beg
                IF (patch%dt_spawn > 0.0_rlg) THEN
@@ -617,7 +617,6 @@ CONTAINS
       REAL(KIND=rlg), DIMENSION(nb_species) :: Z1, Z2
       LOGICAL, SAVE :: first_timestep_ibm = .true.
 
-
       !!----------------------------------------------------------------------
       !! * Executable part
       ! Save particle properties (before any change for getting exact initial properties)
@@ -704,7 +703,7 @@ CONTAINS
             ! warning : so far these individuals are not tracked in Death_NAT
             IF (particle%age >= REAL(duration(ind_species), rsh)) THEN
                particle%super = 0.0_rsh
-               particle%flag  = -valmanq
+               particle%flag = -valmanq
                CYCLE
             END IF
 
@@ -911,7 +910,7 @@ CONTAINS
 
                   ! Time step to calculate fish movement, depending on size of the fish
                   dh = NINT((100.0/(1.5*particle%size*3600.0))* &
-                         MAX(om_r(nint(pos%idx_r), nint(pos%idy_r)), on_r(nint(pos%idx_r), nint(pos%idy_r))))
+                            MAX(om_r(nint(pos%idx_r), nint(pos%idy_r)), on_r(nint(pos%idx_r), nint(pos%idy_r))))
 
                   ! Initialize the movement clock
                   IF (particle%hmove == 0) particle%hmove = current_hour
@@ -926,9 +925,9 @@ CONTAINS
 
                      ! total depth at particle s location
                      CALL loc_h0(pos_ad%idx_r, pos_ad%idy_r, px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
-                              Istr, Iend, Jstr, Jend)
+                                 Istr, Iend, Jstr, Jend)
                      particle%xe = xeint(xe, px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
-                                       Istr, Iend, Jstr, Jend)
+                                         Istr, Iend, Jstr, Jend)
                      particle%h0 = h0int(px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt)
                      particle%d3 = particle%h0 + particle%xe
                      particle%hc = hc_sigint(px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt)
@@ -980,7 +979,7 @@ CONTAINS
 
                   ! Time step to calculate fish movement, depending on size of the fish
                   dh = NINT((100.0/(1.5*particle%size*3600.0))* &
-                         MAX(om_r(nint(pos%idx_r), nint(pos%idy_r)), on_r(nint(pos%idx_r), nint(pos%idy_r))))
+                            MAX(om_r(nint(pos%idx_r), nint(pos%idy_r)), on_r(nint(pos%idx_r), nint(pos%idy_r))))
 
                   ! Initialize the movement clock
                   IF (particle%hmove == 0) particle%hmove = current_hour
@@ -995,9 +994,9 @@ CONTAINS
 
                      ! total depth at particle s location
                      CALL loc_h0(pos_ad%idx_r, pos_ad%idy_r, px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
-                              Istr, Iend, Jstr, Jend)
+                                 Istr, Iend, Jstr, Jend)
                      particle%xe = xeint(xe, px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
-                                    Istr, Iend, Jstr, Jend)
+                                         Istr, Iend, Jstr, Jend)
                      particle%h0 = h0int(px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt)
                      particle%d3 = particle%h0 + particle%xe
                      particle%hc = hc_sigint(px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt)
@@ -1024,12 +1023,12 @@ CONTAINS
             Z1(ind_species) = 0.0_rlg
             IF (patch%species == 'anchovy') THEN        ! Equivalent to (ind_species == 1)
                Z1(ind_species) = Z0_species(ind_species) + &
-                  (Ze_species(ind_species) - Z0_species(ind_species))* &
-                  exp(-z_decay_species(ind_species)*(particle%size - 0.0855_rlg)) ! size egg EN DUR
+                                 (Ze_species(ind_species) - Z0_species(ind_species))* &
+                                 exp(-z_decay_species(ind_species)*(particle%size - 0.0855_rlg)) ! size egg EN DUR
             ELSE IF (patch%species == 'sardine') THEN   ! Equivalent to (ind_species == 2)
                Z1(ind_species) = Z0_species(ind_species) + &
-                  (Ze_species(ind_species) - Z0_species(ind_species))* &
-                  exp(-z_decay_species(ind_species)*(particle%size - 0.1608_rlg)) ! size egg EN DUR
+                                 (Ze_species(ind_species) - Z0_species(ind_species))* &
+                                 exp(-z_decay_species(ind_species)*(particle%size - 0.1608_rlg)) ! size egg EN DUR
             END IF
 
             ! The mortality of Somarakis is daily, so 86400 is OK
@@ -1078,9 +1077,9 @@ CONTAINS
                CALL define_pos(pos)
 
                IF (time_to_spawn .and. particle%Neggs > 0.0_rsh .and. &
-                  rmask(NINT(pos%idx_r), NINT(pos%idy_r)) > 0.5_rsh) THEN
-                  mat_eggs(NINT(particle%xpos), NINT(particle%ypos), ind_species) = particle%Neggs + &
-                     mat_eggs(NINT(particle%xpos), NINT(particle%ypos), ind_species)
+                   rmask(NINT(pos%idx_r), NINT(pos%idy_r)) > 0.5_rsh) THEN
+                  mat_eggs(NINT(particle%xpos), NINT(particle%ypos), ind_species) = &
+                     mat_eggs(NINT(particle%xpos), NINT(particle%ypos), ind_species) + particle%Neggs
                   particle%Neggs = 0.0_rsh
                END IF
             END IF
@@ -1200,7 +1199,7 @@ CONTAINS
                ! events. Keep it active until the youngest cohort reaches its
                ! own maximum lifespan; death itself is handled per particle.
                child_patch%t_end = MAX(child_patch%t_end, &
-                  time + REAL(duration(ind), rlg)*86400.0_rlg)
+                                       time + REAL(duration(ind), rlg)*86400.0_rlg)
 
                ! Determination du nombre d'individus qui vont apparaitre, selon le nombre vise et le nombre d'oeufs pondus
                target_particles = target_particles_per_spawn(ind)
@@ -1329,10 +1328,10 @@ CONTAINS
 
                               ! Get bathymetry information for ztosiggen function
                               CALL loc_h0(new_pos%idx_r, new_pos%idy_r, px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
-                                 Istr, Iend, Jstr, Jend)
+                                          Istr, Iend, Jstr, Jend)
                               new_particle%h0 = h0int(px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt)
                               new_particle%xe = xeint(xe, px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
-                                 Istr, Iend, Jstr, Jend)
+                                                      Istr, Iend, Jstr, Jend)
                               new_particle%hc = hc_sigint(px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt)
                               new_particle%d3 = new_particle%xe + new_particle%h0
 
@@ -1416,7 +1415,6 @@ CONTAINS
             number_tot(i) = 0._rlg
          END IF
       END DO
-
 
 #ifdef MPI
       ! Exchange particles if it changed proc domain, because of fish_move
@@ -1560,80 +1558,80 @@ CONTAINS
                CALL ionc4_createfile_traj(file_out, nb_part_nc, 0, 0, l_out_nc4par=l_out_nc4par)
                CALL ionc4_gatt_char(file_out, 'run_id', trim(patch%run_id)) ! Add a global attribute run_id
                CALL ionc4_createvar_traj(file_out, "latitude", "degrees_north", "latitude", &
-                  fill_value=REAL(dg_valmanq_io, kind=out), l_out_nc4par=l_out_nc4par)
+                                         fill_value=REAL(dg_valmanq_io, kind=out), l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "longitude", "degrees_east", "longitude", &
-                  fill_value=REAL(dg_valmanq_io, kind=out), l_out_nc4par=l_out_nc4par)
+                                         fill_value=REAL(dg_valmanq_io, kind=out), l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "DEPTH", "m", "depth as immersion", &
-                  fill_value=-fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=-fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "TOTAL_DEPTH", "m", "Total depth of the water column", &
-                  fill_value=-fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=-fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "NUM", "", "number of the particle", &
-                  fill_value=0, l_out_nc4par=l_out_nc4par)
+                                         fill_value=0, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "flag", "nbr", "flag", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "TEMP", "degrees_Celsius", "temperature", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "SIZE", "Centimeters", "Size", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "STAGE", "", "Stage", &
-                  fill_value=-1, l_out_nc4par=l_out_nc4par)
+                                         fill_value=-1, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "NUMBER", "Number", "Number of individuals", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "DENSITY", "sigma", "Density", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "DRATE", "", "Development rate of egg or larva", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "DAYBIRTH", "", "Date of birth", &
-                  fill_value=REAL(dg_valmanq_io, kind=out), l_out_nc4par=l_out_nc4par)
+                                         fill_value=REAL(dg_valmanq_io, kind=out), l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "AGE", "", "Age in days", &
-                  fill_value=-1, l_out_nc4par=l_out_nc4par)
+                                         fill_value=-1, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "AGECLASS", "", "Age in year of fish", &
-                  fill_value=-1, l_out_nc4par=l_out_nc4par)
+                                         fill_value=-1, l_out_nc4par=l_out_nc4par)
 
                CALL ionc4_createvar_traj(file_out, "HMOVE", "model hour", &
-                  "Absolute model hour of the previous fish movement", &
-                  fill_value=-1, l_out_nc4par=l_out_nc4par)
+                                         "Absolute model hour of the previous fish movement", &
+                                         fill_value=-1, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "FOOD", "mg/m3", "food", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "F", "", "f", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "EDEB", "Joules", "Energy", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "HDEB", "Joules", "Maturity", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "RDEB", "Joules", "Repro", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "GAM", "Joules", "Energy gametes", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "WEIGHT", "g", "weight", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "NEGGS", "Number", "Number of eggs", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "NEGGS_TOT", "Number", "Cumulative number of spawned eggs", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                !CALL ionc4_createvar_traj(file_out, "NRJ","J/g","Energy Density",                              &
                !                                    fill_value=fillval,  l_out_nc4par=l_out_nc4par)
 
                CALL ionc4_createvar_traj(file_out, "YEARSPAWN", "", "Year authorised to spawn", &
-                  fill_value=0, l_out_nc4par=l_out_nc4par)
+                                         fill_value=0, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "DAYSPAWN", "", "Julian day start spawning", &
-                  fill_value=0, l_out_nc4par=l_out_nc4par)
+                                         fill_value=0, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "DAYJUV", "", "Julien day at metamorphosis", &
-                  fill_value=0, l_out_nc4par=l_out_nc4par)
+                                         fill_value=0, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "ZOOM", "", "Zoom value", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "SEASON", "", "Whether within spawning season", &
-                  fill_value=-1, l_out_nc4par=l_out_nc4par)
+                                         fill_value=-1, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "NBATCH", "", "Cumulative number of spawned batches", &
-                  fill_value=-1, l_out_nc4par=l_out_nc4par)
+                                         fill_value=-1, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "DENSPAWN", "sigma", "Density of egg at spawning", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "Death_DEB", "", "Number dead by starvation", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "Death_FISH", "", "Number dead by fishing", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "Death_NAT", "", "Number dead by natural mortality", &
-                  fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
 
             END IF  ! (.NOT. out_ex)
 
@@ -1786,9 +1784,9 @@ CONTAINS
          END IF
 
          CALL ionc4_write_trajt(file_out, 'latitude', lat_glob(1:num2), num1, num2, 0, &
-            REAL(dg_valmanq_io, kind=out))
+                                REAL(dg_valmanq_io, kind=out))
          CALL ionc4_write_trajt(file_out, 'longitude', lon_glob(1:num2), num1, num2, 0, &
-            REAL(dg_valmanq_io, kind=out))
+                                REAL(dg_valmanq_io, kind=out))
          CALL ionc4_write_trajt(file_out, 'DEPTH', zpos_glob(1:num2), num1, num2, 0, -fillval)
          CALL ionc4_write_trajt(file_out, 'TOTAL_DEPTH', tot_depth_glob(1:num2), num1, num2, 0, -fillval)
          CALL ionc4_write_trajt(file_out, 'NUM', num_glob(1:num2), num1, num2, 0, 0)
@@ -1800,7 +1798,7 @@ CONTAINS
          CALL ionc4_write_trajt(file_out, 'DENSITY', dens_glob(1:num2), num1, num2, 0, fillval)
          CALL ionc4_write_trajt(file_out, 'DRATE', Drate_glob(1:num2), num1, num2, 0, fillval)
          CALL ionc4_write_trajt(file_out, 'DAYBIRTH', dateo_glob(1:num2), num1, num2, 0, &
-            REAL(dg_valmanq_io, kind=out))
+                                REAL(dg_valmanq_io, kind=out))
          CALL ionc4_write_trajt(file_out, 'AGE', age_glob(1:num2), num1, num2, 0, -1)
          CALL ionc4_write_trajt(file_out, 'AGECLASS', AgeClass_glob(1:num2), num1, num2, 0, -1)
 
@@ -1838,9 +1836,9 @@ CONTAINS
          num2 = nb_part
 
          CALL ionc4_write_trajt(file_out, 'latitude', lat_out(1:nb_part), num1, num2, 0, &
-            REAL(dg_valmanq_io, kind=out))
+                                REAL(dg_valmanq_io, kind=out))
          CALL ionc4_write_trajt(file_out, 'longitude', lon_out(1:nb_part), num1, num2, 0, &
-            REAL(dg_valmanq_io, kind=out))
+                                REAL(dg_valmanq_io, kind=out))
          CALL ionc4_write_trajt(file_out, 'DEPTH', zpos_out(1:nb_part), num1, num2, 0, -fillval)
          CALL ionc4_write_trajt(file_out, 'TOTAL_DEPTH', tot_depth_out(1:nb_part), num1, num2, 0, -fillval)
          CALL ionc4_write_trajt(file_out, 'NUM', num_out(1:nb_part), num1, num2, 0, 0)
@@ -1852,7 +1850,7 @@ CONTAINS
          CALL ionc4_write_trajt(file_out, 'DENSITY', dens_out(1:nb_part), num1, num2, 0, fillval)
          CALL ionc4_write_trajt(file_out, 'DRATE', Drate_out(1:nb_part), num1, num2, 0, fillval)
          CALL ionc4_write_trajt(file_out, 'DAYBIRTH', dateo_out(1:nb_part), num1, num2, 0, &
-            REAL(dg_valmanq_io, kind=out))
+                                REAL(dg_valmanq_io, kind=out))
          CALL ionc4_write_trajt(file_out, 'AGE', age_out(1:nb_part), num1, num2, 0, -1)
          CALL ionc4_write_trajt(file_out, 'AGECLASS', AgeClass_out(1:nb_part), num1, num2, 0, -1)
 

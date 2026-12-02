@@ -20,7 +20,7 @@ MODULE foil_debmodel
 
    USE foil_hydro_interface         ! time,sc_w,h
    USE lagr_comtraj, ONLY: kmax, rsh, rlg, lchain, valmanq, nb_species, &
-                      type_particle, type_patch, patches
+                           type_particle, type_patch, patches
 
    IMPLICIT NONE
    PRIVATE
@@ -510,22 +510,26 @@ CONTAINS
                 patch%particles(m)%flag /= -valmanq) THEN
                IF (patch%particles(m)%stage >= 3) &
                   struc_ad(id_species) = struc_ad(id_species) + &
-                     patch%particles(m)%WV*patch%particles(m)%super
+                                         patch%particles(m)%WV*patch%particles(m)%super
 
                IF (initialize_catch .AND. patch%particles(m)%stage >= 5 .AND. &
                    patch%particles(m)%AgeClass >= 1) THEN
                   IF (id_species == 1) THEN
                      number_tot(id_species) = number_tot(id_species) + patch%particles(m)%super* &
-                        selec_dome_or_asymp(patch%particles(m)%size, alpha_sel(id_species), beta_sel(id_species))
+                                              selec_dome_or_asymp(patch%particles(m)%size, &
+                                                                  alpha_sel(id_species), beta_sel(id_species))
                      weight_tot(id_species) = weight_tot(id_species) + &
-                        patch%particles(m)%Wdeb*patch%particles(m)%super* &
-                        selec_dome_or_asymp(patch%particles(m)%size, alpha_sel(id_species), beta_sel(id_species))
+                                              patch%particles(m)%Wdeb*patch%particles(m)%super* &
+                                              selec_dome_or_asymp(patch%particles(m)%size, &
+                                                                  alpha_sel(id_species), beta_sel(id_species))
                   ELSE
                      number_tot(id_species) = number_tot(id_species) + patch%particles(m)%super* &
-                        selec_dome_or_asymp(patch%particles(m)%size, alpha_sel(id_species), beta_sel(id_species))
+                                              selec_dome_or_asymp(patch%particles(m)%size, &
+                                                                  alpha_sel(id_species), beta_sel(id_species))
                      weight_tot(id_species) = weight_tot(id_species) + &
-                        patch%particles(m)%Wdeb*patch%particles(m)%super* &
-                        selec_dome_or_asymp(patch%particles(m)%size, alpha_sel(id_species), beta_sel(id_species))
+                                              patch%particles(m)%Wdeb*patch%particles(m)%super* &
+                                              selec_dome_or_asymp(patch%particles(m)%size, &
+                                                                  alpha_sel(id_species), beta_sel(id_species))
                   END IF
                END IF
 
@@ -809,8 +813,8 @@ CONTAINS
          ! -- Densite-dependance  (Menu et al. 2023)
          IF (particle%WV > 0) THEN
             IF (ind_species > 0) f = X/(X + K_food + struc_ad_dd_DEB(ind_species)/ &
-               (K_biomass_species(ind_species)*10d8* &
-                particle%WV**gamma_species(ind_species))) ! BD weight effect
+                                        (K_biomass_species(ind_species)*10d8* &
+                                         particle%WV**gamma_species(ind_species))) ! BD weight effect
          ELSE
             f = X/(X + K_food)
          END IF
