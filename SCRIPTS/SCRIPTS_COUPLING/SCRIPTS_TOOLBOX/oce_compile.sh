@@ -87,36 +87,23 @@ if [[ ${RESTART_FLAG} == "FALSE" ]] ; then # || [[ ! -f "${OCE_EXE_DIR}/croco.${
 
     if [ $USE_CPL -ge 1 ]; then
         if [ $USE_ATM -eq 1 ] || [ $USE_TOYATM -eq 1 ]; then 
+            printf "           Coupling with ATM \n"
             sed -e "s/#  *undef  *OA_COUPLING/# define OA_COUPLING/g" cppdefs.h > tmp$$
 	    mv tmp$$ cppdefs.h
-            printf "           Coupling with ATM \n"
-	    if [ ${CPL_PATM} == "TRUE" ]; then
-	        printf "             Coupling PATM is defined \n"
-                sed -e "s/# *undef *READ_PATM/#  define READ_PATM/g" \
-                    -e "s/# *undef *OBC_PATM/#  define OBC_PATM/g" \
-                    cppdefs.h > tmp$$
-	    else
-		printf "             Coupling PATM is NOT defined \n"
-		printf "cppdefs.h is : "
-                sed -e "s/# *define *READ_PATM/#  undef  READ_PATM/g" \
-                    -e "s/# *define *OBC_PATM/#  undef  OBC_PATM/g" \
-                    cppdefs.h > tmp$$
-   	    fi
-            mv tmp$$ cppdefs.h
 	else
             sed -e "s/#  *define  *OA_COUPLING/# undef OA_COUPLING/g" cppdefs.h > tmp$$
 	    mv tmp$$ cppdefs.h
 	fi
         if [ $USE_WAV -eq 1 ] || [ $USE_TOYWAV -eq 1 ]; then
             printf "           Coupling with WAV \n"
-            #mycase=`echo $RUNtype | tail -c 5`
             [[ $RUNtype =~ .*full.* ]] && mycase=full
             if [ $mycase == 'full' ]; then
-                if [ ${OW_COUPLING_FULL} == "TRUE" ]; then 
+                if [ ${OW_COUPLING_FULL} == "TRUE" ]; then
+                    printf "             OW_COUPLING_FULL option is activated \n"
                     sed -e "s/#  *undef  *OW_COUPLING/# define OW_COUPLING/g" \
                         -e "s/# *undef *MRL_WCI/# define MRL_WCI/g" \
                         cppdefs.h > tmp$$
-                    printf "             OW_COUPLING_FULL option is activated \n"
+                    mv tmp$$ cppdefs.h
                 else
                     echo "ERROR... RUNtype contains 'full' but OW_COUPLING_FULL is not activated in mynamelist.sh. Inconsistent options. Exit"
                     exit 1
@@ -130,9 +117,9 @@ if [[ ${RESTART_FLAG} == "FALSE" ]] ; then # || [[ ! -f "${OCE_EXE_DIR}/croco.${
                         -e "s/# *define *OW_COUPLING_FULL/# undef OW_COUPLING_FULL/g" \
                         -e "s/# *undef *MRL_WCI/# define MRL_WCI/g" \
                         cppdefs.h > tmp$$
+                    mv tmp$$ cppdefs.h
                 fi
             fi
-            mv tmp$$ cppdefs.h
             if [[ ${WAVE_SMFLUX} == "TRUE" ]]; then
                 sed -e "s/#  *undef  *WAVE_SMFLUX/# define WAVE_SMFLUX/g" \
                     cppdefs.h > tmp$$
@@ -162,23 +149,36 @@ if [[ ${RESTART_FLAG} == "FALSE" ]] ; then # || [[ ! -f "${OCE_EXE_DIR}/croco.${
         fi
     elif [[ ${surfrc_flag} == "TRUE" && ${frc_ext} == *'frc'* ]]; then
         sed -e "s/#  *define  *BULK_FLUX/# undef BULK_FLUX/g"  cppdefs.h > tmp$$
+        mv tmp$$ cppdefs.h
     elif [[ ${surfrc_flag} == "FALSE" && $USE_ATM == 0 && $USE_TOYATM == 0 ]]; then
         echo "ERROR... surfrc_flag=FALSE and not coupling with atm is define. srfrc_flag should be TRUE. Exit"
         exit 1
     fi
+    if [ ${PATM} == "TRUE" ]; then
+        printf "             Reading or Coupling PATM is defined \n"
+        sed -e "s/# *undef *READ_PATM/#  define READ_PATM/g" \
+            -e "s/# *undef *OBC_PATM/#  define OBC_PATM/g" \
+            cppdefs.h > tmp$$
+    else
+        printf "             Reading or Coupling PATM is NOT defined \n"
+        sed -e "s/# *define *READ_PATM/#  undef  READ_PATM/g" \
+            -e "s/# *define *OBC_PATM/#  undef  OBC_PATM/g" \
+            cppdefs.h > tmp$$
+    fi
+    mv tmp$$ cppdefs.h
 
     if [[ ${bdy_ext} == *'bry'* ]]; then
         sed -e "s/#  *define  *CLIMATOLOGY/# undef CLIMATOLOGY/g" \
 	    -e "s/#  *undef *FRC_BRY/# define FRC_BRY/g" \
 	cppdefs.h > tmp$$
         printf "           Lateral forcing is BRY\n"
-        mv tmp$$ cppdefs.h
     else
         sed -e "s/#  *undef  *CLIMATOLOGY/# define CLIMATOLOGY/g" \
             -e "s/#  *define *FRC_BRY/# undef FRC_BRY/g" \
         cppdefs.h > tmp$$
         printf "           Lateral forcing is CLM\n"
     fi
+    mv tmp$$ cppdefs.h
 
     if [ ${tide_flag} == "TRUE" ]; then
 	sed -e "s/#  *undef  *TIDES/# define TIDES/g" cppdefs.h > tmp$$

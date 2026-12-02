@@ -52,9 +52,9 @@ fi
 # Atm coupling
 #--------------
 if [[ $RUNtype =~ .*NOpsfc.* ]] ; then
-    export CPL_PATM="FALSE"
+    export PATM="FALSE"
 else
-    export CPL_PATM="TRUE"
+    export PATM="TRUE"
 fi
 
 # Wave coupling
@@ -90,6 +90,7 @@ else
 fi
 export interponline=0 # switch (1=on, 0=off) for online surface interpolation. Only works with MONTHLY input files!
 export frc_ext='blk_ERA5' # surface forcing extension(blk_ERA5, frc_ERA5,...). 
+export PATM="FALSE" # Set to TRUE to read PATM from input file (otherwise PATM is kept constant)
 
 export tide_flag="FALSE" # the forcing extension must be blk_??? otherwise tide forcing overwrites it 
 export river_flag="FALSE"

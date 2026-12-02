@@ -3,7 +3,7 @@
 
 #
 if [ ${interponline} -eq 1 ]; then
-    if [ ${CPL_PATM} == "TRUE" ]; then
+    if [ ${PATM} == "TRUE" ]; then
         vnames='T2M U10M V10M RH2M STRD SSR TP MSL'
     else
         vnames='T2M U10M V10M RH2M STRD SSR TP'
