@@ -16,8 +16,8 @@ MODULE lagr_trajectools
 
    !! * Modules used
    USE lagr_comtraj, ONLY: imin, imax, jmin, jmax, kmax, rsh, rlg, riolg, &
-                      htx, hty, hc_sig, dsigw, dsigu, valmanq, wz, &
-                      dcusds, dcwsds, type_position
+                           htx, hty, hc_sig, dsigw, dsigu, valmanq, wz, &
+                           dcusds, dcwsds, type_position
    USE lagr_hydro_interface !, ONLY : sc_r,sc_w,h,zeta,kstp,theta_s,theta_b,We
 
    IMPLICIT NONE
@@ -1684,7 +1684,6 @@ CONTAINS
       !&E              found=.TRUE. for a given point.
       !&E
       !&E ** History :
-
 
       !&E         !  2026     (S. Le Gac) Curvilinear nearest-point search;
       !&E                     search the full local array but gate found on

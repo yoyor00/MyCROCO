@@ -93,15 +93,15 @@ CONTAINS
       USE lagr_hydro_interface ! sc_w,h,dt,time,om_r(dx),on_r(dy)
       USE lagr_trajinitsave, ONLY: traj_save3d
       USE lagr_trajectools, ONLY: h0int, xeint, ksupkinf, loc_h0, wint, dksdzint, &
-                             splint, kzprofile, update_htot, update_wz, &
-                             siggentoz, ztosiggen, hc_sigint, set_htot_bc, define_pos, &
-                             lag_random_number
+                                  splint, kzprofile, update_htot, update_wz, &
+                                  siggentoz, ztosiggen, hc_sigint, set_htot_bc, define_pos, &
+                                  lag_random_number
 #ifdef MPI
       USE lagr_trajmpi, ONLY: ex_traj
       USE lagr_comtraj, ONLY: down_give, up_give, right_give, left_give
 #endif
       USE lagr_comtraj, ONLY: patches, type_patch, type_particle, type_position, dtz, wz, reproducibility, &
-                         transport_min_depth
+                              transport_min_depth
 
       !! * Arguments
       REAL(KIND=rsh), DIMENSION(GLOBAL_2D_ARRAY), INTENT(in)    :: xe
@@ -272,12 +272,12 @@ CONTAINS
 
                ! along-sigma advection (and potentially diffusion)
                CALL avance(uz, vz, xe, &
-                        dtm, pos_temp, particle%spos, particle%flag, &
-                        Istr, Iend, Jstr, Jend, reproducibility, particle%num, draw_id)
+                           dtm, pos_temp, particle%spos, particle%flag, &
+                           Istr, Iend, Jstr, Jend, reproducibility, particle%num, draw_id)
                CALL loc_h0(pos_temp%idx_r, pos_temp%idy_r, px, py, igg, idd, jbb, jhh, &
-                        hlb, hrb, hlt, hrt, Istr, Iend, Jstr, Jend)
+                           hlb, hrb, hlt, hrt, Istr, Iend, Jstr, Jend)
                xe_final = xeint(xe, px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
-                             Istr, Iend, Jstr, Jend)
+                                Istr, Iend, Jstr, Jend)
                h0_final = h0int(px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt)
                d3_final = h0_final + xe_final
                hc_sig_final = hc_sigint(px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt)
@@ -288,9 +288,9 @@ CONTAINS
                call define_pos(pos_mid)
 
                CALL loc_h0(pos_mid%idx_r, pos_mid%idy_r, px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
-                        Istr, Iend, Jstr, Jend)
-               xe_mid = xeint(xe, px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
                            Istr, Iend, Jstr, Jend)
+               xe_mid = xeint(xe, px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
+                              Istr, Iend, Jstr, Jend)
                h0_mid = h0int(px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt)
                d3_mid = h0_mid + xe_mid
                hc_sig_mid = hc_sigint(px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt)
@@ -355,14 +355,14 @@ CONTAINS
                   right_give = right_give + 1
                END IF
 #endif
-            ELSE  ! no advection but but some variables still needed for vertical transport, 
-                  ! and some were modified since last time step
+            ELSE  ! no advection but but some variables still needed for vertical transport,
+               ! and some were modified since last time step
 
                CALL loc_h0(pos_temp%idx_r, pos_temp%idy_r, px, py, igg, idd, jbb, jhh, &
                            hlb, hrb, hlt, hrt, Istr, Iend, Jstr, Jend)
                h0_final = particle%h0 ! not changed since last time step
                xe_final = xeint(xe, px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
-                                   Istr, Iend, Jstr, Jend) ! change since last time step
+                                Istr, Iend, Jstr, Jend) ! change since last time step
                d3_final = h0_final + xe_final
                hc_sig_final = particle%hc ! not modified since last time step
                d3_mid = d3_final
@@ -490,7 +490,7 @@ CONTAINS
                particle%spos = MIN(MAX(particle%spos + ds_adv, -1.0_rsh), 0.0_rsh)
                CALL siggentoz(zposf, particle%spos, xe_final, h0_final, hc_sig_final)
                particle%zpos = -zposf + xe_final       ! immersion
-            
+
             END IF     ! ends test on vertical movement (itypevert)
 
          END DO   ! ends loop on number of particles

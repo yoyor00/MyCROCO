@@ -32,7 +32,7 @@ MODULE lagr_trajinitsave
 #endif
    USE lagr_hydro_interface !, ONLY : LLm,MMm, mynode, NNODES
    USE lagr_comtraj, ONLY: rsh, rlg, riosh, lchain, rg_valmanq_io, dg_valmanq_io, &
-                      imin, imax, jmin, jmax, kmax
+                           imin, imax, jmin, jmax, kmax
    USE ionc4, ONLY: ionc4_createfile_traj, ionc4_createvar_traj, &
                     ionc4_write_time, ionc4_sync, ionc4_close, &
                     ionc4_write_trajt, ionc4_read_dimtraj, &
@@ -98,8 +98,8 @@ CONTAINS
       ! Allocation of particles of each patch
       ALLOCATE (patch%particles(patch%nb_part_alloc))
 
-      patch%particles(:) = patch%init_particle  ! get the default value of lagr_comtraj, 
-                                                ! some were updated in LAGRANGIAN_init
+      patch%particles(:) = patch%init_particle  ! get the default value of lagr_comtraj,
+      ! some were updated in LAGRANGIAN_init
       nb_part_total = nb_part
 
 #ifdef MPI
@@ -215,14 +215,14 @@ CONTAINS
       USE lagr_hydro_interface !,  ONLY : pi,stdout,start_time,time_end, &
       !          Eradius,h,latr,lonu,latv,sc_r,sc_w,N, lagrangianname
       USE lagr_trajectools, ONLY: h0int, xeint, loc_h0, update_htot, update_wz, compute_dsig_dcuds, &
-                             ztosiggen, hc_sigint, lonlat2ij, tool_latlon2ij, &
-                             set_htot_bc, define_pos, is_local_position
+                                  ztosiggen, hc_sigint, lonlat2ij, tool_latlon2ij, &
+                                  set_htot_bc, define_pos, is_local_position
 #ifdef MPI
       USE lagr_trajmpi, ONLY: MPI_glob2loc, MPI_loc2glob
       USE lagr_comtraj, ONLY: init_mpi_type_particle
 #endif
       USE lagr_comtraj, ONLY: patch_list_append, patches, type_patch, file_patch, &
-                         dir_pathout, dtz, hdiff, transport_min_depth, hadv, dtsave_traj, reproducibility
+                              dir_pathout, dtz, hdiff, transport_min_depth, hadv, dtsave_traj, reproducibility
       USE lagr_comtraj, ONLY: lagrangian_restart
       USE lagr_comtraj, ONLY: dsigu, dsigw, kmax, ierrorlog, iscreenlog
       USE lagr_comtraj, ONLY: wz
@@ -490,16 +490,16 @@ CONTAINS
          ELSE
             new_patch%file_out = trim(dir_pathout)//rec
          END IF
-         
+
          ! Number of particles set at each exact initial position (x,y,z)
          READ (49, *, iostat=eof) nb_part_intro
 
          ! Type of vertical behavior (integer):
          READ (49, *, iostat=eof) new_patch%init_particle%itypevert
 
-         new_patch%init_particle%hadv = hadv  ! hor. transport (or not), 
-                                              ! common to all particles of a patch
-          
+         new_patch%init_particle%hadv = hadv  ! hor. transport (or not),
+         ! common to all particles of a patch
+
          IF_MPI(MASTER) THEN
          WRITE (iscreenlog, *) 'PATCH NUMBER : ', npa, new_line(''), &
             '   trajectory from '//trim(tool_sectodat(t_traj_beg)), new_line(''), &
@@ -806,8 +806,8 @@ CONTAINS
                   DO j = MAX0(jmin, jmin_patch), MIN0(jmax, jmax_patch), jstep_patch
                      DO i = MAX0(imin, imin_patch), MIN0(imax, imax_patch), istep_patch
                         IF (is_local_position(REAL(i, rsh), REAL(j, rsh), &
-                                             Istr, Iend, Jstr, Jend)) THEN                  
-                           pos%xp = REAL(i, rlg); pos%yp = REAL(j,rlg)
+                                              Istr, Iend, Jstr, Jend)) THEN
+                           pos%xp = REAL(i, rlg); pos%yp = REAL(j, rlg)
                            CALL define_pos(pos)
                            DO k = kmin_patch, kmax_patch, kstep_patch
                               IF (h(NINT(pos%idx_r), NINT(pos%idy_r)) > k) THEN
@@ -835,8 +835,8 @@ CONTAINS
                      DO i = MAX0(imin, imin_patch), MIN0(imax, imax_patch), istep_patch
                         i_index = (i - MAX0(imin, imin_patch))/istep_patch
                         IF (is_local_position(REAL(i, rsh), REAL(j, rsh), &
-                                             Istr, Iend, Jstr, Jend)) THEN
-                           pos1%xp = REAL(i, rlg); pos1%yp = REAL(j,rlg)
+                                              Istr, Iend, Jstr, Jend)) THEN
+                           pos1%xp = REAL(i, rlg); pos1%yp = REAL(j, rlg)
                            CALL define_pos(pos1)
                            DO k = kmin_patch, kmax_patch, kstep_patch
                               k_index = (k - kmin_patch)/kstep_patch
@@ -904,9 +904,9 @@ CONTAINS
                   CALL ionc4_openr(trim(new_patch%file_inp), .false.)
 
                   IF (lagrangian_restart) THEN
-                     required_restart_vars = (/ 'longitude       ', 'latitude        ', &
-                                                'DEPTH           ', 'NUM             ', &
-                                                'time            ' /)
+                     required_restart_vars = (/'longitude       ', 'latitude        ', &
+                                               'DEPTH           ', 'NUM             ', &
+                                               'time            '/)
                      DO ivar = 1, UBOUND(required_restart_vars, 1)
                         CALL ionc4_var_exists(trim(new_patch%file_inp), &
                                               trim(required_restart_vars(ivar)), found_restart_var)
@@ -1047,19 +1047,19 @@ CONTAINS
                ! file, and applied uniformly to every particle created for this
                ! patch regardless of how it was created.
                READ (49, '(a)', iostat=eof) species
-               
+
                IF (species /= 'anchovy' .AND. species /= 'sardine') THEN
                   IF_MPI(MASTER) THEN
-                     WRITE (iscreenlog, *) ' '
-                     WRITE (iscreenlog, *) 'WARNING : PATCH NUMBER : ', npa
-                     WRITE (iscreenlog, *) 'WARNING : species value is not good.'
-                     WRITE (iscreenlog, *) 'WARNING : Or you are using FOIL with' 
-                     WRITE (iscreenlog, *) 'WARNING : a patch file only suited for LAGRANGIAN'
-                     WRITE (iscreenlog, *) 'Simulation stopped.'
+                  WRITE (iscreenlog, *) ' '
+                  WRITE (iscreenlog, *) 'WARNING : PATCH NUMBER : ', npa
+                  WRITE (iscreenlog, *) 'WARNING : species value is not good.'
+                  WRITE (iscreenlog, *) 'WARNING : Or you are using FOIL with'
+                  WRITE (iscreenlog, *) 'WARNING : a patch file only suited for LAGRANGIAN'
+                  WRITE (iscreenlog, *) 'Simulation stopped.'
                   ENDIF_MPI
                   CALL_MPI MPI_FINALIZE(ierr_mpi)
                   STOP
-                END IF  
+               END IF
 
                READ (49, *, iostat=eof) stage
                READ (49, *, iostat=eof) size
@@ -1276,7 +1276,7 @@ CONTAINS
                      CALL MPI_gather_sort_var(nb_part, lon_out(1:nb_part), counts, displs, nb_part_total, iperm, lon_glob)
                      CALL MPI_gather_sort_var(nb_part, zpos_out(1:nb_part), counts, displs, nb_part_total, iperm, zpos_glob)
                      CALL MPI_gather_sort_var(nb_part, tot_depth_out(1:nb_part), counts, displs, nb_part_total, iperm, &
-                                             tot_depth_glob) 
+                                              tot_depth_glob)
                      CALL MPI_gather_sort_var(nb_part, num_out(1:nb_part), counts, displs, nb_part_total, iperm, num_glob)
                      CALL MPI_gather_sort_var(nb_part, flag_out(1:nb_part), counts, displs, nb_part_total, iperm, flag_glob)
 

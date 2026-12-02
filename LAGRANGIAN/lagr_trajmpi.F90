@@ -452,7 +452,7 @@ CONTAINS
       END IF
 
       CALL MPI_GATHERV(num_local, nb_part_local, MPI_INTEGER, &
-                        num_glob, counts, displs, MPI_INTEGER, 0, MPI_COMM_WORLD, ierr_mpi)
+                       num_glob, counts, displs, MPI_INTEGER, 0, MPI_COMM_WORLD, ierr_mpi)
 
       IF (MASTER) THEN
          ALLOCATE (pos_of_num(nb_part_max))
@@ -508,7 +508,7 @@ CONTAINS
       END IF
 
       CALL MPI_GATHERV(var_local, nb_part_local, MPI_INTEGER, &
-                        var_raw, counts, displs, MPI_INTEGER, 0, MPI_COMM_WORLD, ierr_mpi)
+                       var_raw, counts, displs, MPI_INTEGER, 0, MPI_COMM_WORLD, ierr_mpi)
 
       IF (MASTER) THEN
          DO i = 1, nb_part_total
@@ -540,7 +540,7 @@ CONTAINS
       END IF
 
       CALL MPI_GATHERV(var_local, nb_part_local, MPI_REAL, &
-                        var_raw, counts, displs, MPI_REAL, 0, MPI_COMM_WORLD, ierr_mpi)
+                       var_raw, counts, displs, MPI_REAL, 0, MPI_COMM_WORLD, ierr_mpi)
 
       IF (MASTER) THEN
          DO i = 1, nb_part_total
@@ -572,7 +572,7 @@ CONTAINS
       END IF
 
       CALL MPI_GATHERV(var_local, nb_part_local, MPI_DOUBLE_PRECISION, &
-                        var_raw, counts, displs, MPI_DOUBLE_PRECISION, 0, MPI_COMM_WORLD, ierr_mpi)
+                       var_raw, counts, displs, MPI_DOUBLE_PRECISION, 0, MPI_COMM_WORLD, ierr_mpi)
 
       IF (MASTER) THEN
          DO i = 1, nb_part_total

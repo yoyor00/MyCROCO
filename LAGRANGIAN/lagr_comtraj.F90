@@ -73,17 +73,17 @@ MODULE lagr_comtraj
 
       LOGICAL :: active = .False. ! .True.  if particle actually active
       LOGICAL :: hadv = .True.   ! .True. if particles are transported on the horizontal
-                                 ! Default value overidden by value in paralag.txt, 
-                                 ! set for all patch/particles of a simulation, except if changed in IBM 
+      ! Default value overidden by value in paralag.txt,
+      ! set for all patch/particles of a simulation, except if changed in IBM
 #if defined MPI
       ! --- MPI managing
       INTEGER                 :: limitbye = 0     ! Specify the direction of the boundary crossing
       ! 1=SW, 2=S, 3=SE, 4=E, 5=NE, 6=N, 7=NW, 8=N
 #endif
       INTEGER                 :: itypevert = 1    ! type of vertical transport (z=cst, advection, diffusion)
-                                                  ! by default for a new patch set to 1 for adv + diff
-                                                  ! For initial patches, default value replaced 
-                                                  ! by value in the patch file
+      ! by default for a new patch set to 1 for adv + diff
+      ! For initial patches, default value replaced
+      ! by value in the patch file
       INTEGER                 :: num = 0          ! to keep track of particles when save/restart
 
       ! --- Location
@@ -159,8 +159,8 @@ MODULE lagr_comtraj
       LOGICAL                                         :: file_out_init = .FALSE.
       CHARACTER(LEN=lchain)                           :: run_id               ! id of one run (for output file indentation)
       CHARACTER(LEN=lchain)                           :: species              ! name of species
-      TYPE(type_particle)                             :: init_particle        ! Init values used for new particles 
-                                                                              ! (used at initialisation and reproduction)
+      TYPE(type_particle)                             :: init_particle        ! Init values used for new particles
+      ! (used at initialisation and reproduction)
       TYPE(type_particle), ALLOCATABLE, DIMENSION(:)  :: particles
       TYPE(type_patch), POINTER                       :: next => NULL()       ! Next patch in the list
 
@@ -195,10 +195,10 @@ MODULE lagr_comtraj
    REAL(kind=rsh), PUBLIC          :: transport_min_depth = 0.0_rsh ! minimum water depth for horizontal transport; 0 disables
    LOGICAL                         :: hadv                   ! if horizontal transport or not, specified in paralag.txt
    LOGICAL, PUBLIC          :: reproducibility = .FALSE.     ! if .TRUE., random-walk draws are seeded deterministically
-                                                             ! per particle/time step (particle%num, iic), so that
-                                                             ! trajectories are reproducible across MPI decompositions.
-                                                             ! If .FALSE. (default), uses the compiler's intrinsic
-                                                             ! RANDOM_NUMBER stream (faster, but decomposition-dependent).
+   ! per particle/time step (particle%num, iic), so that
+   ! trajectories are reproducible across MPI decompositions.
+   ! If .FALSE. (default), uses the compiler's intrinsic
+   ! RANDOM_NUMBER stream (faster, but decomposition-dependent).
    LOGICAL, PUBLIC          :: lagrangian_restart            ! Logical for lagrangian/ibm restart
 
 #ifdef FOIL

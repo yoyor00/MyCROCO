@@ -25,11 +25,9 @@ module ionc4
 
    implicit none
 
-
 #  ifdef MPI
 #   include "mpi_cpl.h"
 #  endif
-
 
 #ifdef key_oasis
    INTEGER, PUBLIC :: MPI_COMM_MARS
