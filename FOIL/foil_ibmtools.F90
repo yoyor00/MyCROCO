@@ -184,7 +184,7 @@ CONTAINS
       IF (particle%stage >= 5) THEN
          particle%hadv = .FALSE.  ! in case hadv = TRUE in foil_paralag.txt and initial patches are juv/adult
       END IF
-      
+
       ! Get particle temperature
       ! -- Locate the particle
       pos%xp = particle%xpos; pos%yp = particle%ypos
@@ -193,21 +193,21 @@ CONTAINS
                        px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, kp, km, &
                        Istr, Iend, Jstr, Jend)
       ! Get the temperature
-      IF (particle%stage<5) THEN
+      IF (particle%stage < 5) THEN
          particle%temp = ibm_traint(temp, xe, particle%spos, kp, km, px, py, &
-                                 igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
-                                 Istr, Iend, Jstr, Jend)
+                                    igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
+                                    Istr, Iend, Jstr, Jend)
       ELSE
-         ! Here we simplify the choice of depth as compard to foil_ibm, 
+         ! Here we simplify the choice of depth as compard to foil_ibm,
          ! this is just to get something nice for first saving, but this will be override at first timestep
          mindepth = 0.0_rsh
          maxdepth = 40.0_rsh
          particle%temp = ibm_proftraint(temp, mindepth, maxdepth, px, py, &
-                                    igg, idd, jbb, jhh, hlb, hrb, hlt, hrt)
-      ENDIF
+                                        igg, idd, jbb, jhh, hlb, hrb, hlt, hrt)
+      END IF
 
       ! Initialisation specific for the egg stage
-      IF (particle%stage==1) THEN
+      IF (particle%stage == 1) THEN
 
          ! -- Get random number to add variability to egg density and size
          draw_id = 0
@@ -229,18 +229,18 @@ CONTAINS
 
          ! Egg density at spawning (cf. Huret et al., 2016, Fish. Oceanogr.)
          ! First get surface water density (at 4m) for consistency with Huret et al. 2016
-         prof = min(4.0_rsh, particle%d3) 
+         prof = min(4.0_rsh, particle%d3)
          prof = -prof + particle%xe ! switch from immersion to real z
          CALL ztosiggen(prof, sprof, particle%xe, particle%h0, particle%hc) ! get sigma position for 4m
          CALL ibm_loc_xyz(pos%idx_r, pos%idy_r, sprof, &
-                       px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, kp, km, &
-                       Istr, Iend, Jstr, Jend)
+                          px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, kp, km, &
+                          Istr, Iend, Jstr, Jend)
          sal_surf = ibm_traint(sal, xe, sprof, kp, km, px, py, &
-                            igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
-                            Istr, Iend, Jstr, Jend)
+                               igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
+                               Istr, Iend, Jstr, Jend)
          temp_surf = ibm_traint(temp, xe, sprof, kp, km, px, py, &
-                             igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
-                             Istr, Iend, Jstr, Jend)
+                                igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
+                                Istr, Iend, Jstr, Jend)
          dens_surf = w_dens(temp_surf, sal_surf)
          ! Adjust egg density with some variability added
          ! Egg density = f(surf. density)
@@ -255,10 +255,10 @@ CONTAINS
             ec_type_dens = 0.832_rsh
          END IF
          ! density at spawning needs to be saved for later parameterisation of density throughout development
-         particle%denspawn = particle%denspawn + tir*ec_type_dens 
+         particle%denspawn = particle%denspawn + tir*ec_type_dens
          particle%density = particle%denspawn
 
-      ENDIF
+      END IF
 
    END SUBROUTINE ibm_parameter_init
 
