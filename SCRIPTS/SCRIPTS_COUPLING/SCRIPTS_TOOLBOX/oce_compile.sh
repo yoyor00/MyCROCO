@@ -154,31 +154,7 @@ if [[ ${RESTART_FLAG} == "FALSE" ]] ; then # || [[ ! -f "${OCE_EXE_DIR}/croco.${
         if [ ${interponline} == 1 ]; then
             sed -e "s/#  *undef  *ONLINE/# define ONLINE/g" cppdefs.h > tmp$$
             mv tmp$$ cppdefs.h
-            if [[ ${frc_ext} == *'AROME'* || ${frc_ext} == *'ARPEGE'* ]]; then
-                sed -e "s/#  *undef  *AROME/#   define AROME/g" \
-                    cppdefs.h > tmp$$
-            else
-                sed -e "s/#  *define  *AROME/#   undef  AROME/g" \
-                    cppdefs.h > tmp$$
-            fi
-            mv tmp$$ cppdefs.h
-            if [[ ${frc_ext} == *'ERA_ECMWF'* ]]; then
-                sed -e "s/#  *undef  *ERA_ECMWF/#   define  ERA_ECMWF/g" \
-                    cppdefs.h > tmp$$
-            else
-                sed -e "s/#  *define  *ERA_ECMWF/#   undef  ERA_ECMWF/g" \
-                    cppdefs.h > tmp$$
-            fi
-            mv tmp$$ cppdefs.h
-            if [[ ${frc_ext} == *'FORMATTED'* ]]; then
-                sed -e "s/#  *undef  *FORMATTED/#   define  FORMATTED/g" \
-                   cppdefs.h > tmp$$
-            else
-                sed -e "s/#  *define  *FORMATTED/#   undef  FORMATTED/g" \
-                   cppdefs.h > tmp$$
-            fi
-            printf "           Online bulk activated with ${frc_ext}\n"
-            mv tmp$$ cppdefs.h
+            printf "           Online bulk activated\n"
         elif [ ${interponline} == 0 ]; then
             sed -e "s/#  *define  *ONLINE/#  undef ONLINE/g" cppdefs.h > tmp$$
             mv tmp$$ cppdefs.h

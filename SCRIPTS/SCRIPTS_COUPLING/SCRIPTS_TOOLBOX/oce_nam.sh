@@ -110,78 +110,60 @@ do
     ts=$(ncdump -h croco_ini.nc${agrif_ext}| grep "theta_s = " | cut -d '=' -f 2 | cut -d ' ' -f 2)
     tb=$(ncdump -h croco_ini.nc${agrif_ext}| grep "theta_b = " | cut -d '=' -f 2 | cut -d ' ' -f 2)
     hc=$(ncdump -h croco_ini.nc${agrif_ext}| grep "hc = " | cut -d '=' -f 2 | cut -d ' ' -f 2)
-	if [[ -z ${ts} ]]; then
+    if [[ -z ${ts} ]]; then
         ts=$(ncdump -v theta_s croco_ini.nc${agrif_ext}| grep "theta_s = " | cut -d '=' -f 2 | cut -d ' ' -f 2)
-	fi
-	if [[ -z ${tb} ]]; then
+    fi
+    if [[ -z ${tb} ]]; then
         tb=$(ncdump -v theta_b croco_ini.nc${agrif_ext}| grep "theta_b = " | cut -d '=' -f 2 | cut -d ' ' -f 2)
-	fi
-	if [[ -z ${hc} ]]; then
+    fi
+    if [[ -z ${hc} ]]; then
         hc=$(ncdump -v hc croco_ini.nc${agrif_ext}| grep "hc = " | cut -d '=' -f 2 | cut -d ' ' -f 2)
-	fi
+    fi
 
-if [[ ${interponline} -eq 1 ]]; then
-    printf "find recordperdays for online bulk\n"
-    localmth=${cur_M}
-    while [ `echo $localmth | cut -b 1` -eq 0 ]; do
-        localmth=`echo $localmth | cut -b 2-`
-    done
-    lmonth=( 1 3 5 7 8 10 12 )
-    [[ $((${cur_Y} % 4)) -eq 0  && ( $((${cur_Y} % 100)) -ne 0  ||  $((${cur_Y} % 400)) -eq 0 )]] && { leapyear=1 ;} || { leapyear=0 ;}
-    [[ ${lmonth[@]} =~ ${localmth} ]] && { dayinmth=31 ;} || { dayinmth=30 ;}
-    [[ ${localmth} == 2 && $leapyear == 1 ]] && { dayinmth=29 ;}
-    [[ ${localmth} == 2 && $leapyear == 0 ]] && { dayinmth=28 ;}
+    if [[ ${interponline} -eq 1 ]]; then
+        printf "find recordperdays for online bulk\n"
+        localmth=${cur_M}
+        while [ `echo $localmth | cut -b 1` -eq 0 ]; do
+            localmth=`echo $localmth | cut -b 2-`
+        done
+        lmonth=( 1 3 5 7 8 10 12 )
+        [[ $((${cur_Y} % 4)) -eq 0  && ( $((${cur_Y} % 100)) -ne 0  ||  $((${cur_Y} % 400)) -eq 0 )]] && { leapyear=1 ;} || { leapyear=0 ;}
+        [[ ${lmonth[@]} =~ ${localmth} ]] && { dayinmth=31 ;} || { dayinmth=30 ;}
+        [[ ${localmth} == 2 && $leapyear == 1 ]] && { dayinmth=29 ;}
+        [[ ${localmth} == 2 && $leapyear == 0 ]] && { dayinmth=28 ;}
 
-    if [[ ${frc_ext} == *'AROME'* || ${frc_ext} == *'ARPEGE'* ]];then
-        fieldname='AROME'
-        online_frc=${frc_ext}
-        echo "Online bulk is ${frc_ext}; default value for records per day is 24. (Change in the croco.nml if not)"
-        rpd=24
-    else 
-        if [[ ${frc_ext} == "ERA_ECMWF" || ${frc_ext} == "FORMATTED" ]]; then
-            fieldname='T2M'
-            online_frc="./"
-        else
-            fieldname='Temperature_height_above_ground'
-            online_frc="./"
-        fi
+        fieldname='T2M'
+        online_frc="./"
         recpmth=$( ncdump -h "${OCE_FILES_ONLINEDIR}/${fieldname}_Y${cur_Y}M${cur_M}.nc" | grep -m 1 'time =' | cut -d '=' -f 2 | cut -d ";" -f 1 )
         if [ $recpmth == 'UNLIMITED' ] ; then
             recpmth=$( ncdump -h "${OCE_FILES_ONLINEDIR}/${fieldname}_Y${cur_Y}M${cur_M}.nc" | grep -m 1 'time =' | cut -d '=' -f 2 | cut -d "(" -f 2 | cut -d "c" -f 1 )
         fi
-            rpd=$(( ${recpmth} / ${dayinmth}  ))
+        rpd=$(( ${recpmth} / ${dayinmth}  ))
+
+        printf "Fill the $namfile with computed time steps, vertical stretching paramters, output frequencies, dates\n"
+
+    sed -e "s/<ocentimes>/${OCE_NTIMES}/g" -e "s/<ocedt>/${DT_OCE_2}/g"   -e "s/<ocendtfast>/${NDTFAST}/g" \
+        -e "s/<idx_ini>/${idx_ini}/g" -e "s/<idx_rst>/${idx_rst}/g" \
+        -e "s/<theta_s>/${ts}/g" -e "s/<theta_b>/${tb}/g" -e "s/<hc>/${hc}/g" \
+        -e "s/<oce_nrst>/${OCE_NTIMES}/g" \
+        -e "s|<oce_nhis>|$(( ${oce_his_sec}/${DT_OCE_2} ))|g" -e "s|<oce_navg>|$(( ${oce_avg_sec}/${DT_OCE_2} ))|g" \
+        -e "s/<yr1>/${YEAR_BEGIN_JOB}/g"  -e "s/<mo1>/${MONTH_BEGIN_JOB}/g" -e "s/<rpd>/${rpd}/g" -e "s|<online_frc>|${online_frc}|g" \
+        -e "s/<dstart>/${cur_D}/g"  -e "s/<mstart>/${cur_M}/g" -e "s/<ystart>/${cur_Y}/g" \
+        -e "s/<dend>/${end_D}/g"  -e "s/<mend>/${end_M}/g" -e "s/<yend>/${end_Y}/g" \
+        -e "s/<dorig>/${or_D}/g"  -e "s/<morig>/${or_M}/g" -e "s/<yorig>/${or_Y}/g" \
+        -e "s|<oce_his_h>|$(( ${oce_his_sec}/3600 ))|g"  -e "s|<oce_avg_h>|$(( ${oce_avg_sec}/3600 ))|g" \
+        -e "s|<oce_rst_h>|$(( ${OCE_NTIMES}*${DT_OCE_2}/3600 ))|g" \
+        -e "s/<yr2>/${end_Y}/g"             -e "s/<mo2>/${end_M}/g"           \
+        ${namfile} > namelist.tmp
+
+    if [ ${USE_XIOS_OCE} -eq 1 ]; then
+        sed -e "s/<title>/${OCE_OUTPUT_PREFIX}/g" \
+        namelist.tmp > tmp$$
+    else
+        sed -e "s/<title>/${CEXPER}/g" \
+        namelist.tmp > tmp$$
     fi
-else
-            rpd=4
-fi
-
-printf "Fill the $namfile with computed time steps, vertical stretching paramters, output frequencies, dates\n"
-
-sed -e "s/<ocentimes>/${OCE_NTIMES}/g" -e "s/<ocedt>/${DT_OCE_2}/g"   -e "s/<ocendtfast>/${NDTFAST}/g" \
-    -e "s/<idx_ini>/${idx_ini}/g" -e "s/<idx_rst>/${idx_rst}/g" \
-    -e "s/<theta_s>/${ts}/g" -e "s/<theta_b>/${tb}/g" -e "s/<hc>/${hc}/g" \
-    -e "s/<oce_nrst>/${OCE_NTIMES}/g" \
-    -e "s|<oce_nhis>|$(( ${oce_his_sec}/${DT_OCE_2} ))|g" -e "s|<oce_navg>|$(( ${oce_avg_sec}/${DT_OCE_2} ))|g" \
-    -e "s/<yr1>/${YEAR_BEGIN_JOB}/g"  -e "s/<mo1>/${MONTH_BEGIN_JOB}/g" -e "s/<rpd>/${rpd}/g" -e "s|<online_frc>|${online_frc}|g" \
-    -e "s/<dstart>/${cur_D}/g"  -e "s/<mstart>/${cur_M}/g" -e "s/<ystart>/${cur_Y}/g" \
-    -e "s/<dend>/${end_D}/g"  -e "s/<mend>/${end_M}/g" -e "s/<yend>/${end_Y}/g" \
-    -e "s/<dorig>/${or_D}/g"  -e "s/<morig>/${or_M}/g" -e "s/<yorig>/${or_Y}/g" \
-    -e "s|<oce_his_h>|$(( ${oce_his_sec}/3600 ))|g"  -e "s|<oce_avg_h>|$(( ${oce_avg_sec}/3600 ))|g" \
-    -e "s|<oce_rst_h>|$(( ${OCE_NTIMES}*${DT_OCE_2}/3600 ))|g" \
-    -e "s/<yr2>/${end_Y}/g"             -e "s/<mo2>/${end_M}/g"           \
-    ${namfile} > namelist.tmp
-
-if [ ${USE_XIOS_OCE} -eq 1 ]; then
-    sed -e "s/<title>/${OCE_OUTPUT_PREFIX}/g" \
-    namelist.tmp > tmp$$
-else
-    sed -e "s/<title>/${CEXPER}/g" \
-    namelist.tmp > tmp$$
-fi
     mv tmp$$ namelist.tmp
     mv namelist.tmp ${namfile}
-#
-#cat namelist
-#
 done
 
