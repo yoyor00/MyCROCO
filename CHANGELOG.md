@@ -178,7 +178,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   to WAVE_MAKER_DATA (#518)
   WAVEMAKER : fix computation of velocities in wavemaker (#569)
 
-- WAVE_OFFLINE : fix computation of wave direction for MUSTANG eith CURVGRID (#638)
+- WAVE_OFFLINE : fix computation of wave direction for MUSTANG with CURVGRID (#638)
 
 - SCRIPTS_COUPLING : Fix NCO module load/unload handling when module is not available (#529)
 - COUPLING : Corrects typo in WW3 modified function w3ogcmmd.ftn for BBL related variables (#537)
