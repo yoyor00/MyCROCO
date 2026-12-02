@@ -97,7 +97,6 @@
       if (blkvar_id.eq.1) then
 !
 ! 1 process Tair
-! Temperature: Convert from Kelvin to Celsius
 !
         call MYINTERP(1, NXref, 1, NYref,
      &                lonref, latref, varref,
@@ -114,8 +113,6 @@
       elseif  (blkvar_id.eq.2) then
 !
 ! 2 process Rhum
-! Relative humidity: Convert specific humidity to relative
-! (except from METEO-FRANCE fluxes where it's already RH)
 !
         call MYINTERP(1, NXref, 1, NYref,
      &                lonref, latref, varref,
@@ -132,7 +129,6 @@
       elseif (blkvar_id.eq.3) then
 !
 ! 3 process Prate
-! Precipitation rate: Convert from [kg/m^2/s] to cm/day
 !
 !
         call MYINTERP(1, NXref, 1, NYref,
@@ -157,15 +153,8 @@
 
       elseif (blkvar_id.eq.4) then
 !
-! 4 process radsw (warning!! first (4) downward then (5) upward)
-! Net solar shortwave radiation: Downwards short wave
-!
-! we used the net short wave - downward short wave is not used
-!
-      elseif (blkvar_id.eq.5) then
-!
-! 5 process radsw (warning!! first (4) downward then (5) upward)
-! Net solar shortwave radiation: Downwards short wave - Upward short wave
+! 4 process radsw 
+! Net solar shortwave radiation (Downward - Upward)
 !
         call MYINTERP(1, NXref, 1, NYref,
      &                lonref, latref, varref,
@@ -190,10 +179,10 @@
      &                         radswg(START_2D_ARRAY,iblkrec))
 # endif
 
-      elseif (blkvar_id.eq.6) then
+      elseif (blkvar_id.eq.5) then
 !
-! 6 process radlw
-! Net longwave flux: Downward long wave
+! 5 process radlw
+! Downward long wave
 !
         call MYINTERP(1, NXref, 1, NYref,
      &                lonref, latref, varref,
@@ -207,13 +196,9 @@
      &                         radlwg(START_2D_ARRAY,iblkrec))
 # endif
 
-      elseif (blkvar_id.eq.7) then
+      elseif (blkvar_id.eq.6) then
 !
-! 7 upward longwave: OBSOLETE
-!
-      elseif (blkvar_id.eq.8) then
-!
-! 8 process uwnd
+! 6 process uwnd
 ! U-component_of_wind
 !
         call MYINTERP(1, NXref, 1, NYref,
@@ -223,7 +208,7 @@
      &                latr(GLOBAL_2D_ARRAY),
      &                uwndg_norot(GLOBAL_2D_ARRAY,iblkrec))
 !
-      elseif (blkvar_id.eq.9) then
+      elseif (blkvar_id.eq.7) then
 !
 ! 9 process vwnd
 ! V-component_of_wind
@@ -288,7 +273,7 @@
      &                         wspdg(START_2D_ARRAY,iblkrec))
 # endif
 
-      elseif (blkvar_id.eq.10) then
+      elseif (blkvar_id.eq.8) then
 
 # ifdef READ_PATM
 ! 10 process sea surface pressure

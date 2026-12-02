@@ -89,16 +89,8 @@
       blkvar_id = 0
   10  blkvar_id = blkvar_id+1
 !
-! Do not process #7 :  upward longwave is obsolete
-!
-        if (blkvar_id.eq.7) goto 10
-! 
-! Net Short wave - 5 downward short wave not used
-!
-        if (blkvar_id.eq.4) goto 10
-!
 # ifndef READ_PATM
-        if (blkvar_id.eq.10) goto 10
+        if (blkvar_id.eq.8) goto 10
 # endif
 !
 ! -> End of loop on blkvar_id : goto 10
@@ -518,10 +510,10 @@
 
           if (blkvar_id .eq.  1 .or.
      &        blkvar_id .eq.  2 .or.
-     &        blkvar_id .eq.  8 .or.
+     &        blkvar_id .eq.  6 .or.
+     &        blkvar_id .eq.  7 .or.
      &        blkvar_id .eq.  9 .or.
-     &        blkvar_id .eq. 11 .or.
-     &        blkvar_id .eq. 12     ) then
+     &        blkvar_id .eq. 10     ) then
 ! Limits specification
 ! start index (imin, jmin, record)
 !
@@ -627,10 +619,10 @@
 # ifdef ABL1D
           if (blkvar_id .eq.  1 .or.
      &        blkvar_id .eq.  2 .or.
-     &        blkvar_id .eq.  8 .or.
+     &        blkvar_id .eq.  6 .or.
+     &        blkvar_id .eq.  7 .or.
      &        blkvar_id .eq.  9 .or.
-     &        blkvar_id .eq. 11 .or.
-     &        blkvar_id .eq. 12) then
+     &        blkvar_id .eq. 10) then
           deallocate(var3d)
           else
 # endif

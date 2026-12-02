@@ -74,17 +74,9 @@
       !===== == === === ======= =========
       blkvar_id=0
   10  blkvar_id = blkvar_id+1
-!
-! Do not process #7 :  upward longwave is obsolete
-!
-      if (blkvar_id.eq.7) goto 10
-!
-! Net Short wave - 5 downward short wave not used
-!
-      if (blkvar_id.eq.4) goto 10
 
 # ifndef READ_PATM
-      if (blkvar_id.eq.10) goto 10
+      if (blkvar_id.eq.8) goto 10
 # endif
       if(blkvar_id.gt.nblkvrs) return
 
@@ -117,6 +109,7 @@
         cff=1./(cff1+cff2)
         cff1=cff1*cff
         cff2=cff2*cff
+        ! 1 - Air temperature
         if (blkvar_id.eq.1) then
           do j=JstrR,JendR
             do i=IstrR,IendR
@@ -130,6 +123,7 @@
 # endif
             enddo
           enddo
+        ! 2 - Humidity
         elseif (blkvar_id.eq.2) then
           do j=JstrR,JendR
             do i=IstrR,IendR
@@ -141,10 +135,10 @@
 # else
               rhum(i,j)=cff1*rhumg(i,j,it1)+cff2*rhumg(i,j,it2)
 # endif
-
             enddo
           enddo
 # ifdef SALINITY
+        ! 3 - Precipitation rate
         elseif (blkvar_id.eq.3) then
           do j=JstrR,JendR
             do i=IstrR,IendR
@@ -152,20 +146,23 @@
             enddo
           enddo
 # endif
-        elseif (blkvar_id.eq.5) then
+        ! 4 - Net SW radiation
+        elseif (blkvar_id.eq.4) then
           do j=JstrR,JendR
             do i=IstrR,IendR
               radsw(i,j)=cff3*radswg(i,j,it1)+cff4*radswg(i,j,it2)
               srflx(i,j)=radsw(i,j)
             enddo
           enddo
-        elseif (blkvar_id.eq.6) then
+        ! 5 - Downward LW radiation
+        elseif (blkvar_id.eq.5) then
           do j=JstrR,JendR
             do i=IstrR,IendR
               radlw(i,j)=cff3*radlwg(i,j,it1)+cff4*radlwg(i,j,it2)
             enddo
           enddo
-        elseif (blkvar_id.eq.9) then
+        ! 7 - V-component of wind => all wind computations
+        elseif (blkvar_id.eq.7) then
           do j=JstrR,JendR
             do i=IstrR,IendR
 # ifdef ABL1D
@@ -248,7 +245,8 @@
 #  endif
 # endif
 # ifdef READ_PATM
-        elseif (blkvar_id.eq.10) then
+        ! 8 - Sea level pressure
+        elseif (blkvar_id.eq.8) then
           do j=JstrR,JendR
             do i=IstrR,IendR
               patm2d(i,j)=cff1*patmg(i,j,it1)+cff2*patmg(i,j,it2)
@@ -256,7 +254,8 @@
           enddo
 # endif
 # ifdef ABL1D
-        elseif (blkvar_id.eq.11) then
+        ! 9 - U-component of geostrophic wind
+        elseif (blkvar_id.eq.9) then
           do j=JstrR,JendR
             do i=IstrR,IendR
               do k=1,N_abl
@@ -265,7 +264,8 @@
               enddo
             enddo
           enddo
-        elseif (blkvar_id.eq.12) then
+        ! 10 - V-component of geostrophic wind
+        elseif (blkvar_id.eq.10) then
           do j=JstrR,JendR
             do i=IstrR,IendR
               do k=1,N_abl

@@ -98,7 +98,6 @@
       if (blkvar_id.eq.1) then
 !
 ! 1 process Tair
-! Temperature: Convert from Kelvin to Celsius
 !
         do k=1, N_abl
         call MYINTERP(1, NXref, 1, NYref,
@@ -109,10 +108,11 @@
      &                pt_dtag(GLOBAL_2D_ARRAY,k,iblkrec))
         enddo
 
+! Temperature: Convert from Kelvin to Celsius
         do j=J_RANGE
           do i=I_RANGE
-            pt_dtag(i,j,:,iblkrec)=pt_dtag(i,j,:,iblkrec)
-            tairg(i,j,iblkrec)=pt_dtag(i,j,1,iblkrec)
+            pt_dtag(i,j,:,iblkrec)=pt_dtag(i,j,:,iblkrec)-273.15
+            tairg(i,j,iblkrec)=pt_dtag(i,j,1,iblkrec)-273.15
           enddo
         enddo
 
@@ -128,8 +128,6 @@
       elseif  (blkvar_id.eq.2) then
 !
 ! 2 process Rhum
-! Relative humidity: Convert specific humidity to relative
-! (except from METEO-FRANCE fluxes where it's already RH)
 !
         do k=1, N_abl
         call MYINTERP(1, NXref, 1, NYref,
@@ -140,9 +138,14 @@
      &                pq_dtag(GLOBAL_2D_ARRAY,k,iblkrec))
         enddo
 
+! Relative humidity: Convert specific humidity to relative
         do j=J_RANGE
           do i=I_RANGE
-            rhumg(i,j,iblkrec)=pq_dtag(i,j,1,iblkrec)
+            ew=6.1121*(1.0007+3.46e-6*Pref)*
+     &         exp((17.502*tairg(i,j,iblkrec))/
+     &             (240.97+tairg(i,j,iblkrec)))
+            Qsat=0.62197*(ew/(Pref-0.378*ew))
+            rhumg(i,j,iblkrec)=rhumg(i,j,iblkrec)/Qsat
           enddo
         enddo
 
@@ -155,9 +158,9 @@
         enddo
 # endif
 
-      elseif (blkvar_id.eq.8) then
+      elseif (blkvar_id.eq.6) then
 !
-! 8 process uwnd
+! 6 process uwnd
 ! U-component_of_wind
 !
         do k=1, N_abl
@@ -175,9 +178,9 @@
           enddo
         enddo
 
-      elseif (blkvar_id.eq.9) then
+      elseif (blkvar_id.eq.7) then
 !
-! 9 process vwnd
+! 7 process vwnd
 ! V-component_of_wind
 !
         do k=1, N_abl
@@ -220,10 +223,10 @@
         enddo
 # endif
 
-      elseif (blkvar_id.eq.11) then
+      elseif (blkvar_id.eq.9) then
 
 !
-! 11 process uhpg
+! 9 process uhpg
 ! U geostrophic wind
 !
         do k=1, N_abl
@@ -242,10 +245,10 @@
         enddo
 # endif
 
-      elseif (blkvar_id.eq.12) then
+      elseif (blkvar_id.eq.10) then
 
 !
-! 12 process vhpg
+! 10 process vhpg
 ! V geostrophic wind
 !
         do k=1, N_abl
