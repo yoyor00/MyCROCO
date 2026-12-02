@@ -135,7 +135,7 @@ CONTAINS
    !!======================================================================
    SUBROUTINE ibm_parameter_init(particle, species, xe, sal, temp, Istr, Iend, Jstr, Jend)
       !&E---------------------------------------------------------------------
-      !&E                *** SUBROUTINE death_by_fishing ***
+      !&E                *** SUBROUTINE ibm_parameter_init ***
       !&E ** Purpose : Init IBM parameters, at start simulation and for particles created
       !&E              by reproduction
       !&E              Drate, w, temp, density, denspawn and size (size only in case of repro)
@@ -172,22 +172,10 @@ CONTAINS
 
       REAL(KIND=rsh)                                  :: sal_surf, temp_surf, dens_surf ! Physical variables particle's location
       REAL(KIND=rsh)                                  :: prof, sprof                   ! Z and Sigma temporary depths
+      REAL(KIND=rsh)                                  :: mindepth, maxdepth
 
       REAL(KIND=rsh)                                  :: tir                          ! Random values between in [-1,1]
-      REAL(KIND=rsh)                                  :: ec_type_size, ec_type        ! Egg density and size variability
-
-      ! Egg density ----------------
-      prof = min(4.0_rsh, particle%d3) ! surface
-      prof = -prof + particle%xe ! switch from immersion to real z
-
-      CALL ztosiggen(prof, particle%spos, particle%xe, particle%h0, particle%hc)
-
-      ! -- Locate the particle
-      pos%xp = particle%xpos; pos%yp = particle%ypos
-      call define_pos(pos)
-      CALL ibm_loc_xyz(pos%idx_r, pos%idy_r, particle%spos, &
-                       px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, kp, km, &
-                       Istr, Iend, Jstr, Jend)
+      REAL(KIND=rsh)                                  :: ec_type_size, ec_type_dens   ! Egg density and size variability
 
       ! Initialize particle's Drate and w
       particle%Drate = 0.0_rsh
@@ -195,55 +183,83 @@ CONTAINS
 
       ! Initialize particle's hadv
       IF (particle%stage >= 5) THEN
-         particle%hadv = .FALSE.  ! in case hadv = TRUE in paralag.txt and initial patches are juv/adult
+         particle%hadv = .FALSE.  ! in case hadv = TRUE in foil_paralag.txt and initial patches are juv/adult
       END IF
+      
+      ! Get particle temperature
+      ! -- Locate the particle
+      pos%xp = particle%xpos; pos%yp = particle%ypos
+      call define_pos(pos)
+      CALL ibm_loc_xyz(pos%idx_r, pos%idy_r, particle%spos, &
+                       px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, kp, km, &
+                       Istr, Iend, Jstr, Jend)
+      ! Get the temperature
+      IF (particle%stage<5) THEN
+         particle%temp = ibm_traint(temp, xe, particle%spos, kp, km, px, py, &
+                                 igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
+                                 Istr, Iend, Jstr, Jend)
+      ELSE
+         ! Here we simplify the choice of depth as compard to foil_ibm, 
+         ! this is just to get something nice for first saving, but this will be override at first timestep
+         mindepth = 0.0_rsh
+         maxdepth = 40.0_rsh
+         particle%temp = ibm_proftraint(temp, mindepth, maxdepth, px, py, &
+                                    igg, idd, jbb, jhh, hlb, hrb, hlt, hrt)
+      ENDIF
 
-      ! Initialize particle's size, checking at species
-      !Huret et al. 2016
-      IF (species == 'anchovy') THEN
-         ! Egg density variability ----------------
-         ec_type = 0.714_rsh
-         ! Egg size and variability ----------------------
-         IF (particle%stage == 1) particle%size = 0.855_rsh*0.1_rsh ! egg diameter (mm ->cm)
-         ec_type_size = 0.036_rsh*0.1_rsh
-      END IF
-      IF (species == 'sardine') THEN
-         ! Egg density variability ----------------
-         ec_type = 0.832_rsh
-         ! Egg size and variability ----------------------
-         IF (particle%stage == 1) particle%size = 1.608_rsh*0.1_rsh ! egg diameter (mm ->cm)
-         ec_type_size = 0.095_rsh*0.1_rsh
-      END IF
+      ! Initialisation specific for the egg stage
+      IF (particle%stage==1) THEN
 
-      ! Initialize particle's density and temperature at its location
-      ! Egg density = f(surf. density)
-      sal_surf = ibm_traint(sal, xe, particle%spos, kp, km, px, py, &
+         ! -- Get random number to add variability to egg density and size
+         draw_id = 0
+         CALL gasdev_s(tir, reproducibility, particle%num, draw_id)
+
+         ! Egg size (cf. Huret et al., 2016, Fish. Oceanogr.)
+         ! Adjust particle's size with some variability added, species specific
+         IF (species == 'anchovy') THEN
+            ! Egg size and variability ----------------------
+            particle%size = 0.855_rsh*0.1_rsh ! egg diameter (mm ->cm)
+            ec_type_size = 0.036_rsh*0.1_rsh
+         END IF
+         IF (species == 'sardine') THEN
+            ! Egg size and variability ----------------------
+            particle%size = 1.608_rsh*0.1_rsh ! egg diameter (mm ->cm)
+            ec_type_size = 0.095_rsh*0.1_rsh
+         END IF
+         particle%size = particle%size + tir*ec_type_size
+
+         ! Egg density at spawning (cf. Huret et al., 2016, Fish. Oceanogr.)
+         ! First get surface water density (at 4m) for consistency with Huret et al. 2016
+         prof = min(4.0_rsh, particle%d3) 
+         prof = -prof + particle%xe ! switch from immersion to real z
+         CALL ztosiggen(prof, sprof, particle%xe, particle%h0, particle%hc) ! get sigma position for 4m
+         CALL ibm_loc_xyz(pos%idx_r, pos%idy_r, sprof, &
+                       px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, kp, km, &
+                       Istr, Iend, Jstr, Jend)
+         sal_surf = ibm_traint(sal, xe, sprof, kp, km, px, py, &
                             igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
                             Istr, Iend, Jstr, Jend)
-      temp_surf = ibm_traint(temp, xe, particle%spos, kp, km, px, py, &
+         temp_surf = ibm_traint(temp, xe, sprof, kp, km, px, py, &
                              igg, idd, jbb, jhh, hlb, hrb, hlt, hrt, &
                              Istr, Iend, Jstr, Jend)
-      dens_surf = w_dens(temp_surf, sal_surf)
+         dens_surf = w_dens(temp_surf, sal_surf)
+         ! Adjust egg density with some variability added
+         ! Egg density = f(surf. density)
+         IF (species == "anchovy") THEN
+            particle%denspawn = -3.434_rsh + 1.1_rsh*(dens_surf - 1000.0_rsh) + 1000.0_rsh ! with thermal expansion correction
+            ! Egg density variability ----------------
+            ec_type_dens = 0.714_rsh
+         END IF
+         IF (species == "sardine") THEN
+            particle%denspawn = 5.343_rsh + 0.748_rsh*(dens_surf - 1000.0_rsh) + 1000.0_rsh ! sardine
+            ! Egg density variability ----------------
+            ec_type_dens = 0.832_rsh
+         END IF
+         ! density at spawning needs to be saved for later parameterisation of density throughout development
+         particle%denspawn = particle%denspawn + tir*ec_type_dens 
+         particle%density = particle%denspawn
 
-      particle%temp = temp_surf
-      particle%density = dens_surf
-
-      ! Initialize particle's denspawn
-      IF (species == "anchovy") THEN
-         particle%denspawn = -3.434_rsh + 1.1_rsh*(dens_surf - 1000.0_rsh) + 1000.0_rsh ! with thermal expansion correction
-         !particle % denspawn = particle % denspawn + 0.5_rsh ! cf Paul G.
-      END IF
-      IF (species == "sardine") THEN
-         particle%denspawn = 5.343_rsh + 0.748_rsh*(dens_surf - 1000.0_rsh) + 1000.0_rsh ! sardine
-         !particle % denspawn = particle % denspawn + 0.78_rh ! sardine
-      END IF
-
-      ! -- Randomly modify denspawn and size of particles
-      draw_id = 0
-      CALL gasdev_s(tir, reproducibility, particle%num, draw_id)
-      particle%denspawn = particle%denspawn + tir*ec_type
-      particle%density = particle%denspawn
-      particle%size = particle%size + tir*ec_type_size
+      ENDIF
 
    END SUBROUTINE ibm_parameter_init
 
