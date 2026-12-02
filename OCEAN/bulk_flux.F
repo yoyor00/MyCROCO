@@ -973,6 +973,7 @@
       FUNCTION air_visc(TairC)
 !$acc routine(air_visc) seq
       REAL                 :: air_visc,cff
+      REAL                 :: TairC
       REAL, PARAMETER      :: c0 = 1.326E-5
       REAL, PARAMETER      :: c1 = 6.542E-3
       REAL, PARAMETER      :: c2 = 8.301E-6
