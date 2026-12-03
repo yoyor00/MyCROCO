@@ -8,15 +8,25 @@ Replaces cppcheck.F + check_switches1.F.
 Pipeline:
   1. Run `cpp -dM` on cppdefs.h with the same CPP/CPPFLAGS as the build.
      Yields the full set of macros active after preprocessing.
-  2. Keep value-less macros that CROCO itself knows: identifiers found in
+  2. Keep the macros that CROCO itself knows: identifiers found in
      cppdefs.h / cppdefs_dev.h (#ifdef, #ifndef, defined(), #define).
-     System macros (__GNUC__, ...) are filtered out.
+     A value-less toggle is emitted as NAME; a macro whose body carries
+     a configuration choice (WJ_GRADP 0.125, SINGLE ...) is emitted as
+     NAME=VALUE, so two runs with different weights stay distinguishable.
+     Function-like macros (DOLOOP2D(...)) and aliases of another
+     identifier (HZR -> Hz, MPI_COMM_WORLD -> ocean_grid_comm) carry no
+     configuration choice and are dropped.  System macros (__GNUC__, ...)
+     are filtered out.
   3. Collect build information:
        - code version: `git describe --tags --always --dirty` in --srcdir,
          'unknown' if there is no git or no repository;
-       - local files: source files overridden from the run directory
-         by jobcomp (list given by --local-files), with a short md5;
+       - local files: source files from the run directory that jobcomp
+         found different from the copy they replace (list given by
+         --local-files), with a short md5;
          'unknown' if the list is not available, 'none' if empty.
+         A plain `make' without jobcomp sees no list and reports
+         'unknown' for both code_version (no .git in a tarball) and
+         local_files.
   4. Emit cppdefs_info.F90, a free-form module with:
        - subroutine print_cppdefs  : fills Coptions (NetCDF global
          attribute, see put_global_atts) and prints the active keys
@@ -31,16 +41,34 @@ import re
 import shlex
 import subprocess
 import sys
-from datetime import datetime
 
 RE_IFDEF = re.compile(r"#\s*if(?:n?def)\s+([A-Za-z_]\w*)")
 RE_DEFINED = re.compile(r"defined\s*\(?\s*([A-Za-z_]\w*)")
 RE_DEFINE = re.compile(r"#\s*define\s+([A-Za-z_]\w*)")
+RE_DEFINE_DECL = re.compile(r"#\s*define\s+([A-Za-z_]\w*)(\([^)]*\))?[ \t]*(.*)$")
+RE_ALIAS = re.compile(r"^[A-Za-z_]\w*$")
+RE_COMMENT = re.compile(r"/\*.*?\*/", re.S)
+RE_LINE_COMMENT = re.compile(r"//[^\n]*")
+
+# When a name is declared several times under different conditions, the
+# strongest declaration decides how it is reported.
+KIND_RANK = {"alias": 0, "toggle": 1, "value": 2, "function": 3}
 
 
 def read_whitelist(headers):
-    """Extract all CPP identifiers mentioned in the given header files."""
+    """Extract the CPP identifiers mentioned in the given header files.
+
+    Returns (whitelist, kinds): the names CROCO itself knows, and for the
+    ones it declares, the kind of declaration:
+      'toggle'   -- #define NAME              (a switch)
+      'value'    -- #define NAME <body>       (a switch carrying a value)
+      'alias'    -- #define NAME other_name   (portability alias, no choice)
+      'function' -- #define NAME(...) ...     (macro function)
+    Comments are removed before parsing, so a trailing /* ... */ on a
+    value-less define does not turn it into a valued one.
+    """
     whitelist = set()
+    kinds = {}
     for path in headers:
         try:
             with open(path, encoding="utf-8", errors="replace") as f:
@@ -51,32 +79,74 @@ def read_whitelist(headers):
                 file=sys.stderr,
             )
             continue
+        text = RE_LINE_COMMENT.sub("", RE_COMMENT.sub("", text))
         for rx in (RE_IFDEF, RE_DEFINED, RE_DEFINE):
             whitelist.update(rx.findall(text))
+        for line in text.splitlines():
+            m = RE_DEFINE_DECL.match(line.strip())
+            if not m:
+                continue
+            name, args, body = m.group(1), m.group(2), m.group(3).strip()
+            if args:
+                kind = "function"
+            elif not body:
+                kind = "toggle"
+            elif RE_ALIAS.match(body):
+                kind = "alias"
+            else:
+                kind = "value"
+            if KIND_RANK[kind] > KIND_RANK.get(kinds.get(name), -1):
+                kinds[name] = kind
     whitelist = {k for k in whitelist if not (k.startswith("__") and k.endswith("__"))}
-    return whitelist
+    return whitelist, kinds
+
+
+RE_DEFINE_LINE = re.compile(r"#\s*define\s+([A-Za-z_]\w*)(\([^)]*\))?[ \t]*(.*)$")
 
 
 def active_flags(cpp, cppflags, includes, cppdefs_h):
-    """Run `cpp -dM` and return the set of value-less defined macro names."""
+    """Run `cpp -dM` and return {macro name: body} for object-like macros.
+
+    The body is '' for a value-less toggle.  Function-like macros carry
+    no configuration information and are left out.
+    """
     cmd = shlex.split(cpp) + ["-dM", "-E"]
     if cppflags:
-        cmd.extend(cppflags.split())
-    cmd.extend(includes)
+        cmd.extend(shlex.split(cppflags))
+    cmd.extend("-I" + d for d in includes)
     cmd.append(cppdefs_h)
     try:
         out = subprocess.check_output(cmd, text=True, stderr=subprocess.PIPE)
     except subprocess.CalledProcessError as e:
         print(f"[gen_cppdefs_info] cpp -dM failed:\n{e.stderr}", file=sys.stderr)
         sys.exit(1)
+    except OSError as e:
+        print(f"[gen_cppdefs_info] cannot run cpp ({cpp}): {e}", file=sys.stderr)
+        sys.exit(1)
 
-    flags = set()
+    flags = {}
     for line in out.splitlines():
-        # Only value-less "#define FOO" lines are CROCO toggles.
-        m = re.match(r"#\s*define\s+([A-Za-z_]\w*)\s*$", line)
-        if m:
-            flags.add(m.group(1))
+        m = RE_DEFINE_LINE.match(line)
+        if not m or m.group(2):
+            continue
+        flags[m.group(1)] = m.group(3).strip()
     return flags
+
+
+def format_key(name, value, kind):
+    """Report one active macro, or None if it is not a configuration choice.
+
+    'toggle' (and a key known only through a -D option) gives NAME.
+    'value' gives NAME=VALUE, so the weight of WJ_GRADP or the block mode
+    of SINGLE stays visible.  'alias' (HZR -> Hz, MPI_COMM_WORLD ->
+    ocean_grid_comm) and 'function' (DOLOOP2D(...)) name an implementation
+    detail, not a choice, and are left out.
+    """
+    if kind in ("alias", "function"):
+        return None
+    if kind == "value" or (kind is None and value):
+        return f"{name}={value}"
+    return name
 
 
 def get_code_version(srcdir):
@@ -99,25 +169,11 @@ def _md5(path):
         return hashlib.md5(f.read()).hexdigest()
 
 
-def _same_as_source(name, digest, srcdir):
-    """True if a file with the same name and content exists in the sources."""
-    if not srcdir:
-        return False
-    root = os.path.dirname(os.path.abspath(srcdir))  # CROCO root
-    for dirpath, _, files in os.walk(root):
-        if name in files:
-            try:
-                if _md5(os.path.join(dirpath, name)) == digest:
-                    return True
-            except OSError:
-                pass
-    return False
-
-
-def get_local_files(listfile, srcdir=""):
+def get_local_files(listfile):
     """
     'name(md5) ...' for the files copied from the run directory by jobcomp
-    that differ from the sources (or do not exist there).
+    that differ from the sources (or do not exist there): jobcomp compares
+    each file with the copy it replaces and lists only those.
     cppdefs.h and param.h always differ (they define the configuration)
     and are not listed.
     """
@@ -125,15 +181,14 @@ def get_local_files(listfile, srcdir=""):
         return "unknown"
     with open(listfile) as f:
         names = [n for n in f.read().split() if n not in ("cppdefs.h", "param.h")]
+    # Names are relative to the file itself, normally the run directory.
+    base = os.path.dirname(listfile) or "."
     items = []
     for name in sorted(set(names)):
         try:
-            digest = _md5(name)
+            items.append(f"{name}({_md5(os.path.join(base, name))[:8]})")
         except OSError:
             items.append(f"{name}(?)")
-            continue
-        if not _same_as_source(name, digest, srcdir):
-            items.append(f"{name}({digest[:8]})")
     return " ".join(items) if items else "none"
 
 
@@ -149,7 +204,6 @@ MODULE_TEMPLATE = """\
 !  Regenerated at build time by gen_cppdefs_info.py from the active CPP
 !  keys resolved on cppdefs.h (+ cppdefs_dev.h) by the preprocessor.
 !
-!  Build stamp   : {stamp}
 !  Code version  : {code_version}
 !  Active keys   : {n}
 !=======================================================================
@@ -196,7 +250,7 @@ contains
       is = 1
       do i = 1, n_active_keys
          ie = is + len_trim(active_keys(i)) - 1
-         if (ie >= max_opt_size) then
+         if (ie > max_opt_size) then
             MPI_master_only write (stdout, '(/1x,A,A/14x,A)') &
                'CPPDEFS_INFO -- ERROR: insufficient size of string Coptions ', &
                'in file "strings.h".', 'Increase the size and recompile.'
@@ -229,7 +283,8 @@ def format_string_fill(var, text, width=50):
 
 def format_keys_list(keys):
     return "\n".join(
-        f"      active_keys({i}) = '{k}'" for i, k in enumerate(keys, start=1)
+        f"      active_keys({i}) = '{k.replace(chr(39), chr(39) * 2)}'"
+        for i, k in enumerate(keys, start=1)
     )
 
 
@@ -241,7 +296,7 @@ def main():
     ap.add_argument("--dev", default="cppdefs_dev.h")
     ap.add_argument("--cpp", default="cpp")
     ap.add_argument("--cppflags", default="")
-    ap.add_argument("-I", dest="includes", action="append", default=["-I."])
+    ap.add_argument("-I", dest="includes", action="append", default=["."])
     ap.add_argument("-o", dest="out", default="cppdefs_info.F90")
     ap.add_argument(
         "--srcdir", default="", help="CROCO source directory (for git describe)"
@@ -253,9 +308,17 @@ def main():
     )
     args = ap.parse_args()
 
-    whitelist = read_whitelist([args.cppdefs, args.dev])
+    whitelist, kinds = read_whitelist([args.cppdefs, args.dev])
     flags = active_flags(args.cpp, args.cppflags, args.includes, args.cppdefs)
-    keys = sorted(flags & whitelist)
+    keys = sorted(
+        k
+        for k in (
+            format_key(name, value, kinds.get(name))
+            for name, value in flags.items()
+            if name in whitelist
+        )
+        if k
+    )
 
     if not keys:
         print("[gen_cppdefs_info] ERROR: no active CPP keys found.", file=sys.stderr)
@@ -263,14 +326,12 @@ def main():
 
     key_len = max(len(k) for k in keys)
     keys_list = format_keys_list(keys)
-    stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     version = get_code_version(args.srcdir)
-    locals_ = get_local_files(args.local_files, args.srcdir)
+    locals_ = get_local_files(args.local_files)
 
     with open(args.out, "w", encoding="utf-8") as f:
         f.write(
             MODULE_TEMPLATE.format(
-                stamp=stamp,
                 n=len(keys),
                 key_len=key_len,
                 keys_list=keys_list,

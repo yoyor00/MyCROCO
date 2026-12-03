@@ -234,11 +234,18 @@ mpc: mpc.F
 
 $(OBJS): mpc
 
+# The list jobcomp writes, and the files it lists, are baked into
+# cppdefs_info.F90 (their md5): regenerate whenever one of them changes.
+# Without jobcomp there is no list, the generator reports 'unknown' and
+# nothing extra is a prerequisite.
+LOCAL_FILES = local_files.txt
+LOCAL_DEPS  = $(if $(wildcard $(LOCAL_FILES)),$(LOCAL_FILES) $(shell cat $(LOCAL_FILES)))
+
 checkdefs: cppdefs_info.F90
 
-cppdefs_info.F90: cppdefs.h cppdefs_dev.h gen_cppdefs_info.py Makedefs
+cppdefs_info.F90: cppdefs.h cppdefs_dev.h gen_cppdefs_info.py Makedefs $(LOCAL_DEPS)
 	python3 gen_cppdefs_info.py --cpp="$(CPP)" --cppflags="$(CPPFLAGS)" \
-		--srcdir="$(CROCO_SRC_DIR)" --local-files=local_files.txt -o $@
+		--srcdir="$(CROCO_SRC_DIR)" --local-files=$(LOCAL_FILES) -o $@
 
 
 partit: partit.F insert_node.o lenstr.o
@@ -266,7 +273,8 @@ mymodules: $(MOBJS) $(AMROBJS)
 # ====== == ====== === =====
 #
 tarfile:
-	tar cvf croco.tar Make* *.h *.F *.F90 *.nml *.nml.*
+	tar cvf croco.tar --exclude=cppdefs_info.F90 --exclude=local_files.txt \
+		Make* *.h *.F *.F90 *.nml *.nml.*
 #
 # Cleaning:
 # =========
@@ -274,10 +282,10 @@ tarfile:
 rmtools:
 	/bin/rm -f $(TOOLS)
 clean:
-	/bin/rm -rf core *.o $(AMRDIR)/*.o *.i *.s *.f *.f90 *.f1 *.f2 *.tmp *.trace *.mod ${COMP_FILES}
+	/bin/rm -rf core *.o $(AMRDIR)/*.o *.i *.s *.f *.f90 *.f1 *.f2 *.tmp *.trace *.mod ${COMP_FILES} cppdefs_info.F90
 
 clobber: clean
-	/bin/rm -rf $(SBIN) $(TOOLS) ./rii_files
+	/bin/rm -rf $(SBIN) $(TOOLS) ./rii_files local_files.txt
 
 
 plotter: plotter.F

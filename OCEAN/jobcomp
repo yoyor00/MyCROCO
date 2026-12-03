@@ -244,7 +244,14 @@ fi
 # overwrite with local files
 # (their list is reported in the output files, see gen_cppdefs_info.py)
 #
-ls *.F90 *.F *.h *.h90 2>/dev/null > "$SCRDIR/local_files.txt"
+# Only files that differ from the copy they replace (or are new) are
+# listed: the comparison is done here, before the copy, against what
+# was copied from the sources.
+: > "$SCRDIR/local_files.txt"
+for f in *.F90 *.F *.h *.h90 ; do
+  [ -f "$f" ] || continue
+  cmp -s "$f" "$SCRDIR/$f" || echo "$f" >> "$SCRDIR/local_files.txt"
+done
 export CROCO_SRC_DIR="$(cd "$SOURCE" && pwd)"
 
 ls *.F90   > /dev/null  2>&1 && \cp -f *.F90 "$SCRDIR"
