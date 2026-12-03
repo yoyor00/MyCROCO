@@ -660,7 +660,22 @@ c #  endif
       dr00=r00-1000.
 #  endif
 
-!$acc kernels if(compute_on_device) default(present)
+!
+!  Serial on the device, on purpose: this is initialisation code (it
+!  runs once, from 'croco_initialize') and the two sums below become
+!  'rho0', which the equation of state then uses for the whole run.
+!  Summed in the host order, 'rho0' depends only on the summands and no
+!  longer on the reduction tree, the compiler version or the number of
+!  threads.  It is *not* bit-identical to the CPU value: 'Hz', 'om_r'
+!  and 'on_r' are themselves computed on the device and differ by a few
+!  ULP, which leaves the sums ~1e-13 apart before the 1e-6 rounding
+!  applied below.
+!
+!  'copy(mrho,vol)' is required: scalars are firstprivate in a serial or
+!  parallel construct, so without it the sums never come back and
+!  'rho0' becomes NaN.
+!
+!$acc serial if(compute_on_device) default(present) copy(mrho,vol)
       do k=1,N
         do j=Jstr,Jend
           do i=Istr,Iend
@@ -707,7 +722,7 @@ c #  endif
           enddo
         enddo
       enddo
-!$acc end kernels
+!$acc end serial
 
       mrho=mrho/vol
 !

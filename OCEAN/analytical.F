@@ -131,10 +131,10 @@
       if (itrc.eq.itemp) then
         do j=JstrR,JendR
           do i=IstrR,IendR
-            if (trim(testcase_name) == 'SC_KATO_PHILLIPS') then
+            if (testcase_name == 'SC_KATO_PHILLIPS') then
               btflx(i,j,itemp)=-1.0e-5*(0.01)**2/(g*Tcoef/rho0)
-            elseif (trim(testcase_name) == 'SC_WILLIS_DEARDORFF' .or.
-     &              trim(testcase_name) == 'SC_DIURNAL_CYCLE') then
+            elseif (testcase_name == 'SC_WILLIS_DEARDORFF' .or.
+     &              testcase_name == 'SC_DIURNAL_CYCLE') then
               btflx(i,j,itemp)=-1.0e-5*0.01
             else
               btflx(i,j,itemp)=0.
@@ -224,7 +224,7 @@ C$    integer  trd, omp_get_thread_num
 !
 # include "compute_auxiliary_bounds.h"
 !
-      select case (trim(testcase_name))
+      select case (testcase_name)
       case ('SEAMOUNT')
         cff=(1./50.e3)**2
         cff1=0.5*xl+time*1.
@@ -342,7 +342,7 @@ C$    integer  trd, omp_get_thread_num
       windamp = 0.
 
 !$acc kernels if(compute_on_device) default(present)
-      select case (trim(testcase_name))
+      select case (testcase_name)
       case ('BASIN')
         cff1=0.0001 * 0.5*(1.+tanh((time-6.*86400.)/(3.*86400.)))
         cff2=2.*pi/el
@@ -420,7 +420,7 @@ C$    integer  trd, omp_get_thread_num
 #  endif
       case ('SED_TOY', 'SED_TOY_ROUSE', 'SED_TOY_FLOC_0D',
      &      'SED_TOY_FLOC_1D', 'SED_TOY_RESUSP', 'SED_TOY_CONSOLID')
-        select case (trim(testcase_name))
+        select case (testcase_name)
         case ('SED_TOY_ROUSE')
           cff1=0.001875
         case ('SED_TOY_FLOC_0D')
@@ -460,7 +460,7 @@ C$    integer  trd, omp_get_thread_num
 !  Set kinematic surface momentum flux (wind stress) component in the
 !  ETA-direction (m^2/s^2) at horizontal V-points.
 !
-      select case (trim(testcase_name))
+      select case (testcase_name)
       case ('INNERSHELF', 'INNERSHELF_EKMAN')
         do j=JstrR,JendR
           do i=IstrR,IendR
@@ -523,7 +523,7 @@ C$    integer  trd, omp_get_thread_num
 !  horizontal RHO-points.
 !
 !$acc kernels if(compute_on_device) default(present)
-      if (trim(testcase_name) == 'INNERSHELF') then
+      if (testcase_name == 'INNERSHELF') then
         do j=JstrR,JendR
           do i=IstrR,IendR
             srflx(i,j)=264.91/(rho0*Cp)
@@ -532,7 +532,7 @@ C$    integer  trd, omp_get_thread_num
 #  endif
           enddo
         enddo
-      elseif (trim(testcase_name) == 'SC_DIURNAL_CYCLE') then
+      elseif (testcase_name == 'SC_DIURNAL_CYCLE') then
         do j=JstrR,JendR
           do i=IstrR,IendR
             srflx(i,j)=264.91/(rho0*Cp)
@@ -610,7 +610,7 @@ C$    integer  trd, omp_get_thread_num
 !
 !  Set sea surface height (meters).
 !
-      select case (trim(testcase_name))
+      select case (testcase_name)
       case ('ANA_JET', 'JET')
 !    --> climatology computed in ana_initial
 
@@ -762,7 +762,7 @@ C$    integer  trd, omp_get_thread_num
 # include "compute_auxiliary_bounds.h"
 !
 !$acc kernels if(compute_on_device) default(present)
-      select case (trim(testcase_name))
+      select case (testcase_name)
       case ('EQUATOR')
 ! SST = 25C and lineraly decreases to 10C 1200km from the Equator.
         y1=1200.E+3
@@ -877,9 +877,9 @@ c
 !
         do j=JstrR,JendR
           do i=IstrR,IendR
-            if (trim(testcase_name) == 'SC_WILLIS_DEARDORFF') then
+            if (testcase_name == 'SC_WILLIS_DEARDORFF') then
               stflx(i,j,itemp)= - 100./(rho0*Cp)
-            elseif (trim(testcase_name) == 'SC_DIURNAL_CYCLE') then
+            elseif (testcase_name == 'SC_DIURNAL_CYCLE') then
               stflx(i,j,itemp)= srflx(i,j) - 75./(rho0*Cp)
             else
               stflx(i,j,itemp)=0.
@@ -980,7 +980,7 @@ C$    integer  trd, omp_get_thread_num
 # include "compute_auxiliary_bounds.h"
 !
 # ifdef ANA_TCLIMA
-      select case (trim(testcase_name))
+      select case (testcase_name)
       case ('ANA_JET', 'JET')
 !        --> climatology computed in ana_initial
 
@@ -1403,7 +1403,7 @@ C$    integer  trd, omp_get_thread_num
 # endif
 !
 # if defined ANA_M2CLIMA && defined M2CLIMATOLOGY
-      select case (trim(testcase_name))
+      select case (testcase_name)
       case ('INTERNAL')
 # ifdef BODYTIDE
         U0=0.02
@@ -2045,7 +2045,7 @@ C$    integer  trd, omp_get_thread_num
 !
 ! Set-up nondimensional shape Qshape, must add to unity
 !
-      select case (trim(testcase_name))
+      select case (testcase_name)
       case ('RIVER')
 
 #  ifdef PSOURCE_MASS
@@ -2192,8 +2192,8 @@ C$    integer  trd, omp_get_thread_num
 !  Set-up tracer (tracer units) point Sources/Sinks.
 !
 # ifdef SOLVE3D
-      if (trim(testcase_name) == 'RIVER' .or.
-     &    trim(testcase_name) == 'SEAGRASS') then
+      if (testcase_name == 'RIVER' .or.
+     &    testcase_name == 'SEAGRASS') then
         do k=1,N
           do is=1,Nsrc
 #   ifdef TEMPERATURE
@@ -2220,7 +2220,7 @@ C$    integer  trd, omp_get_thread_num
           enddo
         enddo
       else
-        if (len_trim(testcase_name) == 0) then
+        if (testcase_name == '') then
           do k=1,N
             do is=1,Nsrc
 #   ifdef PSOURCE_NCFILE_TS

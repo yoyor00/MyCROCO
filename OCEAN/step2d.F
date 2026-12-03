@@ -1766,6 +1766,18 @@ C$OMP END MASTER
 !-----------------------------------------------------------------------
 !
 !$acc end kernels
+# if defined BD_EXCHANGE && defined OPENACC
+!  The boundary-condition and momentum kernels above produce the fields
+!  on queue 1.  Before exchanging halos, complete them; this also orders
+!  the preceding diagnostics in 2-D configurations with exchanges.
+#  if defined MPI
+      if (compute_on_device) then
+!$acc wait(1)
+      endif
+#  else
+!$acc wait(1)
+#  endif
+# endif
 # ifndef SOLVE3D
       call diag_tile (Istr,Iend,Jstr,Jend, UFx,UFe)
 # endif
