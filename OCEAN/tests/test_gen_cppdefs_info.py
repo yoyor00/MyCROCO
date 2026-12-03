@@ -1,3 +1,4 @@
+import os
 import shutil
 import subprocess
 import sys
@@ -47,47 +48,45 @@ class TempDirTest(unittest.TestCase):
 
 
 class TestHeaderParsing(TempDirTest):
-    def test_declarations_are_classified(self):
-        # value-less defines are toggles even with a trailing C comment,
-        # a body naming another identifier is an alias, everything else
-        # is a value, and NAME(...) is a function-like macro.
+    def test_names_are_collected_outside_comments(self):
         hdr = self.write(
             "cppdefs_dev.h",
             "#define TRACERS            /* Compute at least one tracer */\n"
-            "#define HZR Hz\n"
-            "#define WJ_GRADP 0.125\n"
-            "#define DOLOOP2D(i,j) for (i)\n"
             "#ifndef NTRA_T3DMIX\n"
             "# define NTRA_T3DMIX 2\n"
             "#endif\n"
-            "#ifdef PGF_BASIC_JACOBIAN\n"
-            "# define WJ_GRADP 0.125\n"
-            "#endif\n",
+            "#if defined(WJ_GRADP) && defined PGF_BASIC_JACOBIAN\n"
+            "#endif\n"
+            "/* #define COMMENTED_OUT */\n"
+            "// #define ALSO_COMMENTED\n"
+            "#ifdef __GNUC__\n"
+            "#endif\n"
+            "#define HZR Hz   /* alias, despite the comment */\n"
+            "#define DOLOOP2D(i,j) do j\n",
         )
-        whitelist, kinds = gi.read_whitelist([str(hdr)])
-        self.assertIn("TRACERS", whitelist)
-        self.assertEqual(kinds["TRACERS"], "toggle")
-        self.assertEqual(kinds["HZR"], "alias")
-        self.assertEqual(kinds["WJ_GRADP"], "value")
-        self.assertEqual(kinds["DOLOOP2D"], "function")
-        self.assertEqual(kinds["NTRA_T3DMIX"], "value")
+        whitelist, aliases = gi.read_whitelist([str(hdr)])
+        self.assertEqual(
+            whitelist,
+            {"TRACERS", "NTRA_T3DMIX", "WJ_GRADP", "PGF_BASIC_JACOBIAN", "HZR", "DOLOOP2D"},
+        )
+        self.assertEqual(aliases, {"HZR"})
 
     def test_missing_header_warns_but_keeps_going(self):
         hdr = self.write("cppdefs_dev.h", "#define FOO\n")
-        whitelist, kinds = gi.read_whitelist([str(self.tmp / "nope.h"), str(hdr)])
+        whitelist, _ = gi.read_whitelist([str(self.tmp / "nope.h"), str(hdr)])
         self.assertIn("FOO", whitelist)
-        self.assertEqual(kinds["FOO"], "toggle")
 
 
 class TestFormatting(unittest.TestCase):
-    def test_toggle_value_alias_and_function(self):
-        self.assertEqual(gi.format_key("TRACERS", "", "toggle"), "TRACERS")
-        self.assertEqual(gi.format_key("WJ_GRADP", "0.125", "value"), "WJ_GRADP=0.125")
-        self.assertIsNone(gi.format_key("HZR", "Hz", "alias"))
-        self.assertIsNone(gi.format_key("DOLOOP2D", "x", "function"))
-        # known only from a -D option: no declaration, but a value
-        self.assertEqual(gi.format_key("EXTRA", "3", None), "EXTRA=3")
-        self.assertEqual(gi.format_key("EXTRA", "", None), "EXTRA")
+    def test_toggle_value_and_alias(self):
+        self.assertEqual(gi.format_key("TRACERS", ""), "TRACERS")
+        self.assertEqual(gi.format_key("WJ_GRADP", "0.125"), "WJ_GRADP=0.125")
+        self.assertEqual(
+            gi.format_key("SINGLE", "NSUB_X*NSUB_E,NSUB_X*NSUB_E"),
+            "SINGLE=NSUB_X*NSUB_E,NSUB_X*NSUB_E",
+        )
+        self.assertIsNone(gi.format_key("HZR", "Hz"))
+        self.assertIsNone(gi.format_key("NTRA_T3DMIX", "NT"))
 
     def test_local_files_are_chunked(self):
         text = " ".join(f"file{i:02d}.F(md5)" for i in range(8))
@@ -132,32 +131,54 @@ class TestGenerator(TempDirTest):
         "#define DOLOOP2D(i,j) for (i)\n"
         "#define SINGLE NSUB_X*NSUB_E,NSUB_X*NSUB_E\n"
         "#ifndef NTRA_T3DMIX\n"
-        "# define NTRA_T3DMIX 2\n"
+        "# ifdef ACTIVE_TRACERS_ONLY\n"
+        "#  define NTRA_T3DMIX 2\n"
+        "# else\n"
+        "#  define NTRA_T3DMIX NT\n"
+        "# endif\n"
         "#endif\n"
     )
 
     def headers(self, cppdefs):
-        self.write("cppdefs_dev.h", self.DEV)
+        # the non-MPI placeholder lives outside the scanned headers, as
+        # in set_global_definitions.h
+        self.write("cppdefs_dev.h", self.DEV + '#include "globdefs.h"\n')
+        self.write("globdefs.h", "#undef MPI_COMM_WORLD\n#define MPI_COMM_WORLD 0\n")
         self.write("cppdefs.h", cppdefs + '#include "cppdefs_dev.h"\n')
 
     def test_valued_keys_keep_their_value(self):
         # a weight selected by defining WJ_GRADP must reach CPP-options,
         # while aliases and function-like macros are left out
-        self.headers("#define WJ_GRADP 0.5\n#define PGF_BASIC_JACOBIAN\n")
+        self.headers(
+            "#define WJ_GRADP 0.5\n#define PGF_BASIC_JACOBIAN\n"
+            "#define ACTIVE_TRACERS_ONLY\n"
+        )
         keys = self.active_keys(self.emit("cppdefs.h", "cppdefs_dev.h"))
         self.assertIn("WJ_GRADP=0.5", keys)
         self.assertIn("PGF_BASIC_JACOBIAN", keys)
         self.assertIn("TRACERS", keys)
-        self.assertIn("NTRA_T3DMIX=2", keys)
         self.assertIn("SINGLE=NSUB_X*NSUB_E,NSUB_X*NSUB_E", keys)
         self.assertNotIn("HZR", keys)
-        self.assertNotIn("MPI_COMM_WORLD", keys)
+        self.assertFalse([k for k in keys if k.startswith(("MPI_COMM_WORLD", "NTRA_T3DMIX"))], keys)
         self.assertNotIn("DOLOOP2D", keys)
 
     def test_key_named_only_in_ifndef_is_kept(self):
-        self.headers("")
+        self.write("cppdefs_dev.h", "#ifndef ONLY_TESTED\n#endif\n")
+        self.write("cppdefs.h", '#define ONLY_TESTED\n#include "cppdefs_dev.h"\n')
         keys = self.active_keys(self.emit("cppdefs.h", "cppdefs_dev.h"))
-        self.assertIn("NTRA_T3DMIX=2", keys)
+        self.assertIn("ONLY_TESTED", keys)
+
+    def test_name_declared_as_alias_is_dropped_in_every_branch(self):
+        # regression: NTRA_T3DMIX is declared 'NT' in one branch and '2'
+        # in another, and was reported as NTRA_T3DMIX=NT; MPI_COMM_WORLD
+        # gets a placeholder value 0 outside the scanned headers
+        for cppdefs in ("", "#define ACTIVE_TRACERS_ONLY\n"):
+            self.headers(cppdefs)
+            keys = self.active_keys(self.emit("cppdefs.h", "cppdefs_dev.h"))
+            self.assertIn("TRACERS", keys)
+            self.assertFalse(
+                [k for k in keys if k.startswith(("NTRA_T3DMIX", "MPI_COMM_WORLD"))], keys
+            )
 
     def test_output_is_reproducible(self):
         # no build timestamp: two runs on the same inputs are identical
@@ -166,6 +187,19 @@ class TestGenerator(TempDirTest):
         second = self.emit("cppdefs.h", "cppdefs_dev.h")
         self.assertEqual(first, second)
         self.assertNotIn("Build stamp", first)
+
+    def test_unchanged_output_keeps_its_timestamp(self):
+        # make runs the generator on every build: an unchanged module
+        # must not be rewritten, or everything using it recompiles
+        self.headers("#define WJ_GRADP 0.5\n")
+        self.emit("cppdefs.h", "cppdefs_dev.h")
+        out = self.tmp / "cppdefs_info.F90"
+        os.utime(out, ns=(1_000_000_000, 1_000_000_000))
+        self.emit("cppdefs.h", "cppdefs_dev.h")
+        self.assertEqual(out.stat().st_mtime_ns, 1_000_000_000)
+        self.headers("#define WJ_GRADP 0.25\n")
+        self.assertIn("WJ_GRADP=0.25", self.emit("cppdefs.h", "cppdefs_dev.h"))
+        self.assertNotEqual(out.stat().st_mtime_ns, 1_000_000_000)
 
     def test_dash_I_does_not_touch_cppdefs(self):
         # regression: -I DIR used to append a bare DIR, which cpp read

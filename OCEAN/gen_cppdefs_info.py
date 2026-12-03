@@ -10,13 +10,18 @@ Pipeline:
      Yields the full set of macros active after preprocessing.
   2. Keep the macros that CROCO itself knows: identifiers found in
      cppdefs.h / cppdefs_dev.h (#ifdef, #ifndef, defined(), #define).
-     A value-less toggle is emitted as NAME; a macro whose body carries
-     a configuration choice (WJ_GRADP 0.125, SINGLE ...) is emitted as
-     NAME=VALUE, so two runs with different weights stay distinguishable.
-     Function-like macros (DOLOOP2D(...)) and aliases of another
-     identifier (HZR -> Hz, MPI_COMM_WORLD -> ocean_grid_comm) carry no
-     configuration choice and are dropped.  System macros (__GNUC__, ...)
-     are filtered out.
+     A value-less toggle is emitted as NAME; a macro whose active body
+     carries a configuration choice (WJ_GRADP 0.125, SINGLE ...) is
+     emitted as NAME=VALUE, so two runs with different weights stay
+     distinguishable.  Function-like macros (DOLOOP2D(...)) and aliases
+     carry no configuration choice and are dropped.  An alias is a name
+     the headers declare somewhere as another identifier (HZR -> Hz,
+     MPI_COMM_WORLD -> ocean_grid_comm, NTRA_T3DMIX -> NT), whatever its
+     active body: MPI_COMM_WORLD is 0 in a non-MPI build
+     (set_global_definitions.h), and NTRA_T3DMIX 2 follows from the
+     advection keys already listed.  A macro whose active body is one
+     identifier is dropped too.  System macros (__GNUC__, ...) are
+     filtered out.
   3. Collect build information:
        - code version: `git describe --tags --always --dirty` in --srcdir,
          'unknown' if there is no git or no repository;
@@ -32,6 +37,9 @@ Pipeline:
          attribute, see put_global_atts) and prints the active keys
          on stdout
        - code_version, local_files : written as NetCDF global attributes
+     The file is rewritten only when its content changes: make runs the
+     generator on every build (git state and local files are not make
+     prerequisites), and an unchanged module must keep its timestamp.
 """
 
 import argparse
@@ -45,30 +53,23 @@ import sys
 RE_IFDEF = re.compile(r"#\s*if(?:n?def)\s+([A-Za-z_]\w*)")
 RE_DEFINED = re.compile(r"defined\s*\(?\s*([A-Za-z_]\w*)")
 RE_DEFINE = re.compile(r"#\s*define\s+([A-Za-z_]\w*)")
-RE_DEFINE_DECL = re.compile(r"#\s*define\s+([A-Za-z_]\w*)(\([^)]*\))?[ \t]*(.*)$")
+RE_ALIAS_DECL = re.compile(r"^[ \t]*#\s*define\s+([A-Za-z_]\w*)[ \t]+[A-Za-z_]\w*[ \t]*$", re.M)
 RE_ALIAS = re.compile(r"^[A-Za-z_]\w*$")
 RE_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 RE_LINE_COMMENT = re.compile(r"//[^\n]*")
 
-# When a name is declared several times under different conditions, the
-# strongest declaration decides how it is reported.
-KIND_RANK = {"alias": 0, "toggle": 1, "value": 2, "function": 3}
-
 
 def read_whitelist(headers):
-    """Extract the CPP identifiers mentioned in the given header files.
+    """Extract the CPP identifiers mentioned in the given headers.
 
-    Returns (whitelist, kinds): the names CROCO itself knows, and for the
-    ones it declares, the kind of declaration:
-      'toggle'   -- #define NAME              (a switch)
-      'value'    -- #define NAME <body>       (a switch carrying a value)
-      'alias'    -- #define NAME other_name   (portability alias, no choice)
-      'function' -- #define NAME(...) ...     (macro function)
-    Comments are removed before parsing, so a trailing /* ... */ on a
-    value-less define does not turn it into a valued one.
+    Returns (whitelist, aliases): the names CROCO itself knows (#ifdef,
+    #ifndef, defined(), #define), and those among them declared at least
+    once as an alias of another identifier (#define HZR Hz).  Comments
+    are removed first, so a name quoted in a comment is not picked up
+    and a trailing comment does not hide an alias.
     """
     whitelist = set()
-    kinds = {}
+    aliases = set()
     for path in headers:
         try:
             with open(path, encoding="utf-8", errors="replace") as f:
@@ -82,23 +83,9 @@ def read_whitelist(headers):
         text = RE_LINE_COMMENT.sub("", RE_COMMENT.sub("", text))
         for rx in (RE_IFDEF, RE_DEFINED, RE_DEFINE):
             whitelist.update(rx.findall(text))
-        for line in text.splitlines():
-            m = RE_DEFINE_DECL.match(line.strip())
-            if not m:
-                continue
-            name, args, body = m.group(1), m.group(2), m.group(3).strip()
-            if args:
-                kind = "function"
-            elif not body:
-                kind = "toggle"
-            elif RE_ALIAS.match(body):
-                kind = "alias"
-            else:
-                kind = "value"
-            if KIND_RANK[kind] > KIND_RANK.get(kinds.get(name), -1):
-                kinds[name] = kind
+        aliases.update(RE_ALIAS_DECL.findall(text))
     whitelist = {k for k in whitelist if not (k.startswith("__") and k.endswith("__"))}
-    return whitelist, kinds
+    return whitelist, aliases
 
 
 RE_DEFINE_LINE = re.compile(r"#\s*define\s+([A-Za-z_]\w*)(\([^)]*\))?[ \t]*(.*)$")
@@ -133,20 +120,19 @@ def active_flags(cpp, cppflags, includes, cppdefs_h):
     return flags
 
 
-def format_key(name, value, kind):
-    """Report one active macro, or None if it is not a configuration choice.
+def format_key(name, value):
+    """Report one active object-like macro, or None if it is no choice.
 
-    'toggle' (and a key known only through a -D option) gives NAME.
-    'value' gives NAME=VALUE, so the weight of WJ_GRADP or the block mode
-    of SINGLE stays visible.  'alias' (HZR -> Hz, MPI_COMM_WORLD ->
-    ocean_grid_comm) and 'function' (DOLOOP2D(...)) name an implementation
-    detail, not a choice, and are left out.
+    An empty body gives NAME; a body naming a single identifier is an
+    alias (HZR -> Hz, NTRA_T3DMIX -> NT) and gives None; any other body
+    gives NAME=VALUE, so the weight of WJ_GRADP or the block mode of
+    SINGLE stays visible.
     """
-    if kind in ("alias", "function"):
+    if not value:
+        return name
+    if RE_ALIAS.match(value):
         return None
-    if kind == "value" or (kind is None and value):
-        return f"{name}={value}"
-    return name
+    return f"{name}={value}"
 
 
 def get_code_version(srcdir):
@@ -288,6 +274,19 @@ def format_keys_list(keys):
     )
 
 
+def write_if_changed(path, text):
+    """Write text to path unless it already holds it; return True if written."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            if f.read() == text:
+                return False
+    except OSError:
+        pass
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -308,14 +307,14 @@ def main():
     )
     args = ap.parse_args()
 
-    whitelist, kinds = read_whitelist([args.cppdefs, args.dev])
+    whitelist, aliases = read_whitelist([args.cppdefs, args.dev])
     flags = active_flags(args.cpp, args.cppflags, args.includes, args.cppdefs)
     keys = sorted(
         k
         for k in (
-            format_key(name, value, kinds.get(name))
+            format_key(name, value)
             for name, value in flags.items()
-            if name in whitelist
+            if name in whitelist and name not in aliases
         )
         if k
     )
@@ -329,22 +328,21 @@ def main():
     version = get_code_version(args.srcdir)
     locals_ = get_local_files(args.local_files)
 
-    with open(args.out, "w", encoding="utf-8") as f:
-        f.write(
-            MODULE_TEMPLATE.format(
-                n=len(keys),
-                key_len=key_len,
-                keys_list=keys_list,
-                code_version=version,
-                cv_len=len(version),
-                lf_len=len(locals_),
-                local_files_fill=format_string_fill("local_files", locals_),
-            )
-        )
+    text = MODULE_TEMPLATE.format(
+        n=len(keys),
+        key_len=key_len,
+        keys_list=keys_list,
+        code_version=version,
+        cv_len=len(version),
+        lf_len=len(locals_),
+        local_files_fill=format_string_fill("local_files", locals_),
+    )
+    changed = write_if_changed(args.out, text)
 
     print(
         f"[gen_cppdefs_info] {len(keys)} active CPP keys, "
         f"version={version} -> {args.out}"
+        + ("" if changed else " (unchanged)")
     )
 
 

@@ -234,18 +234,21 @@ mpc: mpc.F
 
 $(OBJS): mpc
 
-# The list jobcomp writes, and the files it lists, are baked into
-# cppdefs_info.F90 (their md5): regenerate whenever one of them changes.
-# Without jobcomp there is no list, the generator reports 'unknown' and
-# nothing extra is a prerequisite.
+# cppdefs_info.F90 bakes in inputs make cannot see as prerequisites: the
+# git state (code_version, --dirty) and the md5 of the files listed in
+# local_files.txt by jobcomp.  The generator therefore runs on every
+# make and rewrites the file only when its content changes, so an
+# unchanged module keeps its timestamp and recompiles nothing.
 LOCAL_FILES = local_files.txt
-LOCAL_DEPS  = $(if $(wildcard $(LOCAL_FILES)),$(LOCAL_FILES) $(shell cat $(LOCAL_FILES)))
 
 checkdefs: cppdefs_info.F90
 
-cppdefs_info.F90: cppdefs.h cppdefs_dev.h gen_cppdefs_info.py Makedefs $(LOCAL_DEPS)
+cppdefs_info.F90: FORCE
 	python3 gen_cppdefs_info.py --cpp="$(CPP)" --cppflags="$(CPPFLAGS)" \
 		--srcdir="$(CROCO_SRC_DIR)" --local-files=$(LOCAL_FILES) -o $@
+
+.PHONY: FORCE
+FORCE:
 
 
 partit: partit.F insert_node.o lenstr.o
