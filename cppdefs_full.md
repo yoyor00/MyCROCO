@@ -224,8 +224,6 @@ Without `BULK_FLUX`: use prescribed flux fields + `QCORRECTION`.
   - `SST_SKIN` — Prognostic skin SST (Zeng & Beljaars 2005)
   - `ANA_DIURNAL_SW` — Analytical diurnal cycle of shortwave radiation (use only if forcing has no diurnal cycle)
   - `ONLINE` — Read native atm files and interpolate online to the CROCO grid (default: cubic)
-    - `AROME` — AROME high-resolution atmospheric model input
-    - `ERA_ECMWF` — ERA / ECMWF reanalysis input
     - `BULK_MONTH_1DIGIT` — Use a single-digit month in online bulk forcing file names
   - `READ_PATM` — Read surface atmospheric pressure
     - `OBC_PATM` — Apply atm pressure gradient at open boundaries
