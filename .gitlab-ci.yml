@@ -41,7 +41,7 @@ variables:
 .nvfortran_gpu: &nvfortran_gpu
   stage: bench
   tags: [nvidia-gpu]
-  image: registry.gitlab.inria.fr/mschreib/croco-modernization-code/ubuntu_nvfortran_parallel:dev
+  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/ubuntu_nvfortran_parallel:dev
   before_script:
     - |
       # 'nvidia-smi' is injected by the container toolkit together with the
