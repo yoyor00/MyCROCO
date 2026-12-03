@@ -7,6 +7,7 @@
 ##########################################################
 # python
 import os
+import re
 import shlex
 import argparse
 import shutil
@@ -82,6 +83,17 @@ class JobcompCrocoConfig:
             }
         ]
         patch_lines(cppdefs_path, rules)
+
+    def cppdef_h_is_defined(self, key_name: str) -> bool:
+        """
+        Check whether a key is currently '# define'd (as opposed to
+        '# undef'd or simply absent) in the resolved cppdefs.h.
+        """
+        cppdefs_path = os.path.join(self.builddir, "cppdefs.h")
+        with open(cppdefs_path, "r", encoding="utf-8") as f:
+            lines = f.readlines()
+        pattern = re.compile(rf"^#\s*define\s+{re.escape(key_name)}\b")
+        return any(pattern.match(normalize_line(line)) for line in lines)
 
     def param_h_configure_openmp_split(self, splitting: str):
         """
@@ -182,6 +194,15 @@ class JobcompCrocoSetup(AbstractCrocoSetup):
         self.fflags = ""
         self.fc = "gfortran"
         self.mpif90 = "mpif90"
+        self.xios_dir = ""
+
+    def set_xios_dir(self, xios_dir: str) -> None:
+        """
+        Set the XIOS install (containing lib/libxios.a, inc/,
+        bin/xios_server.exe) jobcomp should link CROCO against, passed as
+        jobcomp's --xios-dir at build time.
+        """
+        self.xios_dir = xios_dir
 
     @staticmethod
     def convert_arg_for_argparse(arg_string: str) -> list:
@@ -247,6 +268,12 @@ class JobcompCrocoSetup(AbstractCrocoSetup):
         Set any cpp key
         """
         self.croco_config.cppdef_h_set_key(key, status)
+
+    def cppdef_h_is_defined(self, key: str) -> bool:
+        """
+        Check whether a cpp key is currently defined
+        """
+        return self.croco_config.cppdef_h_is_defined(key)
 
     def handle_variables(self, arg_vars: list, extra_vars: dict) -> dict:
         """
@@ -463,8 +490,8 @@ class JobcompCrocoSetup(AbstractCrocoSetup):
         # move in dir & call jobcomp
         with move_in_dir(self.builddir):
             run_shell_command(
-                "./jobcomp --fc %s --mpif90 %s --fflags '%s' --jobs %s"
-                % (self.fc, self.mpif90, self.fflags, jobs),
+                "./jobcomp --fc %s --mpif90 %s --fflags '%s' --xios-dir '%s' --jobs %s"
+                % (self.fc, self.mpif90, self.fflags, self.xios_dir, jobs),
                 logfilename="jobcomp.log",
                 capture=self.config.capture,
             )

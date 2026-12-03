@@ -13,7 +13,6 @@ import shutil
 import platform
 import subprocess
 from datetime import timedelta
-import math
 import f90nml
 
 
@@ -26,6 +25,7 @@ from .helpers import (
     patch_lines,
     copy_tree_with_absolute_symlinks,
     parse_datetime,
+    run_shell_command,
 )
 from .hyperfine import run_hyperfine
 from .check import compare_netcdf_files
@@ -80,6 +80,14 @@ class Croco:
         self.croco_paramfile = self.resolve_case_file(
             "param_file",
             "TEST_CASES/%s/param_%s.h" % (_case, _case),
+        )
+
+        # pre-resolved AGRIF_FixedGrids.in, only used if the case actually
+        # enables the AGRIF cpp key (checked once cppdefs.h is resolved)
+        # Convention: TEST_CASES/<CASE>/AGRIF_FixedGrids_<CASE>.in
+        self.croco_agrif_fixedgrids_file = self.resolve_case_file(
+            "agrif_fixedgrids_file",
+            "TEST_CASES/%s/AGRIF_FixedGrids_%s.in" % (_case, _case),
         )
 
         self.croco_build = JobcompCrocoSetup(
@@ -216,6 +224,78 @@ class Croco:
             param_file=self.croco_paramfile,
         )
 
+        # AGRIF nesting is only meaningful once cppdefs.h is fully resolved
+        # (master file + per-case cppdefs_file + cppkeys toggles), so detect
+        # it from the build rather than from the raw case config.
+        if self.croco_build.cppdef_h_is_defined("AGRIF"):
+            if self.croco_agrif_fixedgrids_file is None:
+                raise Exception(
+                    f"Case '{self.case_name}': AGRIF is enabled but no "
+                    f"AGRIF_FixedGrids.in was found for case '{self.case['case']}' "
+                    f"(expected TEST_CASES/{self.case['case']}/"
+                    f"AGRIF_FixedGrids_{self.case['case']}.in, or set "
+                    f"'agrif_fixedgrids_file' in the case config)."
+                )
+            Messaging.step(
+                f"Use case AGRIF_FixedGrids.in : {self.croco_agrif_fixedgrids_file}"
+            )
+            shutil.copyfile(
+                self.croco_agrif_fixedgrids_file,
+                os.path.join(self.dirname, "AGRIF_FixedGrids.in"),
+            )
+
+        if self.croco_build.cppdef_h_is_defined("XIOS"):
+            xios_dir = self.config.host.get("xios_dir")
+            if not xios_dir:
+                raise Exception(
+                    f"Case '{self.case_name}': XIOS is enabled but no 'xios_dir' "
+                    f"was declared for host '{self.config.use_host_config}' "
+                    f"(see hosts.<name>.xios_dir in libs/schema.json) - point "
+                    f"it at an XIOS install (containing lib/libxios.a, inc/, "
+                    f"bin/xios_server.exe)."
+                )
+            self.croco_build.set_xios_dir(xios_dir)
+            self.setup_xios()
+
+    def setup_xios(self):
+        """
+        Generate the XIOS XML configuration (iodef.xml, context_croco.xml,
+        domain_def_croco.xml, field_def_croco.xml, file_def_croco.xml) for
+        this case into the build/run directory, using
+        XIOS/process_xios_xml.sh.
+
+        Relies on the resolved cppdefs.h (case "cppkeys" already applied) to
+        pick the right iodef.xml: BENCH only ever drives the ocean
+        component (no WRF/ATM_XIOS), and OASIS is detected from
+        OA_COUPLING/OW_COUPLING so that iodef.xml_croco_xios(_wrf_noxios) is
+        selected accordingly by the script.
+        """
+        Messaging.step("Setup XIOS xml files")
+
+        croco_source_dir = self.config.croco_source_dir
+        use_oasis = self.croco_build.cppdef_h_is_defined(
+            "OA_COUPLING"
+        ) or self.croco_build.cppdef_h_is_defined("OW_COUPLING")
+
+        # XIOS_NAM_DIR is set equal to RUNDIR (the build dir, where the
+        # croco executable lives and will run from) so the script reuses
+        # the already-resolved per-case cppdefs.h in place instead of
+        # copying the master one.
+        command = (
+            f'ROOT_DIR="{croco_source_dir}" '
+            f'XIOS_NAM_DIR="{self.dirname}" '
+            'OCE_XIOS="TRUE" ATM_XIOS="FALSE" '
+            f'USE_OASIS="{"TRUE" if use_oasis else "FALSE"}" '
+            f'"{croco_source_dir}/XIOS/process_xios_xml.sh"'
+        )
+
+        with move_in_dir(self.dirname):
+            run_shell_command(
+                command,
+                logfilename="process_xios_xml.log",
+                capture=self.config.capture,
+            )
+
     def compile(self):
         # display
         Messaging.step("Compile")
@@ -301,10 +381,6 @@ class Croco:
         if self.config.cvtk:
             self.enable_cvtk_checking()
 
-        if self.restarted:
-            croco_build = self.croco_build
-            croco_build.cppdef_h_set_key("EXACT_RESTART", True)
-
         # compile
         self.compile()
 
@@ -356,18 +432,29 @@ class Croco:
         for var, value in environ.items():
             env_line += f'{var}="{value}" '
 
+        # XIOS runs with using_server=true (see XIOS/iodef.xml_croco_xios),
+        # so it needs its own xios_server.exe ranks launched alongside croco
+        # in the same MPI job (MPMD, see XIOS/xios_launch.file) rather than
+        # as a plain extra command.
+        xios_suffix = ""
+        if self.croco_build.cppdef_h_is_defined("XIOS"):
+            xios_server_tasks = self.case.get("xios_server_tasks", 1)
+            xios_suffix = " : -np %d ./xios_server.exe" % xios_server_tasks
+
         # build command and run
-        command = "%s ../../../scripts/correct_end.sh %s ./croco %s" % (
+        command = "%s ../../../scripts/correct_end.sh %s ./croco %s%s" % (
             env_line,
             command_prefix,
             self.croco_nmlfile,
+            xios_suffix,
         )
         command = command.rstrip()
         if restart:
-            command_rst = "%s ../../../scripts/correct_end.sh %s ./croco %s" % (
+            command_rst = "%s ../../../scripts/correct_end.sh %s ./croco %s%s" % (
                 env_line,
                 command_prefix,
                 "%s_rst" % self.croco_nmlfile,
+                xios_suffix,
             )
             command_rst = command_rst.rstrip()
             # execute twice one without restart and one with
@@ -471,7 +558,6 @@ class Croco:
 
     def apply_debug_patches(self):
         filename_nml = self.croco_nmlfile
-        self.change_nml(filename_nml, "croco_time_stepping", "ntimes", 6)
         self.change_nml(filename_nml, "croco_history", "nwrt", 1)
         self.change_nml(filename_nml, "croco_diagnostics_ts", "nwrtdia", 1)
         self.change_nml(filename_nml, "croco_diagnosticsm", "nwrtdiam", 1)
@@ -487,9 +573,8 @@ class Croco:
         self.change_nml(filename_nml, "croco_diags_pv_avg", "nwrtdiags_pv_avg", 3)
         self.change_nml(filename_nml, "croco_diags_eddy_avg", "nwrtdiags_eddy_avg", 3)
 
-        # and for USE_CALENDAR
+        # end_date drives ntimes (computed at runtime)
         self.change_nml_end_date(filename_nml, 6)
-        self.change_nml_output_time_steps_dthis(filename_nml, 6)
 
     def apply_restart_patches(self):
         filename_nml = self.croco_nmlfile
@@ -509,52 +594,64 @@ class Croco:
             file_nc_rst = "croco_restart.nc"
 
             # first run with filename
-            self.change_nml(filename_nml, "croco_time_stepping", "ntimes", 3)
             self.change_nml(filename_nml, "croco_restart", "nrst", 3)
             self.change_nml(filename_nml, "croco_restart", "nrpfrst", 0)
             self.change_nml(filename_nml, "croco_restart", "rstname", file_nc_rst)
+            # end_date drives ntimes (computed at runtime)
+            self.change_nml_end_date(filename_nml, 3)
 
             # second run with filename_rst
-            self.change_nml(filename_nml_rst , "croco_time_stepping", "ntimes", 3)
             self.change_nml(filename_nml_rst , "croco_initial", "nrrec", 2)
             self.change_nml(filename_nml_rst , "croco_initial", "ininame", file_nc_rst)
+            # no need to change end_date for filename_rst
 
-            # and for USE_CALENDAR
-            self.change_nml_end_date(filename_nml, 3)
-            self.change_nml_output_time_steps_dtrst(filename_nml, 3)
-            # no need to change end_date or dtrsr for filename_rst
+            # MUSTANG keeps its own sediment bed init, separate from the
+            # hydro ininame/nrrec above: patch it too so the restarted leg
+            # reads the sediment bed back from the restart file instead of
+            # re-doing the uniform init
+            if self.croco_build.cppdef_h_is_defined("MUSTANG"):
+                self.apply_mustang_restart_patch(filename_nml_rst, file_nc_rst)
 
-    def change_nml_output_time_steps_dthis(self, filename, ntimes, min_dt=1.0):
+    def apply_mustang_restart_patch(self, filename_nml_rst, file_nc_rst):
+        """Make the restarted leg read the MUSTANG sediment bed from the
+        restart file instead of re-applying the case's init.
+
+        The ocean nml and its _rst copy originally point at the same
+        MUSTANG param file (sedname_must), so this duplicates that file for
+        the _rst leg and switches it to l_unised=False / filrepsed pointing
+        at the restart file produced by the first leg.
+        """
+        full_filename_nml_rst = os.path.join(self.dirname, filename_nml_rst)
+        nml_rst = f90nml.read(full_filename_nml_rst)
+        sedname_must = nml_rst.get("croco_sediments_mustang", {}).get("sedname_must")
+        if not sedname_must:
+            return
+        sedname_must_base, sedname_must_ext = os.path.splitext(sedname_must)
+        sedname_must_rst = f"{sedname_must_base}_rst{sedname_must_ext}"
+
+        shutil.copy(
+            os.path.join(self.dirname, sedname_must),
+            os.path.join(self.dirname, sedname_must_rst),
+        )
+        self.change_nml(sedname_must_rst, "namsedim_init", "l_unised", False)
+        self.change_nml(sedname_must_rst, "namsedim_init", "filrepsed", file_nc_rst)
+        self.change_nml(
+            filename_nml_rst, "croco_sediments_mustang", "sedname_must", sedname_must_rst
+        )
+
+    def change_nml_end_date(self, filename, ntimes):
         full_filename = os.path.join(self.dirname, filename)
         nml = f90nml.read(full_filename)
-        # Check section exists
-        if "croco_use_calendar" in nml:
+        if "croco_calendar" in nml:
             dt = nml["croco_time_stepping"]["dt"]
-            duration = math.ceil(max(dt * ntimes, min_dt))
-            dt_his_hours = max(dt / 3600.0, duration / (ntimes * 3600))
-            self.change_nml(filename, "croco_use_calendar", "dt_his", dt_his_hours)
-
-    def change_nml_output_time_steps_dtrst(self, filename, ntimes, min_dt=1.0):
-        full_filename = os.path.join(self.dirname, filename)
-        nml = f90nml.read(full_filename)
-        # Check section exists
-        if "croco_use_calendar" in nml:
-            dt = nml["croco_time_stepping"]["dt"]
-            duration = math.ceil(max(dt * ntimes, min_dt))
-            dt_rst_hours = duration / 3600.0
-            self.change_nml(filename, "croco_use_calendar", "dt_rst", dt_rst_hours)
-
-    def change_nml_end_date(self, filename, ntimes, min_dt=1.0):
-        full_filename = os.path.join(self.dirname, filename)
-        nml = f90nml.read(full_filename)
-        # Check section exists
-        if "croco_use_calendar" in nml:
-            dt = nml["croco_time_stepping"]["dt"]
-            duration = math.ceil(max(dt * ntimes, min_dt))
-            datetime_start = parse_datetime(nml["croco_use_calendar"]["start_date"])
+            duration = dt * ntimes
+            datetime_start = parse_datetime(nml["croco_calendar"]["start_date"])
             datetime_end = datetime_start + timedelta(seconds=duration)
-            end_date = datetime_end.strftime("%Y-%m-%d %H:%M:%S")
-            self.change_nml(filename, "croco_use_calendar", "end_date", end_date)
+            if datetime_end.microsecond:
+                end_date = datetime_end.strftime("%Y-%m-%d %H:%M:%S.%f")
+            else:
+                end_date = datetime_end.strftime("%Y-%m-%d %H:%M:%S")
+            self.change_nml(filename, "croco_calendar", "end_date", end_date)
 
     def change_nml(self, filename, nml_section_name, nml_param_name, values):
         """Change value in a CROCO namelist file."""
@@ -812,6 +909,7 @@ class Croco:
         for filename in self.case["check_outputs"]:
             orig_path = f"{dirname}/{filename}"
             dest_path = f"{refdir_case}/{filename}"
+            os.makedirs(os.path.dirname(dest_path), exist_ok=True)
             Messaging.step(f"Storing file {case_name} / {filename}")
             shutil.copyfile(orig_path, dest_path)
 
@@ -820,8 +918,9 @@ class Croco:
 
         # add the case namelist file
         nml_file = self.croco_nmlfile
-        os.makedirs(f"{refdir}/{case_name}/TEST_CASES", exist_ok=True)
-        shutil.copyfile(f"{dirname}/{nml_file}", f"{refdir}/{case_name}/{nml_file}")
+        nml_dest_path = f"{refdir}/{case_name}/{nml_file}"
+        os.makedirs(os.path.dirname(nml_dest_path), exist_ok=True)
+        shutil.copyfile(f"{dirname}/{nml_file}", nml_dest_path)
 
         # dump case info
         with open(f"{refdir}/{case_name}/case.json", "w+") as fp:

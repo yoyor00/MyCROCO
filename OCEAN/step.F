@@ -19,6 +19,7 @@
 # if defined OA_COUPLING || defined OW_COUPLING
       use croco_namelist, only: ntimes, dt
 # endif
+!$croco timings use
       implicit none
 #include "param.h"
 #include "scalars.h"
@@ -52,37 +53,45 @@
        iif = iif+1
       IF (iif .EQ. 0) then
 #endif
+!$croco timings start step3d_pre
 C$OMP PARALLEL
         call prestep3D_thread()
 C$OMP END PARALLEL
+!$croco timings stop step3d_pre
 #ifdef SOLVE3D
       endif
       IF ((iif.GT.0).AND.(iif.LT.(nfast+1))) THEN
 #endif
+!$croco timings start step2d
 C$OMP PARALLEL
         call step2d_thread()
 C$OMP END PARALLEL
+!$croco timings stop step2d
 #ifdef SOLVE3D
       ENDIF
       IF (iif .EQ. (nfast+1)) then
 #endif
+!$croco timings start step3d_uv
 C$OMP PARALLEL
         call step3D_uv_thread()
 C$OMP END PARALLEL
+!$croco timings stop step3d_uv
 #ifdef SOLVE3D
       endif
       IF (iif .EQ. (nfast + 2)) then
 #endif
+!$croco timings start step3d_t
 C$OMP PARALLEL
         call step3D_t_thread()
 C$OMP END PARALLEL
+!$croco timings stop step3d_t
 #ifdef SOLVE3D
         iif = -1
         nbstep3d = nbstep3d + 1
       endif
 # if defined OA_COUPLING || defined OW_COUPLING
 !--Put phase of OASIS3
-      if ((iif==-1).and.(oasis_time>=0).and.(nbstep3d<ntimes-ntstart+1)) then
+      if ((iif==-1).and.(oasis_time>=0).and.(nbstep3d<ntimes-ntstart+2)) then
 #  ifdef AGRIF
         if(it_inside_root==Agrif_rel_idt()) then 
 #  endif
@@ -152,7 +161,9 @@ C$OMP END PARALLEL
 #if defined CVTK_DEBUG_ADVANCED
 # include "coupling.h"
 #endif
-
+#ifdef ABL1D
+# include "abl1d.h"
+#endif
 #ifdef STATIONS
 # include "sta.h"
 #endif
@@ -181,16 +192,18 @@ C$OMP BARRIER
 
 C$OMP MASTER
       time=time_start+dt*float(iic-ntstart)
-#ifdef USE_CALENDAR
-      tdays=(time-time_start)*sec2day
-#else
-      tdays=time*sec2day
-#endif
+      ! tdays: elapsed days since the run's true start (restart-invariant)
+      tdays=(time-time_start+dt*float(ntstart-1))*sec2day
 
 #ifdef SOLVE3D
       nstp=1+mod(iic-ntstart,2)
       nrhs=nstp
       nnew=3
+#endif
+
+#ifdef ABL1D
+      nt_n = 1 + MOD(iic-ntstart  , 2)
+      nt_a = 1 + MOD(iic-ntstart+1, 2)
 #endif
 
 #ifdef AGRIF
@@ -249,6 +262,13 @@ C$OMP BARRIER
 
 #ifdef SOLVE3D
 
+! set_vbc ahead of set_bry/ana_bry below which need patm2d 
+! (OBC_PATM inverse-barometer correction) already
+! up to date rather than lagging by one step
+      do tile=my_first,my_last
+        call set_vbc (tile)
+      enddo
+C$OMP BARRIER
       do tile=my_first,my_last
 # ifdef AGRIF
         IF (Agrif_Root()) THEN
@@ -326,7 +346,6 @@ C$OMP BARRIER
 #  endif
 # endif
       do tile=my_first,my_last
-        call set_vbc (tile)
 # if defined  BBL && !defined M3FAST
 #  ifdef AGRIF
         IF (Agrif_Fixed().GE.Agrif_lev_sedim) THEN

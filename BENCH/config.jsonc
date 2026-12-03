@@ -92,6 +92,7 @@
       "OVERFLOW",
       "RIVER_PSOURCE_MASS",
       "RIVER",
+      "SOLITON",
       "UPWELLING",
     ],
     "@realist_base": [
@@ -102,6 +103,13 @@
       "BENGUELA_LR_GLS",
       "BENGUELA_LR_NBQ",
       "VILAINE",
+      "VILAINE_VANDERA",
+    ],
+    // Run separately from @realist_base: XIOS forces MPI + an extra
+    // xios_server.exe rank on top of the ocean ranks, so it doesn't fit the
+    // "sequential,mpi-4" matrix the other realist cases 
+    "@xios": [
+      "BENGUELA_LR_XIOS",
     ],
     "@realist": [
       "BENGUELA_LR_BRY",

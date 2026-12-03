@@ -11,116 +11,118 @@
 !
 #include "cppdefs.h"
 !
-      program main
+!=======================================================================
+!  MODULE croco_initialize
 !
-!======================================================================
+!  Purpose : Model initialization phase. croco_initialize_run() carries
+!            out every step from "read the namelist" to "write the
+!            initial history file" before handing control back to the
+!            time-stepping driver (croco.F90).
+
+!=======================================================================
 !
-!                     OCEAN MODEL MAIN DRIVER
+      module croco_initialize
+
+      implicit none
+      private
+      public :: croco_initialize_run
+
+      contains
+
+      subroutine croco_initialize_run(ierr)
 !
-!    Advances forward the equations for all nested grids, if any.
-!
-!======================================================================
-!
-          USE croco_namelist_read, ONLY : read_nml, read_nml_fname
-          USE croco_namelist, ONLY : dt, ndtfast, ntimes, ninfo
-          USE croco_namelist, ONLY : ldefhis, nrrec
-#ifdef STATIONS
-          USE croco_namelist, ONLY : ldefsta
-#endif
-#if defined ABL1D && !defined XIOS
-          USE croco_namelist, ONLY : ldefablhis
-#endif
-#ifdef USE_CALENDAR
-          USE croco_namelist, ONLY : end_date
-#endif
-#if defined OA_COUPLING || defined OW_COUPLING
-          USE mod_prism
+      use param
+      use scalars
+      use ncscrum
+#if defined CVTK_DEBUG || defined CVTK_DEBUG_ADVANCED || \
+    defined CVTK_DEBUG_PERFRST
+      use debug
 #endif
 #ifdef XIOS
-          USE xios           ! XIOS module
-#endif
-#ifdef PISCES
-          USE pisces_ini     ! PISCES modules
-          USE trcnam_pisces
-#endif
-#ifdef STOGEN
-          USE stomod         ! Stochastic module
-          USE stoexternal    ! Provide parameters to stochastic modules
+      use xios           ! XIOS module
 #endif
 #ifdef ENSEMBLE
-          USE ensmpi         ! Ensemble module
-#endif
-#ifdef SUBSTANCE
-          USE substance, ONLY : substance_read_alloc
-          USE substance, ONLY : substance_surfcell
-#endif
-#ifdef MUSTANG
-          USE plug_MUSTANG_CROCO, ONLY : mustang_init_main
-#endif
-#ifdef OBSTRUCTION
-          USE plug_OBSTRUCTIONS, ONLY : obst_init_main
-          USE plug_OBSTRUCTIONS, ONLY : obst_update_main
-#endif
-#ifdef ONLINE_ANALYSIS
-          USE module_interface_oa, only : init_parameter_oa
-     &                                   ,if_oa, if_oa_fast_mode
-#endif
-#ifdef CVTK_DEBUG
-      use debug
+      use ensmpi         ! Ensemble module
 #endif
 #ifdef OPENACC
       use openacc
 #endif
-      use buffer, only: init_buffer
-!     implicit none
-      integer tile, subs, trd, ierr
-#include "param.h"
-#include "private_scratch.h"
-#include "nbq.h"
-#include "scalars.h"
-#include "ncscrum.h"
-#include "grid.h"
-#include "ocean2d.h"
-#if defined OPENACC
-# include "ocean3d.h"
-# include "coupling.h"
-# include "forces.h"
-# include "mixing.h"
-# include "climat.h"
-# include "averages.h"
-# include "work.h"
-#endif
-#include "mpi_cpl.h"
-#ifdef STATIONS
-# include "sta.h"
-# include "nc_sta.h"
-#endif
-#ifdef USE_CALENDAR
-       character*19 :: tool_sectodat
-#endif
-#ifdef AGRIF
-      Type(Agrif_pgrid),pointer  :: parcours
-#endif
+      use buffer, only : init_buffer
+      use croco_namelist_read, only : read_nml, read_nml_fname
+      use croco_namelist, only : dt, ndtfast, ntimes, ninfo
+      use croco_namelist, only : ldefhis, nrrec, nrst
+      use croco_namelist, only : end_date
+      use tools_calendar, only : tool_datosec
 #ifdef MPI
-      include 'mpif.h'
-!     real*8 start_time2, start_time1, exe_time
+      use mpi
 #endif
-      integer :: iifroot, iicroot
-#ifdef WKB_WWAVE
-      integer winterp
+#ifdef STATIONS
+      use croco_namelist, only : ldefsta
 #endif
-#ifdef AGRIF
-      integer size_XI,size_ETA,se,sse, sz,ssz
-      external :: step
-# include "zoom.h"
-# include "dynparam.h"
+#if defined ABL1D && !defined XIOS
+      use croco_namelist, only : ldefablhis
 #endif
-#ifdef WKB_WWAVE
-# include "wkb_wwave.h"
+#if defined OA_COUPLING || defined OW_COUPLING
+      use mod_prism
+#endif
+#ifdef PISCES
+      use pisces_ini
+      use trcnam_pisces
+#endif
+#ifdef STOGEN
+      use stomod, only : sto_mod_init
+      use stoexternal, only : ocean_2_stogen
+#endif
+#ifdef SUBSTANCE
+      use substance, only : substance_read_alloc
+      use substance, only : substance_surfcell
+#endif
+#ifdef MUSTANG
+      use plug_MUSTANG_CROCO, only : mustang_init_main
+#endif
+#ifdef OBSTRUCTION
+      use plug_OBSTRUCTIONS, only : obst_init_main
+      use plug_OBSTRUCTIONS, only : obst_update_main
+#endif
+#ifdef ONLINE_ANALYSIS
+      use module_interface_oa, only : init_parameter_oa
+      use module_interface_oa, only : if_oa, if_oa_fast_mode
 #endif
 !
-#include "dynderivparam.h"
-
+      integer, intent(out) :: ierr
+      integer :: tile
+      logical :: lroot   ! .true. on the root grid (always without AGRIF)
+                         ! should be used everywhere in the code 
+#ifdef WKB_WWAVE
+      integer :: winterp
+#endif
+#ifdef ENSEMBLE
+      integer :: mpi_comm_all
+#endif
+!
+#include "private_scratch.h"
+#include "nbq.h"
+! provides ocean_grid_comm/oasis_time (the "world" communicator macro
+! used below is redefined to it by cppdefs_dev.h under coupling)
+#include "mpi_cpl.h"
+#include "grid.h"
+#include "ocean2d.h"
+#ifdef WKB_WWAVE
+#include "wkb_wwave.h"
+#endif
+#ifdef STATIONS
+#include "sta.h"
+#include "nc_sta.h"
+#endif
+!
+      ierr = 0
+#ifdef AGRIF
+      lroot = Agrif_Root()
+#else
+      lroot = .true.
+#endif
+      if (lroot) then 
+!
 #ifdef JEANZAY
 ! Initialise OpenACC...
 # ifdef OPENACC
@@ -151,44 +153,43 @@
 # elif defined AGRIF
       call Agrif_MPI_Init(MPI_COMM_WORLD)
 # endif
-!                                            
+!
 !  ENSEMBLE: further split CROCO communicator
-!                                           
-# if defined ENSEMBLE                      
-#  if defined XIOS                       
-      mpi_comm_all = MPI_COMM_WORLD      
-#  else                                
+!
+# if defined ENSEMBLE
+#  if defined XIOS
+      mpi_comm_all = MPI_COMM_WORLD
+#  else
       mpi_comm_all = mpi_comm_world   ! true world communicator (keep lowercase to avoid cpp replacement!)
-#  endif                                                   
-      call ens_comm_set ( )                                  
+#  endif
+      call ens_comm_set ( )
 # endif
 #endif /* MPI */
+      endif !lroot
+
 !
-!  Initialize AGRIF nesting
+!  Initialize AGRIF nesting (Agrif_Init_Grids() itself stays in
+!  croco.F90: it is the one call conv is only known to handle
+!  correctly when it is made directly from the PROGRAM unit)
 !
 #ifdef AGRIF
-      call Agrif_Init_Grids()
       call declare_zoom_variables()
 #endif
 !
 !  Setup MPI domain decomposition
 !
 #ifdef MPI
-!     start_time1=PMPI_Wtime()
       call MPI_Setup (ierr)
-      if (ierr.ne.0) goto 100        !--> ERROR
+      if (ierr /= 0) return
 #endif
 !
 !  Initialize debug procedure
 !
 #if defined CVTK_DEBUG || defined CVTK_DEBUG_ADVANCED || \
     defined CVTK_DEBUG_PERFRST
-
-      call debug_ini
+      if (lroot) call debug_ini
 #endif
 !
-#define CR  !
-
       call init_buffer
 !
 !----------------------------------------------------------------------
@@ -197,9 +198,9 @@
 !
       call read_nml_fname ()
       call read_nml (ierr)
-      if (ierr.ne.0) goto 100
+      if (ierr /= 0) return
       call read_inp (ierr)
-      if (ierr.ne.0) goto 100
+      if (ierr /= 0) return
 !
 !----------------------------------------------------------------------
 !  Initialize global model parameters
@@ -208,7 +209,7 @@
 !  Global scalar variables
 !
       call init_scalars (ierr)
-      if (ierr.ne.0) goto 100
+      if (ierr /= 0) return
 !
 #ifdef SOLVE3D
 !
@@ -218,12 +219,11 @@
       call trc_nam_pisces
 # endif
 !
-!
 !  Read sediment initial values and parameters from sediment.in file
 !
 # ifdef SEDIMENT
 #  ifdef AGRIF
-      if (Agrif_lev_sedim.EQ.0) call init_sediment
+      if (Agrif_Fixed() >= Agrif_lev_sedim) call init_sediment
 #  else
       call init_sediment
 #  endif
@@ -234,55 +234,54 @@
 !
 !  Substance var need for MUSTANG and BIOLink
 !
-      call substance_read_alloc(may_day_flag,indxT,indxTsrc)
+      if (lroot) call substance_read_alloc() ! done for root only for compatibility TBC
 #endif
-
 !
 ! Online spectral analysis module
 !
 #ifdef ONLINE_ANALYSIS
-      CALL init_parameter_oa(
-     &  io_unit_oa=stdout
+      if (lroot) then
 # ifdef MPI
-     & ,if_print_node_oa=(mynode==0)
+      call init_parameter_oa( io_unit_oa=stdout,                       &
+                               if_print_node_oa=(mynode==0),           &
+                               mynode_oa=mynode,                       &
+                               comm_oa=MPI_COMM_WORLD,                 &
+                               dti_oa=dt, kount0_oa=ntstart-1,         &
+                               nt_max_oa=ntimes, dtf_oa=dtfast,        &
+                               ntf_max_oa=ndtfast,                     &
+                               ntiles=NSUB_X*NSUB_E)
 # else
-     & ,if_print_node_oa=.true.
+      call init_parameter_oa( io_unit_oa=stdout,                       &
+                               if_print_node_oa=.true.,                &
+                               mynode_oa=0, comm_oa=0,                 &
+                               dti_oa=dt, kount0_oa=ntstart-1,         &
+                               nt_max_oa=ntimes, dtf_oa=dtfast,        &
+                               ntf_max_oa=ndtfast,                     &
+                               ntiles=NSUB_X*NSUB_E)
 # endif
-# ifdef MPI
-     & ,mynode_oa=mynode
-     & ,comm_oa=MPI_COMM_WORLD
-# else
-     & ,mynode_oa=0
-     & ,comm_oa=0
-# endif
-     & ,dti_oa=dt
-     & ,kount0_oa=ntstart-1
-     & ,nt_max_oa=ntimes
-     & ,dtf_oa=dtfast
-     & ,ntf_max_oa=ndtfast
-     & ,ntiles=NSUB_X*NSUB_E)
+      endif
 #endif
 !
-!
 !----------------------------------------------------------------------
-!  Create parallel threads; 
+!  Create parallel threads;
 !  initialize (FIRST-TOUCH) model global arrays (most of them
 !  are just set to to zero).
 !----------------------------------------------------------------------
 !
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call init_arrays (tile)
       enddo
-CR      write(*,*) '-11' MYID
 !
 ! Copy to device(s)
 !
 #if defined OPENACC
-C$OMP PARALLEL DO PRIVATE(tile)
-      do tile=0,NSUB_X*NSUB_E-1
-        call copy_to_devices (tile)
-      enddo
+      if (lroot) then
+!$OMP PARALLEL DO PRIVATE(tile)
+        do tile=0,NSUB_X*NSUB_E-1
+          call copy_to_devices (tile)
+        enddo
+      endif  
 #endif
 !
 !----------------------------------------------------------------------
@@ -293,38 +292,43 @@ C$OMP PARALLEL DO PRIVATE(tile)
 !
 !  Set grid analytically
 !
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call ana_grid (tile)
       enddo
+
+# ifdef AGRIF
+      if (.not.lroot) call Agrif_initvalues_grid()
+# endif
+
 # if defined CVTK_DEBUG || defined CVTK_DEBUG_ADVANCED
-C$OMP BARRIER
-C$OMP MASTER
-       call check_tab2d(h(:,:),'h initialisation #1','r',
-     &      ondevice=.TRUE.)
-C$OMP END MASTER
+       if( lroot) then
+!$OMP BARRIER
+!$OMP MASTER
+       call check_tab2d(h(:,:),'h initialisation #1','r',              &
+            ondevice=.TRUE.)
+!$OMP END MASTER
+       endif
 # endif
 #else
 !
 !  Read grid from GRID NetCDF file
 !
       call get_grid
-      if (may_day_flag.ne.0) goto 99 !-->  EXIT
+      if (may_day_flag /= 0) return
 #endif
 !
 !  Compute various metric term combinations.
 !
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call setup_grid1 (tile)
       enddo
-CR      write(*,*) '-10' MYID
 !
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call setup_grid2 (tile)
       enddo
-CR      write(*,*) ' -9' MYID
 !
 !----------------------------------------------------------------------
 !  Setup vertical grid variables setup vertical S-coordinates
@@ -340,42 +344,37 @@ CR      write(*,*) ' -9' MYID
 !
 !  Set fast-time averaging for coupling of split-explicit baroropic mode.
 !
-
       call set_weights
-CR      write(*,*) ' -8' MYID
 !
 !  Create three-dimensional S-coordinate system,
 !  which may be needed by ana_initial
 !  (here it is assumed that free surface zeta=0).
 !
-
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call set_depth (tile)
       enddo
-
-CR      write(*,*) ' -7' MYID
 !
 !  Make grid diagnostics
 !
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call grid_stiffness (tile)
       enddo
 #endif
 
 #if defined OPENACC
-C$OMP PARALLEL DO PRIVATE(tile)
-      do tile=0,NSUB_X*NSUB_E-1
-        call copy_from_devices (tile)
-      enddo
-#endif
+      if (lroot) then 
+!$OMP PARALLEL DO PRIVATE(tile)
+        do tile=0,NSUB_X*NSUB_E-1
+          call copy_from_devices (tile)
+        enddo
 
-#if defined OPENACC
-C$OMP PARALLEL DO PRIVATE(tile)
-      do tile=0,NSUB_X*NSUB_E-1
-        call copy_to_devices_2 (tile)
-      enddo
+!$OMP PARALLEL DO PRIVATE(tile)
+        do tile=0,NSUB_X*NSUB_E-1
+          call copy_to_devices_2 (tile)
+        enddo
+      endif
 #endif
 !
 !----------------------------------------------------------------------
@@ -385,46 +384,69 @@ C$OMP PARALLEL DO PRIVATE(tile)
 !  Read from NetCDF file
 !
 #ifdef ANA_INITIAL
-      if (nrrec.ne.0) then            ! read from NetCDF file
+      if (nrrec /= 0) then            ! read from NetCDF file
 #endif
-#ifdef EXACT_RESTART
+#ifdef AGRIF_ADAPTIVE
+      if (.not.lroot) then
+        call Agrif_initvalues_adaptive_state()
+      else
+#endif
         call get_initial (nrrec-1, 2) ! Set initial conditions
-                                      ! in case of restart
-C$OMP BARRIER
+                                       ! in case of restart
+!$OMP BARRIER
 # ifdef SOLVE3D
         do tile=0,NSUB_X*NSUB_E-1
           call set_depth (tile)       !<-- needed to initialize Hz_bak
         enddo
-C$OMP BARRIER
+!$OMP BARRIER
 # endif
-#endif
         call get_initial (nrrec, 1)   ! Set initial conditions
+#ifdef AGRIF_ADAPTIVE
+      endif
+#endif
 #ifdef ANA_INITIAL
       else  ! nrrec.eq.0
 # if defined OA_COUPLING || defined OW_COUPLING
-        call cpl_prism_define
-        oasis_time = 0
-        MPI_master_only write(*,*)'CPL-CROCO: OASIS_TIME',oasis_time
+        if (lroot) then               
+          call cpl_prism_define
+          oasis_time = 0
+          MPI_master_only write(*,*)'CPL-CROCO: OASIS_TIME',oasis_time
+        endif  
 # endif
       endif
 #endif
-                                ! Set initial model clock: at this
-      time=start_time           ! moment "start_time" (global scalar)
-      tdays=time*sec2day        ! is set by get_initial or analytically
-                                ! --> copy it into threadprivate "time"
+! Set initial model clock: at this
+! moment "start_time" (global scalar)
+! is set by get_initial or analytically
+! --> copy it into threadprivate "time"
 
-#ifdef USE_CALENDAR
-      time_end=tool_datosec(end_date)
-      ntimes=int((time_end-time)/dt)
-      MPI_master_only write(stdout,*)
-     &     'Ntimes from date_start and date_end:',ntimes
-      ntimes=ntimes+ntstart
+#ifdef AGRIF_ADAPTIVE
+      if (lroot) then
 #endif
+      time=start_time
+      tdays=time*sec2day
+#ifdef AGRIF_ADAPTIVE
+      endif ! lroot
+#endif
+
+      if (lroot) then
+        ntimes=NINT((tool_datosec(end_date)-time)/dt)+ntstart-1
+        MPI_master_only write(stdout,*)                                  &
+           'Ntimes from date_start and date_end:',ntimes
+!
+!  nrst=-1 : write a restart file only once, at the end of the
+!  simulation (forced here since ntimes is now known). nrst is
+!  compared against ilc=1+iic-ntstart (steps since this run started),
+!  so it must be set to the number of steps in this run, not to the
+!  absolute final step index ntimes.
+!
+        if (nrst == -1) nrst=ntimes-ntstart+1
+      endif
 !
 !  Set initial conditions analytically for ideal cases
 !  or for tracer variables not present in NetCDF file
 !
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call ana_initial (tile)
       enddo
@@ -434,13 +456,12 @@ C$OMP PARALLEL DO PRIVATE(tile)
 !----------------------------------------------------------------------
 !
 #if defined BIOLOGY && defined PISCES
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call  pisces_ini_tile (tile)
       enddo
 #endif
-CR      write(*,*) ' -6' MYID
-      if (may_day_flag.ne.0) goto 99 !-->  EXIT
+      if (may_day_flag /= 0) return
 !
 !----------------------------------------------------------------------
 !  Bottom sediment parameters for BBL or SEDIMENT model
@@ -450,12 +471,12 @@ CR      write(*,*) ' -6' MYID
 !
 !  --- Set analytically ---
 !
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
 
 # if defined BBL && defined ANA_BSEDIM
 #  ifdef AGRIF
-        if (Agrif_lev_sedim.EQ.0) call ana_bsedim (tile)
+        if (Agrif_Fixed() >= Agrif_lev_sedim) call ana_bsedim (tile)
 #  else
         call ana_bsedim (tile)
 #  endif
@@ -463,7 +484,7 @@ C$OMP PARALLEL DO PRIVATE(tile)
 !
 # ifdef SEDIMENT
 #  ifdef AGRIF
-        if (Agrif_lev_sedim.EQ.0) call ana_sediment (tile)
+        if (Agrif_Fixed() >= Agrif_lev_sedim) call ana_sediment (tile)
 #  else
         call ana_sediment (tile)
 #  endif
@@ -475,7 +496,7 @@ C$OMP PARALLEL DO PRIVATE(tile)
 !
 #if defined BBL && !defined ANA_BSEDIM && !defined SEDIMENT
 # ifdef AGRIF
-      if (Agrif_lev_sedim.EQ.0) call get_bsedim
+      if (Agrif_Fixed() >= Agrif_lev_sedim) call get_bsedim
 # else
       call get_bsedim
 # endif
@@ -483,18 +504,17 @@ C$OMP PARALLEL DO PRIVATE(tile)
 !
 #if defined SEDIMENT && !defined ANA_SEDIMENT
 # ifdef AGRIF
-      if (Agrif_lev_sedim.EQ.0) call get_sediment
+      if (Agrif_Fixed() >= Agrif_lev_sedim) call get_sediment
 # else
       call get_sediment
 # endif
 #endif
-
-
+!
 !----------------------------------------------------------------------
 !  SUBSTANCE : computing cell surfaces need for MUSTANG and BIOLink
 !----------------------------------------------------------------------
 #ifdef SUBSTANCE
-      call substance_surfcell
+      if (lroot) call substance_surfcell ! done for root only for compatibility TBC
 #endif
 !
 !----------------------------------------------------------------------
@@ -502,10 +522,13 @@ C$OMP PARALLEL DO PRIVATE(tile)
 !----------------------------------------------------------------------
 !
 #ifdef STOGEN
-      do tile=0,NSUB_X*NSUB_E-1
-        call ocean_2_stogen (tile)    ! provide parameters to STOGEN module
-        call sto_mod_init             ! initialize STOGEN module
-      enddo
+      if (lroot) then ! compatibility TBC
+!! $OMP PARALLEL DO PRIVATE(tile) ! compatibility bur should bethere TBC
+        do tile=0,NSUB_X*NSUB_E-1
+          call ocean_2_stogen (tile)    ! provide parameters to STOGEN module
+          call sto_mod_init             ! initialize STOGEN module
+        enddo
+      endif  
 #endif
 !
 !----------------------------------------------------------------------
@@ -513,11 +536,12 @@ C$OMP PARALLEL DO PRIVATE(tile)
 !----------------------------------------------------------------------
 !
 #ifdef MUSTANG
-C$OMP PARALLEL DO PRIVATE(tile)
-      do tile=0,NSUB_X*NSUB_E-1
-        call MUSTANG_init_main (tile)
-      enddo
-CR      write(*,*)  ' -5' MYID0
+      if (lroot) then ! compatibility TBC
+!$OMP PARALLEL DO PRIVATE(tile)
+        do tile=0,NSUB_X*NSUB_E-1
+          call MUSTANG_init_main (tile)
+        enddo
+      endif
 #endif
 !
 !----------------------------------------------------------------------
@@ -525,12 +549,14 @@ CR      write(*,*)  ' -5' MYID0
 !----------------------------------------------------------------------
 !
 #ifdef OBSTRUCTION
-      do tile=0,NSUB_X*NSUB_E-1
-        call obst_init_main ()
-        call obst_update_main (tile)
-      enddo
+      if (lroot) then ! compatibility TBC
+!$OMP PARALLEL DO PRIVATE(tile)
+        do tile=0,NSUB_X*NSUB_E-1
+          call obst_init_main ()
+          call obst_update_main (tile)
+        enddo
+      endif  
 #endif
-
 !
 !----------------------------------------------------------------------
 !  Finalize grid setup
@@ -540,13 +566,26 @@ CR      write(*,*)  ' -5' MYID0
 !  zeta is also corrected here for Wetting/Drying
 !  in both 2D and 3D cases
 !
-
 #if defined SOLVE3D || defined WET_DRY
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call set_depth (tile)
       enddo
-CR      write(*,*)  ' -5' MYID
+#endif
+!
+!  Adaptive zoom: correct baroclinic velocities so that their
+!  vertical integral matches the barotropic transport of the parent
+!
+#if defined AGRIF_ADAPTIVE && defined SOLVE3D
+      if (.not.lroot) call Agrif_initvalues_adaptive_bt()
+#endif
+#ifdef WET_DRY
+!  set umask_wet/vmask_wet before bulk_flux's first use, otherwise
+!  they'd still be at their init_arrays.F default ("fully wet")
+!$OMP PARALLEL DO PRIVATE(tile)
+      do tile=0,NSUB_X*NSUB_E-1
+        call init_wetdry (tile)
+      enddo
 #endif
 !
 !----------------------------------------------------------------------
@@ -554,21 +593,19 @@ CR      write(*,*)  ' -5' MYID
 !----------------------------------------------------------------------
 !
 #ifdef SOLVE3D
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call set_HUV (tile)
 # ifdef RESET_RHO0
-        call reset_rho0 (tile)
+        if (lroot) call reset_rho0 (tile) ! compatibility TBC
 # endif
       enddo
-CR      write(*,*)  ' -4' MYID
 
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call omega (tile)
         call rho_eos (tile)
       enddo
-CR      write(*,*)  ' -3' MYID
 #endif
 !
 !----------------------------------------------------------------------
@@ -576,11 +613,12 @@ CR      write(*,*)  ' -3' MYID
 !----------------------------------------------------------------------
 !
 #ifdef MRL_WCI
-C$OMP PARALLEL DO PRIVATE(tile)
-      do tile=0,NSUB_X*NSUB_E-1
-        call mrl_wci (tile)
-      enddo
-CR      write(*,*)  ' -2' MYID
+      if (lroot) then ! compatibility TBC
+!$OMP PARALLEL DO PRIVATE(tile)
+        do tile=0,NSUB_X*NSUB_E-1
+          call mrl_wci (tile)
+        enddo
+      endif
 #endif
 !
 !----------------------------------------------------------------------
@@ -591,9 +629,19 @@ CR      write(*,*)  ' -2' MYID
 #if defined TNUDGING  || defined ZNUDGING  \
   || defined M2NUDGING || defined M3NUDGING \
                        || defined SPONGE
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
+# ifdef AGRIF
+        if (lroot) then
+          call set_nudgcof (tile)
+#  if defined TNUDGING || defined ZNUDGING || defined SPONGE
+        else
+          call set_nudgcof_fine (tile)
+#  endif
+        endif
+# else
         call set_nudgcof (tile)
+# endif
       enddo
 #endif
 !
@@ -603,6 +651,8 @@ C$OMP PARALLEL DO PRIVATE(tile)
 !  in 3D interior or 2D boundary arrays
 !----------------------------------------------------------------------
 !
+      if (lroot) then 
+
 #if defined TCLIMATOLOGY && !defined ANA_TCLIMA
       call get_tclima
 #endif
@@ -633,7 +683,7 @@ C$OMP PARALLEL DO PRIVATE(tile)
     (defined M2CLIMATOLOGY && defined ANA_M2CLIMA) || \
     (defined M3CLIMATOLOGY && defined ANA_M3CLIMA) || \
      defined TCLIMATOLOGY
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
 # ifdef TCLIMATOLOGY
         call ana_tclima (tile)
@@ -647,14 +697,12 @@ C$OMP PARALLEL DO PRIVATE(tile)
 # endif
       enddo
 #endif
-!
-CR      write(*,*) ' -2' MYID
+      endif ! lroot      
 !
 !----------------------------------------------------------------------
 !  Read surface forcing from NetCDF file
 !----------------------------------------------------------------------
 !
-
       call get_vbc
 !
 !----------------------------------------------------------------------
@@ -662,18 +710,16 @@ CR      write(*,*) ' -2' MYID
 !----------------------------------------------------------------------
 !
 #if defined SSH_TIDES || defined UV_TIDES || defined POT_TIDES
-      call get_tides
+      if (lroot) call get_tides
 #endif
-!
-CR      write(*,*) ' -1' MYID
 !
 !----------------------------------------------------------------------
 ! OA "Stand Alone" module : second initialization step (spatial domain)
 !----------------------------------------------------------------------
 !
 #ifdef ONLINE_ANALYSIS
-      if ( if_oa.eqv..true. ) then
-C$OMP PARALLEL DO PRIVATE(tile)
+      if ( lroot .and. if_oa.eqv..true. ) then
+!$OMP PARALLEL DO PRIVATE(tile)
          do tile=0,NSUB_X*NSUB_E-1
            call online_spectral_diags(tile,-1)
          enddo
@@ -685,21 +731,22 @@ C$OMP PARALLEL DO PRIVATE(tile)
 !----------------------------------------------------------------------
 !
 #ifdef XIOS
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call init_xios(tile)
       enddo
 #endif
 !
-      if (may_day_flag.ne.0) goto 99 !-->  EXIT
+      if (may_day_flag /= 0) return
 !
 #ifdef ABL1D
-C$OMP PARALLEL DO PRIVATE(tile)
-      do tile=0,NSUB_X*NSUB_E-1
-        call abl_ini (tile)
-      enddo
+      if (lroot) then ! compatibility TBC
+!$OMP PARALLEL DO PRIVATE(tile)
+        do tile=0,NSUB_X*NSUB_E-1
+          call abl_ini (tile)
+        enddo
+      endif
 #endif
-
 !
 !----------------------------------------------------------------------
 !  Initialization for stations
@@ -709,6 +756,7 @@ C$OMP PARALLEL DO PRIVATE(tile)
 !----------------------------------------------------------------------
 !
 #ifdef STATIONS
+      if (lroot) then
       nrecsta=0
       ncidsta=-1
       staspval=1.E15  ! nodata flag for float variables.
@@ -728,6 +776,7 @@ C$OMP PARALLEL DO PRIVATE(tile)
                         ! and ifld (either izgrd or ifld is meaningful)
 # endif
       if (ldefsta) call wrt_sta
+      endif ! lroot
 #endif /* STATIONS */
 !
 !----------------------------------------------------------------------
@@ -737,54 +786,62 @@ C$OMP PARALLEL DO PRIVATE(tile)
 !----------------------------------------------------------------------
 !
 #ifdef WKB_WWAVE
-C$OMP BARRIER
-C$OMP MASTER
-        MPI_master_only write(stdout,'(/1x,A/)')
-     &     'WKB: started steady wave computation.'
-C$OMP END MASTER
+# ifdef AGRIF
+!
+!  Zoom: wave fields interpolated from the parent grid
+!
+      if (.not.lroot) call Agrif_initvalues_wkb()
+# endif
+!$OMP BARRIER
+!$OMP MASTER
+        MPI_master_only write(stdout,'(/1x,A/)')                       &
+             'WKB: started steady wave computation.'
+!$OMP END MASTER
       iic=0
       winfo=1
       iwave=1
       thwave=1.D+10
 # ifndef ANA_BRY_WKB
-C$OMP PARALLEL DO PRIVATE(tile)
-      do tile=0,NSUB_X*NSUB_E-1
-        call set_bry_wkb (tile)   ! set boundary forcing
-      enddo
+      if (lroot) then                 ! [root: inherited]
+!$OMP PARALLEL DO PRIVATE(tile)
+        do tile=0,NSUB_X*NSUB_E-1
+          call set_bry_wkb (tile)   ! set boundary forcing
+        enddo
+      endif  
 # endif
 # ifdef MRL_CEW
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call wkb_cew_prep (tile)  ! prepare coupling mode
       enddo
-C$OMP BARRIER
+!$OMP BARRIER
       wint=0
       do winterp=1,interp_max
         wint=wint+1
-        if (wint.gt.2) wint=1
-C$OMP PARALLEL DO PRIVATE(tile)
+        if (wint > 2) wint=1
+!$OMP PARALLEL DO PRIVATE(tile)
         do tile=0,NSUB_X*NSUB_E-1
           call wkb_uvfield (tile, winterp)
         enddo
       enddo
-C$OMP BARRIER
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP BARRIER
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call wkb_cew_finalize (tile)
       enddo
-C$OMP BARRIER
+!$OMP BARRIER
 # endif /* MRL_CEW */
 !
 !  Spinup: intergrate wave model to equilibrium
 !
-      do while (iwave.le.50000.and.thwave.ge.1.D-10)
+      do while (iwave <= 50000 .and. thwave >= 1.D-10)
         wstp=wnew
         wnew=wstp+1
-        if (wnew.ge.3) wnew=1
-C$OMP PARALLEL DO PRIVATE(tile)
+        if (wnew >= 3) wnew=1
+!$OMP PARALLEL DO PRIVATE(tile)
         do tile=0,NSUB_X*NSUB_E-1
 # ifdef WAVE_OFFLINE
-          if (iwave.eq.1) call set_wwave(tile)
+          if (lroot .and. iwave == 1) call set_wwave(tile)
 # endif
           call wkb_wwave (tile)
         enddo
@@ -793,26 +850,25 @@ C$OMP PARALLEL DO PRIVATE(tile)
         thwave=max(av_wac,av_wkn)
       enddo
 # if defined CVTK_DEBUG || defined CVTK_DEBUG_ADVANCED
-C$OMP BARRIER
-C$OMP MASTER
+!$OMP BARRIER
+!$OMP MASTER
       call check_tab2d(wac(:,:,wnew),'wac initialisation #1','r')
-C$OMP END MASTER
+!$OMP END MASTER
 # endif
 !
 !  Re-initialize wave forcing terms
 !
       first_time=0
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call mrl_wci (tile)
       enddo
-C$OMP BARRIER
-C$OMP MASTER
-        MPI_master_only write(stdout,'(/1x,A/)')
-     &     'WKB: completed steady wave computation.'
-C$OMP END MASTER
+!$OMP BARRIER
+!$OMP MASTER
+        MPI_master_only write(stdout,'(/1x,A/)')                       &
+             'WKB: completed steady wave computation.'
+!$OMP END MASTER
 #endif /* WKB_WWAVE */
-
 !
 !----------------------------------------------------------------------
 !  Set initial non-Boussinesq (or fast 3D) parameters and variables
@@ -824,12 +880,12 @@ C$OMP END MASTER
 ! Re-evaluate Hz and Huon,Hvom using
 ! previously computed density rho
 !
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call set_depth (tile)
       enddo
 
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call set_HUV (tile)
       enddo
@@ -837,7 +893,7 @@ C$OMP PARALLEL DO PRIVATE(tile)
 !
 ! Set initial NBQ param. & var.
 !
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call initial_nbq(tile)
       enddo
@@ -848,8 +904,8 @@ C$OMP PARALLEL DO PRIVATE(tile)
 !----------------------------------------------------------------------
 !
 #ifdef ONLINE_ANALYSIS
-      if_online_analysis : if ( if_oa.eqv..true. ) then
-C$OMP PARALLEL DO PRIVATE(tile)
+      if_online_analysis : if ( lroot .and. if_oa.eqv..true. ) then
+!$OMP PARALLEL DO PRIVATE(tile)
          do tile=0,NSUB_X*NSUB_E-1
 ! BLXD online_spectral_diags/output_oa 1st argument his the model mode 0/1 = Slow/Fast mode
            call online_spectral_diags(tile,0)
@@ -857,13 +913,13 @@ C$OMP PARALLEL DO PRIVATE(tile)
         call output_oa(0)
 ! BLXD Fast mode analysis
         if(if_oa_fast_mode.eqv..true.) then
-C$OMP PARALLEL DO PRIVATE(tile)
+!$OMP PARALLEL DO PRIVATE(tile)
          do tile=0,NSUB_X*NSUB_E-1
 ! BLXD online_spectral_diags/output_oa 1st argument his the model mode 0/1 = Slow/Fast mode
            call online_spectral_diags(tile,1)
          enddo
 ! BLXD output_oa source now set to be only called within the slow mode
-!      even when the spectral online diagnostics have been calculated in the fast mode  
+!      even when the spectral online diagnostics have been calculated in the fast mode
          call output_oa(1)
       endif
       endif if_online_analysis
@@ -874,182 +930,32 @@ C$OMP PARALLEL DO PRIVATE(tile)
 !----------------------------------------------------------------------
 !
 #ifdef XIOS
-      if (nrrec.eq.0) then
-C$OMP PARALLEL DO PRIVATE(tile)
+      if (lroot .and. nrrec == 0) then
+!$OMP PARALLEL DO PRIVATE(tile)
         do tile=0,NSUB_X*NSUB_E-1
           call send_xios_diags(tile)
         enddo
       endif
 #else
-      if (ldefhis .and. wrthis(indxTime)) call wrt_his
+!
+! In case of restart (record counter already restored by get_initial),
+! the initial state is already in the history file: do not write it again.
+!
+      if (ldefhis .and. wrthis(indxTime) .and. nrechis == 0)           &
+                                                      call wrt_his
 #endif
 
 #ifdef ABL1D
-C$OMP PARALLEL DO PRIVATE(tile)
-      do tile=0,NSUB_X*NSUB_E-1
-        call abl_ini (tile)
-      enddo
+      if (lroot) then ! compatibility TBC
 # ifndef XIOS
-      if (ldefablhis .and. wrtabl(indxTime)) call wrt_abl_his
+      if (ldefablhis .and. wrtabl(indxTime) .and. nrecablhis == 0)     &
+                                                  call wrt_abl_his
 # endif
+      endif ! lroot
 #endif
-
-CR      write(*,*) '  0' MYID
-      if (may_day_flag.ne.0) goto 99     !-->  EXIT
 !
+      if (may_day_flag /= 0) return
 !
-!**********************************************************************
-!                                                                     *
-!             *****   ********   *****   ******  ********             *
-!            **   **  *  **  *  *   **   **   ** *  **  *             *
-!            **          **    **   **   **   **    **                *
-!             *****      **    **   **   **   *     **                *
-!                 **     **    *******   *****      **                *
-!            **   **     **    **   **   **  **     **                *
-!             *****      **    **   **   **   **    **                *
-!                                                                     *
-!**********************************************************************
-!
-!
-#undef CR
-      MPI_master_only write(stdout,'(/1x,A27/)')
-     &                'MAIN: started time-stepping.'
-      next_kstp=kstp
-      time_start=time
-#ifdef USE_CALENDAR
-      time_end=tool_datosec(end_date)
-#endif
+      end subroutine croco_initialize_run
 
-! XIOS (
-!  Clean log output a bit
-#ifdef MPI
-      call MPI_Barrier(MPI_COMM_WORLD, ierr)
-#endif
-! XIOS )
-
-#ifdef SOLVE3D
-      iif = -1
-      nbstep3d = 0
-#endif
-      iic = ntstart
-
-#ifdef AGRIF
-      iind = -1
-# if defined OA_COUPLING || defined OW_COUPLING
-      it_inside_root = 1
-# endif
-      grids_at_level = -1
-      sortedint = -1
-      call computenbmaxtimes
-#endif
-
-#ifdef MPI_TIME
-! Start Chrono
-      start_time1=PMPI_Wtime()
-#endif
-
-      do iicroot=ntstart,ntimes+1
-#ifdef MPI_TIME
-        start_time1_1=PMPI_Wtime()
-#endif
-
-#ifdef USE_CALENDAR
-        if (mod(iicroot-1,ninfo) .eq. 0) then
-          MPI_master_only write(stdout,'(a)') tool_sectodat(time)
-        endif
-        if (time .gt. time_end) goto 99
-#endif
-
-#ifdef SOLVE3D
-# ifndef AGRIF
-        do iifroot = 0,nfast+2
-# else
-        nbtimes = 0
-        do while (nbtimes.LE.nbmaxtimes)
-# endif
-#endif
-
-#ifdef AGRIF
-          call Agrif_Step(step)
-#else
-          call step()
-#endif
-
-#ifdef SOLVE3D
-        enddo
-#endif
-#ifdef MPI_TIME
-        start_time1_2=PMPI_Wtime()
-        exe_time_1 = start_time1_2 - start_time1_1
-          if (mynode.eq.0) write(97,*) exe_time_1
-#endif
-        if (may_day_flag.ne.0) goto 99     !-->  EXIT
-      enddo                                !-->  end of time step
-  99  continue                             ! SHUTDOWN:
-#ifdef MPI_TIME
-      start_time2=PMPI_Wtime()
-      exe_time = start_time2 - start_time1
-      MPI_master_only write(stdout,*) '*******************************'
-      MPI_master_only write(stdout,*) 'time time-stepping : ',exe_time
-      MPI_master_only write(stdout,*) '*******************************'
-#endif
-      ! close netCDF files.
-      call closecdf
-#ifdef STOGEN
-      call sto_mod_finalize
-#endif
-#ifdef XIOS
-      call iom_context_finalize( "crocox")   ! needed for XIOS+AGRIF
-#endif
-#ifdef AGRIF
-!
-!  Close the netcdf files also for the child grids
-!
-      parcours=>Agrif_Curgrid%child_list % first
-      do while (associated(parcours))
-        Call Agrif_Instance(parcours % gr)
-        call closecdf
-# ifdef XIOS
-        call iom_context_finalize( "crocox") ! needed for XIOS+AGRIF
-# endif
-        parcours => parcours % next
-      enddo
-#endif
-
- 100  continue
-
-      if (may_day_flag.ne.0) ierr=1
-
-#ifdef MPI
-      if (ierr.ne.0) call mpi_abort (MPI_COMM_WORLD, ierr)
-      call MPI_Barrier(MPI_COMM_WORLD, ierr)  ! XIOS
-
-!     start_time2=PMPI_Wtime()
-!     exe_time = start_time2 - start_time1
-!     if (mynode.eq.0) print *,'exe_time =',exe_time
-
-# if defined XIOS
-                                ! case XIOS + (OASIS / no OASIS)
-                                !      > MPI finalize done by XIOS
-      call xios_finalize()      !      > if OASIS, finalize is done by XIOS
-                                !      > if AGRIF : done using iom_context_finalize
-!!!#   if !defined AGRIF
-!!!      call MPI_Finalize (ierr)  !       if No AGRIF : MPI_Finalize is needed
-!!!#   endif
-
-#  if !defined OA_COUPLING && !defined OW_COUPLING  && !defined AGRIF
-       call MPI_Finalize (ierr)      !  if No coupling + No AGRIF : MPI_Finalize is needed
-#  endif
-
-# elif defined OA_COUPLING || defined OW_COUPLING
-                                          ! case no XIOS + OASIS
-      call prism_terminate_proto(ierr)    !   > Finalize OASIS3 (without XIOS)
-!!!      call MPI_Finalize (ierr)         !   > Finalize CROCO (without XIOS)
-# else
-                                          ! case no XIOS + no OASIS
-      call MPI_Finalize (ierr)            !   > Finalize CROCO (without XIOS)
-# endif
-#endif
-
-      stop
-      end
+      end module croco_initialize

@@ -19,6 +19,8 @@
 !&E     subroutine sed_gradvit            ! calcul gradient de vitesse, u*
 !&E     subroutine sed_skinstress         ! computes the skin stress
 !&E     subroutine sed_bottom_slope
+!&E     subroutine sed_bedload_bc_edges ! null-gradient bedload flux boundary
+!&E                                       condition at non-periodic edges
 !&E     subroutine sed_exchange_w2s ! MPI treatment of slip deposit fluxes
 !&E     subroutine sed_exchange_flxbedload ! MPI treatment of bedload fluxes
 !&E     subroutine sed_exchange_maskbedload ! MPI exchange of mask for 
@@ -38,12 +40,18 @@
     USE flocmod, ONLY: f_ws
     IMPLICIT NONE
 
-    !! * Accessibility 
+    !! * Accessibility
     PUBLIC sed_skinstress
     PUBLIC sed_gradvit
     PUBLIC sed_MUSTANG_settlveloc
 #ifdef key_MUSTANG_V2
     PUBLIC sed_bottom_slope
+    PUBLIC sed_bedload_bc_edges
+#if defined WAVE_OFFLINE || defined MRL_WCI || defined OW_COUPLING
+    PUBLIC wave_height
+    PUBLIC wave_period
+    PUBLIC wave_direction
+#endif
 #if defined MPI
     PUBLIC sed_exchange_flxbedload
     PUBLIC sed_exchange_maskbedload
@@ -129,6 +137,8 @@ DO i = ifirst, ilast
             ELSE
             DO iv = imud1, nvp
                 ! Free settling velocity - flocculation
+                ! safe fallback if ws_free_opt(iv) is not in {0,1,2,3}
+                WSfree = ws_free_min(iv)
                 IF(ws_free_opt(iv) == 0) THEN ! constant settling velocity
                     WSfree = ws_free_min(iv)
                 ELSEIF (ws_free_opt(iv) == 1) THEN ! Van Leussen 1994
@@ -321,8 +331,8 @@ CALL compute_tauskin_bbl(ifirst, ilast, jfirst, jlast, &
 !    ubar / full depth if l_tauskin_ubar
 !    u(k=1) / bottom cell height otherwise
     IF (l_tauskin_ubar) THEN
-        ux = ubar(ifirst - 1:ilast + 1, jfirst - 1:jlast + 1, nnew)
-        vx = vbar(ifirst - 1:ilast + 1, jfirst - 1:jlast + 1, nnew)
+        ux = ubar(ifirst - 1:ilast + 1, jfirst - 1:jlast + 1, knew)
+        vx = vbar(ifirst - 1:ilast + 1, jfirst - 1:jlast + 1, knew)
         Zref = z_w(ifirst - 1:ilast + 1, jfirst - 1:jlast + 1, N) &
                 - z_w(ifirst - 1:ilast + 1, jfirst - 1:jlast + 1, 0) ! full water column
         z0_factor = 2.718_rsh ! Euler number — log-layer correction
@@ -374,13 +384,14 @@ CALL compute_tauskin_bbl(ifirst, ilast, jfirst, jlast, &
 !--- Wave + current combination (Soulsby 1995) ----------------------------
 ! Note : tauskin direction is current direction (needed if bedload)
 # if defined WAVE_OFFLINE || defined MRL_WCI || defined OW_COUPLING
+
     CALL combine_wave_current( &
         tauskin_c(ifirst:ilast, jfirst:jlast), &
         wave_orbital_velocity(ifirst, ilast, jfirst, jlast), &
         wave_direction(ifirst, ilast, jfirst, jlast), &
         wave_period(ifirst, ilast, jfirst, jlast), &
-        ubar(ifirst:ilast, jfirst:jlast, nnew), &
-        vbar(ifirst:ilast, jfirst:jlast, nnew), &
+        ubar(ifirst:ilast, jfirst:jlast, knew), &
+        vbar(ifirst:ilast, jfirst:jlast, knew), &
         z0sed(ifirst:ilast, jfirst:jlast), &
         rho(ifirst:ilast, jfirst:jlast, 1), &
         rho0, l_fricwave, fws2, tauskin(ifirst:ilast, jfirst:jlast), &
@@ -728,6 +739,17 @@ REAL(KIND=rsh) :: Dw(ifirst:ilast, jfirst:jlast)
 #  endif
 END FUNCTION wave_direction
 
+PURE FUNCTION wave_height(ifirst, ilast, jfirst, jlast) RESULT(Hs)
+! Wave height (RMS, m), from whichever wave forcing is active.
+INTEGER, INTENT(IN)  :: ifirst, ilast, jfirst, jlast
+REAL(KIND=rsh) :: Hs(ifirst:ilast, jfirst:jlast)
+#  if defined OW_COUPLING
+    Hs = whrm(ifirst:ilast, jfirst:jlast)
+#  else
+    Hs = 2.0_rsh*Awave(ifirst:ilast, jfirst:jlast)
+#  endif
+END FUNCTION wave_height
+
 ELEMENTAL PURE FUNCTION compute_fws2(Uwave, Pwave, z0sed, &
              l_fricwave, fws2_default) &
 RESULT(fws2ij)
@@ -843,6 +865,56 @@ END SUBROUTINE combine_wave_current
       ENDDO
 
   END SUBROUTINE sed_bottom_slope
+!!=============================================================================
+  SUBROUTINE sed_bedload_bc_edges(ifirst, ilast, jfirst, jlast)
+   !&E--------------------------------------------------------------------------
+   !&E                 ***  ROUTINE sed_bedload_bc_edges  ***
+   !&E
+   !&E ** Purpose : null-gradient (zero-flux-divergence) bedload flux
+   !&E    boundary condition at non-periodic domain edges
+   !&E
+   !&E ** Called by :  MUSTANG_update
+   !&E--------------------------------------------------------------------------
+   !! * Arguments
+   INTEGER, INTENT(IN) :: ifirst, ilast, jfirst, jlast
+
+#if defined MPI
+#  ifndef EW_PERIODIC
+       if (ifirst.eq.1 .and. .not.WEST_INTER) then
+        flx_bx(:,ifirst-1,:)=flx_bx(:,ifirst,:)
+        flx_by(:,ifirst-1,:)=flx_by(:,ifirst,:)
+       endif
+       if (ilast.eq.Lmmpi .and. .not.EAST_INTER) then
+        flx_bx(:,ilast+1,:)=flx_bx(:,ilast,:)
+        flx_by(:,ilast+1,:)=flx_by(:,ilast,:)
+       endif
+#  endif
+#  ifndef NS_PERIODIC
+       if (jfirst.eq.1 .and. .not.SOUTH_INTER) then
+        flx_bx(:,:,jfirst-1)=flx_bx(:,:,jfirst)
+        flx_by(:,:,jfirst-1)=flx_by(:,:,jfirst)
+       endif
+       if (jlast.eq.Mmmpi .and. .not.NORTH_INTER) then
+        flx_bx(:,:,jlast+1)=flx_bx(:,:,jlast)
+        flx_by(:,:,jlast+1)=flx_by(:,:,jlast)
+       endif
+#  endif
+#else
+#  ifndef EW_PERIODIC
+       flx_bx(:,ifirst-1,:)=flx_bx(:,ifirst,:)
+       flx_by(:,ifirst-1,:)=flx_by(:,ifirst,:)
+       flx_bx(:,ilast+1,:)=flx_bx(:,ilast,:)
+       flx_by(:,ilast+1,:)=flx_by(:,ilast,:)
+#  endif
+#  ifndef NS_PERIODIC
+       flx_bx(:,:,jfirst-1)=flx_bx(:,:,jfirst)
+       flx_by(:,:,jfirst-1)=flx_by(:,:,jfirst)
+       flx_bx(:,:,jlast+1)=flx_bx(:,:,jlast)
+       flx_by(:,:,jlast+1)=flx_by(:,:,jlast)
+#  endif
+#endif
+
+  END SUBROUTINE sed_bedload_bc_edges
 !!=============================================================================
 #if defined MPI
   SUBROUTINE sed_exchange_flxbedload(ifirst, ilast, jfirst, jlast)

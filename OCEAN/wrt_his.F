@@ -71,6 +71,10 @@
       USE stoalloc        ! Stochastic working arrays
 #endif
 
+# if defined MPI & !defined PARALLEL_FILES
+      use mpi
+# endif
+
 !     implicit none
       integer ierr,  record, lstr, lvar, lenstr, type
      &   , start(2), count(2), nf_fwrite, cff
@@ -83,11 +87,11 @@
       parameter (eps=1.D-20)
       real stf_cff
       parameter(stf_cff=86400./0.01)
+      integer tile, itrc, i,j, indx
 #ifdef SOLVE3D
-      integer tile, itrc,i,j,k
+      integer k
 #endif
 #if defined MPI & !defined PARALLEL_FILES
-      include 'mpif.h'
       integer status(MPI_STATUS_SIZE), blank
 #endif
 #include "param.h"
@@ -215,9 +219,7 @@ CR      write(*,*) 'wrt_his:  time  ' MYID
 !     Time
 !
       ierr=nf_put_var1_FTYPE (ncidhis, hisTime, record, time
-#ifdef USE_CALENDAR
-     &  - origin_date_in_sec
-#endif
+     &  - his_origin_in_sec
      &  )
       if (ierr .ne. nf_noerr) then
         lvar=lenstr(vname(1,indxTime))
@@ -455,15 +457,9 @@ CR      write(*,*) 'wrt_his:  wrtWkx' MYID
 CR      write(*,*) 'wrt_his:  wrtWke' MYID
       endif
       if (wrthis(indxEPB)) then
-# if defined WAVE_ROLLER && defined WKB_WWAVE 
-!$acc update if(compute_on_device) host(wepb0(:,:))
-        ierr=nf_fwrite (wepb0(START_2D_ARRAY), ncidhis,
-     &                                   hisWAVE(6), record, r2dvar)
-# else
 !$acc update if(compute_on_device) host(wepb(:,:))
             ierr=nf_fwrite (wepb(START_2D_ARRAY), ncidhis,
      &                                   hisWAVE(6), record, r2dvar)
-# endif
         if (ierr .ne. nf_noerr) then
           lvar=lenstr(vname(1,indxEPB))
          MPI_master_only write(stdout,1)
@@ -754,7 +750,7 @@ CR      write(*,*) 'wrt_his:  wrtRHO' MYID
 # if defined ANA_VMIX || defined GLS_MIXING \
   || defined LMD_MIXING || defined LMD_SKPP || defined LMD_BKPP
 !
-!     Brunt vaisala frequency.
+!     Square of Brunt vaisala frequency (N^2).
 !
       if (wrthis(indxbvf)) then
 !$acc update if(compute_on_device) host(bvf(:,:,:))
@@ -816,6 +812,23 @@ CR      write(*,*) 'wrt_his:  wrtO  ' MYID
 # endif
 
 CR      write(*,*) 'wrt_his:  wrtW  ' MYID
+      endif
+!
+!     Write out depth of rho- and w-points (m).
+!
+      if (wrthis(indxZ_r)) then
+!$acc update if(compute_on_device) host(z_r(:,:,:))
+        workr=z_r
+        call fillvalue3d(workr,ncidhis,hisZ_r,vname(1,indxZ_r),
+     &        record,r3dvar,type)
+CR      write(*,*) 'wrt_his:  wrtZ_r' MYID
+      endif
+      if (wrthis(indxZ_w)) then
+!$acc update if(compute_on_device) host(z_w(:,:,:))
+        work=z_w
+        call fillvalue3d_w(work,ncidhis,hisZ_w,vname(1,indxZ_w),
+     &        record,w3dvar,type)
+CR      write(*,*) 'wrt_his:  wrtZ_w' MYID
       endif
 !
 # ifdef VIS_COEF_3D
@@ -1021,16 +1034,21 @@ CR          write(*,*) 'wrt_his:  btflx(:,:,itemp)' MYID
 !
 !       --> convert [psu.m.s-1] => [cm/days] :
 !       stf_cff= 86400/0.01 = 1/stf_scale
-!       After forcing reading (get_stflx.F), multiply by 0.01/86400.
+!       After forcing reading (get_stflux.F), multiply by 0.01/86400.
 !       Then in get_vbc.F, mult. by salinity t(i,j,N,nstp,isalt)
 !
       if (wrthis(indxSwflx)) then
 !$acc update if(compute_on_device) host(stflx(:,:,isalt))
         do j=0,Mm+1
           do i=0,Lm+1
+#  ifdef RAIN_FLUX
+            work2d(i,j)=stf_cff*EmP(i,j)
+     &              SWITCH rmask(i,j)
+#  else
             work2d(i,j)=stf_cff*stflx(i,j,isalt)/
      &              ( max(eps,t(i,j,N,nstp,isalt)))
      &              SWITCH rmask(i,j)
+#  endif
           enddo
         enddo
         ierr=nf_fwrite(work2d, ncidhis, hisSwflx, record, r2dvar)
@@ -1374,6 +1392,7 @@ CR        write(*,*) 'wrt_his:  bostrw' MYID
 !
 !     Tracer variables.
 !
+# ifdef TRACERS
       do itrc=1,NT
         if (wrthis(indxT+itrc-1)) then
           workr=t(:,:,:,nstp,itrc)
@@ -1397,6 +1416,7 @@ CR        write(*,*) 'wrt_his:  bostrw' MYID
 CR      write(*,*) 'wrt_his:  wrtT  ' MYID
         endif
       enddo
+# endif /* TRACERS */
 
 !
 !    MUSTANG output
