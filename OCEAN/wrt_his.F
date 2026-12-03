@@ -87,8 +87,9 @@
       parameter (eps=1.D-20)
       real stf_cff
       parameter(stf_cff=86400./0.01)
+      integer tile, itrc, i,j, indx
 #ifdef SOLVE3D
-      integer tile, itrc,i,j,k
+      integer k
 #endif
 #if defined MPI & !defined PARALLEL_FILES
       integer status(MPI_STATUS_SIZE), blank
@@ -1391,6 +1392,7 @@ CR        write(*,*) 'wrt_his:  bostrw' MYID
 !
 !     Tracer variables.
 !
+# ifdef TRACERS
       do itrc=1,NT
         if (wrthis(indxT+itrc-1)) then
           workr=t(:,:,:,nstp,itrc)
@@ -1414,6 +1416,7 @@ CR        write(*,*) 'wrt_his:  bostrw' MYID
 CR      write(*,*) 'wrt_his:  wrtT  ' MYID
         endif
       enddo
+# endif /* TRACERS */
 
 !
 !    MUSTANG output

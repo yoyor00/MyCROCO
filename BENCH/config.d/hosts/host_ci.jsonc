@@ -21,13 +21,13 @@
         "extra": "",
         "standard": "-O2 -mcmodel=medium -fno-alias -i4 -r8 -fp-model precise",
         "debug": "-O0 -g -i4 -r8 -traceback -check bounds -CA -CB -CS -ftrapuv -fpe1",
-        "mpi_options": "--mca osc ^rdma",
+        "mpi_options": "",
       },
       "nvfortran": {
         "extra": "-tp=native",
         "standard": "-O2 -fast -g -r8 -i4 -mcmodel=medium",
         "debug": "-O0 -fast -g -r8 -i4 -mcmodel=medium",
-        "mpi_options": "--mca osc ^rdma",
+        "mpi_options": "",
       },
       "environ": {
         "OMP_PROC_BIND": "spread",
