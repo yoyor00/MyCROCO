@@ -21,6 +21,11 @@
        end
 
        subroutine copy_to_devices_tile(Istr,Iend,Jstr,Jend)
+!
+!  The device regions of 'ana_grid' dispatch on 'testcase_name', so it has to
+!  be present before they run.
+!
+       USE croco_namelist, ONLY: testcase_name
        implicit none
 
 # include "param.h"
@@ -41,7 +46,8 @@
 #  include "nbq.h"
 # endif
 
-!$acc enter data if(compute_on_device) copyin(h
+!$acc enter data if(compute_on_device) copyin(testcase_name
+!$acc& ,h
 !$acc$ ,hinv,zeta
 !$acc& ,pm_u,pn_u,pm,pn,pn_v,pm_v
 !$acc& ,om_v,on_u,on_r,om_r,fomn,pnom_p,pmon_p,om_p,on_p
@@ -204,6 +210,19 @@
        end
 
        subroutine copy_to_devices_2_tile(Istr,Iend,Jstr,Jend)
+!
+!  'copy_to_devices.h' below names variables of the module
+!  'croco_namelist'.  With '-acc' that list is a directive
+!  clause which has to resolve, so they are imported here;
+!  without '-acc' the lines are comments and it went unnoticed.
+!
+       USE croco_namelist, ONLY: testcase_name
+# if defined SOLVE3D && defined TRACERS
+       USE croco_namelist, ONLY: tnu2, tnu4
+# endif
+# if defined SOLVE3D && !defined LMD_MIXING && defined TRACERS
+       USE croco_namelist, ONLY: Akt_bak
+# endif
        implicit none
 # include "param.h"
        integer Istr,Iend,Jstr,Jend
@@ -244,3 +263,40 @@
        return
        end
 #endif
+
+       subroutine ana_initial_to_devices(tile)
+       integer tile
+# include "param.h"
+# include "compute_tile_bounds.h"
+       call ana_initial_to_devices_tile(Istr,Iend,Jstr,Jend)
+       return
+       end
+
+       subroutine ana_initial_to_devices_tile(Istr,Iend,Jstr,Jend)
+!
+!  'ana_initial' fills the state on the host.  'copy_from_devices' only
+!  removes the 2D grid state from the device, so 'u', 'v' and 't' are still
+!  present there -- an 'enter data copyin' would be a no-op for them.  Push
+!  the host values with 'update device' instead.
+!
+       implicit none
+# include "param.h"
+       integer Istr,Iend,Jstr,Jend
+# include "scalars.h"
+# include "ocean2d.h"
+# include "ocean3d.h"
+# include "grid.h"
+# if defined NBQ
+#  include "nbq.h"
+# endif
+!
+!$acc update device(zeta, ubar, vbar
+# ifdef SOLVE3D
+!$acc& , u, v, t
+# endif
+# if defined NBQ
+!$acc& , wz
+# endif
+!$acc& ) if(compute_on_device)
+       return
+       end

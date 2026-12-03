@@ -1,7 +1,10 @@
 !$acc enter data if(compute_on_device) copyin(
 
+!croco_namelist: the device regions dispatch on it ('select case (testcase_name)'),
+!and 'default(present)' requires it to be there
+!$acc& testcase_name
 !ocean2d.h
-!$acc& zeta
+!$acc&, zeta
 !$acc&, ubar
 !$acc&, vbar
 #if !defined SOLVE3D && defined M2_HADV_UP3

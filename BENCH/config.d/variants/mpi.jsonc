@@ -15,6 +15,40 @@
     },
   },
 
+  // Matched NVFORTRAN MPI configurations.  The GPU version only adds
+  // OPENACC and the compiler's GPU offload flag to the CPU configuration.
+  "mpi-nvfortran-{tasks}": {
+    "configure": "--with-optim=mpi --with-splitting={case.splitting.{tasks}} FC=nvfortran MPIF90=mpif90",
+    "tuning_familly": "nvfortran",
+    "environ": {
+      "OMP_NUM_THREADS": 1,
+    },
+    "command_prefix": "{tuning.hwloc_bind.mpirun} mpirun -np {tasks} {tuning.nvfortran.mpi_options}",
+    "unpack": {
+      "tasks": [1, 2, 4],
+    },
+    "requires": {
+      "cpu": "{tasks}",
+    },
+  },
+
+  "mpi-nvfortran-gpu-{tasks}": {
+    "configure": "--with-optim=mpi --with-splitting={case.splitting.{tasks}} FC=nvfortran MPIF90=mpif90 FFLAGS=-acc=gpu",
+    "cppkeys": { "OPENACC": true },
+    "tuning_familly": "nvfortran",
+    "environ": {
+      "OMP_NUM_THREADS": 1,
+    },
+    "command_prefix": "{tuning.hwloc_bind.mpirun} mpirun -np {tasks} {tuning.nvfortran.mpi_options}",
+    "unpack": {
+      "tasks": [1, 2, 4],
+    },
+    "requires": {
+      "cpu": "{tasks}",
+      "gpu": 1,
+    },
+  },
+
   // mpi-ifort
   "mpi-ifort-{tasks}": {
     "configure": "--with-optim=mpi --with-splitting={case.splitting.{tasks}} FC=ifort MPIF90=mpiifort",
