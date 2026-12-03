@@ -72,7 +72,7 @@ make_depend:
 
 # BENCH comparison and coverage-gate regressions (the image's venv already
 # contains the BENCH dependencies but not pytest).
-bench_comparison_tests:
+bench_tests:
   stage: test
   tags: [ci.inria.fr, large]
   image: registry.gitlab.inria.fr/croco-ocean/croco_docker/debian_gfortran:dev
