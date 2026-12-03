@@ -500,9 +500,11 @@ Use these keys when running test cases without external NetCDF files. Each `ANA_
 
 ## Point Sources — Rivers
 
-- `PSOURCE` — River / point-source mass and tracer input
+- `PSOURCE` — River / point-source mass and tracer input, flow through a u/v cell face
 - `PSOURCE_NCFILE` — Read time-varying river transports from NetCDF
-  - `PSOURCE_NCFILE_TS` — Read time-varying river concentrations from NetCDF
+  - `PSOURCE_NCFILE_TS` — Read time-varying river tracer concentrations from NetCDF, per
+    tracer (only for tracers whose `<name>_src_time` variable is present in the file; see
+    `psource_Lsrc`/`psource_Tsrc0` in `croco_full.nml` for the fallback priority)
 - `PSOURCE_MASS` — Inject river as vertical volume flux at rho points (instead of flux through
   u,v faces); mutually exclusive with `PSOURCE` (auto-undefines it)
 
