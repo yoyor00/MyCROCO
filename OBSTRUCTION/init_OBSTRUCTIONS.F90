@@ -1736,7 +1736,7 @@ CONTAINS
       !! ** Purpose : Initialization of obstruction parameters
       !!
       !!---------------------------------------------------------------------
-      USE module_OBSTRUCTIONS ! for mynode
+      USE module_OBSTRUCTIONS, ONLY: mynode
       IMPLICIT NONE
 
       INTEGER :: kk, iv
