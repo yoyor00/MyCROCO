@@ -76,6 +76,25 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - BENCH : add XIOS I/O server support, no support of runtime named 
   variables (SUBTANCE,MUSTANG,OBSTRUCTION) for now (#380, #637)
 
+- LAGRANGIAN : Module LAGRANGIAN added. Performs online particle tracking 
+  using velocity and diffusivity fields from CROCO. It computes 
+  three-dimensional particle transport by advection, with optional 
+  turbulent diffusion and prescribed vertical behavior. The module can 
+  represent passive drifters and pelagic particles. (#462)
+
+- FOIL : Module FOIL added. FOIL is a mechanistic individual-based model
+  currently operational for anchovy and sardine in the Bay of Biscay, 
+  that can be implemented for other species provided sufficient knowledge 
+  and information are available for correct parameterisation. 
+  FOIL relies on the LAGRANGIAN module to simulate the transport of 
+  early life stages and other passive marine organisms. It can also 
+  simulate complete life cycles and population dynamics over multiple 
+  generations. Individual growth, reproduction, and bioenergetics are 
+  represented using a Dynamic Energy Budget (DEB) model, 
+  while a dedicated movement component represents the active displacement 
+  of non-passive fish stages. (#462)
+
+
 ### Fixed
 - RAIN_FLUX : fix history and average outputs of freshwater flux when RAIN_FLUX is activated.
   Before the fix, the outputs were zero everywhere (Issue #549) 
