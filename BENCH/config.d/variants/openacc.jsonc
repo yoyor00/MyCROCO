@@ -6,6 +6,24 @@
     "environ": {},
     "command_prefix": "",
     "requires": {
+      "cpu": 1,
+      "gpu": 1,
+    },
+  },
+  // Same as openacc-native, but compiled for the GPU explicitly.
+  //
+  // 'openacc-native' only defines the OPENACC cpp key; the build system never
+  // passes '-acc', so the directives stay comments for the compiler and the
+  // binary runs on the host.  '-acc=gpu' is appended to the tuning flags
+  // (jobcomp.py: 'self.fflags = self.fflags + " " + var_value'), so the
+  // optimisation, '-r8', '-i4' and '-mcmodel' of the host are kept.
+  "openacc-native-gpu": {
+    "configure": "--with-optim=openacc-native FC=nvfortran FFLAGS=-acc=gpu",
+    "tuning_familly": "nvfortran",
+    "environ": {},
+    "command_prefix": "",
+    "requires": {
+      "cpu": 1,
       "gpu": 1,
     },
   },

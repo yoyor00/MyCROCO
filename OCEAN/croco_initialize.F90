@@ -455,10 +455,45 @@
 !  Set initial conditions analytically for ideal cases
 !  or for tracer variables not present in NetCDF file
 !
+!  Initialization includes host-only operations such as halo exchanges.
+!  Some loops run on the device and synchronize their results back to the
+!  host.  'set_depth' above updated the device, so the state is brought
+!  back before initialization and uploaded again afterwards.
+!
+#if defined OPENACC
+      if (lroot) then
+!$OMP PARALLEL DO PRIVATE(tile)
+        do tile=0,NSUB_X*NSUB_E-1
+          call copy_from_devices (tile)
+        enddo
+      endif
+#endif
+!
 !$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call ana_initial (tile)
       enddo
+!
+!  Push the initialized host state: 'copy_to_devices_2' below cannot
+!  refresh arrays already present on the device ('enter data' is a no-op).
+!
+#if defined OPENACC
+      if (lroot) then
+!$OMP PARALLEL DO PRIVATE(tile)
+        do tile=0,NSUB_X*NSUB_E-1
+          call ana_initial_to_devices (tile)
+        enddo
+      endif
+#endif
+!
+#if defined OPENACC
+      if (lroot) then
+!$OMP PARALLEL DO PRIVATE(tile)
+        do tile=0,NSUB_X*NSUB_E-1
+          call copy_to_devices_2 (tile)
+        enddo
+      endif
+#endif
 !
 !----------------------------------------------------------------------
 !  Initialize specific PISCES variables

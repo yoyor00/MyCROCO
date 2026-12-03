@@ -192,18 +192,15 @@ class Croco:
         if tuning_flags != "":
             configure_compiler_option = f'FFLAGS="{tuning_flags} {tuning_flags_extra}"'
 
-        # Add cppkeys
+        # Case and variant keys must be sent in a single --with-keys option:
+        # jobcomp's parser otherwise retains only the last occurrence.  A
+        # variant can require a key (e.g. OPENACC) even if the case disables it.
+        cppkeys = dict(self.case.get("cppkeys", {}))
+        cppkeys.update(self.variant.get("cppkeys", {}))
         configure_cppkeys_options = ""
-        if "cppkeys" in self.case:
-            reshape = []
-            for key, value in self.case["cppkeys"].items():
-                if value:
-                    reshape.append(f"+{key}")
-                else:
-                    reshape.append(f"-{key}")
-            if len(reshape) > 0:
-                reshape_str = ",".join(reshape)
-                configure_cppkeys_options = f"--with-keys={reshape_str}"
+        if cppkeys:
+            reshape = [f"{'+' if value else '-'}{key}" for key, value in cppkeys.items()]
+            configure_cppkeys_options = f"--with-keys={','.join(reshape)}"
 
         # build command
         command = "%s/configure %s %s %s %s" % (
@@ -690,6 +687,18 @@ class Croco:
         Messaging.step(f"Apply variant config : {variant_name}")
         self.apply_patches(patches)
 
+    def _compare(self, ref_file: str, actual_file: str) -> None:
+        """
+        Compare two result files.  Strict (bit-identical) unless the command
+        line asked for a tolerance.
+        """
+        compare_netcdf_files(
+            ref_file,
+            actual_file,
+            strict=self.config.compare_strict,
+            atol=self.config.compare_atol,
+        )
+
     def check_one_file_from_seq_ref(self, filename: str) -> None:
         # extract vars
         case_name = self.case_name
@@ -710,7 +719,7 @@ class Croco:
 
         # compare
         actual_file = f"{dirname}/{filename}"
-        compare_netcdf_files(seq_file, actual_file)
+        self._compare(seq_file, actual_file)
 
     def check_one_file_from_ref_dir(self, filename: str) -> None:
         # vars
@@ -735,7 +744,7 @@ class Croco:
 
         # compare
         actual_file = f"{dirname}/{filename}"
-        compare_netcdf_files(ref_file, actual_file)
+        self._compare(ref_file, actual_file)
 
     def check_one_file(self, filename: str):
         # compare
