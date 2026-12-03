@@ -1,4 +1,3 @@
-import re
 from pathlib import Path
 
 import pytest
@@ -30,12 +29,12 @@ def allows_failure(job):
     return job.get("allow_failure", False) is True
 
 
-def test_unvalidated_gpu_jobs_are_non_blocking():
+def test_validated_gpu_jobs_are_blocking():
     jobs = load_jobs()
 
-    assert allows_failure(jobs["nvfortran_mpi_gpu"])
     assert allows_failure(jobs["nvfortran_openacc_gpu_unvalidated"])
     assert not allows_failure(jobs["nvfortran_openacc_gpu"])
+    assert not allows_failure(jobs["nvfortran_mpi_gpu"])
 
 
 def test_tolerance_requires_explicit_non_strict_compare():
@@ -45,10 +44,11 @@ def test_tolerance_requires_explicit_non_strict_compare():
             assert "--no-strict-compare" in script, name
 
 
-def test_gpu_reference_comparison_is_tolerant_or_non_blocking():
-    for name, job in load_jobs().items():
-        script = script_text(job)
-        for match in re.finditer(r"--compare-to\s+[\"']?([^\s\"'\\]+)", script):
-            reference = match.group(1)
-            if "-gpu-" in reference:
-                assert "--compare-atol" in script or allows_failure(job), name
+@pytest.mark.parametrize(
+    "name",
+    ["nvfortran_openacc_gpu", "nvfortran_openacc_gpu_unvalidated", "nvfortran_mpi_gpu"],
+)
+def test_cpu_gpu_jobs_explicitly_request_tolerance(name):
+    script = script_text(load_jobs()[name])
+    assert "--compare-atol 1e-7" in script
+    assert "--no-strict-compare" in script

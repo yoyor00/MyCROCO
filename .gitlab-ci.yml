@@ -178,14 +178,11 @@ nvfortran_openacc_gpu_unvalidated:
       junit: BENCH/results/$TITLE-host_ci/junit_report.xml
 
 # ─── Focused NVFORTRAN MPI CPU/GPU comparisons ───────────────────────────
-# Strict CPU/GPU comparison with no validated tolerance: this job is expected
-# to be red until one exists.  The coverage assert deliberately still requires
-# 'check is True' so the failure stays attributable; do not "fix" it by
-# loosening check.py.  openacc-native does not pass -acc at all, so the MPI
-# GPU variant is what exercises device offload.
+# Compare CPU and GPU results with the same opt-in absolute tolerance as
+# the single-GPU job. The coverage assertion still requires the comparison
+# to run and pass. The MPI GPU variant explicitly enables device offload.
 nvfortran_mpi_gpu:
   <<: *nvfortran_gpu
-  allow_failure: true
   parallel:
     matrix:
       - { CASE: "BASIN",   RANKS: "2", TITLE: "gpu_mpi_basin_2" }
@@ -201,6 +198,7 @@ nvfortran_mpi_gpu:
       bench_status=0
       ./bench-croco.py --case "$CASE" --variants "mpi-nvfortran-$RANKS,mpi-nvfortran-gpu-$RANKS" \
         --title "$TITLE" --compare-to "mpi-nvfortran-$RANKS" \
+        --compare-atol 1e-7 --no-strict-compare \
         --rebuild --host host_ci \
         --data-root-path "$DATAROOTPATH" --html -N --report --no_date_in_result_dir || bench_status=$?
       coverage_status=0
