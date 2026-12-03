@@ -356,7 +356,7 @@ contains
       !    ierr = ierr + 1
       ! end if
       ! TODO Check this, in SANDBAR, wkb_roller is 1.8..., cf work_item #533
-      ! not coherent with comment in read_inp.F : 
+      ! not coherent with the commented-out check below:
       !     # ifdef WAVE_ROLLER
       !           MPI_master_only write(stdout,'(/1x,A,2(/3x,f10.4,2x,A))')
       !      &  'Svenden (1984) surface roller model parameters.',

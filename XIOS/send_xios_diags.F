@@ -993,7 +993,7 @@ C 				  endif
       CALL iom_set_file_global_attr_char   (cdid
      &     ,type='string',name='CPP-options', value=Coptions)
       CALL iom_set_file_global_attr_char   (cdid
-     &     ,type='string',name='code_version', value=code_version)
+     &     ,type='string',name='code_version', value=trim(code_version))
       CALL iom_set_file_global_attr_char   (cdid
      &     ,type='string',name='local_files', value=trim(local_files))
 

@@ -1098,7 +1098,7 @@
 /*
 ======================================================================
    Consistency checks (formerly check_switches2.F, now at build time)
-   Reported here to reproduce this exact behavour but many others
+   Reported here to reproduce this exact behaviour but many others
    could be done.
 ======================================================================
 */
