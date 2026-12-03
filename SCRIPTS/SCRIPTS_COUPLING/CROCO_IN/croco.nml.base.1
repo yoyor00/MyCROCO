@@ -7,7 +7,6 @@
 /
 
 &croco_time_stepping
-  ntimes = <ocentimes>
   dt = <ocedt>
   ndtfast = <ocendtfast>
   ninfo = 1
@@ -24,12 +23,10 @@
   hc = <hc>
 /
 
-&croco_use_calendar
-  start_date = "<dstart>-<mstart>-<ystart> 00:00:00"
-  end_date = "<dend>-<mend>-<yend> 00:00:00"
-  dt_his = <oce_his_h>
-  dt_avg = <oce_avg_h>
-  dt_rst = <oce_rst_h>
+&croco_calendar
+  start_date = "<dstart>"
+  end_date = "<dend>"
+  calendar_type = "gregorian"
 /
 
 &croco_initial
@@ -239,11 +236,11 @@
 /
 
 &croco_online
-  yearnum = <yr1>
-  monthnum = <mo1>
+  yearnum = <ystart>
+  monthnum = <mstart>
   recordsperday = <rpd>
-  yearend = <yr2>
-  monthend = <mo2>
+  yearend = <yend>
+  monthend = <mend>
   pathbulk = "<online_frc>"
 /
 
@@ -292,10 +289,6 @@
   subsfilename = "parasubstance.txt"
 /
 
-&croco_xios_origin_date
-  xios_origin_date = "<dorig>-<morig>-<yorig> 00:00:00"
-/
-
 &croco_psource
   psource_Nsrc = 2
 /
@@ -323,16 +316,19 @@
 /
 
 &croco_auxiliary_history_fields
-  out_his_rho = .false.
-  out_his_omega = .false.
-  out_his_w = .true.
-  out_his_akv = .false.
   out_his_bostr = .true.
   out_his_bustr = .false.
   out_his_bvstr = .false.
   out_his_wstr = .true.
   out_his_ustr = .true.
   out_his_vstr = .true.
+/
+
+&croco_auxiliary_history_3d_fields
+  out_his_rho = .false.
+  out_his_omega = .false.
+  out_his_w = .true.
+  out_his_akv = .false.
 /
 
 &croco_temperature_history_fields
@@ -382,16 +378,19 @@
 /
 
 &croco_auxiliary_averages_fields
-  out_avg_rho = .false.
-  out_avg_omega = .true.
-  out_avg_w = .true.
-  out_avg_akv = .false.
   out_avg_bostr = .true.
   out_avg_bustr = .false.
   out_avg_bvstr = .false.
   out_avg_wstr = .true.
   out_avg_ustr = .true.
   out_avg_vstr = .true.
+/
+
+&croco_auxiliary_averages_3d_fields
+  out_avg_rho = .false.
+  out_avg_omega = .true.
+  out_avg_w = .true.
+  out_avg_akv = .false.
 /
 
 &croco_temperature_averages_fields

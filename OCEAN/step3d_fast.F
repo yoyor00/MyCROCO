@@ -119,11 +119,15 @@ C$    trd=omp_get_thread_num()
 !***********************************************************************
 !
       use croco_namelist, only: dt, rho0, rdrg, rdrg2, Cdb_min, Cdb_max
+      use croco_namelist, only: lcheck_velocity
 # ifdef NBQ
       use croco_namelist, only: csound_nbq, visc2_nbq
 # endif
 # ifdef CVTK_DEBUG
       USE debug
+# endif
+# ifdef MPI
+      use mpi
 # endif
       implicit none
 # include "param.h"
@@ -131,7 +135,7 @@ C$    trd=omp_get_thread_num()
      &        imin,imax,jmin,jmax,
      &        k1, k2, kp1
 # ifdef MPI
-     &       ,err
+     &       ,err, ierr
 # endif
 # ifdef PSOURCE
      &       ,is
@@ -200,7 +204,6 @@ C$    trd=omp_get_thread_num()
      &               ntcorv(PRIVATE_2D_SCRATCH_ARRAY,0:N),
      &               ntcorw(PRIVATE_2D_SCRATCH_ARRAY,0:N)
 # endif
-
 # include "grid.h"
 # include "ocean2d.h"
 # include "ocean3d.h"
@@ -245,7 +248,6 @@ C$    trd=omp_get_thread_num()
 !
 # ifdef MPI
 #  include "mpi_cpl.h"
-      include 'mpif.h'
 #  define LOCALLM Lmmpi
 #  define LOCALMM Mmmpi
 # else
@@ -332,11 +334,11 @@ C$    trd=omp_get_thread_num()
 !$acc kernels if(compute_on_device) default(present)
 
 # ifdef NBQ
-      if (FIRST_TIME_STEP.and.FIRST_FAST_STEP) then
+      if (FIRST_RST_TIME_STEP.and.FIRST_FAST_STEP) then
          do k=1,N
            do j=JstrV-2,Jend+1
              do i=IstrU-2,Iend+1
-               rho_bak(i,j,k)=rho(i,j,k) 
+               rho_bak(i,j,k)=rho(i,j,k)
              enddo
             enddo
           enddo
@@ -796,13 +798,13 @@ C$OMP END MASTER
 !
 # ifdef ZNUDGING
 #  ifdef ZONAL_NUDGING
-      if (FIRST_TIME_STEP .or. mod(iic,10).eq.0) then
+      if (FIRST_RST_TIME_STEP .or. mod(iic,10).eq.0) then
         if (FIRST_FAST_STEP) then
           call zonavg_2d(Istr,Iend,Jstr,Jend,
      &                   zeta(START_2D_ARRAY,knew),zetazon)
         endif
       endif
-      if (FIRST_TIME_STEP) then
+      if (FIRST_RST_TIME_STEP) then
         if (FIRST_FAST_STEP) then
           call zonavg_2d(Istr,Iend,Jstr,Jend,
      &                   ssh(START_2D_ARRAY),sshzon)
@@ -847,7 +849,7 @@ C$OMP END MASTER
 ! Then compute wet/dry masks
 !
 # ifdef WET_DRY
-      call wetdry_tile (Istr,Iend,Jstr,Jend)
+      call wetdry_tile (Istr,Iend,Jstr,Jend, .false.)
 # endif
 !
 !-----------------------------------------------------------------------
@@ -877,7 +879,7 @@ C$OMP END MASTER
 !-----------------------------------------------------------------------
 !
 # if defined NBQ && !defined NBQ_GRID_SLOW
-      if ( (FIRST_TIME_STEP .and. FIRST_FAST_STEP) NSTEP_GRID ) then
+      if ( (FIRST_RST_TIME_STEP .and. FIRST_FAST_STEP) NSTEP_GRID ) then
 !
 ! Update main grid parameters
 !
@@ -1436,7 +1438,7 @@ C$OMP END MASTER
 !-----------------------------------------------------------------------
 !
 # ifdef NBQ
-      if (FIRST_TIME_STEP .and. FIRST_FAST_STEP) then
+      if (FIRST_RST_TIME_STEP .and. FIRST_FAST_STEP) then
         do j=JstrR,JendR
           do k=0,N
             do i=IstrR,IendR
@@ -1451,14 +1453,14 @@ C$OMP END MASTER
 !  Acoustic wave emission
 !-------------------------------------------------------------------
 !
-# ifdef ACOUSTIC_FORCING 
-      if (FIRST_TIME_STEP .and. FIRST_FAST_STEP) then
+# ifdef ACOUSTIC_FORCING
+      if (FIRST_RST_TIME_STEP .and. FIRST_FAST_STEP) then
         period_exp = 0.025/2.
         for_a_exp  = 2.5
         amp_exp    = 1.e-2
         hmax_exp   = 128.
         dg_exp     = 2.
-        time_nbq   = 0. 
+        time_nbq   = 0.
       endif
 # endif
 !
@@ -3468,7 +3470,7 @@ C$OMP END MASTER
 # if defined M2NUDGING && defined M2CLIMATOLOGY
 
 #  ifdef ZONAL_NUDGING
-      if (FIRST_TIME_STEP .or. mod(iic,10).eq.0) then
+      if (FIRST_RST_TIME_STEP .or. mod(iic,10).eq.0) then
         if (FIRST_FAST_STEP) then
           call zonavg_2d(Istr,Iend,Jstr,Jend,
      &                   ubar(START_2D_ARRAY,knew),ubzon)
@@ -3476,8 +3478,8 @@ C$OMP END MASTER
      &                   vbar(START_2D_ARRAY,knew),vbzon)
         endif
       endif
-      if (FIRST_TIME_STEP) then
-        if (FIRST_FAST_STEP) then 
+      if (FIRST_RST_TIME_STEP) then
+        if (FIRST_FAST_STEP) then
           call zonavg_2d(Istr,Iend,Jstr,Jend,
      &                   ubclm(START_2D_ARRAY),ubclmzon)
           call zonavg_2d(Istr,Iend,Jstr,Jend,
@@ -4110,26 +4112,27 @@ C$OMP END MASTER
 
 # endif  /* NBQ_HZCORRECT */
 
+      if (lcheck_velocity) then
 !
 !-----------------------------------------------------------------------
 !  TEST FOR CFL VIOLATION. IF SO, PRINT AND STOP
 !-----------------------------------------------------------------------
 !
-
 !$acc kernels if(compute_on_device) default(present)
-      VMAXL=100.
-      VMAX=0.
-      do j=Jstr,Jend
-        do i=Istr,Iend
-          VMAX=max(VMAX,abs(ubar(i,j,knew)))
+        VMAXL=100.
+        VMAX=0.
+        do j=Jstr,Jend
+          do i=Istr,Iend
+            VMAX=max(VMAX,abs(ubar(i,j,knew)))
+          enddo
         enddo
-      enddo
-      do j=Jstr,Jend
-        do i=Istr,Iend
-          VMAX=max(VMAX,abs(vbar(i,j,knew)))
+        do j=Jstr,Jend
+          do i=Istr,Iend
+            VMAX=max(VMAX,abs(vbar(i,j,knew)))
+          enddo
         enddo
-      enddo
 !$acc end kernels
+      endif
 
 # ifdef CVTK_DEBUG_ADVANCED
 C$OMP BARRIER
@@ -4145,25 +4148,26 @@ C$OMP MASTER
       endif
 #  endif
 C$OMP END MASTER
-# endif 
+# endif
 
-      IF (VMAX.GT.VMAXL) THEN
+      if (lcheck_velocity) then
+        IF (VMAX.GT.VMAXL) THEN
 !$acc update if(compute_on_device) host(ubar(Istr:Iend,Jstr:Jend,knew))
 !$acc update if(compute_on_device) host(vbar(Istr:Iend,Jstr:Jend,knew))
-        cff1=maxval(abs(ubar(Istr:Iend,Jstr:Jend,knew)))
-        cff2=maxval(abs(vbar(Istr:Iend,Jstr:Jend,knew)))
-        IF (cff1>cff2) THEN
-          ijmax= maxloc(abs(ubar(Istr:Iend,Jstr:Jend,knew)))
-        ELSE
-          ijmax= maxloc(abs(vbar(Istr:Iend,Jstr:Jend,knew)))
-        ENDIF
-        imax=ijmax(1)
-        jmax=ijmax(2)
+          cff1=maxval(abs(ubar(Istr:Iend,Jstr:Jend,knew)))
+          cff2=maxval(abs(vbar(Istr:Iend,Jstr:Jend,knew)))
+          IF (cff1>cff2) THEN
+            ijmax= maxloc(abs(ubar(Istr:Iend,Jstr:Jend,knew)))
+          ELSE
+            ijmax= maxloc(abs(vbar(Istr:Iend,Jstr:Jend,knew)))
+          ENDIF
+          imax=ijmax(1)
+          jmax=ijmax(2)
 # ifdef MPI
-        imax=imax+iminmpi-1
-        jmax=jmax+jminmpi-1
+          imax=imax+iminmpi-1
+          jmax=jmax+jminmpi-1
 # endif
-        write(stdout,'(9(A/))')
+          write(stdout,'(9(A/))')
      &     '                                         ',
      &     '                                         ',
      &     ' ======================================= ',
@@ -4175,32 +4179,33 @@ C$OMP END MASTER
      &     '                                         '
 
 # ifdef MPI
-        write(stdout,'(A,I4)') '      mynode =',mynode
+          write(stdout,'(A,I4)') '      mynode =',mynode
 # endif
 
-        if (VMAX.eq.666.) then
-          write(stdout,'(A,F10.2)')
+          if (VMAX.eq.666.) then
+            write(stdout,'(A,F10.2)')
      &                                            '  VMAX (M/S) =   NaN'
-        else
-          write(stdout,'(A,F10.2)') 
+          else
+            write(stdout,'(A,F10.2)')
      &                                            '  VMAX (M/S) =',VMAX
-        endif
-        write(stdout,'(A,2I6)')  
+          endif
+          write(stdout,'(A,2I6)')
      &                                       '  IMAX JMAX   =',imax,jmax
-        write(stdout,'(A,2I6/)')
+          write(stdout,'(A,2I6/)')
      &                                       '  IINT IFAST  =',iic,iif
 
 !     GC quik fix Comment this because it blocks the correct mpi_abort
-!     croco do not hang out  
+!     croco do not hang out
 !!      call wrt_his            ! get output during blow-up
 
-        may_day_flag=1
+          may_day_flag=1
 # ifdef MPI
-        call mpi_abort (MPI_COMM_WORLD, err)
+          call mpi_abort (MPI_COMM_WORLD, err, ierr)
 # else
-        stop                            !-->  EXIT
+          stop                            !-->  EXIT
 # endif
-      ENDIF
+        ENDIF
+      endif
 
 # undef zwrk 
 # undef rzeta  

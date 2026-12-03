@@ -19,11 +19,112 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   potential, in addition to elevation; works now with both
   ZCLIMATOLOGY/M2CLIMATOLOGY and Z_FRC_BRY/M2_FRC_BRY (#471)
 
+- SCRIPTS_COUPLING : deal with hours (in addition to year, month, day). (#593)
+
 - OUTPUTS : add z\_r and z\_w to history and averages files, activated with
   out\_his\_z\_r, out\_his\_z\_w, out\_avg\_z\_r, out\_avg\_z\_w in the
   auxiliary fields namelist blocks (Issue #543)
 
+- SUBSTANCE : substance boundary conditions (`obc_cv_name`) now support
+  `'nullGradient'` and `'none'`; `'none'` falls back to the uniform
+  `cobc_wat` concentration. Left empty, `obc_cv_name` now defaults to the
+  substance's own name (`name_var`), reading it from the bry file if
+  present, same as `init_cv_name` for initial conditions below (#590)
+
+- SUBSTANCE : substance initial conditions (`init_cv_name`) now support
+  `'none'`, which skips reading the initial file for that substance and
+  falls back on the uniform `cini_wat` concentration, mirroring the
+  `obc_cv_name`/`cobc_wat` mechanism above. Left empty, `init_cv_name`
+  keeps defaulting to the substance's own name, as before. Whenever a
+  substance's initial condition is not read from file (`'none'`, or a
+  named variable missing from the file), it now always falls back on
+  `cini_wat` directly; the previous test-case/depth-dependent gap-filling
+  for substances is removed (#590)
+
+- SUBSTANCE : fixed (non-advected) substances now have a working initial
+  condition too: `init_cv_name_fix` and `cini_wat_fix` were declared and
+  read from the namelist but never actually used (their array, `cvfix_wat`,
+  was unconditionally hard-set to 0) (#590)
+
+- SUBSTANCE : `cv_rain` (substance concentration in rainwater) is now
+  applied in `bulk_flux.F`, adding `prate * cv_rain` to each substance's
+  surface flux, the same way rain already contributes to the temperature
+  flux there; only active if CPP keys SALINITY and RAIN_FLUX are both
+  defined (#590)
+
+- SUBSTANCE : `flx_atm` (uniform atmospheric dry deposition) is now
+  applied in `bulk_flux.F` too, as a constant term added to each
+  substance's surface flux (CPP key SUBSTANCE only; combines with the
+  `cv_rain` wet-deposition term above when RAIN_FLUX is also defined).
+  (#590)
+
+- SUBSTANCE : new `t90` parameter (mortality/decay time, in hours) for
+  dissolved, non-constitutive particulate and sorbed particulate
+  substances, porting MARS3D's `t90`/`f90` formulation: the
+  concentration is multiplied every time step by a decay factor
+  `f90 = exp(-dt*ln(10)/(t90*3600))` `t90` = 0. (default)
+  disables decay, as before this was added. (#590)
+  
+- MUSTANG : add Van der A et al. (2013) wave skewness/asymmetry bedload
+  formulation (zero-current case), activated with l\_vandera in
+  namsedim\_bedload (key\_MUSTANG\_V2 only); add VILAINE\_VANDERA test
+  case in BENCH (#589)
+
+- TIMINGS : add wall-clock timing regions in OCEAN/timings.F90 (nested regions,
+  per-rank JSON output), enabled at build time with `jobcomp --timings`
+
+- BENCH : add XIOS I/O server support, no support of runtime named 
+  variables (SUBTANCE,MUSTANG,OBSTRUCTION) for now (#380, #637)
+
 ### Fixed
+- RAIN_FLUX : fix history and average outputs of freshwater flux when RAIN_FLUX is activated.
+  Before the fix, the outputs were zero everywhere (Issue #549) 
+
+- RAIN_FLUX : fix MPI reproducibility when BULK_FLUX and RAIN_FLUX were activated (Issue #549)
+
+- PSOURCE_MASS : fix OpenMP and MPI reproducibility and restartability.
+  Move the discharge introduction to after the pressure-gradient calc, 
+  so the source correctly reaches the free surface without 
+  contaminating the momentum forcing (Issue #634)
+
+- BULK_FLUX : fix compilation error when SALINITY was not defined (Issue #549)
+
+- SUBSTANCE/MUSTANG/RAIN_FLUX : fix restart not bit-exact (Issue #610)
+
+- OUTPUTS : fix output time axis inconsistency when appending to an existing
+  restart/history/averages/diagnostics/surf/abl/station file with a different
+  `start_date` than the one used when the file was created (#611)
+
+- PSOURCE_NCFILE : fix PSOURCE being defined together with PSOURCE_MASS,
+  which caused the river discharge Qsrc to be applied twice to u/v in
+  step3d_uv2.F (once through PSOURCE_MASS's mass-flux treatment and once
+  through PSOURCE's momentum-based treatment) (Issue #599)
+
+- NC4PAR : fix wrong record index on MPI ranks > 0 when reopening an
+  existing history/restart/diagnostics file to append records (e.g. on
+  restart); non-root ranks computed total_rec one off from rank 0,
+  desyncing collective scalar writes (time, time_step) across ranks
+  (Issue #596)
+
+- USE_CALENDAR : fix off-by-one in ntimes computed from start_date/end_date
+  (missing -1, and int() instead of NINT() truncating float rounding
+  noise) (Issue #596)
+
+- WET_DRY : fix restart not bit-exact with WET_DRY; umask_wet/vmask_wet
+  are now saved to and restored from the restart file (Issue #262)
+
+- ANA_INITIAL : fix build failure with AGRIF + ANA_INITIAL (#609)
+
+- TIDES_MAS : stop with a clear error instead of silently using an
+  uninitialized index when a tide period has no match in the MAS
+  catalogue; POT_TIDES : add missing tides.h include in prsgrd.F
+  (Issue #595)
+
+- TIDES_MAS : fix AGRIF compilation failure caused by `mod_tides_mas`
+  re-exporting `param.h` constants and a module array named `omega`
+  colliding with the `omega` subroutine (#605)
+
+- AGRIF `conv` failure, 72-column fixed-form rewrap in ana_grid.F and ana_initial.F (#613 #612)
 
 - DIAGNOSTICS : tracer budget fixes (Issue #320)
 	- Taver\_mld averages were not accumulated, and Taver\_mld was not computed without t3dmix routines
@@ -45,18 +146,26 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   restart inconsistencies with MORPHODYN, update testcase plot script 
   accordingly (#470)
 - MUSTANG : Fix MUSTANG restart bit-exactness (#562)
+- MUSTANG : restore bedload null-gradient boundary on all 4 domain edges
+  (east/north were missing), and warn if the initial sediment concentration
+  disagrees with the porosity law, a regression from #562 (#627)
 
 - Cleaning : typo in ncscrum.h SALINTY instead of SALINITY (#397)
 - Cleaning : remove module_qsort.F90 never used            (#394)
 - Cleaning : useless sponge option in croco.in.1 (#436)
   
 - SCRIPTS: fix EXACT_RESTART handling in Plurimonths_scripts (#475)
+- SCRIPTS: create_config.bash -f no longer asks to overwrite an existing work
+  directory, so non-interactive runs do not block on stdin
 
 - BENCH : Fix report check status in case of several files (#498)
 - BENCH : Fix label in plot_realist.py (#494)
 - BENCH : Fix AGRIF handling with a per-test-case AGRIF_FixedGrids.in,
   detected from the resolved cppdefs.h instead of sharing OCEAN's file
   across all cases (#489 and #576)
+- BENCH : Fix --build-ref crashing when a check-output or namelist path has subdirectories (#606)
+- BENCH : Fix --build-ref crashing when results/last is a dangling symlink, 
+  replace it with helpers.replace_symlink() instead (#607)
 
 - NBQ : Fix index when computing total depth cff2 while enforcing consistency between 
   2d and 3d U-momentum for northern open boundary conditions when 
@@ -67,10 +176,17 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - WAVEMAKER : fix use of wavemaker spectrum from data (bulk wave parameters not 
   initialized in this case). This was done through key ROGUE_WAVES, now changed 
   to WAVE_MAKER_DATA (#518)
+  WAVEMAKER : fix computation of velocities in wavemaker (#569)
+
+- WAVE_OFFLINE : fix computation of wave direction for MUSTANG with CURVGRID (#638)
 
 - SCRIPTS_COUPLING : Fix NCO module load/unload handling when module is not available (#529)
 - COUPLING : Corrects typo in WW3 modified function w3ogcmmd.ftn for BBL related variables (#537)
 - COUPLING : Fix missing restart file update for OASIS (#501). 
+- COUPLING : Fix PSMILE_INCDIR definition in jobcomp to support all OASIS3-MCT versions (#480)
+- ABL1D : Fix ABL1D exact restart and dates in ABL his/avg files (#553)
+
+- OBC_PATM : fix wrong i-index in get_bry.F, zetabry_west atmospheric pressure correction used Istr instead of IstrR (#530)
 
 - Fix time in surf average output file (#388)
 - Fix averages over a single time step (nwrt\*\_avg = 1) in diags, diags\_pv, diags\_eddy,
@@ -80,17 +196,17 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 - Fix ABORT MPI when problem in reading netcdf (#167)
 
-- PISCES : - Switch from relative to potential density for surface pH proxy,
-             inconsistent with what done for calcite dissolution (#531)
-           - Fix in the calculation of NEW primary productivity with XIOS (#535)
-           - Fix the calculation of nitrogen fixation rate with XIOS (#541)
-           - Set XIOS write timestep for PISCES identical to ocean (#548)
-           - Correct degree to radian conversion (#559)
-           - Add the read of pisces namelist for child grid with AGRIF (#561)
-           - Enables use of high-frequency qsr (<24 hrs) with PISCES 
-             in the case of offline reading (#563) - online calculation of 
-             daily mean of qsr needed by PISCES must be implemented
-           - Fix no update of POC/GOC prod by diazotropy - minor effect (#583)
+- PISCES : 
+  - Switch from relative to potential density for surface pH proxy, inconsistent with what done for calcite dissolution (#531)
+  - Fix in the calculation of NEW primary productivity with XIOS (#535)
+  - Fix the calculation of nitrogen fixation rate with XIOS (#541)
+  - Set XIOS write timestep for PISCES identical to ocean (#548)
+  - Correct degree to radian conversion (#559)
+  - Add the read of pisces namelist for child grid with AGRIF (#561)
+  - Enables use of high-frequency qsr (<24 hrs) with PISCES in the case of offline reading (#563) - online calculation of daily mean of qsr needed by PISCES must be implemented
+  - Fix no update of POC/GOC prod by diazotropy - minor effect (#583)
+  - Fix micro and meso zooplankton o2 consumption with and without XIOS (#619)
+  - Fix bug on O2 production diagnostics (PPNEWo2 and PPRego2) introduced since v2.1.0 (#632) 
 
 - jobcomp : Apply CROCO_CFT1 before compiler-branch selection. 
   Update BENCH accordingly.
@@ -109,6 +225,33 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - NH : Fix rhs typo (#538)
 
 ### Changed
+- BUILD : `jobcomp` now assumes `IMPLICIT NONE` by default and rejects
+  variables that are not explicitly declared, for gfortran
+  (`-fimplicit-none`), ifort/ifx (`-implicitnone -warn declarations -warn
+  errors`) and nvfortran/pgfortran (`-Mdclchk`). Sources may still opt out
+  individually with their own `IMPLICIT` statement. Use
+  `--no-strict-implicit` to restore the previous behaviour.
+
+- Default namelist values changed following EXACT_RESTART removal: `nrst`
+  now defaults to -1 (restart file written once, at the end of the run,
+  instead of every 720 time steps) and `nrpfrst` now defaults to 0 (#553)
+
+- STEP2D : recompute `knew` from `kstp` locally, so that constraint solvers see
+  the relation between the two temporal indices (no change in results)
+
+- OUTPUTS : output variable indices in ncscrum.h no longer differ between
+  2D and 3D configurations (#500)
+
+- OUTPUTS : output files are no longer overwritten on restart. Record
+  counters of the history, averages and diagnostics files are saved in
+  the restart file and restored, so a restart appends to the existing
+  file instead of starting a new one. This used to require
+  `DO_NOT_OVERWRITE` and `RESTART_DIAGS`, which are now the default
+  behavior (and no longer exist). A new namelist option `lresetrec`
+  (`&croco_initial`, default false) can be used to reset the record
+  counters to zero on restart, e.g. to change an output frequency or
+  start a new branch run (Issue #108)
+
 - Vertical coordinate : only the new s-coordinate (Vtransform = 2,
   Shchepetkin & McWilliams 2009) is kept (#396).
   Input files (initial, boundary, climatology) are checked when opened:
@@ -123,6 +266,33 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   one: their results differ from previous versions. VORTEX input files
   have been regenerated with Vtransform = 2.
 
+- CALENDAR : Remove `USE_CALENDAR` CPP key.
+  Calendar support is now always active and controlled at runtime via `calendar_type` in the namelist (#452).
+  Supported values (case-insensitive): `gregorian` (default) / `standard` /
+  `proleptic_gregorian`, `360_day`, `noleap`/`365_day`/`no_leap`,
+  `all_leap`/`366_day`, `julian`.
+  The five standalone calendar utility files (`toolsectodat.F90`, `tooldatosec.F90`,
+  `tooldecompdat.F90`, `tooldatetosec.F90`, `toolorigindate.F90`) are replaced by a
+  single Fortran module `tools_calendar.F90`, which:
+    - provides explicit interfaces (eliminates scattered `character*19 tool_sectodat`
+      external declarations in all `get_*.F` forcing readers);
+    - extends `tool_datetosec` to support all calendar types (was Gregorian-only);
+    - renames all French variable names to English throughout in this module.
+  All `get_*.F` forcing readers now log dates as `yyyy-mm-dd hh:mm:ss` strings
+  (was raw floating-point days since origin).
+  TOOL_ORIGINDATE error/warning messages now report the affected netCDF
+  file and variable (#600).
+  TOOL_DECOMPDATE stops with a clear error instead of crashing with a raw Fortran
+  "Bad value during integer read" in case of non CF-compliant date (#620)
+
+- TIME STEPPING : the barotropic CFL check of `step2d` and `step3d_fast`
+  (prints `VMAX`, `IMAX`, `JMAX` and stops with `ABNORMAL JOB END` when
+  `VMAX > 100 m/s`) is now controlled at runtime by `lcheck_velocity` in
+  `&croco_time_stepping`. It is enabled by default (unchanged behaviour);
+  set it to `.false.` in production runs, where the global maximum
+  reduction of `ubar`/`vbar` is a synchronisation point in every
+  barotropic step.
+
 - Input file croco.in replace by a standard namelist (#497)
   Replace the fixed-format croco.in reader with a Fortran namelist system
   (croco.nml). All configuration parameters are now in structured &croco_*
@@ -131,7 +301,12 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   previous croco.in into croco.nml.
   A detailed error message (raw content, iostat/iomsg, expected array size)
   is now written in case of a malformed namelist (#555)
-  (#568, #570, #572, #573)
+  CROCO now stops with an explicit error if the namelist file is missing,
+  instead of silently continuing with default values for every parameter
+  (Issue #580)
+  The per-source namelist groups are not printed when there is no source (#608)
+  The station nc_sta.h file is updated (#622)
+  (#552, #568, #570, #572, #573, #578, #628)
 
 - Test cases : Reorganize TEST_CASES/ into per-case subdirectories (TEST_CASES/<CASE>/)
   with standardized uppercase filenames. Update all BENCH jsonc configs
@@ -152,7 +327,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - MUSTANG : change activation of horizontal fluxes correction for sand (Issue #352)
 - MUSTANG : add MRL_WCI and OW_COUPLING handling (#348 and #464)
 - MUSTANG : change init and roughness length computation (#562)
-- MUSTANG : dispatch per-test-case namelists into TEST_CASES/ and declare defaults in code (#353)
+- MUSTANG : dispatch per-test-case namelists into TEST_CASES/ and declare defaults in code (#353, #594)
 
 - LOGFILE : Change LOGFILE cppkey behavior by enabling to choose filename in
   croco.in (Issue #330)
@@ -186,10 +361,33 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - XIOS : Unmask output grid/geometry variables so that they keep valid
   values on land. Useful for offline diagnostics mimicking CROCO's way. 
 
+- OCEAN : split main.F into croco.F90 (driver), croco_init.F90
+  (initialization) and croco_finalize.F90 (shutdown) (#550)
+
+- Compilation : replace the legacy `include 'mpif.h'` by the standard
+  `use mpi` Fortran module in OCEAN, MUSTANG, XIOS, PISCES, AGRIF and
+  STOGEN (#372)
+
+- Build : replace cross_matrix.F, the Fortran tool generating Make.depend,
+  by make_depend.py, a stdlib-only Python replacement; it fixes missing
+  dependencies that made incremental (re)builds unreliable and comes with
+  unit tests run in CI (Issue #566)
+
 ### Deprecated
 
 
 ### Removed
+- EXACT_RESTART cpp key has been removed, exact bit-reproducible restart
+  is now always active by default (#553)
+
+- AVERAGES_K cpp key has been removed (Issue #374). 
+   If deactivated, averaged vertical mixing coefficients AKv, AKt and AKs were not saved.
+   Removed because redundant with booleans out_avg_akv, out_avg_akt and out_avg_aks in namelist. 
+
+- DO_NOT_OVERWRITE and RESTART_DIAGS cpp keys have been removed, their
+  behavior (appending to existing output files on restart) is now the
+  default (Issue #108)
+
 - NEW_S_COORD, cpp key has been removed (if deactivated, old s-coordinate (Vtransform = 1, 
     Song & Haidvogel 1994) was chosen , Now Vtransform=2 is used by default (Shchepetkin & McWilliams 2009))
     the key has also been removed from all TEST_CASES cppdefs (#396)
@@ -228,6 +426,9 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   time. cppdefs.h and cppdefs_dev.h are cleaned of all per-case guards.
   cppdefs.h and param.h are now provided by case in TEST_CASES. The regional 
   Benguela example is also copied to OCEAN.
+  ana_initial.F : Add comment explaining why testcase_name == '' (realistic
+  config, no idealized dispatch) is handled separately from case default
+  (fallback for an unrecognized testcase_name) (#560)
 
 - Obsolete, unused or undocumented CPP keys : 
   - FLOATS, deprecated (#296)
@@ -274,14 +475,16 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   - use matrix capabilities in gitlab-ci (#519)
   - avoid misnaming ifort/ifx in gitlab-ci (#492)
 
+- Add contributing file (#483)
+
 ### Contributors on this release
 
 - Contributors already on board : 
   R. Benshila, M. Caillaud, G. Cambon, N. Ducousso, F. Dufois, S. Jullien, 
   S. Le Gac, P. Marchesiello, C. Nguyen, R. Person, J. Pianezze, S. Treillou, 
-  J. Gula, C. Mazoyer, G. Morvan, M. Le Corre, P. Penven
+  J. Gula, C. Mazoyer, G. Morvan, M. Le Corre, P. Penven, M. Bremond
 
 - New contributors : 
   M. Belharet, J.-M. Brankart, D. Gourves, Q. Jamet, L. Weiss,
   M. Plus, M. Schreiber, A. Zribi, B. Lemieux-Dudon, C. Menu, E. Le Bouedec
-  S. Theetten, L. Maillard, N. Herry
+  S. Theetten, A. Mittermair, L. Maillard, N. Herry

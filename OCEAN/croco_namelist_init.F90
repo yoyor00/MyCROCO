@@ -22,6 +22,7 @@
 !=======================================================================
 
 MODULE croco_namelist_init
+   use tools_calendar, only: tool_datosec
    implicit none
    private
 
@@ -52,9 +53,7 @@ contains
 #ifdef NBQ
       call init_time_stepping_nbq()
 #endif
-#ifdef USE_CALENDAR
-      call init_calendar()
-#endif
+      call init_calendar(ierr)
       call init_history(ierr)
       call init_initial(ierr)
       call init_restart(ierr)
@@ -171,9 +170,6 @@ contains
 #ifdef OBSTRUCTION
       call init_obstruction(ierr)
 #endif
-#ifdef XIOS
-      call init_xios_origin_date()
-#endif
 #ifdef ASSIMILATION
       call init_assimilation(ierr)
 #endif
@@ -183,168 +179,166 @@ contains
 #ifdef STATIONS
       call init_stations(ierr)
 #endif
-      call init_primary_history_fields()
+      call init_primary_his_fld()
 #ifdef AVERAGES
-      call init_primary_averages_fields()
+      call init_primary_avg_fld()
 #endif
-#if defined SOLVE3D || (!defined SOLVE3D && defined RIP)
-      call init_auxiliary_history_fields()
-#endif
+      call init_aux_his_fld()
 #if defined SOLVE3D && defined TEMPERATURE
-      call init_temperature_history_fields()
+      call init_temp_his_fld()
 #endif
 #if defined SOLVE3D && defined SALINITY
-      call init_salinity_history_fields()
+      call init_salinity_his_fld()
 #endif
 #if defined SOLVE3D && defined BULK_FLUX
-      call init_bulk_flux_history_fields()
+      call init_bulk_flux_his_fld()
 #endif
 #if defined SOLVE3D && defined BHFLUX
-      call init_bhflux_history_fields()
+      call init_bhflux_his_fld()
 #endif
 #if defined SOLVE3D && defined BWFLUX && defined SALINITY
-      call init_bwflux_history_fields()
+      call init_bwflux_his_fld()
 #endif
 #if defined SOLVE3D && \
       (defined ANA_VMIX||defined LMD_MIXING||\
       defined LMD_SKPP||defined LMD_BKPP||\
       defined GLS_MIXING)
-      call init_bvf_history_fields()
+      call init_bvf_his_fld()
 #endif
 #if defined SOLVE3D && (defined LMD_SKPP || defined GLS_MIXING)
-      call init_hbl_history_fields()
+      call init_hbl_his_fld()
 #endif
 #if defined SOLVE3D && defined LMD_BKPP
-      call init_lmd_bkpp_history_fields()
+      call init_lmd_bkpp_his_fld()
 #endif
 #if defined SOLVE3D && defined VIS_COEF_3D
-      call init_vis_coef_history_fields()
+      call init_vis_coef_his_fld()
 #endif
 #if defined SOLVE3D && defined DIF_COEF_3D
-      call init_dif_coef_history_fields()
+      call init_dif_coef_his_fld()
 #endif
 #if defined SOLVE3D && defined BIOLOGY && !defined PISCES
-      call init_biology_history_fields()
+      call init_biology_his_fld()
 #endif
 #if defined SOLVE3D && defined BIO_NChlPZD
-      call init_bio_nchlpzd_history_fields()
+      call init_bio_nchlpzd_his_fld()
 #endif
 #if defined SOLVE3D && defined BIO_BioEBUS
-      call init_bio_bioebus_history_fields()
+      call init_bio_bioebus_his_fld()
 #endif
 #if defined SOLVE3D && defined MORPHODYN
-      call init_morphodyn_history_fields()
+      call init_morphodyn_his_fld()
 #endif
-#if defined AVERAGES && defined SOLVE3D
-      call init_auxiliary_averages_fields()
+#ifdef AVERAGES
+      call init_aux_avg_fld()
 #endif
 #if defined AVERAGES && defined SOLVE3D && defined TEMPERATURE
-      call init_temperature_averages_fields()
+      call init_temp_avg_fld()
 #endif
 #if defined AVERAGES && defined SOLVE3D && defined SALINITY
-      call init_salinity_averages_fields()
+      call init_salinity_avg_fld()
 #endif
 #if defined AVERAGES && defined SOLVE3D && defined BULK_FLUX
-      call init_bulk_flux_averages_fields()
+      call init_bulk_flux_avg_fld()
 #endif
 #if defined AVERAGES && defined SOLVE3D && defined BHFLUX
-      call init_bhflux_averages_fields()
+      call init_bhflux_avg_fld()
 #endif
 #if defined AVERAGES && defined SOLVE3D && defined BWFLUX && defined SALINITY
-      call init_bwflux_averages_fields()
+      call init_bwflux_avg_fld()
 #endif
 #if defined AVERAGES && defined SOLVE3D && \
       (defined ANA_VMIX||defined LMD_MIXING||\
       defined LMD_SKPP||defined LMD_BKPP||\
       defined GLS_MIXING)
-      call init_bvf_averages_fields()
+      call init_bvf_avg_fld()
 #endif
 #if defined AVERAGES && defined SOLVE3D && \
       (defined LMD_SKPP||defined GLS_MIXING)
-      call init_hbl_averages_fields()
+      call init_hbl_avg_fld()
 #endif
 #if defined AVERAGES && defined SOLVE3D && defined LMD_BKPP
-      call init_lmd_bkpp_averages_fields()
+      call init_lmd_bkpp_avg_fld()
 #endif
 #if defined AVERAGES && defined SOLVE3D && defined VIS_COEF_3D
-      call init_vis_coef_averages_fields()
+      call init_vis_coef_avg_fld()
 #endif
 #if defined AVERAGES && defined SOLVE3D && defined DIF_COEF_3D
-      call init_dif_coef_averages_fields()
+      call init_dif_coef_avg_fld()
 #endif
 #if defined AVERAGES && defined SOLVE3D && defined BIOLOGY && !defined PISCES
-      call init_biology_averages_fields()
+      call init_biology_avg_fld()
 #endif
 #if defined AVERAGES && defined SOLVE3D && defined BIO_NChlPZD
-      call init_bio_nchlpzd_averages_fields()
+      call init_bio_nchlpzd_avg_fld()
 #endif
 #if defined AVERAGES && defined SOLVE3D && defined BIO_BioEBUS
-      call init_bio_bioebus_averages_fields()
+      call init_bio_bioebus_avg_fld()
 #endif
 #if defined AVERAGES && defined SOLVE3D && defined MORPHODYN
-      call init_morphodyn_averages_fields()
+      call init_morphodyn_avg_fld()
 #endif
 #ifdef DIAGNOSTICS_TS
-      call init_diag_ts_fields()
+      call init_diag_ts_fld()
 #endif
 #ifdef DIAGNOSTICS_UV
-      call init_diagM_fields()
+      call init_diagM_fld()
 #endif
 #ifdef DIAGNOSTICS_VRT
-      call init_diags_vrt_fields()
+      call init_diags_vrt_fld()
 #endif
 #ifdef DIAGNOSTICS_KE
-      call init_diags_ek_fields()
+      call init_diags_ek_fld()
 #endif
 #ifdef DIAGNOSTICS_PV
-      call init_diags_pv_fields()
+      call init_diags_pv_fld()
 #endif
 #if defined DIAGNOSTICS_EDDY && !defined XIOS && defined AVERAGES
-      call init_diags_eddy_fields()
+      call init_diags_eddy_fld()
 #endif
 #ifdef DIAGNOSTICS_BIO
-      call init_diagbio_fields()
+      call init_diagbio_fld()
 #endif
 #ifdef STOGEN
-      call init_stochastic_history_fields()
+      call init_stochastic_his_fld()
 #endif
 #if defined SOLVE3D && defined GLS_MIXING
-      call init_gls_history_fields()
+      call init_gls_his_fld()
 #endif
 #if defined AVERAGES && defined SOLVE3D && defined GLS_MIXING
-      call init_gls_averages_fields()
+      call init_gls_avg_fld()
 #endif
 #if defined ABL1D && !defined XIOS
-      call init_abl_history_fields()
+      call init_abl_his_fld()
 # ifdef AVERAGES
-      call init_abl_averages_fields()
+      call init_abl_avg_fld()
 # endif
 #endif
 #if defined OUTPUTS_SURFACE && !defined XIOS
-      call init_surf_history_fields()
+      call init_surf_his_fld()
 # ifdef AVERAGES
-      call init_surf_average_fields()
+      call init_surf_avg_fld()
 # endif
 #endif
 #ifdef STATIONS
-      call init_station_fields()
+      call init_station_fld()
 #endif
 #if defined SOLVE3D && defined SEDIMENT
-      call init_sediment_history_fields()
+      call init_sediment_his_fld()
 #endif
 #ifdef BBL
-      call init_bbl_history_fields()
+      call init_bbl_his_fld()
 #endif
 #ifdef MRL_WCI
-      call init_wci_history_fields()
+      call init_wci_his_fld()
 # ifdef AVERAGES
-      call init_wci_average_fields()
+      call init_wci_avg_fld()
 # endif
 #endif
 #if defined MRL_WCI || defined OW_COUPLING
-      call init_wave_history_fields()
+      call init_wave_his_fld()
 # ifdef AVERAGES
-      call init_wave_average_fields()
+      call init_wave_avg_fld()
 # endif
 #endif
 
@@ -416,27 +410,15 @@ contains
 
    !---------------------------------------------------------------------
    !  init_history
-   !  Adjust hisname for MPI/ENSEMBLE and derive nwrt from dt_his
-   !  when USE_CALENDAR is active.
+   !  Adjust hisname for MPI/ENSEMBLE.
    !---------------------------------------------------------------------
    subroutine init_history(ierr)
-      use croco_namelist, ONLY: hisname, nwrt
-#ifdef USE_CALENDAR
-      ! Two separate use statements on croco_namelist are intentional:
-      ! a Fortran continuation line (&) cannot span a CPP directive,
-      ! so the conditional dt_his/dt cannot be merged into the block above.
-      use croco_namelist, ONLY: dt_his, dt
-#endif
+      use croco_namelist, ONLY: hisname
       implicit none
       integer, intent(inout) :: ierr
 
       call adjust_filename_parallel(hisname, "hisname", ierr)
       call adjust_filename_ensemble(hisname)
-      if (ierr /= 0) return
-
-#ifdef USE_CALENDAR
-      nwrt = ceiling((dt_his*3600.0)/dt)
-#endif
 
    end subroutine init_history
 
@@ -477,24 +459,15 @@ contains
 
    !---------------------------------------------------------------------
    !  init_restart
-   !  Adjust rstname for MPI/ENSEMBLE and derive nrst from dt_rst
-   !  when USE_CALENDAR is active.
+   !  Adjust rstname for MPI/ENSEMBLE.
    !---------------------------------------------------------------------
    subroutine init_restart(ierr)
-      use croco_namelist, ONLY: rstname, nrst
-#ifdef USE_CALENDAR
-      use croco_namelist, ONLY: dt_rst, dt
-#endif
+      use croco_namelist, ONLY: rstname
       implicit none
       integer, intent(inout) :: ierr
 
       call adjust_filename_parallel(rstname, "rstname", ierr)
       call adjust_filename_ensemble(rstname)
-      if (ierr /= 0) return
-
-#ifdef USE_CALENDAR
-      nrst = ceiling((dt_rst*3600.0)/dt)
-#endif
 
    end subroutine init_restart
 
@@ -918,24 +891,15 @@ contains
 #ifdef AVERAGES
    !---------------------------------------------------------------------
    !  init_averages
-   !  Adjust avgname for MPI/ENSEMBLE and derive navg from dt_avg
-   !  when USE_CALENDAR is active.
+   !  Adjust avgname for MPI/ENSEMBLE.
    !---------------------------------------------------------------------
    subroutine init_averages(ierr)
-      use croco_namelist, ONLY: avgname, navg
-#  ifdef USE_CALENDAR
-      use croco_namelist, ONLY: dt_avg, dt
-#  endif
+      use croco_namelist, ONLY: avgname
       implicit none
       integer, intent(inout) :: ierr
 
       call adjust_filename_parallel(avgname, "avgname", ierr)
       call adjust_filename_ensemble(avgname)
-      if (ierr /= 0) return
-
-#  ifdef USE_CALENDAR
-      navg = ceiling((dt_avg*3600.0)/dt)
-#  endif
 
    end subroutine init_averages
 #endif
@@ -979,11 +943,14 @@ contains
    !---------------------------------------------------------------------
    !  init_abl
    !  Adjust ablname for MPI/ENSEMBLE.
+   !  Apply default nwrtablhis = nwrt when nwrtablhis is 0.
    !---------------------------------------------------------------------
    subroutine init_abl(ierr)
-      use croco_namelist, ONLY: ablname
+      use croco_namelist, ONLY: ablname, nwrtablhis, nwrt
       implicit none
       integer, intent(inout) :: ierr
+
+      if (nwrtablhis == 0) nwrtablhis = nwrt
 
       call adjust_filename_parallel(ablname, "ablname", ierr)
       call adjust_filename_ensemble(ablname)
@@ -1080,38 +1047,58 @@ contains
    end subroutine init_time_stepping_nbq
 #endif /* NBQ */
 
-#ifdef USE_CALENDAR
    !---------------------------------------------------------------------
    !  init_calendar
-   !  Parse start_date string and populate ncscrum origin variables.
-   !  Only active when nrrec == 0 (ANA_INITIAL).
+   !  Validate mandatory start_date/end_date, validate calendar_type,
+   !  and (for ANA_INITIAL) populate ncscrum origin variables.
    !---------------------------------------------------------------------
-   subroutine init_calendar()
-      use croco_namelist, ONLY: start_date, nrrec
+   subroutine init_calendar(ierr)
+      use croco_namelist, ONLY: start_date, end_date, calendar_type, nrrec
+      use tools_calendar, ONLY: init_tools_calendar
       use scalars, ONLY: start_time
-      use ncscrum, ONLY: origin_year, origin_month, origin_day, &
-                         origin_hour, origin_minute, origin_second, &
-                         origin_date, origin_date_in_sec
+      use ncscrum, ONLY: origin_date, origin_date_in_sec, start_date_in_sec
+      use param, ONLY: stdout
+#ifdef MPI
+      use scalars, ONLY: mynode
+#endif
       implicit none
+      integer, intent(inout) :: ierr
 
-      real(kind=8), external :: tool_datosec
+
+      ! Validate mandatory fields
+      if (TRIM(start_date) == '' .OR. start_date == '                   ') then
+         MPI_master_only write(stdout,'(/1x,A/)') &
+           'INIT_CALENDAR ERROR: start_date is mandatory in &croco_calendar'
+         ierr = ierr + 1
+      end if
+      if (TRIM(end_date) == '' .OR. end_date == '                   ') then
+         MPI_master_only write(stdout,'(/1x,A/)') &
+           'INIT_CALENDAR ERROR: end_date is mandatory in &croco_calendar'
+         ierr = ierr + 1
+      end if
+      if (ierr /= 0) return
+
+      ! calendar_type is validated inside init_tools_calendar (fatal abort
+      ! on an unrecognized value)
+      call init_tools_calendar(calendar_type, start_date)
+
+      ! start_date_in_sec is the fixed anchor used when writing the
+      ! "seconds since start_date" time axis in output files (wrt_rst,
+      ! wrt_his, wrt_avg, ...). It must NOT be confused with
+      ! origin_date_in_sec, which anchors whatever date is embedded in
+      ! the initial/restart file being read and can differ from
+      ! start_date (e.g. climatology-derived initial conditions).
+      start_date_in_sec = tool_datosec(start_date)
 
 #ifdef ANA_INITIAL
       if (nrrec == 0) then
          origin_date = start_date
          origin_date_in_sec = tool_datosec(origin_date)
-         READ (origin_date(1:4), fmt='(i4)') origin_year
-         READ (origin_date(6:7), fmt='(i2)') origin_month
-         READ (origin_date(9:10), fmt='(i2)') origin_day
-         READ (origin_date(12:13), fmt='(i2)') origin_hour
-         READ (origin_date(15:16), fmt='(i2)') origin_minute
-         READ (origin_date(18:19), fmt='(i2)') origin_second
          start_time = origin_date_in_sec
       end if
 #endif
 
    end subroutine init_calendar
-#endif /* USE_CALENDAR */
 
    !---------------------------------------------------------------------
    !  adjust_filename_parallel  (private helper)
@@ -1162,22 +1149,6 @@ contains
 
    end subroutine adjust_filename_ensemble
 
-#ifdef XIOS
-   !---------------------------------------------------------------------
-   !  init_xios_origin_date
-   !  Compute xios_origin_date_in_sec from the date string.
-   !---------------------------------------------------------------------
-   subroutine init_xios_origin_date()
-      use croco_namelist, ONLY: xios_origin_date
-      use ncscrum, ONLY: xios_origin_date_in_sec
-      implicit none
-
-      real(kind=8), external :: tool_datosec
-
-      xios_origin_date_in_sec = tool_datosec(xios_origin_date)
-
-   end subroutine init_xios_origin_date
-#endif
 
 #ifdef ASSIMILATION
    !---------------------------------------------------------------------
@@ -1384,10 +1355,10 @@ contains
 #endif
 
    !---------------------------------------------------------------------
-   !  init_primary_history_fields
+   !  init_primary_his_fld
    !  Copy out_his_* module variables into the legacy wrthis() array.
    !---------------------------------------------------------------------
-   subroutine init_primary_history_fields()
+   subroutine init_primary_his_fld()
       use croco_namelist, ONLY: out_his_zeta, out_his_ubar, out_his_vbar
 #ifdef SOLVE3D
       use croco_namelist, ONLY: out_his_u, out_his_v
@@ -1395,9 +1366,9 @@ contains
       use croco_namelist, ONLY: out_his_tracer
 # endif
 #endif
-      use param, ONLY: NT
       use ncscrum, ONLY: wrthis, indxTime, indxZ, indxUb, indxVb
 #ifdef SOLVE3D
+      use param, ONLY: NT
       use ncscrum, ONLY: indxU, indxV
 #endif
       implicit none
@@ -1418,14 +1389,14 @@ contains
       end do
 # endif
 #endif
-   end subroutine init_primary_history_fields
+   end subroutine init_primary_his_fld
 
 #ifdef AVERAGES
    !---------------------------------------------------------------------
-   !  init_primary_averages_fields
+   !  init_primary_avg_fld
    !  Copy out_avg_* module variables into the legacy wrtavg() array.
    !---------------------------------------------------------------------
-   subroutine init_primary_averages_fields()
+   subroutine init_primary_avg_fld()
       use croco_namelist, ONLY: out_avg_zeta, out_avg_ubar, out_avg_vbar
 # ifdef SOLVE3D
       use croco_namelist, ONLY: out_avg_u, out_avg_v
@@ -1433,9 +1404,9 @@ contains
       use croco_namelist, ONLY: out_avg_tracer
 #  endif
 # endif
-      use param, ONLY: NT
       use ncscrum, ONLY: wrtavg, indxTime, indxZ, indxUb, indxVb
 #ifdef SOLVE3D
+      use param, ONLY: NT
       use ncscrum, ONLY: indxU, indxV
 #endif
       implicit none
@@ -1456,19 +1427,20 @@ contains
       end do
 #  endif
 # endif
-   end subroutine init_primary_averages_fields
+   end subroutine init_primary_avg_fld
 #endif
 
-#if defined SOLVE3D || (!defined SOLVE3D && defined RIP)
    !---------------------------------------------------------------------
-   !  init_auxiliary_history_fields
-   !  SOLVE3D basics (rho, omega, w, akv) + surface stress (always).
+   !  init_aux_his_fld
+   !  Surface/bottom stress (always) + SOLVE3D basics (rho, omega, w, akv).
    !---------------------------------------------------------------------
-   subroutine init_auxiliary_history_fields()
+   subroutine init_aux_his_fld()
       use croco_namelist, ONLY: &
-         out_his_rho, out_his_omega, out_his_w, out_his_akv, &
-         out_his_bostr, out_his_bustr, out_his_bvstr, out_his_wstr, out_his_ustr, out_his_vstr, &
+         out_his_bostr, out_his_bustr, out_his_bvstr, out_his_wstr, out_his_ustr, out_his_vstr
+#ifdef SOLVE3D
+      use croco_namelist, ONLY: out_his_rho, out_his_omega, out_his_w, out_his_akv, &
          out_his_z_r, out_his_z_w
+#endif
       use ncscrum, ONLY: wrthis, indxTime, &
                          indxBostr, indxBustr, indxBvstr, &
                          indxWstr, indxUWstr, indxVWstr
@@ -1495,11 +1467,10 @@ contains
       wrthis(indxZ_w) = out_his_z_w
       if (out_his_z_r .or. out_his_z_w) wrthis(indxTime) = .true.
 #endif
-   end subroutine init_auxiliary_history_fields
-#endif
+   end subroutine init_aux_his_fld
 
 #if defined SOLVE3D && defined TEMPERATURE
-   subroutine init_temperature_history_fields()
+   subroutine init_temp_his_fld()
       use croco_namelist, ONLY: out_his_akt, out_his_shflx, out_his_shflx_rsw
       use ncscrum, ONLY: wrthis, indxTime, indxAkt, indxShflx, indxShflx_rsw
       implicit none
@@ -1507,22 +1478,22 @@ contains
       wrthis(indxShflx) = out_his_shflx
       wrthis(indxShflx_rsw) = out_his_shflx_rsw
       if (out_his_akt .or. out_his_shflx .or. out_his_shflx_rsw) wrthis(indxTime) = .true.
-   end subroutine init_temperature_history_fields
+   end subroutine init_temp_his_fld
 #endif
 
 #if defined SOLVE3D && defined SALINITY
-   subroutine init_salinity_history_fields()
+   subroutine init_salinity_his_fld()
       use croco_namelist, ONLY: out_his_aks, out_his_swflx
       use ncscrum, ONLY: wrthis, indxTime, indxAks, indxSwflx
       implicit none
       wrthis(indxAks) = out_his_aks
       wrthis(indxSwflx) = out_his_swflx
       if (out_his_aks .or. out_his_swflx) wrthis(indxTime) = .true.
-   end subroutine init_salinity_history_fields
+   end subroutine init_salinity_his_fld
 #endif
 
 #if defined SOLVE3D && defined BULK_FLUX
-   subroutine init_bulk_flux_history_fields()
+   subroutine init_bulk_flux_his_fld()
       use croco_namelist, ONLY: out_his_shflx_rlw, out_his_shflx_lat, out_his_shflx_sen
       use ncscrum, ONLY: wrthis, indxTime, indxShflx_rlw, indxShflx_lat, indxShflx_sen
       implicit none
@@ -1530,91 +1501,91 @@ contains
       wrthis(indxShflx_lat) = out_his_shflx_lat
       wrthis(indxShflx_sen) = out_his_shflx_sen
       if (out_his_shflx_rlw .or. out_his_shflx_lat .or. out_his_shflx_sen) wrthis(indxTime) = .true.
-   end subroutine init_bulk_flux_history_fields
+   end subroutine init_bulk_flux_his_fld
 #endif
 
 #if defined SOLVE3D && defined BHFLUX
-   subroutine init_bhflux_history_fields()
+   subroutine init_bhflux_his_fld()
       use croco_namelist, ONLY: out_his_bhflx
       use ncscrum, ONLY: wrthis, indxTime, indxBhflx
       implicit none
       wrthis(indxBhflx) = out_his_bhflx
       if (out_his_bhflx) wrthis(indxTime) = .true.
-   end subroutine init_bhflux_history_fields
+   end subroutine init_bhflux_his_fld
 #endif
 
 #if defined SOLVE3D && defined BWFLUX && defined SALINITY
-   subroutine init_bwflux_history_fields()
+   subroutine init_bwflux_his_fld()
       use croco_namelist, ONLY: out_his_bwflx
       use ncscrum, ONLY: wrthis, indxTime, indxBwflx
       implicit none
       wrthis(indxBwflx) = out_his_bwflx
       if (out_his_bwflx) wrthis(indxTime) = .true.
-   end subroutine init_bwflux_history_fields
+   end subroutine init_bwflux_his_fld
 #endif
 
 #if defined SOLVE3D && (defined ANA_VMIX || defined LMD_MIXING || defined LMD_SKPP || defined LMD_BKPP || defined GLS_MIXING)
-   subroutine init_bvf_history_fields()
+   subroutine init_bvf_his_fld()
       use croco_namelist, ONLY: out_his_bvf
       use ncscrum, ONLY: wrthis, indxTime, indxbvf
       implicit none
       wrthis(indxbvf) = out_his_bvf
       if (out_his_bvf) wrthis(indxTime) = .true.
-   end subroutine init_bvf_history_fields
+   end subroutine init_bvf_his_fld
 #endif
 
 #if defined SOLVE3D && (defined LMD_SKPP || defined GLS_MIXING)
-   subroutine init_hbl_history_fields()
+   subroutine init_hbl_his_fld()
       use croco_namelist, ONLY: out_his_hbl
       use ncscrum, ONLY: wrthis, indxTime, indxHbl
       implicit none
       wrthis(indxHbl) = out_his_hbl
       if (out_his_hbl) wrthis(indxTime) = .true.
-   end subroutine init_hbl_history_fields
+   end subroutine init_hbl_his_fld
 #endif
 
 #if defined SOLVE3D && defined LMD_BKPP
-   subroutine init_lmd_bkpp_history_fields()
+   subroutine init_lmd_bkpp_his_fld()
       use croco_namelist, ONLY: out_his_hbbl
       use ncscrum, ONLY: wrthis, indxTime, indxHbbl
       implicit none
       wrthis(indxHbbl) = out_his_hbbl
       if (out_his_hbbl) wrthis(indxTime) = .true.
-   end subroutine init_lmd_bkpp_history_fields
+   end subroutine init_lmd_bkpp_his_fld
 #endif
 
 #if defined SOLVE3D && defined VIS_COEF_3D
-   subroutine init_vis_coef_history_fields()
+   subroutine init_vis_coef_his_fld()
       use croco_namelist, ONLY: out_his_visc3d
       use ncscrum, ONLY: wrthis, indxTime, indxVisc
       implicit none
       wrthis(indxVisc) = out_his_visc3d
       if (out_his_visc3d) wrthis(indxTime) = .true.
-   end subroutine init_vis_coef_history_fields
+   end subroutine init_vis_coef_his_fld
 #endif
 
 #if defined SOLVE3D && defined DIF_COEF_3D
-   subroutine init_dif_coef_history_fields()
+   subroutine init_dif_coef_his_fld()
       use croco_namelist, ONLY: out_his_diff3d
       use ncscrum, ONLY: wrthis, indxTime, indxDiff
       implicit none
       wrthis(indxDiff) = out_his_diff3d
       if (out_his_diff3d) wrthis(indxTime) = .true.
-   end subroutine init_dif_coef_history_fields
+   end subroutine init_dif_coef_his_fld
 #endif
 
 #if defined SOLVE3D && defined BIOLOGY && !defined PISCES
-   subroutine init_biology_history_fields()
+   subroutine init_biology_his_fld()
       use croco_namelist, ONLY: out_his_hel
       use ncscrum, ONLY: wrthis, indxTime, indxHel
       implicit none
       wrthis(indxHel) = out_his_hel
       if (out_his_hel) wrthis(indxTime) = .true.
-   end subroutine init_biology_history_fields
+   end subroutine init_biology_his_fld
 #endif
 
 #if defined SOLVE3D && defined BIO_NChlPZD
-   subroutine init_bio_nchlpzd_history_fields()
+   subroutine init_bio_nchlpzd_his_fld()
       use croco_namelist, ONLY: out_his_chc, out_his_u10, out_his_kvo2, out_his_o2sat
       use ncscrum, ONLY: wrthis, indxTime, indxChC
 # ifdef OXYGEN
@@ -1629,59 +1600,55 @@ contains
       wrthis(indxO2sat) = out_his_o2sat
       if (out_his_u10 .or. out_his_kvo2 .or. out_his_o2sat) wrthis(indxTime) = .true.
 # endif
-   end subroutine init_bio_nchlpzd_history_fields
+   end subroutine init_bio_nchlpzd_his_fld
 #endif
 
 #if defined SOLVE3D && defined BIO_BioEBUS
-   subroutine init_bio_bioebus_history_fields()
+   subroutine init_bio_bioebus_his_fld()
       use croco_namelist, ONLY: out_his_aou, out_his_wind10
       use ncscrum, ONLY: wrthis, indxTime, indxAOU, indxWIND10
       implicit none
       wrthis(indxAOU) = out_his_aou
       wrthis(indxWIND10) = out_his_wind10
       if (out_his_aou .or. out_his_wind10) wrthis(indxTime) = .true.
-   end subroutine init_bio_bioebus_history_fields
+   end subroutine init_bio_bioebus_his_fld
 #endif
 
 # if defined SOLVE3D && defined MORPHODYN
    !---------------------------------------------------------------------
-   !  init_morphodyn_history_fields
+   !  init_morphodyn_his_fld
    !  Morphodynamics output field (MORPHODYN).
    !---------------------------------------------------------------------
-   subroutine init_morphodyn_history_fields()
+   subroutine init_morphodyn_his_fld()
       use croco_namelist, ONLY: out_his_hm
       use ncscrum, ONLY: wrthis, indxTime, indxHm
       implicit none
 
       wrthis(indxHm) = out_his_hm
       if (out_his_hm) wrthis(indxTime) = .true.
-   end subroutine init_morphodyn_history_fields
+   end subroutine init_morphodyn_his_fld
 # endif
 
-#if defined AVERAGES && defined SOLVE3D
+#ifdef AVERAGES
    !---------------------------------------------------------------------
-   !  init_auxiliary_averages_fields
-   !  SOLVE3D basics (rho, omega, w, akv) + surface stress.
+   !  init_aux_avg_fld
+   !  Surface/bottom stress (always) + SOLVE3D basics (rho, omega, w, akv).
    !---------------------------------------------------------------------
-   subroutine init_auxiliary_averages_fields()
+   subroutine init_aux_avg_fld()
       use croco_namelist, ONLY: &
-         out_avg_rho, out_avg_omega, out_avg_w, out_avg_akv, &
-         out_avg_bostr, out_avg_bustr, out_avg_bvstr, out_avg_wstr, out_avg_ustr, out_avg_vstr, &
+         out_avg_bostr, out_avg_bustr, out_avg_bvstr, out_avg_wstr, out_avg_ustr, out_avg_vstr
+#ifdef SOLVE3D
+      use croco_namelist, ONLY: out_avg_rho, out_avg_omega, out_avg_w, out_avg_akv, &
          out_avg_z_r, out_avg_z_w
+#endif
       use ncscrum, ONLY: wrtavg, indxTime, &
-                         indxR, indxO, indxW, indxAkv, indxZ_r, indxZ_w, &
                          indxBostr, indxBustr, indxBvstr, &
                          indxWstr, indxUWstr, indxVWstr
+#ifdef SOLVE3D
+      use ncscrum, ONLY: indxR, indxO, indxW, indxAkv, indxZ_r, indxZ_w
+#endif
       implicit none
 
-      wrtavg(indxR) = out_avg_rho
-      wrtavg(indxO) = out_avg_omega
-      wrtavg(indxW) = out_avg_w
-      wrtavg(indxAkv) = out_avg_akv
-      if (out_avg_rho .or. out_avg_omega .or. out_avg_w .or. out_avg_akv) wrtavg(indxTime) = .true.
-      wrtavg(indxZ_r) = out_avg_z_r
-      wrtavg(indxZ_w) = out_avg_z_w
-      if (out_avg_z_r .or. out_avg_z_w) wrtavg(indxTime) = .true.
       wrtavg(indxBostr) = out_avg_bostr
       wrtavg(indxBustr) = out_avg_bustr
       wrtavg(indxBvstr) = out_avg_bvstr
@@ -1690,11 +1657,21 @@ contains
       wrtavg(indxVWstr) = out_avg_vstr
       if (out_avg_bostr .or. out_avg_bustr .or. out_avg_bvstr .or. &
           out_avg_wstr .or. out_avg_ustr .or. out_avg_vstr) wrtavg(indxTime) = .true.
-   end subroutine init_auxiliary_averages_fields
+#ifdef SOLVE3D
+      wrtavg(indxR) = out_avg_rho
+      wrtavg(indxO) = out_avg_omega
+      wrtavg(indxW) = out_avg_w
+      wrtavg(indxAkv) = out_avg_akv
+      if (out_avg_rho .or. out_avg_omega .or. out_avg_w .or. out_avg_akv) wrtavg(indxTime) = .true.
+      wrtavg(indxZ_r) = out_avg_z_r
+      wrtavg(indxZ_w) = out_avg_z_w
+      if (out_avg_z_r .or. out_avg_z_w) wrtavg(indxTime) = .true.
+#endif
+   end subroutine init_aux_avg_fld
 #endif
 
 # if defined AVERAGES && defined SOLVE3D && defined TEMPERATURE
-   subroutine init_temperature_averages_fields()
+   subroutine init_temp_avg_fld()
       use croco_namelist, ONLY: out_avg_akt, out_avg_shflx, out_avg_shflx_rsw
       use ncscrum, ONLY: wrtavg, indxTime, indxAkt, indxShflx, indxShflx_rsw
       implicit none
@@ -1702,22 +1679,22 @@ contains
       wrtavg(indxShflx) = out_avg_shflx
       wrtavg(indxShflx_rsw) = out_avg_shflx_rsw
       if (out_avg_akt .or. out_avg_shflx .or. out_avg_shflx_rsw) wrtavg(indxTime) = .true.
-   end subroutine init_temperature_averages_fields
+   end subroutine init_temp_avg_fld
 # endif
 
 # if defined AVERAGES && defined SOLVE3D && defined SALINITY
-   subroutine init_salinity_averages_fields()
+   subroutine init_salinity_avg_fld()
       use croco_namelist, ONLY: out_avg_aks, out_avg_swflx
       use ncscrum, ONLY: wrtavg, indxTime, indxAks, indxSwflx
       implicit none
       wrtavg(indxAks) = out_avg_aks
       wrtavg(indxSwflx) = out_avg_swflx
       if (out_avg_aks .or. out_avg_swflx) wrtavg(indxTime) = .true.
-   end subroutine init_salinity_averages_fields
+   end subroutine init_salinity_avg_fld
 # endif
 
 # if defined AVERAGES && defined SOLVE3D && defined BULK_FLUX
-   subroutine init_bulk_flux_averages_fields()
+   subroutine init_bulk_flux_avg_fld()
       use croco_namelist, ONLY: out_avg_shflx_rlw, out_avg_shflx_lat, out_avg_shflx_sen
       use ncscrum, ONLY: wrtavg, indxTime, indxShflx_rlw, indxShflx_lat, indxShflx_sen
       implicit none
@@ -1725,95 +1702,95 @@ contains
       wrtavg(indxShflx_lat) = out_avg_shflx_lat
       wrtavg(indxShflx_sen) = out_avg_shflx_sen
       if (out_avg_shflx_rlw .or. out_avg_shflx_lat .or. out_avg_shflx_sen) wrtavg(indxTime) = .true.
-   end subroutine init_bulk_flux_averages_fields
+   end subroutine init_bulk_flux_avg_fld
 # endif
 
 # if defined AVERAGES && defined SOLVE3D && defined BHFLUX
-   subroutine init_bhflux_averages_fields()
+   subroutine init_bhflux_avg_fld()
       use croco_namelist, ONLY: out_avg_bhflx
       use ncscrum, ONLY: wrtavg, indxTime, indxBhflx
       implicit none
       wrtavg(indxBhflx) = out_avg_bhflx
       if (out_avg_bhflx) wrtavg(indxTime) = .true.
-   end subroutine init_bhflux_averages_fields
+   end subroutine init_bhflux_avg_fld
 # endif
 
 # if defined AVERAGES && defined SOLVE3D && defined BWFLUX && defined SALINITY
-   subroutine init_bwflux_averages_fields()
+   subroutine init_bwflux_avg_fld()
       use croco_namelist, ONLY: out_avg_bwflx
       use ncscrum, ONLY: wrtavg, indxTime, indxBwflx
       implicit none
       wrtavg(indxBwflx) = out_avg_bwflx
       if (out_avg_bwflx) wrtavg(indxTime) = .true.
-   end subroutine init_bwflux_averages_fields
+   end subroutine init_bwflux_avg_fld
 # endif
 
 # if defined AVERAGES && defined SOLVE3D && \
    (defined ANA_VMIX||defined LMD_MIXING||\
    defined LMD_SKPP||defined LMD_BKPP||\
    defined GLS_MIXING)
-   subroutine init_bvf_averages_fields()
+   subroutine init_bvf_avg_fld()
       use croco_namelist, ONLY: out_avg_bvf
       use ncscrum, ONLY: wrtavg, indxTime, indxbvf
       implicit none
       wrtavg(indxbvf) = out_avg_bvf
       if (out_avg_bvf) wrtavg(indxTime) = .true.
-   end subroutine init_bvf_averages_fields
+   end subroutine init_bvf_avg_fld
 # endif
 
 # if defined AVERAGES && defined SOLVE3D && \
    (defined LMD_SKPP||defined GLS_MIXING)
-   subroutine init_hbl_averages_fields()
+   subroutine init_hbl_avg_fld()
       use croco_namelist, ONLY: out_avg_hbl
       use ncscrum, ONLY: wrtavg, indxTime, indxHbl
       implicit none
       wrtavg(indxHbl) = out_avg_hbl
       if (out_avg_hbl) wrtavg(indxTime) = .true.
-   end subroutine init_hbl_averages_fields
+   end subroutine init_hbl_avg_fld
 # endif
 
 # if defined AVERAGES && defined SOLVE3D && defined LMD_BKPP
-   subroutine init_lmd_bkpp_averages_fields()
+   subroutine init_lmd_bkpp_avg_fld()
       use croco_namelist, ONLY: out_avg_hbbl
       use ncscrum, ONLY: wrtavg, indxTime, indxHbbl
       implicit none
       wrtavg(indxHbbl) = out_avg_hbbl
       if (out_avg_hbbl) wrtavg(indxTime) = .true.
-   end subroutine init_lmd_bkpp_averages_fields
+   end subroutine init_lmd_bkpp_avg_fld
 # endif
 
 # if defined AVERAGES && defined SOLVE3D && defined VIS_COEF_3D
-   subroutine init_vis_coef_averages_fields()
+   subroutine init_vis_coef_avg_fld()
       use croco_namelist, ONLY: out_avg_visc3d
       use ncscrum, ONLY: wrtavg, indxTime, indxVisc
       implicit none
       wrtavg(indxVisc) = out_avg_visc3d
       if (out_avg_visc3d) wrtavg(indxTime) = .true.
-   end subroutine init_vis_coef_averages_fields
+   end subroutine init_vis_coef_avg_fld
 # endif
 
 # if defined AVERAGES && defined SOLVE3D && defined DIF_COEF_3D
-   subroutine init_dif_coef_averages_fields()
+   subroutine init_dif_coef_avg_fld()
       use croco_namelist, ONLY: out_avg_diff3d
       use ncscrum, ONLY: wrtavg, indxTime, indxDiff
       implicit none
       wrtavg(indxDiff) = out_avg_diff3d
       if (out_avg_diff3d) wrtavg(indxTime) = .true.
-   end subroutine init_dif_coef_averages_fields
+   end subroutine init_dif_coef_avg_fld
 # endif
 
 # if defined AVERAGES && defined SOLVE3D && defined BIOLOGY && !defined PISCES
-   subroutine init_biology_averages_fields()
+   subroutine init_biology_avg_fld()
       use croco_namelist, ONLY: out_avg_hel
       use ncscrum, ONLY: wrtavg, indxTime, indxHel
       implicit none
       wrtavg(indxHel) = out_avg_hel
       if (out_avg_hel) wrtavg(indxTime) = .true.
-   end subroutine init_biology_averages_fields
+   end subroutine init_biology_avg_fld
 # endif
 
 # if defined AVERAGES && defined SOLVE3D && defined BIO_NChlPZD
-   subroutine init_bio_nchlpzd_averages_fields()
+   subroutine init_bio_nchlpzd_avg_fld()
       use croco_namelist, ONLY: out_avg_chc, out_avg_u10, out_avg_kvo2, out_avg_o2sat
       use ncscrum, ONLY: wrtavg, indxTime, indxChC
 #  ifdef OXYGEN
@@ -1828,37 +1805,37 @@ contains
       wrtavg(indxO2sat) = out_avg_o2sat
       if (out_avg_u10 .or. out_avg_kvo2 .or. out_avg_o2sat) wrtavg(indxTime) = .true.
 #  endif
-   end subroutine init_bio_nchlpzd_averages_fields
+   end subroutine init_bio_nchlpzd_avg_fld
 # endif
 
 # if defined AVERAGES && defined SOLVE3D && defined BIO_BioEBUS
-   subroutine init_bio_bioebus_averages_fields()
+   subroutine init_bio_bioebus_avg_fld()
       use croco_namelist, ONLY: out_avg_aou, out_avg_wind10
       use ncscrum, ONLY: wrtavg, indxTime, indxAOU, indxWIND10
       implicit none
       wrtavg(indxAOU) = out_avg_aou
       wrtavg(indxWIND10) = out_avg_wind10
       if (out_avg_aou .or. out_avg_wind10) wrtavg(indxTime) = .true.
-   end subroutine init_bio_bioebus_averages_fields
+   end subroutine init_bio_bioebus_avg_fld
 # endif
 
 # if defined AVERAGES && defined SOLVE3D && defined MORPHODYN
    !---------------------------------------------------------------------
-   !  init_morphodyn_averages_fields
+   !  init_morphodyn_avg_fld
    !  Morphodynamics average field (MORPHODYN).
    !---------------------------------------------------------------------
-   subroutine init_morphodyn_averages_fields()
+   subroutine init_morphodyn_avg_fld()
       use croco_namelist, ONLY: out_avg_hm
       use ncscrum, ONLY: wrtavg, indxTime, indxHm
       implicit none
 
       wrtavg(indxHm) = out_avg_hm
       if (out_avg_hm) wrtavg(indxTime) = .true.
-   end subroutine init_morphodyn_averages_fields
+   end subroutine init_morphodyn_avg_fld
 # endif
 
 #ifdef DIAGNOSTICS_TS
-   subroutine init_diag_ts_fields()
+   subroutine init_diag_ts_fld()
       use croco_namelist, ONLY: out_his_dia3D_tracer
 # ifdef DIAGNOSTICS_TS_MLD
       use croco_namelist, ONLY: out_his_dia2D_tracer
@@ -1900,11 +1877,11 @@ contains
       end do
 #  endif
 # endif
-   end subroutine init_diag_ts_fields
+   end subroutine init_diag_ts_fld
 #endif
 
 #ifdef DIAGNOSTICS_UV
-   subroutine init_diagM_fields()
+   subroutine init_diagM_fld()
       use croco_namelist, ONLY: out_his_diagM_u, out_his_diagM_v
 # ifdef AVERAGES
       use croco_namelist, ONLY: out_avg_diagM_u, out_avg_diagM_v
@@ -1921,11 +1898,11 @@ contains
       wrtdiaM_avg(2) = out_avg_diagM_v
       if (out_avg_diagM_u .or. out_avg_diagM_v) wrtdiaM_avg(3) = .true.
 # endif
-   end subroutine init_diagM_fields
+   end subroutine init_diagM_fld
 #endif
 
 #ifdef DIAGNOSTICS_VRT
-   subroutine init_diags_vrt_fields()
+   subroutine init_diags_vrt_fld()
       use croco_namelist, ONLY: out_his_diags_vrt
 # ifdef AVERAGES
       use croco_namelist, ONLY: out_avg_diags_vrt
@@ -1940,11 +1917,11 @@ contains
       wrtdiags_vrt_avg(1) = out_avg_diags_vrt
       if (out_avg_diags_vrt) wrtdiags_vrt_avg(3) = .true.
 # endif
-   end subroutine init_diags_vrt_fields
+   end subroutine init_diags_vrt_fld
 #endif
 
 #ifdef DIAGNOSTICS_KE
-   subroutine init_diags_ek_fields()
+   subroutine init_diags_ek_fld()
       use croco_namelist, ONLY: out_his_diags_ek
 # ifdef AVERAGES
       use croco_namelist, ONLY: out_avg_diags_ek
@@ -1959,11 +1936,11 @@ contains
       wrtdiags_ek_avg(1) = out_avg_diags_ek
       if (out_avg_diags_ek) wrtdiags_ek_avg(3) = .true.
 # endif
-   end subroutine init_diags_ek_fields
+   end subroutine init_diags_ek_fld
 #endif
 
 #ifdef DIAGNOSTICS_PV
-   subroutine init_diags_pv_fields()
+   subroutine init_diags_pv_fld()
 # ifdef TRACERS
       use croco_namelist, ONLY: out_his_diags_pv_tracer
       use ncscrum, ONLY: wrtdiags_pv
@@ -1987,21 +1964,21 @@ contains
       end do
 #  endif
 # endif
-   end subroutine init_diags_pv_fields
+   end subroutine init_diags_pv_fld
 #endif
 
 #if defined DIAGNOSTICS_EDDY && !defined XIOS && defined AVERAGES
-   subroutine init_diags_eddy_fields()
+   subroutine init_diags_eddy_fld()
       use croco_namelist, ONLY: out_avg_diags_eddy
       use ncscrum, ONLY: wrtdiags_eddy_avg
       implicit none
       wrtdiags_eddy_avg(1) = out_avg_diags_eddy
       if (out_avg_diags_eddy) wrtdiags_eddy_avg(3) = .true.
-   end subroutine init_diags_eddy_fields
+   end subroutine init_diags_eddy_fld
 #endif
 
 #ifdef DIAGNOSTICS_BIO
-   subroutine init_diagbio_fields()
+   subroutine init_diagbio_fld()
       use croco_namelist, ONLY: out_his_diagbioFlux, out_his_diagbioVSink
 # if (defined BIO_NChlPZD && defined OXYGEN) || defined BIO_BioEBUS
       use croco_namelist, ONLY: out_his_diagbioGasExc
@@ -2058,11 +2035,11 @@ contains
       end do
 #  endif
 # endif
-   end subroutine init_diagbio_fields
+   end subroutine init_diagbio_fld
 #endif
 
 #ifdef STOGEN
-   subroutine init_stochastic_history_fields()
+   subroutine init_stochastic_his_fld()
       use croco_namelist, ONLY: out_his_xi2d, out_his_xi3d
       use ncscrum, ONLY: wrthis, indxXIsto2d, indxXIsto3d
       use stoalloc, ONLY: ln_hststo2d, ln_hststo3d
@@ -2071,11 +2048,11 @@ contains
       wrthis(indxXIsto3d) = out_his_xi3d
       ln_hststo2d = out_his_xi2d
       ln_hststo3d = out_his_xi3d
-   end subroutine init_stochastic_history_fields
+   end subroutine init_stochastic_his_fld
 #endif
 
 #if defined SOLVE3D && defined GLS_MIXING
-   subroutine init_gls_history_fields()
+   subroutine init_gls_his_fld()
       use croco_namelist, ONLY: out_his_tke, out_his_gls, out_his_lscale
       use ncscrum, ONLY: wrthis, indxTke, indxGls, indxLsc, indxTime
       implicit none
@@ -2083,11 +2060,11 @@ contains
       wrthis(indxGls) = out_his_gls
       wrthis(indxLsc) = out_his_lscale
       if (out_his_tke .or. out_his_gls .or. out_his_lscale) wrthis(indxTime) = .true.
-   end subroutine init_gls_history_fields
+   end subroutine init_gls_his_fld
 #endif
 
 #if defined AVERAGES && defined SOLVE3D && defined GLS_MIXING
-   subroutine init_gls_averages_fields()
+   subroutine init_gls_avg_fld()
       use croco_namelist, ONLY: out_avg_tke, out_avg_gls, out_avg_lscale
       use ncscrum, ONLY: wrtavg, indxAkk, indxAkp, indxTke, indxGls, &
                          indxLsc, indxTime
@@ -2097,11 +2074,11 @@ contains
       wrtavg(indxLsc) = out_avg_lscale
       if (wrtavg(indxAkk) .or. wrtavg(indxAkp) .or. out_avg_tke &
           .or. out_avg_gls .or. out_avg_lscale) wrtavg(indxTime) = .true.
-   end subroutine init_gls_averages_fields
+   end subroutine init_gls_avg_fld
 #endif
 
 #if defined ABL1D && !defined XIOS
-   subroutine init_abl_history_fields()
+   subroutine init_abl_his_fld()
       use croco_namelist, ONLY: &
          out_his_abl_pu_dta, out_his_abl_pv_dta, out_his_abl_pt_dta, &
          out_his_abl_pq_dta, out_his_abl_pgu_dta, out_his_abl_pgv_dta, &
@@ -2147,10 +2124,10 @@ contains
           out_his_abl_avt_abl .or. out_his_abl_ablh_abl .or. &
           out_his_abl_zr_abl .or. out_his_abl_zw_abl .or. &
           out_his_abl_Hzr_abl .or. out_his_abl_Hzw_abl) wrtabl(indxTime) = .true.
-   end subroutine init_abl_history_fields
+   end subroutine init_abl_his_fld
 
 # ifdef AVERAGES
-   subroutine init_abl_averages_fields()
+   subroutine init_abl_avg_fld()
       use croco_namelist, ONLY: &
          out_avg_abl_pu_dta, out_avg_abl_pv_dta, out_avg_abl_pt_dta, &
          out_avg_abl_pq_dta, out_avg_abl_pgu_dta, out_avg_abl_pgv_dta, &
@@ -2196,38 +2173,38 @@ contains
           out_avg_abl_avt_abl .or. out_avg_abl_ablh_abl .or. &
           out_avg_abl_zr_abl .or. out_avg_abl_zw_abl .or. &
           out_avg_abl_Hzr_abl .or. out_avg_abl_Hzw_abl) wrtabl_avg(indxTime) = .true.
-   end subroutine init_abl_averages_fields
+   end subroutine init_abl_avg_fld
 # endif
 #endif
 
 #if defined OUTPUTS_SURFACE && !defined XIOS
-   subroutine init_surf_history_fields()
+   subroutine init_surf_his_fld()
       use croco_namelist, ONLY: out_his_surf
       use ncscrum, ONLY: wrtsurf
       implicit none
       wrtsurf(1) = out_his_surf
       if (out_his_surf) wrtsurf(3) = .true.
-   end subroutine init_surf_history_fields
+   end subroutine init_surf_his_fld
 
 # ifdef AVERAGES
-   subroutine init_surf_average_fields()
+   subroutine init_surf_avg_fld()
       use croco_namelist, ONLY: out_avg_surf
       use ncscrum, ONLY: wrtsurf_avg
       implicit none
       wrtsurf_avg(1) = out_avg_surf
       if (out_avg_surf) wrtsurf_avg(3) = .true.
-   end subroutine init_surf_average_fields
+   end subroutine init_surf_avg_fld
 # endif
 #endif
 
 #ifdef STATIONS
-   subroutine init_station_fields()
+   subroutine init_station_fld()
       use croco_namelist, ONLY: sta_grd, sta_temp, sta_salt, sta_rho, sta_vel
 #ifdef AGRIF
       use Agrif_Util
 #endif
-#include "nc_sta.h"
       implicit none
+#include "nc_sta.h"
 #ifdef AGRIF
       if (.not. Agrif_Root()) return
 #endif
@@ -2236,11 +2213,11 @@ contains
       wrtsta(indxstaSalt) = sta_salt
       wrtsta(indxstaRho) = sta_rho
       wrtsta(indxstaVel) = sta_vel
-   end subroutine init_station_fields
+   end subroutine init_station_fld
 #endif
 
 #if defined SOLVE3D && defined SEDIMENT
-   subroutine init_sediment_history_fields()
+   subroutine init_sediment_his_fld()
       use croco_namelist, ONLY: out_his_sed_athk, out_his_sed_bthk, out_his_sed_bpor, &
                                 out_his_sed_bfra
 # ifdef SUSPLOAD
@@ -2309,11 +2286,11 @@ contains
          wrtavg(itrc) = wrthis(itrc)
       end do
 # endif
-   end subroutine init_sediment_history_fields
+   end subroutine init_sediment_his_fld
 #endif
 
 #ifdef BBL
-   subroutine init_bbl_history_fields()
+   subroutine init_bbl_his_fld()
       use croco_namelist, ONLY: out_his_abed, out_his_hripple, out_his_lripple, &
                                 out_his_zbnot, out_his_zbapp, out_his_bostrw
       use ncscrum, ONLY: wrthis, indxAbed, indxHrip, indxLrip, &
@@ -2325,11 +2302,11 @@ contains
       wrthis(indxZbnot) = out_his_zbnot
       wrthis(indxZbapp) = out_his_zbapp
       wrthis(indxBostrw) = out_his_bostrw
-   end subroutine init_bbl_history_fields
+   end subroutine init_bbl_his_fld
 #endif
 
 #ifdef MRL_WCI
-   subroutine init_wci_history_fields()
+   subroutine init_wci_his_fld()
       use croco_namelist, ONLY: out_his_sup, out_his_ust2d, out_his_vst2d
 # ifdef SOLVE3D
       use croco_namelist, ONLY: out_his_ust, out_his_vst, out_his_wst, out_his_akb, &
@@ -2354,10 +2331,10 @@ contains
       wrthis(indxCALP) = out_his_calp
       wrthis(indxKAPS) = out_his_kaps
 # endif
-   end subroutine init_wci_history_fields
+   end subroutine init_wci_his_fld
 
 # ifdef AVERAGES
-   subroutine init_wci_average_fields()
+   subroutine init_wci_avg_fld()
       use croco_namelist, ONLY: out_avg_sup, out_avg_ust2d, out_avg_vst2d
 #  ifdef SOLVE3D
       use croco_namelist, ONLY: out_avg_ust, out_avg_vst, out_avg_wst, out_avg_akb, &
@@ -2382,12 +2359,12 @@ contains
       wrtavg(indxCALP) = out_avg_calp
       wrtavg(indxKAPS) = out_avg_kaps
 #  endif
-   end subroutine init_wci_average_fields
+   end subroutine init_wci_avg_fld
 # endif
 #endif
 
 #if defined MRL_WCI || defined OW_COUPLING
-   subroutine init_wave_history_fields()
+   subroutine init_wave_his_fld()
       use croco_namelist, ONLY: out_his_hrm, out_his_frq, out_his_action, out_his_k_xi, &
                                 out_his_k_eta, out_his_eps_b, out_his_eps_d, out_his_erol, out_his_eps_r
       use ncscrum, ONLY: wrthis, indxHRM, indxFRQ, indxWAC, indxWKX, &
@@ -2402,10 +2379,10 @@ contains
       wrthis(indxEPD) = out_his_eps_d
       wrthis(indxWAR) = out_his_erol
       wrthis(indxEPR) = out_his_eps_r
-   end subroutine init_wave_history_fields
+   end subroutine init_wave_his_fld
 
 # ifdef AVERAGES
-   subroutine init_wave_average_fields()
+   subroutine init_wave_avg_fld()
       use croco_namelist, ONLY: out_avg_hrm, out_avg_frq, out_avg_action, out_avg_k_xi, &
                                 out_avg_k_eta, out_avg_eps_b, out_avg_eps_d, out_avg_erol, out_avg_eps_r
       use ncscrum, ONLY: wrtavg, indxHRM, indxFRQ, indxWAC, indxWKX, &
@@ -2420,7 +2397,7 @@ contains
       wrtavg(indxEPD) = out_avg_eps_d
       wrtavg(indxWAR) = out_avg_erol
       wrtavg(indxEPR) = out_avg_eps_r
-   end subroutine init_wave_average_fields
+   end subroutine init_wave_avg_fld
 # endif
 #endif
 
