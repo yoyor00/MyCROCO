@@ -195,6 +195,7 @@ class JobcompCrocoSetup(AbstractCrocoSetup):
         self.fc = "gfortran"
         self.mpif90 = "mpif90"
         self.oasis_dir = ""
+        self.xios_dir = ""
 
     def set_oasis_dir(self, oasis_dir: str) -> None:
         """
@@ -203,6 +204,14 @@ class JobcompCrocoSetup(AbstractCrocoSetup):
         at build time.
         """
         self.oasis_dir = oasis_dir
+
+    def set_xios_dir(self, xios_dir: str) -> None:
+        """
+        Set the XIOS install (containing lib/libxios.a, inc/,
+        bin/xios_server.exe) jobcomp should link CROCO against, passed as
+        jobcomp's --xios-dir at build time.
+        """
+        self.xios_dir = xios_dir
 
     @staticmethod
     def convert_arg_for_argparse(arg_string: str) -> list:
@@ -490,8 +499,8 @@ class JobcompCrocoSetup(AbstractCrocoSetup):
         # move in dir & call jobcomp
         with move_in_dir(self.builddir):
             run_shell_command(
-                "./jobcomp --fc %s --mpif90 %s --fflags '%s' --prism-dir '%s' --jobs %s"
-                % (self.fc, self.mpif90, self.fflags, self.oasis_dir, jobs),
+                "./jobcomp --fc %s --mpif90 %s --fflags '%s' --prism-dir '%s' --xios-dir '%s' --jobs %s"
+                % (self.fc, self.mpif90, self.fflags, self.oasis_dir, self.xios_dir, jobs),
                 logfilename="jobcomp.log",
                 capture=self.config.capture,
             )

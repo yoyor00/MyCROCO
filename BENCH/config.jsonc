@@ -113,6 +113,12 @@
     "@coupling": [
       "BENGUELA_OW_TOYWAV",
     ],
+    // Run separately from @realist_base: XIOS forces MPI + an extra
+    // xios_server.exe rank on top of the ocean ranks, so it doesn't fit the
+    // "sequential,mpi-4" matrix the other realist cases
+    "@xios": [
+      "BENGUELA_LR_XIOS",
+    ],
     "@realist": [
       "BENGUELA_LR_BRY",
       "BENGUELA_LR_BRY_PISCES",

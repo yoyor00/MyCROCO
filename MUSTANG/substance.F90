@@ -56,7 +56,7 @@ CONTAINS
 
    !!======================================================================
 
-  SUBROUTINE substance_read_alloc(may_day_flag, indxT, indxTsrc)
+  SUBROUTINE substance_read_alloc()
       !!-------------------------------------------------------------------
       !!                    *** ROUTINE substance_read_alloc ***
       !!-------------------------------------------------------------------
@@ -67,14 +67,11 @@ CONTAINS
     USE bloom_initdefine , ONLY : bloom_create_vartracer
 # endif
 #endif
-
-   !! Argument
-   INTEGER,INTENT(INOUT)                     ::  may_day_flag
-   INTEGER,INTENT(IN)                        ::  indxT, indxTsrc
-   ! indxTSUBS(isubs), used below, is ncscrum.h's own vname column
-   ! for the isubs-th substance tracer -- already module-level here
-   ! via USE module_substance (which #include "ncscrum.h"s), same as
-   ! vname/wrthis/ntrc_subs, so it does not need to be passed in.
+    USE scalars, ONLY : may_day_flag
+    USE ncscrum, ONLY : indxT
+#ifdef PSOURCE_NCFILE_TS
+    USE ncscrum, ONLY : indxTsrc
+#endif
    
    !! Local declarations
    LOGICAL                                   :: l_varassoc

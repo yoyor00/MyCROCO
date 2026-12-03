@@ -76,6 +76,7 @@ gfortran_parallel:
       - { CASES: "@agrif_realist", VARIANTS: "sequential,mpi-4", TITLE: "debug_agrif_realist", OPTIONS: "--debug" }
       - { CASES: "@coupling",      VARIANTS: "mpi-2",            TITLE: "debug_coupling",      OPTIONS: "--debug" }
       - { CASES: "@coupling",      VARIANTS: "mpi-2",            TITLE: "coupling",      OPTIONS: "" }
+      - { CASES: "@xios",          VARIANTS: "mpi-2",            TITLE: "debug_xios",          OPTIONS: "--debug" }
   script:
     - cd $CI_PROJECT_DIR/BENCH
     - |

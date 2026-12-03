@@ -97,7 +97,7 @@ C$    integer omp_get_thread_num
 # endif
 #endif
 #ifdef SEDIMENT
-     &       ,ilay
+     &       ,ilay,ised
 #endif
 #if defined SSH_TIDES || defined UV_TIDES || defined POT_TIDES
      &       ,itide
