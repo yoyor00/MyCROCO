@@ -2626,7 +2626,7 @@ CR      write(stdout,'(1x,A,I3)') 'indxRADLW =',indxRADLW
       vname(2,indxRADLW)='downward longwave radiation             '
       vname(3,indxRADLW)='Watts meter-2                           '
       vname(4,indxRADLW)='downward longwave, scalar, series       '
-      vname(5,indxRADLW)='surface_net_downward_longwave_flux      '
+      vname(5,indxRADLW)='surface_downward_longwave_flux      '
       vname(6,indxRADLW)='                                        '
       vname(7,indxRADLW)='                                        '
 
