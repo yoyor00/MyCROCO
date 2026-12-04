@@ -1335,6 +1335,12 @@ CONTAINS
                               new_particle%hc = hc_sigint(px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt)
                               new_particle%d3 = new_particle%xe + new_particle%h0
 
+                              ! Convert the particle's immersion depth (zpos) to its sigma
+                              ! position (spos), as done for initial particles in LAGRANGIAN_init
+                              zlag = -new_particle%zpos + new_particle%xe ! switch from immersion to real z
+                              CALL ztosiggen(zlag, slag, new_particle%xe, new_particle%h0, new_particle%hc)
+                              new_particle%spos = slag
+
                               ! Init IBM parameters of the particle
                               IF (debuse) CALL ibm_parameter_init(new_particle, child_patch%species, xe, sal, temp, &
                                                                   Istr, Iend, Jstr, Jend)
