@@ -442,6 +442,17 @@ MODULE croco_namelist
    !! Sub-grid obstruction module parameters input file
 #endif
 
+#ifdef LAGRANGIAN
+   ! &croco_lagrangian
+   character(len=180) :: lagrangianname = "lagrangian_paralag.txt"
+   !! Lagrangian parameters input file.
+#endif
+
+#ifdef FOIL
+   ! &croco_foil
+   character(len=180) :: foilname = "foil_parafoil.txt"
+   !! FOIL parameters input file
+#endif
 
 #ifdef ASSIMILATION
    ! &croco_assimilation

@@ -601,6 +601,9 @@
     PSOURCE / PSOURCE_NCFILE option
 ======================================================================
 */
+#if defined PSOURCE_NCFILE_TS && !defined PSOURCE_NCFILE
+# define PSOURCE_NCFILE
+#endif
 #if defined PSOURCE_NCFILE
 # ifndef PSOURCE_MASS
 #  define PSOURCE

@@ -21,7 +21,7 @@
 !   11. Optional modules         – ABL1D, OUTPUTS_SURFACE, ONLINE,
 !                                  WAVE (WKB/WCI/WAVE_MAKER), biology
 !                                  (BIOLOGY, PISCES, DIAGNOSTICS_BIO),
-!                                  STOGEN,
+!                                  STOGEN, LAGRANGIAN, FOIL,
 !                                  sediment (SEDIMENT/MUSTANG), BBL,
 !                                  BODYFORCE, PSOURCE, OBSTRUCTION,
 !                                  SUBSTANCE, ASSIMILATION, XIOS
@@ -778,9 +778,15 @@
 &croco_psource_tracer
   ! CPP: ANA_PSOURCE && (PSOURCE || PSOURCE_MASS || PSOURCE_NCFILE) && TRACERS
   ! Tracer switch per source/tracer (psource_Nsrc x NT):
-  !   .true. = apply tracer value at this source.
+  !   .true.  = impose a concentration on the river water for this tracer.
+  !   .false. = no imposed value; the flux uses the ambient/upwind ocean
+  !             concentration instead.
   psource_Lsrc  = .false.
-  ! Initial tracer value at each source (psource_Nsrc x NT).
+  ! Fallback tracer value at each source (psource_Nsrc x NT), used only
+  ! where psource_Lsrc = .true. and no PSOURCE_NCFILE_TS NetCDF series is
+  ! supplied for that tracer. NB: for temperature, salinity, NO3 and
+  ! several PISCES tracers, analytical.F can still override this value —
+  ! see the Rivers documentation for details.
   psource_Tsrc0 = 0.0
 /
 
@@ -814,6 +820,22 @@
   ! CPP: OBSTRUCTION
   ! Path to the sub-grid obstruction parameters file.
   obstname = "obstruction.in"
+/
+
+! --- Lagrangian module  (CPP: LAGRANGIAN) ---
+
+&croco_lagrangian
+  ! CPP: LAGRANGIAN
+  ! Path to the lagrangian parameters file.
+  lagrangianname = "lagrangian_paralag.txt"
+/
+
+! --- FOIL (Fish Online IBM-Lagrangian) module  (CPP: FOIL) ---
+
+&croco_foil
+  ! CPP: FOIL
+  ! Path to the foil parameters file.
+  foilname = "foil_parafoil.txt"
 /
 
 ! --- Data assimilation  (CPP: ASSIMILATION) ---

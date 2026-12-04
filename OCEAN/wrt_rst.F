@@ -81,6 +81,7 @@
       real workrsed(GLOBAL_2D_ARRAY,ksdmax)
       real work2d(GLOBAL_2D_ARRAY)
       integer b3dvar_full
+      integer indx, k
 #endif
 
 #if defined MPI & !defined PARALLEL_FILES  & !defined NC4PAR

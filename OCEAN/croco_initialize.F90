@@ -80,6 +80,15 @@
 #ifdef MUSTANG
       use plug_MUSTANG_CROCO, only : mustang_init_main
 #endif
+#ifdef LAGRANGIAN
+      use lagr_plug_croco, only : lagrangian_init_main
+#ifdef MPI
+      use lagr_plug_croco, only : lagrangian_mpi_setup_main
+#endif
+#endif
+#ifdef FOIL
+      use foil_plug_croco,     only : ibm_init_main
+#endif
 #ifdef OBSTRUCTION
       use plug_OBSTRUCTIONS, only : obst_init_main
       use plug_OBSTRUCTIONS, only : obst_update_main
@@ -545,6 +554,31 @@
 #endif
 !
 !----------------------------------------------------------------------
+!  LAGRANGIAN : initialization
+!----------------------------------------------------------------------
+!
+#ifdef LAGRANGIAN 
+!$OMP PARALLEL DO PRIVATE(tile)
+      do tile=0,NSUB_X*NSUB_E-1
+#ifdef MPI
+        call lagrangian_mpi_setup_main(tile)
+#endif
+        call lagrangian_init_main (tile)
+      enddo
+#endif
+!
+
+!----------------------------------------------------------------------
+!  FOIL : initialization
+!----------------------------------------------------------------------
+!
+#ifdef FOIL 
+!$OMP PARALLEL DO PRIVATE(tile)
+      do tile=0,NSUB_X*NSUB_E-1
+        call ibm_init_main (tile)
+      enddo
+#endif
+
 ! OBSTRUCTION : initialization
 !----------------------------------------------------------------------
 !
