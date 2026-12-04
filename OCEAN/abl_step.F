@@ -397,14 +397,10 @@
 !++  Compute turbulent latent heat flux (W/m2).
           hflat = - Hlv*rhoAir*WstarQstar
 !++ Longwave Radiation.
-# ifndef BULK_LW
-          hflw   = -radlw(i,j) ! positive downward, i.e., warming the ocean
-# else
 !++  Treat input longwave data as downwelling radiation only and add
 !++  outgoing IR from model sea surface temperature.
           hflw   = radlw(i,j)  ! positive downward
      &           - emiss_lw*rho0i*cpi*SigmaSB*TseaK*TseaK*TseaK*TseaK
-# endif
 !++  Compute Webb correction (Webb effect) to latent heat flux, Hlw.
           upvel=-1.61*WstarQstar-(1.0+1.61*Qair)*WstarTstar/TairK
 !++  Compute turbulent latent heat flux (W/m2).

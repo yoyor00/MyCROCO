@@ -220,7 +220,6 @@ Without `BULK_FLUX`: use prescribed flux fields + `QCORRECTION`.
   - `BULK_ECUMEV6` — ECUME_v6 parameterization _(mutually exclusive with other BULK_ schemes)_
   - `BULK_WASP` — WASP parameterization _(mutually exclusive with other BULK_ schemes)_
   - `BULK_GUSTINESS` — Add gustiness correction to wind speed
-  - `BULK_LW` — Long-wave radiation feedback from model SST
   - `SST_SKIN` — Prognostic skin SST (Zeng & Beljaars 2005)
   - `ANA_DIURNAL_SW` — Analytical diurnal cycle of shortwave radiation (use only if forcing has no diurnal cycle)
   - `ONLINE` — Read native atm files and interpolate online to the CROCO grid (default: cubic)

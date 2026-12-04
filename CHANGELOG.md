@@ -376,6 +376,8 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - ONLINE : keep only ONLINE cpp key, remove AROME and ERA_ECMWF. Files for 
   ONLINE are now all in the same format. A script in croco_pytools is provided
   to put the files in this format (issue #575) 
+- BULK_LW : key has been removed. It was the default behaviour, and the opposite
+  was already partially depracated. The LW is expected to be the downward LW flux (issue #575)
 
 ### Deprecated
 
