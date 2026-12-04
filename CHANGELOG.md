@@ -245,6 +245,16 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - NH : Fix rhs typo (#538)
 
 ### Changed
+- BUILD : CPP-switches are resolved by the preprocessor at build time
+  (`OCEAN/gen_cppdefs_info.py`, run by `make`) instead of the Fortran
+  scanners `cppcheck.F`/`srcscheck.F`, and the consistency checks of
+  `check_switches2.F` are now compile-time `#error` directives in
+  `cppdefs_dev.h`. The `SRCS` global attribute is replaced by
+  `code_version` (`git describe`) and `local_files` (sources overridden
+  by `jobcomp`); `CPP-options` now also reports valued switches with
+  their value (`WJ_GRADP=0.125`). A plain `make` without `jobcomp`
+  reports `unknown` for both new attributes (#577)
+
 - BUILD : `jobcomp` now assumes `IMPLICIT NONE` by default and rejects
   variables that are not explicitly declared, for gfortran
   (`-fimplicit-none`), ifort/ifx (`-implicitnone -warn declarations -warn

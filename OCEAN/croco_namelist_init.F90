@@ -543,7 +543,7 @@ contains
    !  init_nudging
    !  Convert nudging time-scales from days (namelist input) to sec^-1
    !  (expected by the model). Applies only on root when AGRIF is active
-   !  without Orlanski OBC schemes, matching the original read_inp.F logic.
+   !  without Orlanski OBC schemes.
    !---------------------------------------------------------------------
    subroutine init_nudging()
       use croco_namelist, ONLY: tauT_in, tauT_out, tauM_in, tauM_out
