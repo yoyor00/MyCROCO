@@ -100,19 +100,24 @@ MODULE lagr_comtraj
       REAL(KIND=rsh)          :: age = 0.0_rsh
       REAL(KIND=rsh)          :: Drate = 0.0_rsh
       REAL(KIND=rsh)          :: w = 0.0_rsh
-      REAL(KIND=rsh)          :: temp, size, density, denspawn
+      REAL(KIND=rsh)          :: temp = 0.0_rsh
+      REAL(KIND=rsh)          :: size = 0.0_rsh
+      REAL(KIND=rsh)          :: density = 0.0_rsh
+      REAL(KIND=rsh)          :: denspawn = 0.0_rsh ! density at spawning time, set once by ibm_parameter_init for eggs (stage==1)
 
       REAL(KIND=rsh)          :: super    ! Number of individuals in particle (superindividual)
 
       INTEGER                 :: hmove = 0 ! to manage frequence of horizontal movement
 
       ! DEB state variables and parameters (with default value)
-      INTEGER                 :: dayjuv, yearspawn
+      INTEGER                 :: dayjuv = 0, yearspawn = 0
       INTEGER                 :: dayspawn = 500
       LOGICAL                 :: season = .FALSE.
-      REAL(KIND=rsh)          :: Hj, Hb, pAm, pMi, EG, vc, kap, Kx, Hp, TA, K, shapeb, lfactor, E0, Rfbatch, SF
+      REAL(KIND=rsh)          :: Hj = 0.0_rsh, Hb = 0.0_rsh, pAm = 0.0_rsh, pMi = 0.0_rsh, EG = 0.0_rsh, vc = 0.0_rsh
+      REAL(KIND=rsh)          :: kap = 0.0_rsh, Kx = 0.0_rsh, Hp = 0.0_rsh, TA = 0.0_rsh, K = 0.0_rsh
+      REAL(KIND=rsh)          :: shapeb = 0.0_rsh, lfactor = 0.0_rsh, E0 = 0.0_rsh, Rfbatch = 0.0_rsh, SF = 0.0_rsh
       REAL(KIND=rsh)          :: zoom = 0.0_rsh
-      REAL(KIND=rsh)          :: E, L, H, R, Wdebd, NRJd
+      REAL(KIND=rsh)          :: E = 0.0_rsh, L = 0.0_rsh, H = 0.0_rsh, R = 0.0_rsh, Wdebd = 0.0_rsh, NRJd = 0.0_rsh
       REAL(KIND=rsh)          :: Gam = 0.0_rsh
       REAL(KIND=rsh)          :: f = 0.0_rsh
       REAL(KIND=rsh)          :: X = 0.0_rsh
