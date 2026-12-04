@@ -31,6 +31,7 @@
       ! Bulk variable''s names !
       ! --------------------- !
       character*250 bulkfilename(nblkvrs)
+      character*250 blk_vname(3, nblkvrs)
       ! ---------------------- !
       ! Bulk variable''s tables !
       ! ---------------------- !
