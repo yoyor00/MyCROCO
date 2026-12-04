@@ -92,7 +92,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   generations. Individual growth, reproduction, and bioenergetics are 
   represented using a Dynamic Energy Budget (DEB) model, 
   while a dedicated movement component represents the active displacement 
-  of non-passive fish stages. (#462)
+  of non-passive fish stages. (#462, #641)
 
 
 ### Fixed
@@ -506,4 +506,5 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - New contributors : 
   M. Belharet, J.-M. Brankart, D. Gourves, Q. Jamet, L. Weiss,
   M. Plus, M. Schreiber, A. Zribi, B. Lemieux-Dudon, C. Menu, E. Le Bouedec
-  S. Theetten, A. Mittermair, L. Maillard, N. Herry
+  S. Theetten, A. Mittermair, L. Maillard, N. Herry,
+  M. Huret
