@@ -7882,7 +7882,8 @@ if (E0_sand_option==0) then
 elseif (E0_sand_option == 1 .and. rossan .gt. 1000_rsh) then
   ! E0_sand computed from Van Rijn (1984) formulation
   MUSTANG_E0sand = 0.00033_rsh * rossan*pow(((rossan / 1000.0_rsh - 1.0_rsh) * 9.81 * diamsan), 0.5_rsh) &
-    * pow((diamsapow(n * ((rossan / 1000.0_rsh - 1) * 9.81_rsh/(0.000001_rsh), 2)**(1.0_rsh/3.0_)rsh)), (0.3_rsh))
+    * pow((diamsan * pow(((rossan / 1000.0_rsh - 1) * 9.81_rsh &
+      / pow(0.000001_rsh, 2.0_rsh)), (1.0_rsh/3.0_rsh))), (0.3_rsh))
 elseif (E0_sand_option == 2) then
   ! E0_sand computed by an erodimetry formulation (function of mean sand diameter)
   MUSTANG_E0sand = taucr**n_eros_sand * min(0.27, 1000. * diamsan - 0.01)
