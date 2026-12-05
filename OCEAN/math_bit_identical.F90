@@ -4,6 +4,9 @@
 ! Vendored into CROCO as a single self-contained file (the upstream
 ! 'src/helper/' module and the separate compatibility module are merged in).
 !
+! Local change: the unreachable MATH_PRELOAD host bind(C) block was removed
+! (the macro was never defined anywhere and the wrappers were host-only).
+!
 ! Pure-Fortran math module; no C compiler is needed.
 !
 ! Two modes, selected at build time by CROCO_BIT_IDENTICAL_RUN:
@@ -1473,93 +1476,6 @@ contains
   end function pow_r4
 #endif
 
-#if defined(MATH_PRELOAD) && !defined(MATH_BIT_IDENTICAL_NO_REAL64)
-  ! Host bind(C) wrappers for LD_PRELOAD.
-
-  function preload_sin(x) bind(C, name="__mth_i_dsin_avx2") result(y)
-    real(real64), value :: x
-    real(real64) :: y
-    y = approx_sin(x)
-  end function preload_sin
-
-  function preload_cos(x) bind(C, name="__mth_i_dcos_avx2") result(y)
-    real(real64), value :: x
-    real(real64) :: y
-    y = approx_cos(x)
-  end function preload_cos
-
-  function preload_tan(x) bind(C, name="__mth_i_dtan_avx2") result(y)
-    real(real64), value :: x
-    real(real64) :: y
-    y = approx_tan(x)
-  end function preload_tan
-
-  function preload_asin(x) bind(C, name="__mth_i_dasin") result(y)
-    real(real64), value :: x
-    real(real64) :: y
-    y = approx_asin(x)
-  end function preload_asin
-
-  function preload_acos(x) bind(C, name="__mth_i_dacos") result(y)
-    real(real64), value :: x
-    real(real64) :: y
-    y = approx_acos(x)
-  end function preload_acos
-
-  function preload_atan(x) bind(C, name="__mth_i_datan_avx2") result(y)
-    real(real64), value :: x
-    real(real64) :: y
-    y = approx_atan(x)
-  end function preload_atan
-
-  function preload_atan2(y, x) bind(C, name="__mth_i_datan2_avx2") result(a)
-    real(real64), value :: y, x
-    real(real64) :: a
-    a = approx_atan2(y, x)
-  end function preload_atan2
-
-  function preload_sinh(x) bind(C, name="__mth_i_dsinh_avx2") result(y)
-    real(real64), value :: x
-    real(real64) :: y
-    y = approx_sinh(x)
-  end function preload_sinh
-
-  function preload_cosh(x) bind(C, name="__mth_i_dcosh_avx2") result(y)
-    real(real64), value :: x
-    real(real64) :: y
-    y = approx_cosh(x)
-  end function preload_cosh
-
-  function preload_tanh(x) bind(C, name="__mth_i_dtanh_avx2") result(y)
-    real(real64), value :: x
-    real(real64) :: y
-    y = approx_tanh(x)
-  end function preload_tanh
-
-  function preload_exp(x) bind(C, name="__mth_i_dexp_avx2") result(y)
-    real(real64), value :: x
-    real(real64) :: y
-    y = approx_exp(x)
-  end function preload_exp
-
-  function preload_log(x) bind(C, name="__mth_i_dlog_avx2") result(y)
-    real(real64), value :: x
-    real(real64) :: y
-    y = approx_log(x)
-  end function preload_log
-
-  function preload_log10(x) bind(C, name="__mth_i_dlog10_avx2") result(y)
-    real(real64), value :: x
-    real(real64) :: y
-    y = approx_log10(x)
-  end function preload_log10
-
-  function preload_pow(x, y) bind(C, name="__mth_i_dpowd") result(z)
-    real(real64), value :: x, y
-    real(real64) :: z
-    z = approx_pow(x, y)
-  end function preload_pow
-#endif
 
 #endif
 
