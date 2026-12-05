@@ -534,6 +534,12 @@ contains
 #ifdef OBSTRUCTION
       namelist /croco_obstruction/ obstname
 #endif
+#ifdef LAGRANGIAN
+      namelist /croco_lagrangian/ lagrangianname
+#endif
+#ifdef FOIL
+      namelist /croco_foil/ foilname
+#endif
 #ifdef ASSIMILATION
       namelist /croco_assimilation/ aparnam, assname
 #endif
@@ -2155,6 +2161,32 @@ contains
       end if
 #endif
 
+#ifdef LAGRANGIAN
+      ! --- croco_lagrangian (optional) ---
+      call check_nml_presence(nmlunit, "croco_lagrangian", .false., found, ierr)
+      if (found) then
+         read (nmlunit, nml=croco_lagrangian, iostat=ios, iomsg=iomsg); rewind (nmlunit)
+         if (ios /= 0) then
+            call fatal_nml_error("croco_lagrangian (parse error)", nmlunit, ios, iomsg)
+            MPI_master_only WRITE (stdout, nml=croco_lagrangian)
+            ierr = ierr + 1
+         end if
+      end if
+#endif
+
+#ifdef FOIL
+      ! --- croco_foil (optional) ---
+      call check_nml_presence(nmlunit, "croco_foil", .false., found, ierr)
+      if (found) then
+         read (nmlunit, nml=croco_foil, iostat=ios, iomsg=iomsg); rewind (nmlunit)
+         if (ios /= 0) then
+            call fatal_nml_error("croco_foil (parse error)", nmlunit, ios, iomsg)
+            MPI_master_only WRITE (stdout, nml=croco_foil)
+            ierr = ierr + 1
+         end if
+      end if
+#endif
+
 #ifdef ASSIMILATION
       ! --- croco_assimilation (optional) ---
       call check_nml_presence(nmlunit, "croco_assimilation", .false., found, ierr)
@@ -2572,6 +2604,12 @@ contains
 #endif
 #ifdef OBSTRUCTION
       MPI_master_only WRITE (stdout, nml=croco_obstruction)
+#endif
+#ifdef LAGRANGIAN
+      MPI_master_only WRITE (stdout, nml=croco_lagrangian)
+#endif
+#ifdef FOIL
+      MPI_master_only WRITE (stdout, nml=croco_foil)
 #endif
 #ifdef ASSIMILATION
       MPI_master_only WRITE (stdout, nml=croco_assimilation)

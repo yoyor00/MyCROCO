@@ -76,7 +76,26 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   per-rank JSON output), enabled at build time with `jobcomp --timings`
 
 - BENCH : add XIOS I/O server support, no support of runtime named 
-  variables (SUBTANCE,MUSTANG,OBSTRUCTION) for now (#380)
+  variables (SUBTANCE,MUSTANG,OBSTRUCTION) for now (#380, #637)
+
+- LAGRANGIAN : Module LAGRANGIAN added. Performs online particle tracking 
+  using velocity and diffusivity fields from CROCO. It computes 
+  three-dimensional particle transport by advection, with optional 
+  turbulent diffusion and prescribed vertical behavior. The module can 
+  represent passive drifters and pelagic particles. (#462)
+
+- FOIL : Module FOIL added. FOIL is a mechanistic individual-based model
+  currently operational for anchovy and sardine in the Bay of Biscay, 
+  that can be implemented for other species provided sufficient knowledge 
+  and information are available for correct parameterisation. 
+  FOIL relies on the LAGRANGIAN module to simulate the transport of 
+  early life stages and other passive marine organisms. It can also 
+  simulate complete life cycles and population dynamics over multiple 
+  generations. Individual growth, reproduction, and bioenergetics are 
+  represented using a Dynamic Energy Budget (DEB) model, 
+  while a dedicated movement component represents the active displacement 
+  of non-passive fish stages. (#462, #641)
+
 
 ### Fixed
 - RAIN_FLUX : fix history and average outputs of freshwater flux when RAIN_FLUX is activated.
@@ -180,6 +199,9 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   to WAVE_MAKER_DATA (#518)
   WAVEMAKER : fix computation of velocities in wavemaker (#569)
 
+- WAVE_OFFLINE : fix computation of wave direction for MUSTANG with CURVGRID (#638)
+- WAVE_OFFLINE : fix time interpolation of wave direction across 360/0 deg (#639)
+
 - SCRIPTS_COUPLING : Fix NCO module load/unload handling when module is not available (#529)
 - COUPLING : Corrects typo in WW3 modified function w3ogcmmd.ftn for BBL related variables (#537)
 - COUPLING : Fix missing restart file update for OASIS (#501). 
@@ -196,18 +218,17 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 - Fix ABORT MPI when problem in reading netcdf (#167)
 
-- PISCES : - Switch from relative to potential density for surface pH proxy,
-             inconsistent with what done for calcite dissolution (#531)
-           - Fix in the calculation of NEW primary productivity with XIOS (#535)
-           - Fix the calculation of nitrogen fixation rate with XIOS (#541)
-           - Set XIOS write timestep for PISCES identical to ocean (#548)
-           - Correct degree to radian conversion (#559)
-           - Add the read of pisces namelist for child grid with AGRIF (#561)
-           - Enables use of high-frequency qsr (<24 hrs) with PISCES 
-             in the case of offline reading (#563) - online calculation of 
-             daily mean of qsr needed by PISCES must be implemented
-           - Fix no update of POC/GOC prod by diazotropy - minor effect (#583)
-           - Fix micro and meso zooplankton o2 consumption with and without XIOS (#619)
+- PISCES : 
+  - Switch from relative to potential density for surface pH proxy, inconsistent with what done for calcite dissolution (#531)
+  - Fix in the calculation of NEW primary productivity with XIOS (#535)
+  - Fix the calculation of nitrogen fixation rate with XIOS (#541)
+  - Set XIOS write timestep for PISCES identical to ocean (#548)
+  - Correct degree to radian conversion (#559)
+  - Add the read of pisces namelist for child grid with AGRIF (#561)
+  - Enables use of high-frequency qsr (<24 hrs) with PISCES in the case of offline reading (#563) - online calculation of daily mean of qsr needed by PISCES must be implemented
+  - Fix no update of POC/GOC prod by diazotropy - minor effect (#583)
+  - Fix micro and meso zooplankton o2 consumption with and without XIOS (#619)
+  - Fix bug on O2 production diagnostics (PPNEWo2 and PPRego2) introduced since v2.1.0 (#632) 
 
 - jobcomp : Apply CROCO_CFT1 before compiler-branch selection. 
   Update BENCH accordingly.
@@ -226,6 +247,23 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - NH : Fix rhs typo (#538)
 
 ### Changed
+- BUILD : CPP-switches are resolved by the preprocessor at build time
+  (`OCEAN/gen_cppdefs_info.py`, run by `make`) instead of the Fortran
+  scanners `cppcheck.F`/`srcscheck.F`, and the consistency checks of
+  `check_switches2.F` are now compile-time `#error` directives in
+  `cppdefs_dev.h`. The `SRCS` global attribute is replaced by
+  `code_version` (`git describe`) and `local_files` (sources overridden
+  by `jobcomp`); `CPP-options` now also reports valued switches with
+  their value (`WJ_GRADP=0.125`). A plain `make` without `jobcomp`
+  reports `unknown` for both new attributes (#577)
+
+- BUILD : `jobcomp` now assumes `IMPLICIT NONE` by default and rejects
+  variables that are not explicitly declared, for gfortran
+  (`-fimplicit-none`), ifort/ifx (`-implicitnone -warn declarations -warn
+  errors`) and nvfortran/pgfortran (`-Mdclchk`). Sources may still opt out
+  individually with their own `IMPLICIT` statement. Use
+  `--no-strict-implicit` to restore the previous behaviour.
+
 - Default namelist values changed following EXACT_RESTART removal: `nrst`
   now defaults to -1 (restart file written once, at the end of the run,
   instead of every 720 time steps) and `nrpfrst` now defaults to 0 (#553)
@@ -489,4 +527,5 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - New contributors : 
   M. Belharet, J.-M. Brankart, D. Gourves, Q. Jamet, L. Weiss,
   M. Plus, M. Schreiber, A. Zribi, B. Lemieux-Dudon, C. Menu, E. Le Bouedec
-  S. Theetten, A. Mittermair, L. Maillard, N. Herry
+  S. Theetten, A. Mittermair, L. Maillard, N. Herry,
+  M. Huret

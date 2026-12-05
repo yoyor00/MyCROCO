@@ -103,6 +103,7 @@ function show_help() {
    echo "                              (default: if fc=nvfortran or pgfortran: '-g -fast -r8 -i4 -mcmodel=medium -Mbackslash' )."
    echo "  --jobs <flags>              Number of processes for compilation (default: 1)"
    echo "  --timings                   Enable wall-clock timing regions (Experimental feature)."
+   echo "  --no-strict-implicit        Allow implicit typing (IMPLICIT NONE is assumed by default)."
    echo "  --netcdf-inc <path>         Specify the NetCDF include directory. (default: nf-config --includedir)"
    echo "  --netcdf-lib <path>         Specify the NetCDF library directory. (default: nf-config --flibs)"
    echo "  --xios-dir <path>           Specify the XIOS root directory. (default: $HOME/xios)"
@@ -156,6 +157,14 @@ while [[ $# -gt 0 ]]; do
             CROCO_TIMINGS=1
             shift
             ;;
+        --strict-implicit|--implicit-none)
+            CROCO_STRICT_IMPLICIT=1
+            shift
+            ;;
+        --no-strict-implicit|--no-implicit-none)
+            CROCO_STRICT_IMPLICIT=0
+            shift
+            ;;
         *)
             echo "Unknown option: $1"
             show_help
@@ -167,6 +176,7 @@ done
 
 NPROCS="${NPROCS:-1}"
 CROCO_TIMINGS="${CROCO_TIMINGS:-0}"
+CROCO_STRICT_IMPLICIT="${CROCO_STRICT_IMPLICIT:-1}"
 SOURCE="${CROCO_SRC-$SOURCE1}"
 SCRDIR="./Compile"
 RUNDIR="`pwd`"
@@ -209,6 +219,8 @@ ls "${ROOT_DIR}/"PISCES/SED/*    > /dev/null  2>&1 && \cp "${ROOT_DIR}/"PISCES/S
 ls "${ROOT_DIR}/"PISCES/kRGB61*  > /dev/null  2>&1 && \cp "${ROOT_DIR}/"PISCES/kRGB61* $RUNDIR
 ls "${ROOT_DIR}/"MUSTANG/*       > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"MUSTANG/* "$SCRDIR"
 ls "${ROOT_DIR}/"OBSTRUCTION/*   > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"OBSTRUCTION/* "$SCRDIR"
+ls "${ROOT_DIR}/"LAGRANGIAN/*    > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"LAGRANGIAN/* "$SCRDIR"
+ls "${ROOT_DIR}/"FOIL/*          > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"FOIL/* "$SCRDIR"
 ls "${SOURCE}/"croco_ascii.txt   > /dev/null  2>&1 && \cp "${SOURCE}/"croco_ascii.txt "$SCRDIR"
 ls "${ROOT_DIR}/"STOGEN/*        > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"STOGEN/* "$SCRDIR"
 
@@ -230,7 +242,17 @@ fi
 
 #
 # overwrite with local files
+# (their list is reported in the output files, see gen_cppdefs_info.py)
 #
+# Only files that differ from the copy they replace (or are new) are
+# listed: the comparison is done here, before the copy, against what
+# was copied from the sources.
+: > "$SCRDIR/local_files.txt"
+for f in *.F90 *.F *.h *.h90 ; do
+  [ -f "$f" ] || continue
+  cmp -s "$f" "$SCRDIR/$f" || echo "$f" >> "$SCRDIR/local_files.txt"
+done
+export CROCO_SRC_DIR="$(cd "$SOURCE" && pwd)"
 
 ls *.F90   > /dev/null  2>&1 && \cp -f *.F90 "$SCRDIR"
 ls *.F     > /dev/null  2>&1 && \cp -f *.F "$SCRDIR"
@@ -303,6 +325,39 @@ fi
 #
 FFLAGS1="${CROCO_FFLAGS1-$FFLAGS1}"
 CFT1="${CROCO_CFT1-$CFT1}"
+
+#
+# Enforce IMPLICIT NONE: reject implicitly typed variables unless a source
+# explicitly opts out with its own IMPLICIT statement. Enabled by default;
+# disable with --no-strict-implicit. Applied after the CROCO_FFLAGS1 override
+# so it holds regardless of where FFLAGS1 came from.
+#
+if [[ "$CROCO_STRICT_IMPLICIT" == "1" ]] ; then
+   case "$FC" in
+      gfortran|gfortran-*)
+         IMPLICIT_NONE_FLAGS="-fimplicit-none"
+         ;;
+      ifort|ifc|ifx)
+         # -implicitnone sets the rule, -warn declarations diagnoses it and
+         # -warn errors makes the diagnostic fatal rather than a warning.
+         IMPLICIT_NONE_FLAGS="-implicitnone -warn declarations -warn errors"
+         ;;
+      nvfortran|pgfortran)
+         # Closest equivalent: error on undeclared (implicitly typed) names.
+         IMPLICIT_NONE_FLAGS="-Mdclchk"
+         ;;
+      *)
+         IMPLICIT_NONE_FLAGS=""
+         echo "Strict implicit: no known flag for compiler '$FC'; ignored"
+         ;;
+   esac
+   if [[ -n "$IMPLICIT_NONE_FLAGS" ]] ; then
+      FFLAGS1="$FFLAGS1 $IMPLICIT_NONE_FLAGS"
+      echo "Strict implicit: enabled ($IMPLICIT_NONE_FLAGS)"
+   fi
+else
+   echo "Strict implicit: disabled (implicit typing allowed)"
+fi
 
 # PISCES Business
 if $($CPP1 testkeys.F | grep -i -q p2zisdefined) ; then
