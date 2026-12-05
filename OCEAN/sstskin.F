@@ -127,7 +127,7 @@
           cff5=cff4/usw**4
           q2=max(1./(rho0*Cp),-q)             ! avoid iterative procedure
                                               ! between zs and fs (impact <0.03C)
-          ds=6./(1.+(cff5*q2)**0.75)**0.333   ! sublayer thickness (m)
+          ds=6./pow(pow((1.+(cff5, 2)**)0.75), 0.333)   ! sublayer thickness (m)
           ds=ds*visc/usw                      ! --> eq 6 of Z&B-2005
           fs=0.065+11.*ds
      &            -(6.6e-5/ds)                ! fract. of solar rad. absorbed
@@ -157,7 +157,7 @@
      &             (1.+3.*zeta+0.25*zeta2) ! leveling off in very stable
                                            ! conditions (Takaya et al. 2010)
 # ifdef LMD_LANGMUIR
-            usw=usw*max(1.,Langmuir(i,j)**(-0.667)) ! wave enhancement factor
+            usw=usw*max(1.,pow(Langmuir(i,j), (-0.667))) ! wave enhancement factor
                                                     ! (Takaya et al. 2010)
 # endif
           else

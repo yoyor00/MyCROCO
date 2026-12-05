@@ -253,7 +253,7 @@
           cff1=exp((p3-log10(Ursell))/p4)
           cff2=p1+(p2-p1)/(1+cff1)
           cff3=1.4142*cff2/(sqrt(2.*cff2**2+9.))
-          cff4=-0.5*pi*(1-tanh(p5/Ursell**p6))+0.5*pi
+          cff4=-0.5*pi*(1-tanh(p5/pow(Ursell, p6)))+0.5*pi
           cff5=2.*cff3/(cff3**2+1.)
           cff6=cff5/(1.+sqrt(1.-cff5**2))
           cff7=cff6*sin(cff4)
@@ -266,8 +266,8 @@
 !  (Roelvink & Reniers, 1995)
 !
 # if defined MRL_WCI && defined BBL_BREAKING_STIR
-          Ut=sqrt((0.1*wepb(i,j))**cff1_Ut)          ! surf. turb. velocity
-          Ut=(Ut*50./cff2_Ut)**cff2_Ut               ! efficiency function
+          Ut=sqrt(pow((0.1*wepb(i,j)), cff1_Ut))          ! surf. turb. velocity
+          Ut=pow((Ut*50./cff2_Ut), cff2_Ut)               ! efficiency function
           Ut=Ut/(exp(depth/max(whrm(i,j),1.e-3))-1.) ! depth attenuation
      &                              SWITCH rmask(i,j)
      &                              SWITCH_WET rmask_wet(i,j)
@@ -328,10 +328,10 @@
 # ifdef Z0_RIP
 !
 ! Transition to sheet flow (Li & Amos, 2001)
-          tau_up = 0.03*smgd*d50**(-0.376)                ! [m^2/s^2]
+          tau_up = 0.03*smgd*pow(d50, (-0.376))                ! [m^2/s^2]
 !
 ! Break off (Grant & Madsen,1982)
-          tau_bf = 0.78*(d50/visk)**0.6*smgd**0.3*tau_cb  ! [m^2/s^2]
+          tau_bf = 0.78*pow((d50/visk), 0.6)*pow(smgd, 0.3)*tau_cb  ! [m^2/s^2]
 # endif
 !
 !---------------------------------------------------------------------
@@ -352,14 +352,16 @@
 !---------------------------------------------------------------------
 !
 ! Pure wave skin stress
-            tau_ws = scf1*((znots*Fwave)**scf2)*(Ub(i,j)+Ut)**scf3
+            tau_ws = scf1*(pow((znots*Fwave), scf2))*pow((Ub(i,j)+Ut),
+     & scf3)
 
 ! current-only skin stress
             cff1 = vonKar/LOG(Zr(i,j)/znots)
             tau_cs = cff1*cff1*Umag(i,j)*Umag(i,j)
 
 !  combined wave-current skin stress
-            tau_cws = tau_cs*(1.+scf4*((tau_ws/(tau_ws+tau_cs))**scf5))
+            tau_cws = tau_cs*(1.+scf4*(pow((tau_ws/(tau_ws+tau_cs)),
+     & scf5)))
          !   taucw(i,j) = tau_cws
 
 !  Maximum of combined wave-current skin stress (for sediment model)
@@ -373,7 +375,7 @@
 !
 # ifdef Z0_BL
             tau_ex=max(tau_cws-tau_cb,0.)
-            znot_bl=17.4*d50*(tau_ex*osmgd)**0.75
+            znot_bl=17.4*d50*pow((tau_ex*osmgd), 0.75)
             znota = znots + znot_bl
 !
 !---------------------------------------------------------------------
@@ -432,7 +434,7 @@
             if (d50.lt.0.063e-3) then
               rlbio = 0.1 ! biogenic ripple length (Wheatcroft 1994)
               thetw = tau_cws*osmgd
-              rhbio = (thetw**(-1.67))*rlbio*rhfac
+              rhbio = (pow(thetw, (-1.67)))*rlbio*rhfac
               rhgt = min(rhbio,rhbiomax)
               rlen = rlbio
             endif
@@ -463,8 +465,8 @@
             cff1 = vonKar/LOG(Zr(i,j)/znota)
             cff2 = MIN(Cdb_max,MAX(Cdb_min,cff1*cff1))
             tau_c = cff2*Umag(i,j)*Umag(i,j)
-            tau_w = scf1*((znota*Fwave)**scf2)*(Ub(i,j)**scf3)
-            tau_cw = tau_c*(1.+scf4*((tau_w/(tau_w+tau_c))**scf5))
+            tau_w = scf1*(pow((znota*Fwave), scf2))*(pow(Ub(i,j), scf3))
+            tau_cw = tau_c*(1.+scf4*(pow((tau_w/(tau_w+tau_c)), scf5)))
             taucw(i,j) = tau_cw
 # endif /* Z0_BL */
 !
@@ -485,7 +487,7 @@
               rlen=Lripple(i,j)
             else
               rlen=1000.*d50            ! Yalin (1964)
-              rhgt=0.117*rlen**1.19     ! Allen (1970)
+              rhgt=0.117*pow(rlen, 1.19)     ! Allen (1970)
             endif
             znota = znots + 0.267*rhgt*rhgt/(max(rlen,rlmin))
 # else
@@ -738,8 +740,8 @@
       ENDIF
       n_lam=n_eta
 !
-      rhgt=MAX(0., m_eta*n_eta*(0.275-0.022*psi**0.42))
-      rlen=MAX(eps,m_lam*n_lam*(1.970-0.440*psi**0.21))
+      rhgt=MAX(0., m_eta*n_eta*(0.275-0.022*pow(psi, 0.42)))
+      rlen=MAX(eps,m_lam*n_lam*(1.970-0.440*pow(psi, 0.21)))
 !
       RETURN
       END

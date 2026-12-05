@@ -144,7 +144,7 @@ DO i = ifirst, ilast
                 ELSEIF (ws_free_opt(iv) == 1) THEN ! Van Leussen 1994
                     WSfree = ws_free_para(1, iv) * cmes**ws_free_para(2, iv) &
                         * (1._rsh + ws_free_para(3, iv) * gradvit(k, i, j)) / &
-                        (1._rsh + ws_free_para(4, iv) * gradvit(k, i, j)**2._rsh)
+                        (1._rsh + ws_free_para(4, iv) * pow(gradvit(k, i, j), 2._rsh))
                 ELSEIF (ws_free_opt(iv) == 2) THEN ! Winterwerp 1999
                     De = ws_free_para(1, iv) &
                         + ws_free_para(2, iv) &
@@ -154,8 +154,8 @@ DO i = ifirst, ilast
                         ! in case of large C/low G limit floc size to kolmogorov microscale
                     ENDIF
                     WSfree = (ros(iv) - rho0) * g / (18._rsh * rho0 * nuw)  &
-                        * ws_free_para(1, iv)**(3._rsh - ws_free_para(4, iv))  &
-                        * De**(ws_free_para(4, iv) - 1._rsh)
+                        * pow(ws_free_para(1, iv), (3._rsh - ws_free_para(4, iv)))  &
+                        * pow(De, (ws_free_para(4, iv) - 1._rsh))
                 ELSEIF (ws_free_opt(iv) == 3) THEN ! Wolanski et al., 1989
                     WSfree = ws_free_para(1, iv) * cmes**ws_free_para(2, iv)
                 ENDIF
@@ -170,7 +170,7 @@ DO i = ifirst, ilast
                     ! WARNING : ros(iv) must be the same for all MUDS variables
                     phi = cmes / ros(iv)
                     IF (ws_free_opt(iv) == 2) THEN
-                        phiv = phi * (De / ws_free_para(1, iv))**(3._rsh - ws_free_para(4, iv))
+                        phiv = phi * pow((De / ws_free_para(1, iv)), (3._rsh - ws_free_para(4, iv)))
                     ELSE
                         phiv = cmes / ws_hind_para(1, iv)
                     ENDIF
@@ -178,7 +178,7 @@ DO i = ifirst, ilast
                         (1._rsh - phi) / (1._rsh + 2.5_rsh * phiv)
                 ELSEIF (ws_hind_opt(iv) == 3) THEN ! wolanski et al., 1989
                     IF (ws_free_opt(iv) == 3) THEN
-                        Hind = 1._rsh / (cmes**2._rsh + ws_hind_para(1, iv)**2._rsh)**ws_hind_para(2, iv)
+                        Hind = 1._rsh / (pow(cmes, 2._rsh) + pow(ws_hind_para(1, iv), 2._rsh))**ws_hind_para(2, iv)
                     ENDIF  ! ws_hind_opt(iv) == 3 only if ws_free_opt(iv) == 3
                 ENDIF
 
@@ -270,7 +270,7 @@ DO i = ifirst, ilast
     ! use empirical formula from   Nezu and Nakawaga (1993)
     ! turbulence dissipation_rate = ustarbot**3 /Karman/Htot * (distance from surface/distance from bottom)
         dist_surf_on_bottom = ((z_w(i, j, N) - z_r(i, j, k)) / (z_r(i, j, k) - z_w(i, j, 0)))
-        gradvit(k, i, j) = sqrt(ustarbot(i, j)**3._rsh / 0.4_rsh / htot(i, j) / &
+        gradvit(k, i, j) = sqrt(pow(ustarbot(i, j), 3._rsh) / 0.4_rsh / htot(i, j) / &
                         (nuw + epsilon_MUSTANG) * dist_surf_on_bottom)
 #endif
       ENDIF
@@ -767,7 +767,7 @@ REAL(KIND=rsh), PARAMETER  :: pwave_min = 0.001_rsh
         Pwave > pwave_min .AND. &
         Uwave > uwave_min) THEN
         fws2ij = 0.5_rsh*1.39_rsh &
-        *(Uwave*Pwave/REAL(2.0_rlg*pi*z0sed, rsh))**(-0.52_rsh)
+        *pow((Uwave*Pwave/REAL(2.0_rlg*pi*z0sed, rsh)), (-0.52_rsh))
     END IF
 END FUNCTION compute_fws2
 
@@ -785,7 +785,7 @@ REAL(KIND=rsh)             :: speedbar, tauskin_cw, alpha, beta
     speedbar = SQRT(ubar**2 + vbar**2)
     IF (tauskin_c > 0.0_rsh .AND. tauskin_w > 0.0_rsh .AND. speedbar > 0.0_rsh) THEN
         tauskin_cw = tauskin_c*(1.0_rsh + 1.2_rsh &
-            *(tauskin_w/(tauskin_w + tauskin_c))**3.2_rsh)
+            *pow((tauskin_w/(tauskin_w + tauskin_c)), 3.2_rsh))
         alpha = ACOS(vbar/speedbar)   ! current direction from north
         beta = Dwave           ! wave direction from north
         tauskin = SQRT((tauskin_cw + tauskin_w*ABS(COS(alpha - beta)))**2 &

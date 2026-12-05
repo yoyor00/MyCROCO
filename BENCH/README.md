@@ -223,6 +223,63 @@ automatically skip those configs :
 ./bench-croco.py --case @all --variants @all -r --auto-skip
 ```
 
+Bit-identical CPU/GPU runs
+--------------------------
+
+A CPU build and a GPU build of CROCO normally disagree in the last bits: the
+compiler's host math and the device math are different code (up to a few ULP),
+and FMA contraction / flush-to-zero differ between the two targets.
+
+The `--bit-identical-run` option (jobcomp) makes the two builds produce the
+*same bits*. It does three things:
+
+- builds the deterministic pure-Fortran math module
+  (`OCEAN/math_bit_identical.F90`) instead of the compiler intrinsics, so
+  `sin`, `cos`, ..., `sqrt`, `pow` run the same code on host and device;
+- compiles with strict IEEE flags: no FMA contraction and no flush-to-zero
+  (`-Kieee -Mnofma`, plus `-gpu=nofma,noflushz,rdc` with OpenACC);
+- adds `use math_bit_identical` to every program unit after preprocessing, via
+  `OCEAN/inject_math_bit_identical.py`.
+
+The statement is injected in *every* build (not only the bit-identical one), so
+a source that calls `pow(base, exponent)` compiles either way.  The module is a
+single file with two build-time branches: without the option it exports only
+`pow` as `base**exponent` and the compiler intrinsics are used as before for
+`sin`/`cos`/...; with the option it exports the deterministic approximations
+as well.
+
+Enable it from BENCH with the `--with-bit-identical-run` configure flag, for
+example through the two paired variants:
+
+```sh
+# CPU reference and GPU build, expected to be bit-identical
+./bench-croco.py --case BASIN \
+  --variants sequential-nvfortran-bitident,openacc-native-gpu-bitident \
+  --compare-to sequential-nvfortran-bitident
+```
+
+The comparison runs with its strict default (no tolerance): if it ever needs a
+tolerance, the bit-identical property is broken. `sequential-nvfortran-bitident`
+and `openacc-native-gpu-bitident` are defined in
+`config.d/variants/sequential.jsonc` and `config.d/variants/openacc.jsonc`.
+
+Notes and limitations:
+
+- Both sides must use the *same* compiler family and the *same* optimization
+  level; the flags only remove the host/device arithmetic differences.
+- `pow` with a real exponent is evaluated as `exp(y*log(x))` on both sides.
+  A normal build lets the compiler strength-reduce `x**2.` to `x*x`, so the
+  default (non bit-identical) results can differ from a bit-identical build by
+  a few ULP. That is expected: the point of the option is CPU == GPU, not
+  "unchanged compared to the compiler's own choice".
+- Compile-time `PARAMETER` constants must not call the module-shadowed
+  intrinsics (gfortran 15 crashes on that); the few such constants are written
+  as literals.
+- The module is only effective where `use math_bit_identical` is visible. The
+  injector inserts it after every `subroutine`/`function`/`program`, so it
+  covers the whole model; module-level initialisers and `interface` bodies are
+  left untouched.
+
 Performance
 -----------
 

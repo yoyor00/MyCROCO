@@ -27,6 +27,18 @@
       "gpu": 1,
     },
   },
+  // GPU build with the deterministic pure-Fortran math module and strict
+  // IEEE flags.  Pair with 'sequential-nvfortran-bitident'.
+  "openacc-native-gpu-bitident": {
+    "configure": "--with-optim=openacc-native --with-bit-identical-run FC=nvfortran FFLAGS=-acc=gpu",
+    "tuning_familly": "nvfortran",
+    "environ": {},
+    "command_prefix": "",
+    "requires": {
+      "cpu": 1,
+      "gpu": 1,
+    },
+  },
   "openacc-psyclone-cpu": {
     "configure": "--with-optim=openacc-psyclone FC=nvfortran FFLAGS=-acc=host",
     "tuning_familly": "nvfortran",

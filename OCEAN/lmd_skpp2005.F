@@ -155,7 +155,7 @@
 !======================================================================
 !  Initialize parameters
 !
-      Cg=Cstar*vonKar*(c_s*vonKar*epssfc)**r3
+      Cg=Cstar*vonKar*pow((c_s*vonKar*epssfc), r3)
       Vtc= Cv * sqrt(-betaT/(c_s*epssfc)) / (Ric*vonKar**2)
 
 !  Compute thermal expansion coefficient "alpha" [kg/m^3/decC] and

@@ -281,7 +281,7 @@ CONTAINS
           zcks    = EXP(-4276.1 * ztr + 141.328 - 23.093 * zlogt         &
             &       + (-13856. * ztr + 324.57 - 47.986 * zlogt) * zisqrt &
             &       + (35474. * ztr - 771.54 + 114.723 * zlogt) * zis    &
-            &       - 2698. * ztr * zis**1.5 + 1776.* ztr * zis2         &
+            &       - 2698. * ztr * pow(zis, 1.5) + 1776.* ztr * zis2         &
             &       + zlogsal)
 
           ! DISSOCIATION CONSTANT FOR FLUORIDES on free H scale (Dickson and Riley 79)
@@ -445,11 +445,11 @@ CONTAINS
           ! Liu and Millero (1999) only valid 5 - 50 degC
           ztkel1 = MAX( 5. , tempis(ji,jj,jk) ) + 273.16
           ztr = 1. / ztkel1
-          fesol(ji,jj,jk,1) = 10**(-13.486 - 0.1856* zisqrt + 0.3073*zis + 5254.0*ztr)
-          fesol(ji,jj,jk,2) = 10**(2.517 - 0.8885*zisqrt + 0.2139 * zis - 1320.0*ztr )
-          fesol(ji,jj,jk,3) = 10**(0.4511 - 0.3305*zisqrt - 1996.0*ztr )
-          fesol(ji,jj,jk,4) = 10**(-0.2965 - 0.7881*zisqrt - 4086.0*ztr )
-          fesol(ji,jj,jk,5) = 10**(4.4466 - 0.8505*zisqrt - 7980.0*ztr )
+          fesol(ji,jj,jk,1) = pow(10, (-13.486 - 0.1856* zisqrt + 0.3073*zis + 5254.0*ztr))
+          fesol(ji,jj,jk,2) = pow(10, (2.517 - 0.8885*zisqrt + 0.2139 * zis - 1320.0*ztr ))
+          fesol(ji,jj,jk,3) = pow(10, (0.4511 - 0.3305*zisqrt - 1996.0*ztr ))
+          fesol(ji,jj,jk,4) = pow(10, (-0.2965 - 0.7881*zisqrt - 4086.0*ztr ))
+          fesol(ji,jj,jk,5) = pow(10, (4.4466 - 0.8505*zisqrt - 7980.0*ztr ))
       END_3D
       ! Iron and SIO3 saturation concentration from ...
       IF( .NOT. ln_p2z) THEN

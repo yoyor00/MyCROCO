@@ -246,7 +246,7 @@ CONTAINS
             IF ( xlimsi(ji,jj,jk) /= xlimdia(ji,jj,jk) ) THEN
                zysopt(ji,jj,jk) = zlim * zsilfac * grosip * 1.0 * zmaxsi
             ELSE
-               zysopt(ji,jj,jk) = zlim * zsilfac * grosip * 1.0 * zsilim**0.7 * zmaxsi
+               zysopt(ji,jj,jk) = zlim * zsilfac * grosip * 1.0 * pow(zsilim, 0.7) * zmaxsi
             ENDIF
          ENDIF
       END_3D

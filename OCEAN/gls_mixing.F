@@ -315,7 +315,8 @@
 !
 ! Compute cmu0 and inverse of cmu0 squared
 !
-      cm0     =  ( (a2*a2 - 3.0*a3*a3 + 3.0*a1*nn)/(3.0*nn*nn) )**0.25
+      cm0     =  pow(( (a2*a2 - 3.0*a3*a3 + 3.0*a1*nn)/(3.0*nn*nn) ),
+     & 0.25)
       cm0inv2 = 1./cm0**2
 !
 ! Minimum value of alpha_n to ensure that alpha_m is positive
@@ -327,15 +328,15 @@
 !
 ! Compute gls_min consistently with eps_min/tke_min
 !
-      cff     = (cm0**3 )*(tke_min**1.5) / eps_min
-      gls_min = (cm0**rp)*(tke_min**rm ) * ( cff**rn )
+      cff     = (cm0**3 )*(pow(tke_min, 1.5)) / eps_min
+      gls_min = (pow(cm0, rp))*(pow(tke_min, rm) ) * ( pow(cff, rn) )
 
       trb_min(itke) = tke_min
       trb_min(igls) = gls_min
 
 # ifdef MRL_WCI
-      cmu_fac=(1.5/OneOverSig(1))**(1./3.)
-     &             /(cm0**(4./3.))
+      cmu_fac=pow((1.5/OneOverSig(1)), (1./3.))
+     &             /(pow(cm0, (4./3.)))
       cb_wallE=1.
       gls_sigp_cb=vonKar**2/(cm0**2*beta2*cb_wallE)
      &                 *(rn**2-cff*rn/3.*(4.*rm+1.)
@@ -583,8 +584,10 @@
          ! Compute the dissipation rate
          DO i=imin,imax
             DO k=1,N-1
-               cff       = (cm0**e1) * ( trb( i,j,k,nstp,itke )**e2 )
-     &                               * ( trb( i,j,k,nstp,igls )**e3 )
+               cff       = (pow(cm0, e1)) * ( pow(trb( i,j,k,nstp,
+     & itke ), e2) )
+     &                               * ( pow(trb( i,j,k,nstp,igls ),
+     & e3) )
                diss(i,k) = MAX( cff , eps_min )
             ENDDO
          ENDDO !<-- terminate i-loop
@@ -692,7 +695,8 @@
                   ! surface
 # ifdef MRL_WCI
                   trb_sfc = MAX( tke_min, cmu_fac*
-     &                                       (zalp*wepb(i,j))**(2./3.) )
+     &                                       pow((zalp*wepb(i,j)), (2.
+     & /3.)) )
                   flux_top=zalp*wepb(i,j)
 # else
                   trb_sfc = MAX( tke_min, cm0inv2*ustar_sfc_sq(i,j) )
@@ -717,17 +721,18 @@
 # endif
                   cff = 0.5*(tke_new(i,j,N-1)+tke_new(i,j,N))
                   lgthsc = vonKar*(0.5*Hz(i,j,N)+z0_s)
-                  trb_sfc = MAX(gls_min,(cm0**rp)*(lgthsc**rn)
-     &                                              *(cff**rm))
-                  flux_top = -rn*cm0**(rp+1.)
+                  trb_sfc = MAX(gls_min,(pow(cm0, rp))*(pow(lgthsc, rn))
+     &                                              *(pow(cff, rm)))
+                  flux_top = -rn*pow(cm0, (rp+1.))
      &                             *vonKar*OneOverSig(igls)
-     &                             *(cff**(rm+0.5))*(lgthsc**rn)
+     &                             *(pow(cff, (rm+0.5)))*(pow(lgthsc,
+     & rn))
 # ifdef MRL_WCI
                   flux_top=flux_top - OneOverSig(itke)*OneOverSig(igls)
-     &                                  *   cm0**(rp+1.)
+     &                                  *   pow(cm0, (rp+1.))
      &                                  *   rm
-     &                                  *   cff**(rm-0.5)
-     &                                  *   lgthsc** (rn+1.)
+     &                                  *   pow(cff, (rm-0.5))
+     &                                  *   pow(lgthsc, (rn+1.))
      &                                  *   zalp*   wepb(i,j)
 # endif
                   ! bottom
@@ -738,11 +743,11 @@
 # endif
                   cff = 0.5*(tke_new(i,j,1)+tke_new(i,j,0))
                   lgthsc = vonKar*(0.5*Hz(i,j,1)+z0_b)
-                  trb_bot = MAX(gls_min,(cm0**rp)*(lgthsc**rn)
-     &                                   *(tke_new(i,j,0)**rm))
-                  flux_bot =-rn*cm0**(rp+1.)
+                  trb_bot = MAX(gls_min,(pow(cm0, rp))*(pow(lgthsc, rn))
+     &                                   *(pow(tke_new(i,j,0), rm)))
+                  flux_bot =-rn*pow(cm0, (rp+1.))
      &                          *vonKar*OneOverSig(igls)
-     &                          *(cff**(rm+0.5))*(lgthsc**rn)
+     &                          *(pow(cff, (rm+0.5)))*(pow(lgthsc, rn))
                   ! finalize
                   RHI1 = RHI1 + dt*flux_bot
                   RHINM1 = RHINM1 + dt*flux_top
@@ -850,12 +855,14 @@
      &                            ( sqrt(max(eps, bvf(i,j,k)))  )
                !
                ! Limitation on psi (use MAX because rn is negative)
-               cff = (cm0**rp)*(L_lim**rn)*(trb(i,j,k,nnew,itke)**rm)
+               cff = (pow(cm0, rp))*(pow(L_lim, rn))*(pow(trb(i,j,k,
+     & nnew,itke), rm))
                trb( i,j,k,nnew,igls ) = MAX( trb( i,j,k,nnew,igls ),cff)
                !
                ! Dissipation rate epsilon
-               epsilon = (cm0**e1) * ( trb( i,j,k,nnew,itke )**e2 )
-     &                             * ( trb( i,j,k,nnew,igls )**e3 )
+               epsilon = (pow(cm0, e1)) * ( pow(trb( i,j,k,nnew,itke ),
+     & e2) )
+     &                             * ( pow(trb( i,j,k,nnew,igls ), e3) )
                !
                ! Limitation of epsilon
 # ifdef GLS_STRAIN_LIM
