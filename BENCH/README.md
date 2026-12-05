@@ -238,15 +238,18 @@ The `--bit-identical-run` option (jobcomp) makes the two builds produce the
   `sin`, `cos`, ..., `sqrt`, `pow` run the same code on host and device;
 - compiles with strict IEEE flags: no FMA contraction and no flush-to-zero
   (`-Kieee -Mnofma`, plus `-gpu=nofma,noflushz,rdc` with OpenACC);
-- adds `use math_bit_identical` to every program unit after preprocessing, via
-  `OCEAN/inject_math_bit_identical.py`.
+- adds `use math_bit_identical` to every program unit after preprocessing, and
+  rewrites real-exponent `**` to `pow(base, exponent)` **in device code only**,
+  via `OCEAN/inject_math_bit_identical.py`.  `**` is an operator, so it cannot
+  resolve to the module procedure, and the device math differs from the host
+  one by a few ULP.  The host keeps the compiler's `**`, so a normal build is
+  unchanged; integer exponents (`x**2`) are never rewritten.
 
-The statement is injected in *every* build (not only the bit-identical one), so
-a source that calls `pow(base, exponent)` compiles either way.  The module is a
-single file with two build-time branches: without the option it exports only
-`pow` as `base**exponent` and the compiler intrinsics are used as before for
-`sin`/`cos`/...; with the option it exports the deterministic approximations
-as well.
+The rewrite happens at build time, so the Fortran sources stay untouched.  The
+module is a single file with two build-time branches: without the option it
+exports only `pow` as `base**exponent` and the compiler intrinsics are used as
+before for `sin`/`cos`/...; with the option it exports the deterministic
+approximations as well.
 
 Enable it from BENCH with the `--with-bit-identical-run` configure flag, for
 example through the two paired variants:
@@ -268,10 +271,10 @@ Notes and limitations:
 - Both sides must use the *same* compiler family and the *same* optimization
   level; the flags only remove the host/device arithmetic differences.
 - `pow` with a real exponent is evaluated as `exp(y*log(x))` on both sides.
-  A normal build lets the compiler strength-reduce `x**2.` to `x*x`, so the
-  default (non bit-identical) results can differ from a bit-identical build by
-  a few ULP. That is expected: the point of the option is CPU == GPU, not
-  "unchanged compared to the compiler's own choice".
+  In a bit-identical build that also replaces the compiler's strength-reduced
+  `x**2.` -> `x*x` inside device code, so such a build can differ from a plain
+  one by a few ULP.  That is expected: the point of the option is CPU == GPU,
+  not "unchanged compared to the compiler's own choice".
 - Compile-time `PARAMETER` constants must not call the module-shadowed
   intrinsics (gfortran 15 crashes on that); the few such constants are written
   as literals.
