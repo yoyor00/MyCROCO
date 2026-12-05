@@ -35,13 +35,14 @@ variables:
 
 # nvfortran + OpenACC, on a runner whose containers get the NVIDIA devices.
 #
-# The build uses '-acc=gpu' and nothing falls back to the host: no
-# '-acc=multicore', no '-acc=host', no 'ACC_DEVICE_TYPE=host'.  A container
-# without a visible GPU therefore fails instead of quietly running on the CPU.
+# The build uses '-acc=gpu' and CROCO_REQUIRE_GPU=1 aborts if no device is
+# visible, so a container without a GPU fails instead of running on the host.
 .nvfortran_gpu: &nvfortran_gpu
   stage: bench
   tags: [nvidia-gpu]
   image: registry.gitlab.inria.fr/croco-ocean/croco_docker/ubuntu_nvfortran_parallel:dev
+  variables:
+    CROCO_REQUIRE_GPU: "1"
   before_script:
     - |
       # 'nvidia-smi' is injected by the container toolkit together with the
@@ -123,22 +124,12 @@ gfortran_parallel:
 
 # ─── nvfortran + OpenACC: bit-identical CPU/GPU gate ─────────────────────
 #
-# Both sides build the deterministic pure-Fortran math module and neither
-# contracts FMA nor flushes subnormals ('--with-bit-identical-run' turns on
-# '-Kieee -Mnofma' on the host and '-gpu=nofma,noflushz,rdc' on the device),
-# so the comparison is exact: no tolerance and no non-strict mode exists in
-# BENCH any more.  This is the guard for the property itself: if it goes red,
+# Both sides build the deterministic math module and use strict IEEE flags, so
+# the comparison is exact (no tolerance exists in BENCH).  If it goes red,
 # either the module stopped being used or a transcendental crept back in.
 #
-# Coverage note: BASIN compiles neither GLS_MIXING nor BULK_FLUX, and no CI
-# case currently runs DUNE3D/ECUME.  The two exponent-2 sites reverted in
-# ee5bfbe3f (ana_grid.F:1071-1073, bulk_flux.F:356) and every remaining device
-# pow() call therefore rest on a one-off probe, recorded in that commit:
-# under -O2 -fast -g -r8 -i4 -mcmodel=medium -Kieee -Mnofma the host object has
-# no pow symbol and the -acc=gpu -gpu=cc86,nofma,noflushz,rdc image calls
-# __nv_dmul_rn (not __nv_pow) for x**2.  When the pre-existing ESTUARY /
-# DUNE_SEDIMENT build failures are fixed, add a GLS_MIXING+BULK_FLUX case to
-# this matrix so the probe becomes a permanent gate.
+# Coverage: BASIN compiles neither GLS_MIXING nor BULK_FLUX, so the `**` sites
+# rest on a one-off probe until a GLS+BULK case joins this matrix.
 nvfortran_openacc_gpu_bitidentical:
   <<: *nvfortran_gpu
   parallel:

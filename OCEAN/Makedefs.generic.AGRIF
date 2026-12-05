@@ -5,10 +5,7 @@
 # add croco suffixes
 .SUFFIXES: .o .f .i .F .F90 .f90
 
-# Add 'use math_bit_identical' to every program unit after CPP and before
-# compilation (see Makedefs.generic, which also runs the timings converter).
-# The injector skips the library modules themselves and is idempotent;
-# --fixed-form makes it honour column-6 continuation lines in .F sources.
+# Inject 'use math_bit_identical' after CPP (see Makedefs.generic); idempotent, skips the library.
 CROCO_MATH_INJECT_FIXED = python3 ./inject_math_bit_identical.py --fixed-form
 CROCO_MATH_INJECT_FREE = python3 ./inject_math_bit_identical.py
 

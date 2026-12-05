@@ -6,24 +6,13 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 ### Added
 
-- BIT-IDENTICAL RUN : new `jobcomp --bit-identical-run` option (alias
-  `--bit-identical-math`) that makes a CPU build and a GPU build of the same
-  model produce bit-identical results.  It builds the deterministic
-  pure-Fortran math module (`OCEAN/math_bit_identical.F90`), compiles with
-  strict IEEE flags (no FMA contraction, no flush-to-zero) and, with OpenACC,
-  relocatable device code, so `sin`, `cos`, ..., `sqrt`, `pow` run the same
-  code on host and device.  `OCEAN/inject_math_bit_identical.py` adds
-  `use math_bit_identical` to every program unit after preprocessing and
-  before the timing conversion, in every build.  The module is a single
-  self-contained `OCEAN/math_bit_identical.F90` with two build-time branches:
-  without the option it exports only `pow`, so the compiler intrinsics stay in
-  effect.  The same script rewrites non-integer `**` to `pow(base, exponent)`
-  in device-executed (`!$acc`) code, since `**` is an operator and cannot be
-  resolved to a module; the rewrite happens at build time, so the Fortran
-  sources keep their `**`, and the host code is untouched.
-  BENCH exposes it as `--with-bit-identical-run` with the paired variants
-  `sequential-nvfortran-bitident` and `openacc-native-gpu-bitident`, compared
-  with the strict (no tolerance) default.
+- BIT-IDENTICAL RUN : new `jobcomp --bit-identical-run` option (BENCH:
+  `--with-bit-identical-run`) makes a CPU and a GPU build produce bit-identical
+  results, using the deterministic pure-Fortran math module
+  (`OCEAN/math_bit_identical.F90`), strict IEEE flags and a build-time
+  `**` -> `pow()` rewrite in device code.  BENCH pairs the variants
+  `sequential-nvfortran-bitident` and `openacc-native-gpu-bitident` with the
+  strict (no tolerance) comparison.
 
 - LICENSE : Clarify license (#7)
 
@@ -427,11 +416,9 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 ### Removed
 - BENCH : the `--compare-atol` and `--no-strict-compare` options have been
-  removed, so every result comparison is exact (bit-identical) again.  The
-  GPU CI jobs that relied on a tolerance (`nvfortran_openacc_gpu`,
-  `nvfortran_openacc_gpu_unvalidated`, `nvfortran_mpi_gpu`) and their
-  MPI-GPU coverage helpers have been removed; the strict bit-identical GPU
-  job remains.
+  removed, so every result comparison is exact again.  The GPU CI jobs that
+  relied on a tolerance and their MPI-GPU helpers are removed; the strict
+  bit-identical GPU job remains.
 
 - EXACT_RESTART cpp key has been removed, exact bit-reproducible restart
   is now always active by default (#553)

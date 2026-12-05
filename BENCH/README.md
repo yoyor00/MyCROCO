@@ -226,62 +226,31 @@ automatically skip those configs :
 Bit-identical CPU/GPU runs
 --------------------------
 
-A CPU build and a GPU build of CROCO normally disagree in the last bits: the
-compiler's host math and the device math are different code (up to a few ULP),
-and FMA contraction / flush-to-zero differ between the two targets.
+A CPU build and a GPU build normally disagree in the last bits: host and device
+math are different code (up to a few ULP), and FMA contraction / flush-to-zero
+differ between targets.  `jobcomp --bit-identical-run` (BENCH:
+`--with-bit-identical-run`) builds the deterministic pure-Fortran math module
+(`OCEAN/math_bit_identical.F90`), uses strict IEEE flags (no FMA, no
+flush-to-zero) and rewrites real-exponent `**` to `pow()` in device code only.
 
-The `--bit-identical-run` option (jobcomp) makes the two builds produce the
-*same bits*. It does three things:
-
-- builds the deterministic pure-Fortran math module
-  (`OCEAN/math_bit_identical.F90`) instead of the compiler intrinsics, so
-  `sin`, `cos`, ..., `sqrt`, `pow` run the same code on host and device;
-- compiles with strict IEEE flags: no FMA contraction and no flush-to-zero
-  (`-Kieee -Mnofma`, plus `-gpu=nofma,noflushz,rdc` with OpenACC);
-- adds `use math_bit_identical` to every program unit after preprocessing, and
-  rewrites real-exponent `**` to `pow(base, exponent)` **in device code only**,
-  via `OCEAN/inject_math_bit_identical.py`.  `**` is an operator, so it cannot
-  resolve to the module procedure, and the device math differs from the host
-  one by a few ULP.  The host keeps the compiler's `**`, so a normal build is
-  unchanged; integer exponents (`x**2`) are never rewritten.
-
-The rewrite happens at build time, so the Fortran sources stay untouched.  The
-module is a single file with two build-time branches: without the option it
-exports only `pow` as `base**exponent` and the compiler intrinsics are used as
-before for `sin`/`cos`/...; with the option it exports the deterministic
-approximations as well.
-
-Enable it from BENCH with the `--with-bit-identical-run` configure flag, for
-example through the two paired variants:
+Enable it with the paired variants:
 
 ```sh
-# CPU reference and GPU build, expected to be bit-identical
 ./bench-croco.py --case BASIN \
   --variants sequential-nvfortran-bitident,openacc-native-gpu-bitident \
   --compare-to sequential-nvfortran-bitident
 ```
 
-The comparison is exact: BENCH has no tolerance option any more, so if the
-check ever fails, the bit-identical property is broken.  The two variants are
-defined in `config.d/variants/sequential.jsonc` and
-`config.d/variants/openacc.jsonc`.
+The comparison is exact: BENCH has no tolerance option any more, so a failure
+means the bit-identical property is broken.
 
 Notes and limitations:
 
-- Both sides must use the *same* compiler family and the *same* optimization
-  level; the flags only remove the host/device arithmetic differences.
-- `pow` with a real exponent is evaluated as `exp(y*log(x))` on both sides.
-  In a bit-identical build that also replaces the compiler's strength-reduced
-  `x**2.` -> `x*x` inside device code, so such a build can differ from a plain
-  one by a few ULP.  That is expected: the point of the option is CPU == GPU,
-  not "unchanged compared to the compiler's own choice".
+- Both sides must use the same compiler family and optimization level.
+- A bit-identical build may differ from a plain one by a few ULP: in device
+  code the compiler's strength-reduced `x**2.` -> `x*x` becomes `pow()`.
 - Compile-time `PARAMETER` constants must not call the module-shadowed
-  intrinsics (gfortran 15 crashes on that); the few such constants are written
-  as literals.
-- The module is only effective where `use math_bit_identical` is visible. The
-  injector inserts it after every `subroutine`/`function`/`program`, so it
-  covers the whole model; module-level initialisers and `interface` bodies are
-  left untouched.
+  intrinsics (gfortran 15 ICEs, nvfortran S-0087); they are literals.
 
 Performance
 -----------

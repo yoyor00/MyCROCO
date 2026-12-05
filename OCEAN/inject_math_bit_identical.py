@@ -1,59 +1,27 @@
 #!/usr/bin/env python3
 """Inject ``use math_bit_identical`` into Fortran program units.
 
-The pure-Fortran math module in ``OCEAN/math_bit_identical.F90`` exports
-``sin``, ``cos``, ..., ``pow`` as module procedures.  A program unit only picks
-them up (instead of the compiler intrinsics) when it carries
+The module exports sin/cos/.../pow as module procedures; a unit only picks
+them up when it carries ``use math_bit_identical``, inserted directly after
+every subroutine/function/program statement.  Idempotent; interface bodies and
+the library module itself are skipped.
 
-    use math_bit_identical
+* Real-exponent ``**`` is rewritten to ``pow(base, exponent)`` inside device
+  code only (``!$acc parallel|kernels|data`` blocks, ``!$acc loop`` bodies and
+  ``!$acc routine`` units): on the device nvfortran's own math differs from the
+  host by a few ULP, so both sides need the same code.  The host keeps the
+  compiler's strength-reduced ``**``.
+* Integer exponents (``x**2``) are left alone; ``x**2.gt.y`` is not ``2.``.
+* Rewritten fixed-form lines are re-wrapped at column 72 with continuations.
 
-This tool inserts that statement directly after every ``subroutine`` and
-``function`` statement -- and after every ``program`` statement -- even when
-the unit does not call any transcendental function.  Inserting it everywhere
-keeps the sources uniform: adding a ``sin`` call later needs no extra edit.
-
-Rules
------
-* The statement is placed immediately after the unit statement, so it is
-  always in the specification part and before any ``implicit none``.
-* A unit that already has ``use math_bit_identical`` is left untouched
-  (the tool is idempotent).
-* ``interface`` / ``abstract interface`` bodies are skipped: they only
-  declare procedures, they have no specification part of their own.
-* The file defining the library module is skipped, so the library never uses
-  itself or creates a circular module dependency.
-* Continuation lines are honoured; the statement is inserted after the last
-  line of a continued unit statement.
-* Function statements carrying a type specification (``REAL(KIND=rsh)
-  FUNCTION f()``, ``INTEGER*4 FUNCTION``, ``CHARACTER(len=*) FUNCTION``,
-  ``TYPE(t) FUNCTION``, in any order with ``pure``/``elemental``/...) are
-  recognised like plain ones.
-* A bare ``end`` closes a unit as well (common in fixed-form sources);
-  ``end if``/``end do``/``end type``/... do not.
-* Real-exponent ``**`` is rewritten to ``pow(base, exponent)`` **inside device
-  code only** (``!$acc parallel|kernels|data`` blocks, loops opened by
-  ``!$acc loop`` / ``!$acc parallel loop``, and units marked ``!$acc
-  routine``).  ``**`` is an operator, so it cannot resolve to the module
-  procedure; on the device nvfortran's own math differs from the host one by a
-  few ULP, which breaks the bit-identical property.  The host keeps the
-  compiler's ``**`` (faster and strength-reduced), so a normal build is
-  unchanged.
-* Integer exponents are left alone: ``x**2`` is a repeated multiplication and
-  is identical everywhere.  ``x**2.gt.y`` is an integer exponent followed by a
-  comparison, not the real literal ``2.``.
-* A rewritten line that would exceed the fixed-form 72-column limit is
-  re-wrapped with column-6 continuations.
-
-Usage
------
+Usage:
     ./inject_math_bit_identical.py SRC [SRC ...]
     ./inject_math_bit_identical.py --fixed-form SRC [SRC ...]
     ./inject_math_bit_identical.py --check SRC [SRC ...]
     ./inject_math_bit_identical.py --dry-run SRC [SRC ...]
 
-``SRC`` may be a file or a directory (searched recursively for Fortran
-sources).  ``--check`` exits non-zero if any file would change, which makes
-it usable as a CI gate.
+``SRC`` may be a file or a directory.  ``--check`` exits non-zero if any file
+would change, which makes it usable as a CI gate.
 """
 
 from __future__ import annotations
@@ -70,11 +38,8 @@ LIBRARY_MODULES = {"math_bit_identical"}
 FORTRAN_SUFFIXES = {".f", ".for", ".f77", ".f90", ".f95", ".f03", ".f08",
                     ".F", ".FOR", ".F77", ".F90", ".F95", ".F03", ".F08"}
 
-# A function statement may carry a type specification, in any order with the
-# attribute keywords: 'REAL(KIND=rsh) FUNCTION f()', 'INTEGER*4 FUNCTION g()',
-# 'CHARACTER(len=*) FUNCTION h()', 'TYPE(t) FUNCTION i()', 'PURE REAL
-# FUNCTION j()'.  Missing these left the unit without its 'use' statement
-# (and made the 'end function' below close the enclosing unit too early).
+# Type specifications (REAL(KIND=rsh), INTEGER*4, CHARACTER(len=*), TYPE(t))
+# may precede FUNCTION; missing them broke the end-function pairing.
 _TYPE_SPEC = (
     r"(?:double\s+precision|real|integer|logical|complex|character"
     r"|type\s*\([^)]*\)|class\s*\([^)]*\))"
@@ -94,9 +59,7 @@ END_UNIT_RE = re.compile(
     r"^\s*end\s*(?:subroutine|function|program)?\s*(?:\w+)?\s*$",
     re.IGNORECASE,
 )
-# 'end' on its own also closes a unit (common in fixed-form sources), but
-# 'end if'/'end do'/'end type'/... must not: only a bare 'end' or one followed
-# by a unit kind is accepted.
+# A bare 'end' closes a unit; 'end if'/'end do'/'end type' do not.
 END_NAMED_RE = re.compile(
     r"^\s*end\s*(?:(?P<kind>subroutine|function|program)\b|$)", re.IGNORECASE
 )
@@ -170,9 +133,7 @@ def statement_end(lines: list[str], start: int, fixed_form: bool = False) -> int
     i = start
     while i < len(lines) - 1:
         if fixed_form:
-            # Find the next non-comment, non-blank line.  In fixed form a
-            # comment line may sit between two physical lines of one
-            # statement.
+            # A fixed-form comment may sit between physical lines.
             j = i + 1
             while j < len(lines) and _fixed_form_comment(lines[j]):
                 j += 1
@@ -206,22 +167,11 @@ def defines_library_module(lines: list[str]) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# '**' -> pow() rewriting
+# '**' -> pow(): a real exponent is an operator, so it cannot resolve to the
+# module procedure and the device would use nvfortran's math.  Device code
+# only; the host keeps the faster strength-reduced '**'.  Integer exponents
+# are already identical and 'x**2.gt.y' is not the real literal '2.'.
 # ---------------------------------------------------------------------------
-# A real exponent ('x**2.', 'x**0.5', 'x**bb') is an operator, so it cannot be
-# resolved to the module procedure: the compiler emits its own math call.
-# On the device that call is nvfortran's, which differs from the host one by a
-# few ULP, so the bit-identical property needs the same code on both sides.
-#
-# Only *device* code is rewritten.  The host keeps the compiler's own (faster,
-# strength-reduced) '**', so a normal build is unchanged.  Device code is
-# everything inside '!$acc parallel|kernels|data', inside a loop opened by
-# '!$acc loop' / '!$acc parallel loop', and inside a unit marked
-# '!$acc routine'.
-#
-# Integer exponents are left alone: 'x**2' is a repeated multiplication and is
-# already identical everywhere, and 'x**2.gt.y' must not be mistaken for a
-# real exponent.
 
 ACC_END_RE = re.compile(
     r"^\s*!\$\s*acc\s+end\s+(?:parallel|kernels|data)\b", re.IGNORECASE

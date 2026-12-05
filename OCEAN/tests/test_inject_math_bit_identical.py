@@ -1,17 +1,7 @@
 """Tests for OCEAN/inject_math_bit_identical.py.
 
-The injector is part of the build: it runs after preprocessing and inserts
-``use math_bit_identical`` after every program unit, in both build modes.  The
-tests below pin the behaviour that matters for CROCO sources:
-
-* free-form continuation lines (``&`` at the end of the line);
-* fixed-form column-6 continuation lines, which is why the build passes
-  ``--fixed-form`` for ``.F`` files;
-* idempotency, interface skipping and the library module;
-* non-UTF-8 sources (some PISCES files are Latin-1).
-
-They use only the standard library, because the OCEAN test job runs
-``python3 -m unittest discover -s OCEAN/tests``.
+Pins continuation handling (free and fixed form), idempotency/interface/module
+skipping and non-UTF-8 sources; standard library only.
 """
 
 import importlib.util

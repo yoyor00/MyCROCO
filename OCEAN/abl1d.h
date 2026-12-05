@@ -105,8 +105,6 @@
       parameter(ct      = 0.143)
       parameter(ceps    = 0.845)
       parameter(Sch     = ctke/Cm)
-      ! Literal SQRT values: compile-time PARAMETERs must not call the
-      ! module-shadowed SQRT on every compiler (gfortran 15 ICEs).
       parameter(mxl_min = 0.7936507936507936)
       parameter(esfc    = 3.0646887418830606)
       parameter(lsfc    = 1.8587463346243431)

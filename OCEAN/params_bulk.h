@@ -13,9 +13,6 @@
       REAL, PARAMETER ::  MvoMa     = mm_water/mm_dryair
       REAL, PARAMETER ::  eps       = 1.d-8
       REAL, PARAMETER ::  r3        = 1./3.
-      ! Literal values of 2*ATAN(1) and SQRT(3): a compile-time PARAMETER
-      ! cannot call the module-shadowed intrinsics under every compiler
-      ! (gfortran 15 ICEs), and the bits are identical either way.
       REAL, PARAMETER ::  pis2      = 1.5707963267948966
       REAL, PARAMETER ::  sqr3      = 1.7320508075688772
       REAL, PARAMETER ::  pis2osqr3 = pis2/sqr3

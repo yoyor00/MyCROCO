@@ -111,9 +111,6 @@
       REAL            ::  logus10,logts10
 # if defined BULK_ECUMEV0 || defined BULK_ECUMEV6
 #  ifndef ABL1D
-      ! Literal LOG values (blk_ZW=10, blk_ZT=2): a compile-time
-      ! PARAMETER must not call the module-shadowed LOG on every
-      ! compiler (gfortran 15 ICEs); the bits are identical anyway.
       PARAMETER ( logus10   = 0.0 )
       PARAMETER ( logts10   = -1.6094379124341003 )
 #  endif

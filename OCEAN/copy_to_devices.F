@@ -22,8 +22,7 @@
 
        subroutine copy_to_devices_tile(Istr,Iend,Jstr,Jend)
 !
-!  The device regions of 'ana_grid' dispatch on 'testcase_name', so it has to
-!  be present before they run.
+!  The device regions of 'ana_grid' dispatch on 'testcase_name'; import it first.
 !
        USE croco_namelist, ONLY: testcase_name
        implicit none
@@ -211,10 +210,7 @@
 
        subroutine copy_to_devices_2_tile(Istr,Iend,Jstr,Jend)
 !
-!  'copy_to_devices.h' below names variables of the module
-!  'croco_namelist'.  With '-acc' that list is a directive
-!  clause which has to resolve, so they are imported here;
-!  without '-acc' the lines are comments and it went unnoticed.
+!  'copy_to_devices.h' names module variables in an '-acc' clause, so import them.
 !
        USE croco_namelist, ONLY: testcase_name
 # if defined SOLVE3D && defined TRACERS
@@ -274,10 +270,8 @@
 
        subroutine ana_initial_to_devices_tile(Istr,Iend,Jstr,Jend)
 !
-!  'ana_initial' fills the state on the host.  'copy_from_devices' only
-!  removes the 2D grid state from the device, so 'u', 'v' and 't' are still
-!  present there -- an 'enter data copyin' would be a no-op for them.  Push
-!  the host values with 'update device' instead.
+!  'ana_initial' fills the state on the host; 'update device' (not 'enter data',
+!  a no-op for present arrays) pushes it.
 !
        implicit none
 # include "param.h"
