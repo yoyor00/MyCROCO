@@ -10,6 +10,7 @@
 # rm -f $*.f
 .F.f:
 	$(CPP) -P $(CPPFLAGS) $*.F | ./mpc > $*.f
+	$(CROCO_MATH_INJECT_FIXED) $*.f
 
 # When timings are enabled the annotations are converted to plain Fortran.
 # Without CROCO_TIMINGS=1 the converter step is a no-op copy, so annotations stay

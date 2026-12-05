@@ -17,8 +17,9 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   before the timing conversion, in every build.  The module is a single
   self-contained `OCEAN/math_bit_identical.F90` with two build-time branches:
   without the option it exports only `pow`, so the compiler intrinsics stay in
-  effect.  Non-integer `**` expressions are written as `pow(base, exponent)`
-  calls, since `**` is an operator and cannot be resolved to a module.
+  effect.  In device-executed (`!$acc`) code, non-integer `**` expressions are
+  written as `pow(base, exponent)` calls, since `**` is an operator and cannot
+  be resolved to a module.
   BENCH exposes it as `--with-bit-identical-run` with the paired variants
   `sequential-nvfortran-bitident` and `openacc-native-gpu-bitident`, compared
   with the strict (no tolerance) default.

@@ -858,7 +858,7 @@
 # endif
 # ifdef SALINITY
                 t(i,j,k,1,isalt) = 35. +0.05*drho* ( 1. -
-     &                          (tanh((z_r(1,1,k)-zr0)/hsalt0))**2 )
+     &                          (dtanh((z_r(1,1,k)-zr0)/hsalt0))**2 )
                 t(i,j,k,2,isalt) = t(i,j,k,1,isalt)
 # endif
               enddo
@@ -1906,7 +1906,7 @@ C$OMP BARRIER
      &     rhomaxs,bgdrhos,zs1,dzs,drhos,drhosfs,
      &     rhomaxn,bgdrhon,zn1,dzn,drhon,drhosfn,
      &     drhosf,z0,z0p,dzs_a,dzn_a,zk,
-     &     Ljet,cff_perturb,tanh_scl
+     &     Ljet,cff_perturb
       real*QUAD mssh,area,cff1
       real rhoprof(0:N,2)
       real ru(PRIVATE_2D_SCRATCH_ARRAY,N),

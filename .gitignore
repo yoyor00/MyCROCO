@@ -14,7 +14,6 @@
 doc/build
 Run/*
 Run/amr.in
-mini_env/
 
 # IDEs               #
 ######################
