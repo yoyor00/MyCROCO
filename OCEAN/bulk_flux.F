@@ -390,12 +390,12 @@
 !++ Add gustiness contribution to wind speed in unstable conditions
             Tvstar   = Tstar*(1.0+cpvir*Q)+cpvir*TairK*Qstar
             Bf       = MAX(0.0,-g/TairK*Wstar(1)*Tvstar)
-            cff2     = blk_beta*blk_beta*pow((Bf*blk_Zabl), (2./3.))
+            cff2     = blk_beta*blk_beta*(Bf*blk_Zabl)**(2./3.)
             delW (1) = SQRT(wspd0*wspd0+cff2)
             ddelW(1) = SIGN(MAX(ABS(delW(1)),10.0*dWstar0),delW(1))
 #   ifdef CFB_WIND_TRA
             Bf       = MAX(0.0,-g/TairK*Wstar(2)*Tvstar)
-            cff2     = blk_beta*blk_beta*pow((Bf*blk_Zabl), (2./3.))
+            cff2     = blk_beta*blk_beta*(Bf*blk_Zabl)**(2./3.)
             delW (2) = SQRT(wspd0_cfb*wspd0_cfb+cff2)
             ddelW(2) = SIGN(MAX(ABS(delW(2)),10.0*dWstar0),delW(2))
 #   endif
@@ -503,12 +503,12 @@
      &       + coefb_wasp(2)*delW(1)
      &       + coefb_wasp(3)*delW(1)**2
      &       + coefb_wasp(4)*delW(1)**3
-          charn2 = aa*(pow(chi, bb))
+          charn2 = aa*(chi**bb)
           !
           !++ Compute coefficient 3
           aa = coefa2_wasp(1)+coefa2_wasp(2)*delW(1)
           bb = coefb2_wasp(1)+coefb2_wasp(2)*delW(1)
-          charn3 = aa*(pow(chi, bb))
+          charn3 = aa*(chi**bb)
           IF (charn3 < limcharn_wasp) charn3 = limcharn_wasp
           !
           !++ Compute coefficient 4
@@ -563,7 +563,7 @@
      &                      blk_ZW
 #  else
               Rr      = Wstar(m)/(iZow*VisAir)
-              iZoT    = MAX(8695.65,18181.8*(pow(Rr, 0.6)))
+              iZoT    = MAX(8695.65,18181.8*(Rr**0.6))
 #  endif
 !++  Obukhovs stability param. z/l
               ZoLu(m)    = vonKar*g*blk_ZW*
@@ -928,7 +928,7 @@
       IF (ZoL >= 0.0) THEN
         bulk_psiu_ecume = -7.0*ZoL
       ELSE
-        chik  = pow((1.0-16.0*ZoL), 0.25)
+        chik  = (1.0-16.0*ZoL)**0.25
         psik  = 2.0*LOG(0.5*(1.0+chik))+LOG(0.5*(1.0+chik**2))
      &              -2.0*ATAN(chik)+pis2
         chic  = (1.0-12.87*ZoL)**r3    !for very unstable conditions
@@ -957,7 +957,7 @@
       IF (ZoL >= 0.0) THEN
         bulk_psit_ecume = -7.0*ZoL
       ELSE
-        chik  = pow((1.0-16.0*ZoL), 0.25)
+        chik  = (1.0-16.0*ZoL)**0.25
         psik  = 2.0*LOG(0.5*(1.0+chik**2))
         chic  = (1.0-12.87*ZoL)**r3     !for very unstable conditions
         psic  = 1.5*LOG((chic**2+chic+1.0)*r3)
@@ -998,7 +998,7 @@
       REAL                 ::  chic, psic
 !
       IF (ZoL <= 0.0) then  !  Unstable conditions.
-        chik = pow((1.0-15.0*ZoL), 0.25)
+        chik = (1.0-15.0*ZoL)**0.25
         psik = 2.0*LOG(0.5*(1.0+chik))+LOG(0.5*(1.0+chik**2))
      &                                  -2.0*ATAN(chik)+pis2
         chic = (1.0-10.15*ZoL)**r3
@@ -1028,7 +1028,7 @@
       REAL                 ::  chic, psic
 !
       IF (ZoL < 0.0) THEN
-        chik  = pow((1.0-15.0*ZoL), 0.25)
+        chik  = (1.0-15.0*ZoL)**0.25
         psik  = 2.0*LOG(0.5*(1.0+chik**2))
         chic  = (1.0-34.15*ZoL)**r3     !for very unstable conditions
         psic  = 1.5*LOG((chic**2+chic+1.0)*r3)
@@ -1040,7 +1040,7 @@
 #endif        
       ELSE
         chic=-MIN(50.0,0.35*ZoL)
-        bulk_psit_coare = -(pow((1.0+2.0*ZoL/3.0), 1.5)+
+        bulk_psit_coare = -((1.0+2.0*ZoL/3.0)**1.5+
      &            0.6667*(ZoL-14.28)*EXP(chic)+8.525)
 #ifdef OPENACCNUMERIC        
         bulk_psit_coare = real(bulk_psit_coare,kind=4)

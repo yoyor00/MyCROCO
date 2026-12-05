@@ -705,8 +705,7 @@
 ! highly dissipated.
 !
           Awave(i,j)=Awave(i,j)*
-     &                (.5*(1-tanh(1.-2.*pow(kw, .9)*Dstp/pow(hrms,
-     & 0.2))))**2
+     &                (.5*(1-tanh(1.-2.*kw**.9*Dstp/hrms**0.2)))**2
 #  else
 !
 ! Assume surfzone dissipation due to depth-induced wave breaking

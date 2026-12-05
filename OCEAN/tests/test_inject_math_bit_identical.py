@@ -176,6 +176,156 @@ class TestInjection(unittest.TestCase):
         self.assertIn(b"use math_bit_identical", written)
 
 
+class TestPowerRewrite(unittest.TestCase):
+    """Real-exponent '**' becomes pow() in device code, and nowhere else."""
+
+    def rewrite(self, src, fixed_form=True):
+        out, _ = inject.inject_text(src, fixed_form=fixed_form)
+        return out
+
+    def test_real_literal_in_acc_kernels_is_rewritten(self):
+        src = (
+            "      subroutine s(a, b)\n"
+            "      real a, b\n"
+            "!$acc kernels\n"
+            "      b = a**0.5\n"
+            "!$acc end kernels\n"
+            "      end\n"
+        )
+        self.assertIn("b = pow(a, 0.5)", self.rewrite(src))
+
+    def test_integer_exponent_is_left_alone(self):
+        src = (
+            "      subroutine s(a, b)\n"
+            "      real a, b\n"
+            "!$acc kernels\n"
+            "      b = a**2\n"
+            "!$acc end kernels\n"
+            "      end\n"
+        )
+        self.assertIn("b = a**2", self.rewrite(src))
+
+    def test_comparison_after_integer_exponent_is_not_a_real_literal(self):
+        src = (
+            "      subroutine s(a, b)\n"
+            "      real a, b\n"
+            "!$acc kernels\n"
+            "      if (a**2.gt.b) b = 0.\n"
+            "!$acc end kernels\n"
+            "      end\n"
+        )
+        out = self.rewrite(src)
+        self.assertIn("a**2.gt.b", out)
+        self.assertNotIn("pow(", out)
+
+    def test_host_code_is_not_rewritten(self):
+        src = (
+            "      subroutine s(a, b)\n"
+            "      real a, b\n"
+            "      b = a**0.5\n"
+            "      end\n"
+        )
+        out = self.rewrite(src)
+        self.assertIn("b = a**0.5", out)
+        self.assertNotIn("pow(", out)
+
+    def test_acc_parallel_loop_body_is_rewritten_until_end_do(self):
+        src = (
+            "      subroutine s(a, b)\n"
+            "      real a(10), b(10)\n"
+            "      integer i\n"
+            "!$acc parallel loop\n"
+            "      do i = 1, 10\n"
+            "         b(i) = a(i)**0.5\n"
+            "      end do\n"
+            "      b(1) = a(1)**0.5\n"
+            "      end\n"
+        )
+        out = self.rewrite(src)
+        self.assertIn("b(i) = pow(a(i), 0.5)", out)
+        # after 'end do' the region is closed
+        self.assertIn("b(1) = a(1)**0.5", out)
+
+    def test_acc_routine_unit_is_rewritten(self):
+        src = (
+            "!$acc routine(f) seq\n"
+            "      real function f(x)\n"
+            "      real x\n"
+            "      f = x**1.5\n"
+            "      end\n"
+        )
+        self.assertIn("f = pow(x, 1.5)", self.rewrite(src))
+
+    def test_identifier_exponent_uses_declared_type(self):
+        src = (
+            "      subroutine s(a, b)\n"
+            "      real a, b, bb\n"
+            "      integer nn\n"
+            "!$acc kernels\n"
+            "      b = a**bb\n"
+            "      b = b + a**nn\n"
+            "!$acc end kernels\n"
+            "      end\n"
+        )
+        out = self.rewrite(src)
+        self.assertIn("pow(a, bb)", out)
+        self.assertIn("a**nn", out)
+
+    def test_parenthesised_real_exponent_is_rewritten(self):
+        src = (
+            "      subroutine s(a, b)\n"
+            "      real a, b\n"
+            "!$acc kernels\n"
+            "      b = (1.0 - 16.0*a)**0.25\n"
+            "!$acc end kernels\n"
+            "      end\n"
+        )
+        self.assertIn("pow((1.0 - 16.0*a), 0.25)", self.rewrite(src))
+
+    def test_module_scope_is_not_rewritten(self):
+        src = (
+            "      module m\n"
+            "      real :: xcons = 10**(-6.3)\n"
+            "      contains\n"
+            "      subroutine s(a, b)\n"
+            "      real a, b\n"
+            "      b = a**0.5\n"
+            "      end subroutine s\n"
+            "      end module m\n"
+        )
+        out = self.rewrite(src)
+        self.assertIn("xcons = 10**(-6.3)", out)
+        self.assertNotIn("pow(", out)
+
+    def test_fixed_form_line_is_rewrapped_within_72_columns(self):
+        src = (
+            "      subroutine s(a, b)\n"
+            "      real a, b\n"
+            "!$acc kernels\n"
+            "      b = a + aaaaaaaaaaaaaaaaaaaaaa*bbbbbbbbbbbbbbbbbbbbbbb**0.5 + ccccccccccccccc\n"
+            "!$acc end kernels\n"
+            "      end\n"
+        )
+        out = self.rewrite(src)
+        self.assertIn("pow(", out)
+        for line in out.splitlines():
+            self.assertLessEqual(len(line), 72, line)
+
+    def test_rewrite_is_idempotent(self):
+        src = (
+            "      subroutine s(a, b)\n"
+            "      real a, b\n"
+            "!$acc kernels\n"
+            "      b = a**0.5\n"
+            "!$acc end kernels\n"
+            "      end\n"
+        )
+        once, _ = inject.inject_text(src, fixed_form=True)
+        twice, lines = inject.inject_text(once, fixed_form=True)
+        self.assertEqual(once, twice)
+        self.assertEqual(lines, [])
+
+
 class TestRealCrocoSource(unittest.TestCase):
     def test_fixed_form_source_is_handled(self):
         """The injector must place the statement outside a continued signature."""
