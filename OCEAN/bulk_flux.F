@@ -353,7 +353,7 @@
                 Wstar(m) = cdiru*(deltau10n(m)-utu) + ordou
               ENDIF
             ENDDO
-            Cdn(1:mb) = pow((Wstar(1:mb)/deltau10n(1:mb)), 2.)
+            Cdn(1:mb) = (Wstar(1:mb)/deltau10n(1:mb))**2.
 !++  Neutral parameter for temperature (ECUME_V6 formulation)
             IF (deltau10n(mb) <= utt) then
               partn = (coeft0+coeft1*deltau10n(mb))

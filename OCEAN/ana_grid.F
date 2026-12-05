@@ -1068,9 +1068,9 @@ C$    integer omp_get_thread_num
             if (xr(i,j).lt.4.) then
               h(i,j)=depth
             else
-              Rij = sqrt( pow((cffi-28.), 2.)+
-     &                    pow((cffj-25.), 2.) )
-              h(i,j)=depth*(1.-0.5*exp(-cff1*pow((2.*(Rij)), 2.0)))
+              Rij = sqrt( (cffi-28.)**2.+
+     &                    (cffj-25.)**2. )
+              h(i,j)=depth*(1.-0.5*exp(-cff1*(2.*(Rij))**2.0))
             endif
           enddo
         enddo
