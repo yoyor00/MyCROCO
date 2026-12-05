@@ -315,8 +315,7 @@
 !
 ! Compute cmu0 and inverse of cmu0 squared
 !
-      cm0     =  pow(( (a2*a2 - 3.0*a3*a3 + 3.0*a1*nn)/(3.0*nn*nn) ),
-     & 0.25)
+      cm0     =  ( (a2*a2 - 3.0*a3*a3 + 3.0*a1*nn)/(3.0*nn*nn) )**0.25
       cm0inv2 = 1./cm0**2
 !
 ! Minimum value of alpha_n to ensure that alpha_m is positive
@@ -328,15 +327,15 @@
 !
 ! Compute gls_min consistently with eps_min/tke_min
 !
-      cff     = (cm0**3 )*(pow(tke_min, 1.5)) / eps_min
-      gls_min = (pow(cm0, rp))*(pow(tke_min, rm) ) * ( pow(cff, rn) )
+      cff     = (cm0**3 )*(tke_min**1.5) / eps_min
+      gls_min = (cm0**rp)*(tke_min**rm ) * ( cff**rn )
 
       trb_min(itke) = tke_min
       trb_min(igls) = gls_min
 
 # ifdef MRL_WCI
-      cmu_fac=pow((1.5/OneOverSig(1)), (1./3.))
-     &             /(pow(cm0, (4./3.)))
+      cmu_fac=(1.5/OneOverSig(1))**(1./3.)
+     &             /(cm0**(4./3.))
       cb_wallE=1.
       gls_sigp_cb=vonKar**2/(cm0**2*beta2*cb_wallE)
      &                 *(rn**2-cff*rn/3.*(4.*rm+1.)

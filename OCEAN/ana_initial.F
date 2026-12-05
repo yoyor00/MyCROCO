@@ -214,9 +214,9 @@
                 cffi=(float(i))
                 cffj=(float(j))
 # endif
-                Rij = sqrt( pow((cffi-28.), 2.)+
-     &                      pow((cffj-25.), 2.) )
-                ubar(i,j,1)=cff2/(1-0.5*exp(-cff*pow((2.*(Rij)), 2.)))
+                Rij = sqrt( (cffi-28.)**2.+
+     &                      (cffj-25.)**2. )
+                ubar(i,j,1)=cff2/(1-0.5*exp(-cff*(2.*(Rij))**2.))
               else
                 ubar(i,j,1) = cff2/(1-
      &                   0.5*exp(-cff*(xp(i,j)-0.5*xl)**2))
@@ -555,8 +555,7 @@
                 u(i,j,k,1)  = -du*tanh((z_r(1,1,k)-zu0)/hu0)
                 u(i,j,k,1)  = u(i,j,k,1) + 0.01*du *
      &                         (-2.*tanh((z_r(1,1,k)-zu0)/hup0))*
-     &                         (1. -pow(tanh((z_r(1,1,k)-zu0)/hup0),
-     & 2.))
+     &                         (1. -tanh((z_r(1,1,k)-zu0)/hup0)**2.)
      &                                        *sin(2.*2.*pi/xl*xp(i,j))
      &                         *(1.+eps3D*(sin( 2.*4.*pi/el*yr(i,j))))
                 u(i,j,k,2)  = u(i,j,k,1)
@@ -1269,15 +1268,13 @@
                 zdye10 = -0.65*depth
                 t(i,j,k,1,itpas) =
      &              + 35 +0.05* drho* (
-     &                1. - pow((tanh( (z_r(1,1,k)-zdye10)/hsalt0 ) ),
-     & 2.)
+     &                1. - (dtanh( (z_r(1,1,k)-zdye10)/hsalt0 ) )**2.
      &                       )
                 t(i,j,k,2,itpas) = t(i,j,k,1,itpas)
                 zdye20 = -0.35*depth
                 t(i,j,k,1,itpas+1) =
      &              + 35 +0.05* drho* (
-     &                1. - pow((tanh( (z_r(1,1,k)-zdye20)/hsalt0 ) ),
-     & 2.)
+     &                1. - (dtanh( (z_r(1,1,k)-zdye20)/hsalt0 ) )**2.
      &                       )
                 t(i,j,k,2,itpas+1) = t(i,j,k,1,itpas+1)
               case ('SED_TOY', 'SED_TOY_ROUSE', 'SED_TOY_FLOC_0D',
