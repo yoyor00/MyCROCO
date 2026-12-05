@@ -1,7 +1,6 @@
 !$acc enter data if(compute_on_device) copyin(
 
-!croco_namelist: the device regions dispatch on it ('select case (testcase_name)'),
-!and 'default(present)' requires it to be there
+!croco_namelist: device regions dispatch on testcase_name; 'default(present)' needs it.
 !$acc& testcase_name
 !ocean2d.h
 !$acc&, zeta

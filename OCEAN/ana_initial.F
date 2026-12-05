@@ -101,11 +101,8 @@
           cff1=0.395
           cff2=0.771*(cff1*cff1)
 !
-!  copy_from_devices removed the grid coordinates, while the 2D
-!  state is still present. Synchronize it explicitly on both sides
-!  of this region: the following halo exchanges run on the host.
-!  Full-array updates are restricted to single-threaded, non-MPI runs.
-!
+!  'copy_from_devices' removed the grid; the 2D state is still present, and the
+!  following halo exchanges run on the host.
 #if defined OPENACC && !defined MPI && !defined OPENMP
 !$acc data copyin(xr,yr) if(compute_on_device)
 !$acc update device(zeta,ubar,vbar) if(compute_on_device)

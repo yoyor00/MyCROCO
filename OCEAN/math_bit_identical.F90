@@ -1,72 +1,16 @@
-! math_bit_identical.F90
-!
-! Origin: https://gitlab.inria.fr/mule/math_bit_identical
-! Vendored into CROCO as a single self-contained file (the upstream
-! 'src/helper/' module and the separate compatibility module are merged in).
-!
-! Local change: the unreachable MATH_PRELOAD host bind(C) block was removed
-! (the macro was never defined anywhere and the wrappers were host-only).
-!
-! Pure-Fortran math module; no C compiler is needed.
+! math_bit_identical.F90 -- origin: https://gitlab.inria.fr/mule/math_bit_identical
+! Vendored self-contained (upstream helper and compatibility modules merged).
 !
 ! Two modes, selected at build time by CROCO_BIT_IDENTICAL_RUN:
+!   not defined: export only pow(), a thin wrapper over '**', so a normal build
+!                compiles and the compiler intrinsics for sin/cos/... stay in effect.
+!   defined:     export deterministic sin/cos/.../sqrt/pow, injected as
+!                'use math_bit_identical' into every unit; same host and device code.
 !
-!   not defined   (normal build) export only 'pow', as a thin wrapper over
-!                 the '**' operator.  The model writes every non-integer
-!                 '**' as pow(base, exponent) because '**' is an operator and
-!                 cannot be resolved to a module; forwarding it here keeps a
-!                 normal build compiling and the compiler intrinsics for
-!                 sin/cos/... in effect.  A real-exponent ** then takes the
-!                 general real-power path instead of the compiler's strength
-!                 reduction, which may move the last bits.
+! Each name is a real64/real32 generic that hides the intrinsic.
+! Build-time opt-out: -DMATH_BIT_IDENTICAL_NO_REAL32 / -DMATH_BIT_IDENTICAL_NO_REAL64.
+! A compile-time PARAMETER initialiser must not call a shadowed name: gfortran 15 ICEs, nvfortran gives S-0087. Hence the literal values in params_bulk.h, abl1d.h, abl_ini.F, bulk_flux.F.
 !
-!   defined       (jobcomp --bit-identical-run) export the deterministic
-!                 implementations of sin, cos, tan, asin, acos, atan, atan2,
-!                 sinh, cosh, tanh, exp, log, log10, sqrt and pow, which
-!                 shadow the intrinsics.  Program units pick them up with
-!
-!                     use math_bit_identical
-!
-!                 which is injected after every subroutine/function/program
-!                 by inject_math_bit_identical.py.  The same code is compiled
-!                 for the host and, with OpenACC, for the device, so host and
-!                 GPU evaluate identical instructions.
-!
-! The algorithm-independent helpers (IEEE-754 bit masks, NaN/Inf construction
-! and classification, the error-free transformations two_prod()/two_sum() and
-! the integer-valued predicates used by pow()) are private to this module and
-! sit at the top of its 'contains' section, ahead of the approximations.
-!
-! Two kinds are supported:
-!
-!   real(real64)   sin_r8, cos_r8, ...  the approximations below
-!   real(real32)   sin_r4, cos_r4, ...  promote to real64, call the real64
-!                                       approximation, round back to real32
-!
-! Each public name is a generic interface that hides the intrinsic and
-! accepts both kinds:
-!
-!     interface sin
-!       module procedure sin_r8
-!       module procedure sin_r4
-!     end interface
-!
-! All wrappers are 'elemental', exactly like the intrinsics, so array
-! actual arguments work (the model passes array sections to sin/cos).
-!
-! Build-time opt-out (both kinds are enabled by default):
-!
-!     -DMATH_BIT_IDENTICAL_NO_REAL32   omit the real(4) specifics
-!     -DMATH_BIT_IDENTICAL_NO_REAL64   omit the real(8) specifics
-!
-! Only the macro used to build the module (and therefore the .mod file on
-! the include path) matters; macros in the consumer program unit have no
-! effect on the generic it sees.  If a kind is omitted, a call of that kind is a *compile
-! error*: the generic name still hides the intrinsic, but has no specific of
-! that kind.  If both kinds are omitted the module exports nothing, the
-! 'use' statement is a no-op and the intrinsics stay in effect (note that
-! 'pow' has no intrinsic, so 'pow' then simply does not exist).
-
 module math_bit_identical
   use iso_fortran_env, only: real32, real64, int64
   implicit none

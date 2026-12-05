@@ -1767,9 +1767,7 @@ C$OMP END MASTER
 !
 !$acc end kernels
 # if defined BD_EXCHANGE && defined OPENACC
-!  The boundary-condition and momentum kernels above produce the fields
-!  on queue 1.  Before exchanging halos, complete them; this also orders
-!  the preceding diagnostics in 2-D configurations with exchanges.
+!  The kernels above run on queue 1; wait before the host halo exchange.
 #  if defined MPI
       if (compute_on_device) then
 !$acc wait(1)

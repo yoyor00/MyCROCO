@@ -456,10 +456,7 @@
 !  Set initial conditions analytically for ideal cases
 !  or for tracer variables not present in NetCDF file
 !
-!  Initialization includes host-only operations such as halo exchanges.
-!  Some loops run on the device and synchronize their results back to the
-!  host.  'set_depth' above updated the device, so the state is brought
-!  back before initialization and uploaded again afterwards.
+!  Initialization has host-only steps: synchronize the device state around it.
 !
 #if defined OPENACC
       if (lroot) then
@@ -475,9 +472,7 @@
         call ana_initial (tile)
       enddo
 !
-!  Push the initialized host state: 'copy_to_devices_2' below cannot
-!  refresh arrays already present on the device ('enter data' is a no-op).
-!
+!  Push the initialized host state: 'enter data' cannot refresh present arrays.
 #if defined OPENACC
       if (lroot) then
 !$OMP PARALLEL DO PRIVATE(tile)

@@ -184,28 +184,17 @@ include Makedefs
 	foil_ibmtools.F90 foil_ibmmove.F90 foil_debmodel.F90 foil_ibm.F90 foil_plug_croco.F90
 
 #
-# Deterministic math module (jobcomp --bit-identical-run).
-# ============= ==== ====== ==========
-# 'math_bit_identical.F90' is always built, in one of two modes selected by
-# the CROCO_BIT_IDENTICAL_RUN macro: normally it exports only pow(), so the
-# compiler intrinsics stay in effect (a real-exponent ** now goes through the
-# general real-power path instead of the compiler's strength reduction, which
-# may move the last bits);
-# with the option enabled it exports sin, cos, ..., sqrt, pow and shadows them
-# with the same code on host and device.  All program units carry
-# 'use math_bit_identical' (injected after CPP), so one source tree serves
-# both modes.
+# Deterministic math module (jobcomp --bit-identical-run): normally exports
+# only pow(), with the option it shadows sin/cos/.../sqrt on host and device.
+# Every unit carries 'use math_bit_identical', so one tree serves both modes.
 #
 BITMATH_OBJS = math_bit_identical.o
 
 SRCS90 += math_bit_identical.F90
 
-# The math source gets its own rule: it is plain Fortran with no #include of
-# the model headers, no timing annotations and no loops to rewrite, and the
-# injector skips it (it defines the module).  This also keeps it out of
-# AGRIF's 'conv' pass, whose parser rejects BOZ literals such as
-# z'7FF0000000000000' (Makedefs.generic.AGRIF applies it to every .F90 of the
-# build).
+# Own rule: no model headers, timing or loop rewrites, and AGRIF's 'conv'
+# pass rejects its BOZ literals (z'7FF0000000000000'), so keep it out of the
+# injected rules.
 math_bit_identical.o: math_bit_identical.F90
 	$(CPP) -P $(CPPFLAGS) $< > $*_.f90
 	$(CFT) -c $(FFLAGS) $*_.f90 -o $*.o
@@ -284,11 +273,7 @@ cppdefs_info.F90: FORCE
 FORCE:
 
 
-# The utility programs link objects (lenstr.o, insert_node.o) that are built
-# through the injected pattern rules, so they carry 'use math_bit_identical'.
-# Injection alone does not create a link dependency: like cppcheck/srcscheck,
-# these tools only need the math objects if a shared source actually calls a
-# shadowed intrinsic, which none of them do.
+# partit/ncjoin link injected objects; they need no math objects (no shadowed calls).
 partit: partit.F insert_node.o lenstr.o
 	$(CPP) -P $(CPPFLAGS) partit.F > partit._.f
 	$(CFT) -c $(FFLAGS) partit._.f -o partit.o
@@ -343,9 +328,8 @@ my_barrier.o: my_barrier.f
 # When timings are enabled, `make depend` scans the original *.F/*.F90
 # sources, where the timing annotations are still comments.
 #
-# The math module objects are excluded on both sides: they do not use timings,
-# and making them depend on timings.o (while every other object already depends
-# on the math module) would close a dependency cycle.
+# Exclude the math objects from the timings dependency: it would close a cycle.
+# (They do not use timings.)
 ifeq ($(CROCO_TIMINGS),1)
 $(filter-out timings.o $(BITMATH_OBJS),$(OBJS) $(OBJS90)): timings.o
 endif

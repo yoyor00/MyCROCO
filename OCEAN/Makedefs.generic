@@ -21,10 +21,7 @@ else
 CROCO_TIMINGS_CONVERT = cp
 endif
 
-# Add 'use math_bit_identical' to every program unit after CPP and before the
-# timings converter.  The injector skips the library modules themselves and is
-# idempotent; --fixed-form makes it honour column-6 continuation lines in .F
-# sources.
+# Inject 'use math_bit_identical' after CPP, before timings; idempotent, skips the library.
 CROCO_MATH_INJECT_FIXED = python3 ./inject_math_bit_identical.py --fixed-form
 CROCO_MATH_INJECT_FREE = python3 ./inject_math_bit_identical.py
 
