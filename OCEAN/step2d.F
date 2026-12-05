@@ -205,8 +205,11 @@ C$    trd=omp_get_thread_num()
 # endif
       ! Recompute 'knew' to allow compile-time optimizations related
       ! to shared array slices.
-      knew=kstp+1
-      if (knew.gt.4) knew=1
+      if (kstp.lt.4) then
+        knew=kstp+1
+      else
+        knew=1
+      endif
 
       if (FIRST_2D_STEP) then         ! Meaning of temporal indices
         kbak=kstp                     ! ------- -- -------- -------

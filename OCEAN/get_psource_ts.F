@@ -728,14 +728,10 @@ C     R          write(*,*)'vname(...)=',vname(1,indxTsrc+itrc-1)
               ierr=nf_inq_varndims (ncidqbar,tsrc_id(itrc), i)
             endif
             if (ierr .ne. nf_noerr) then
-              write(stdout,3) vname(1,indxTsrc+itrc-1)(1:lvar),
-     &             qbarname(1:lstr)
-# if defined SUBSTANCE
-              write(stdout,*)'on ne lit pas cette variable'
-              got_tsrc(itrc)=.false.
-# else
+              MPI_master_only write(stdout,8)
+     &             vname(1,indxTsrc+itrc-1)(1:lvar),qbarname(1:lstr),
+     &             trim(nf_strerror(ierr))
               goto 99           !--> ERROR
-# endif /* SUBSTANCE  */
             endif
 !
 !
@@ -832,6 +828,8 @@ C     R          write(*,*)'vname(...)=',vname(1,indxTsrc+itrc-1)
      &     1x,'exeeds the last available',  /,  11x,'record ',I4,
      &     1x,'in runoff NetCDF file: ', a, /,   11x,'TDAYS = ',
      &     g12.4,2x,'last available QBAR_TIME = ',g12.4)
+ 8    format(/,' GET_PSOURCE_TS - ERROR: unable to read variable ',a,
+     &     /,11x,'in runoff NetCDF file: ',a,/,11x,a)
 
  99   may_day_flag=2
       return

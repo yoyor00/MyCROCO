@@ -559,10 +559,13 @@
         fac12=fac*fac2
         wwA=fac11*wwap(it1)+fac12*wwap(it2)
 
-        fac=wwd_scale/(fac1+fac2)
-        fac21=fac*fac1
-        fac22=fac*fac2
-        wwD=fac21*wwdp(it1)+fac22*wwdp(it2)
+! direction: interpolate cos/sin to handle the 360/0 deg crossing
+        fac21=fac1/(fac1+fac2)
+        fac22=fac2/(fac1+fac2)
+        wwD=atan2(fac21*sin(wwd_scale*wwdp(it1))
+     &           +fac22*sin(wwd_scale*wwdp(it2)),
+     &            fac21*cos(wwd_scale*wwdp(it1))
+     &           +fac22*cos(wwd_scale*wwdp(it2)))
 
         fac=wwp_scale/(fac1+fac2)
         fac31=fac*fac1
@@ -599,7 +602,11 @@
           do i=IstrR,IendR
             Awave(i,j)=wwagrd*(fac11*wwag(i,j,it1)+fac12*wwag(i,j,it2))
      &                +(1.-wwagrd)*wwA
-            Dwave(i,j)=wwdgrd*(fac21*wwdg(i,j,it1)+fac22*wwdg(i,j,it2))
+            Dwave(i,j)=wwdgrd*atan2(
+     &                  fac21*sin(wwd_scale*wwdg(i,j,it1))
+     &                 +fac22*sin(wwd_scale*wwdg(i,j,it2)),
+     &                  fac21*cos(wwd_scale*wwdg(i,j,it1))
+     &                 +fac22*cos(wwd_scale*wwdg(i,j,it2)))
      &                +(1.-wwdgrd)*wwD
 
             Pwave(i,j)=wwpgrd*(fac31*wwpg(i,j,it1)+fac32*wwpg(i,j,it2))
