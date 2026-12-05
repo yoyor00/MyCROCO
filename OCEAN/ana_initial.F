@@ -852,7 +852,7 @@
 # ifdef TEMPERATURE
                 t(i,j,k,1,itemp) = 13.+ 1.*drho * (
      &                              0.1*(z_r(1,1,k)-zr0)/depth +
-     &                            tanh((z_r(1,1,k)-zr0)/htemp0)
+     &                            dtanh((z_r(1,1,k)-zr0)/htemp0)
      &                                                )  / Tcoef
                 t(i,j,k,2,itemp) = t(i,j,k,1,itemp)
 # endif
