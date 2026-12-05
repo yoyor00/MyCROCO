@@ -55,8 +55,6 @@
 # undef  XIOS
                      /* Custion IO */
 # undef  FILLVAL
-                      /* Calendar */
-# define USE_CALENDAR
                       /* dedicated croco.log file */
 # undef  LOGFILE
 /*!
