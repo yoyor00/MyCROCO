@@ -67,7 +67,7 @@ c--# define TEST_WEIGHTS
         nfast=0
         do i=1,2*ndtfast
           cff=scale*float(i)
-          weight(1,i)=pow(cff, p) - cff**(p+q) - r*cff
+          weight(1,i)=cff**p - cff**(p+q) - r*cff
           if (i.gt.ndtfast .and. weight(1,i).lt.0.) then
             weight(1,i)=0.
           else

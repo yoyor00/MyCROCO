@@ -107,7 +107,7 @@ CONTAINS
 
          ! Proportion of diatoms that are within the size range
          ! accessible to microzooplankton. 
-         zproport  = pow(MAX(sizen(ji,jj,jk)/3.0,1.0), (-0.48))*(1.0 - (pow(sizen(ji,jj,jk), 2.0) - 1.0) / 160.0)
+         zproport  = MAX(sizen(ji,jj,jk)/3.0,1.0)**(-0.48)*(1.0 - (sizen(ji,jj,jk)**2.0 - 1.0) / 160.0)
          zproport2 = MIN(1.0, ( wsbio2 - wsbio3(ji,jj,jk) ) / ( wsbio2 - wsbio ) )
 
          !  linear mortality of mesozooplankton

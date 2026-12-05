@@ -568,9 +568,9 @@ CONTAINS
       ! here, for simplification, viscosity = 1.e-6 constant
       ! 10000 = (1/viscosite**2)**(1/3)
       rosmrowsros(iv) = (ros(iv) - rho0) / ros(iv)
-      diamstar(iv) = diam_sed(iv) * 10000.0_rsh * pow((g * (ros(iv) / rho0 - 1.0_rsh)), 0.33_rsh)
+      diamstar(iv) = diam_sed(iv) * 10000.0_rsh * (g * (ros(iv) / rho0 - 1.0_rsh))**0.33_rsh
       ! according to Soulsby, 1997, and if viscosity = 10-6 m/s :
-      ws_sand(iv)=.000001_rsh*(pow((107.33_rsh+1.049_rsh*diamstar(iv)**3), 0.5_rsh)-10.36_rsh)/diam_sed(iv)
+      ws_sand(iv)=.000001_rsh*((107.33_rsh+1.049_rsh*diamstar(iv)**3)**0.5_rsh-10.36_rsh)/diam_sed(iv)
 
 
        ! Critical shear stress in erosion law (N/m2)

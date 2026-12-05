@@ -98,7 +98,7 @@ CONTAINS
          ! that increasing biomass is made of generally bigger cells
          ! The allometric relationship is classical.
          !------------------------------------------------
-         zsize    = pow(sizen(ji,jj,jk), 0.81)
+         zsize    = sizen(ji,jj,jk)**0.81
          zconc0n  = concnno3 * zsize
          zconcnf  = concnfer * zsize
 

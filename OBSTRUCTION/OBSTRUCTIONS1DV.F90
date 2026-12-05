@@ -504,7 +504,7 @@ CONTAINS
          o1dv_uvz(k) = 0.0_rsh
          ! For k=1,o1dv_kmax
          DO k = 1, o1dv_kmax
-            o1dv_uvz(:) = SQRT(pow(o1dv_uz(k), 2.0_rsh) + pow(o1dv_vz(k), 2.0_rsh))
+            o1dv_uvz(:) = SQRT(o1dv_uz(k)**2.0_rsh + o1dv_vz(k)**2.0_rsh)
             o1dv_zz(k) = o1dv_zc(k) + o1dv_dz(k)*0.5_rsh
          END DO
          ! For k=kmax+1
@@ -565,19 +565,19 @@ CONTAINS
                                 lseg/(lseg*COS(th0)) - 1.0_rsh), 4.0_rsh)
                ! For drag
                cd = (phi*obst%c_drag/(pi/2.0_rsh))/cshelt
-               drag_xz_0 = 0.5_rsh*cd*rw*(pow(o1dv_abdel_uvcent(s), 2.0_rsh))* &
-                           o1dv_width_inst*((pow(lseg, 2.0_rsh))/2.0_rsh)*(pow(COS(th0), 2.0_rsh))
+               drag_xz_0 = 0.5_rsh*cd*rw*(o1dv_abdel_uvcent(s)**2.0_rsh)* &
+                           o1dv_width_inst*((lseg**2.0_rsh)/2.0_rsh)*(COS(th0)**2.0_rsh)
                ! For lift
                IF (phi .LE. phi_max) THEN
                   cl = (obst%c_lift*(phi/phi_max))/cshelt
                ELSE
                   cl = 0.0_rsh
                END IF
-               lift_xz_0 = 0.5_rsh*cl*rw*(pow(o1dv_abdel_uvcent(s), 2.0_rsh))* &
-                           o1dv_width_inst*((pow(lseg, 2.0_rsh))/2.0_rsh)*(pow(SIN(th0), 2.0_rsh))
+               lift_xz_0 = 0.5_rsh*cl*rw*(o1dv_abdel_uvcent(s)**2.0_rsh)* &
+                           o1dv_width_inst*((lseg**2.0_rsh)/2.0_rsh)*(SIN(th0)**2.0_rsh)
                ! For buoyancy
                buoy_xz_0 = (rw - obst%c_rho)*g*o1dv_width_inst* &
-                           o1dv_thick_inst*((pow(lseg, 2.0_rsh))/2.0_rsh)*SIN(th0)
+                           o1dv_thick_inst*((lseg**2.0_rsh)/2.0_rsh)*SIN(th0)
                ! Now summing all moments
                IF (s .EQ. obst%c_abdel_nmax) THEN
                   sm0p = drag_xz_0 + lift_xz_0 - buoy_xz_0
@@ -613,19 +613,19 @@ CONTAINS
                                       lseg/(lseg*COS(th1m)) - 1.0_rsh), 4.0_rsh)
                      ! For drag
                      cd = (phi*obst%c_drag/(pi/2.0_rsh))/cshelt
-                     drag_xz_1m = 0.5_rsh*cd*rw*(pow(o1dv_abdel_uvcent(s), 2.0_rsh))* &
-                                  o1dv_width_inst*((pow(lseg, 2.0_rsh))/2.0_rsh)*(pow(COS(th1m), 2.0_rsh))
+                     drag_xz_1m = 0.5_rsh*cd*rw*(o1dv_abdel_uvcent(s)**2.0_rsh)* &
+                                  o1dv_width_inst*((lseg**2.0_rsh)/2.0_rsh)*(COS(th1m)**2.0_rsh)
                      ! For lift
                      IF (phi .LE. phi_max) THEN
                         cl = (obst%c_lift*(phi/phi_max))/cshelt
                      ELSE
                         cl = 0.0_rsh
                      END IF
-                     lift_xz_1m = 0.5_rsh*cl*rw*(pow(o1dv_abdel_uvcent(s), 2.0_rsh))* &
-                                  o1dv_width_inst*((pow(lseg, 2.0_rsh))/2.0_rsh)*(pow(SIN(th1m), 2.0_rsh))
+                     lift_xz_1m = 0.5_rsh*cl*rw*(o1dv_abdel_uvcent(s)**2.0_rsh)* &
+                                  o1dv_width_inst*((lseg**2.0_rsh)/2.0_rsh)*(SIN(th1m)**2.0_rsh)
                      ! For buoyancy
                      buoy_xz_1m = (rw - obst%c_rho)*g*o1dv_width_inst* &
-                                  o1dv_thick_inst*((pow(lseg, 2.0_rsh))/2.0_rsh)*SIN(th1m)
+                                  o1dv_thick_inst*((lseg**2.0_rsh)/2.0_rsh)*SIN(th1m)
                      ! Now summing all moments
                      IF (s .EQ. obst%c_abdel_nmax) THEN
                         sm1m = drag_xz_1m + lift_xz_1m - buoy_xz_1m
@@ -643,19 +643,19 @@ CONTAINS
                                       lseg/(lseg*COS(th1p)) - 1.0_rsh), 4.0_rsh)
                      ! For drag
                      cd = (phi*obst%c_drag/(pi/2.0_rsh))/cshelt
-                     drag_xz_1p = 0.5_rsh*cd*rw*(pow(o1dv_abdel_uvcent(s), 2.0_rsh))* &
-                                  o1dv_width_inst*((pow(lseg, 2.0_rsh))/2.0_rsh)*(pow(COS(th1p), 2.0_rsh))
+                     drag_xz_1p = 0.5_rsh*cd*rw*(o1dv_abdel_uvcent(s)**2.0_rsh)* &
+                                  o1dv_width_inst*((lseg**2.0_rsh)/2.0_rsh)*(COS(th1p)**2.0_rsh)
                      ! For lift
                      IF (phi .LE. phi_max) THEN
                         cl = (obst%c_lift*(phi/phi_max))/cshelt
                      ELSE
                         cl = 0.0_rsh
                      END IF
-                     lift_xz_1p = 0.5_rsh*cl*rw*(pow(o1dv_abdel_uvcent(s), 2.0_rsh))* &
-                                  o1dv_width_inst*((pow(lseg, 2.0_rsh))/2.0_rsh)*(pow(SIN(th1p), 2.0_rsh))
+                     lift_xz_1p = 0.5_rsh*cl*rw*(o1dv_abdel_uvcent(s)**2.0_rsh)* &
+                                  o1dv_width_inst*((lseg**2.0_rsh)/2.0_rsh)*(SIN(th1p)**2.0_rsh)
                      ! For buoyancy
                      buoy_xz_1p = (rw - obst%c_rho)*g*o1dv_width_inst* &
-                                  o1dv_thick_inst*((pow(lseg, 2.0_rsh))/2.0_rsh)*SIN(th1p)
+                                  o1dv_thick_inst*((lseg**2.0_rsh)/2.0_rsh)*SIN(th1p)
                      ! Now summing all moments
                      IF (s .EQ. obst%c_abdel_nmax) THEN
                         sm1p = drag_xz_1p + lift_xz_1p - buoy_xz_1p
@@ -726,24 +726,24 @@ CONTAINS
                                       lseg/(lseg*COS(o1dv_abdel_t1cent(s))) - 1.0_rsh), 4.0_rsh)
                      ! Computing drag
                      cd = (phi*obst%c_drag/(pi/2.0_rsh))/cshelt
-                     drag_x = 0.5_rsh*cd*rw*(pow(o1dv_abdel_uvcent(s), 2.0_rsh))* &
+                     drag_x = 0.5_rsh*cd*rw*(o1dv_abdel_uvcent(s)**2.0_rsh)* &
                               o1dv_width_inst*lseg*COS(o1dv_abdel_t1cent(s))
                      ! Computing friction
                      re = (o1dv_abdel_uvcent(s)*o1dv_width_inst)/nu ! reynolds number
-                     cf = (0.074_rsh*(pow(re, (-1.0_rsh/5.0_rsh))))/cshelt
-                     fric_x = cf*rw*(pow(o1dv_abdel_uvcent(s), 2.0_rsh))* &
+                     cf = (0.074_rsh*(re**(-1.0_rsh/5.0_rsh)))/cshelt
+                     fric_x = cf*rw*(o1dv_abdel_uvcent(s)**2.0_rsh)* &
                               o1dv_width_inst*lseg* &
-                              (pow(SIN(o1dv_abdel_t1cent(s)), 3.0_rsh))
-                     fric_z = cf*rw*(pow(o1dv_abdel_uvcent(s), 2.0_rsh))* &
+                              (SIN(o1dv_abdel_t1cent(s))**3.0_rsh)
+                     fric_z = cf*rw*(o1dv_abdel_uvcent(s)**2.0_rsh)* &
                               o1dv_width_inst*lseg* &
-                              (pow(SIN(o1dv_abdel_t1cent(s)), 2.0_rsh))*COS(o1dv_abdel_t1cent(s))
+                              (SIN(o1dv_abdel_t1cent(s))**2.0_rsh)*COS(o1dv_abdel_t1cent(s))
                      ! Computing lift
                      IF (phi .LE. phi_max) THEN
                         cl = (obst%c_lift*(phi/phi_max))/cshelt
                      ELSE
                         cl = 0.0_rsh
                      END IF
-                     lift_z = 0.5*cl*rw*(pow(o1dv_abdel_uvcent(s), 2.0_rsh))* &
+                     lift_z = 0.5*cl*rw*(o1dv_abdel_uvcent(s)**2.0_rsh)* &
                               o1dv_width_inst*lseg*SIN(o1dv_abdel_t1cent(s))
                      ! Computing buoyancy
                      buoy_z = (rw - obst%c_rho)*g*o1dv_width_inst* &
@@ -910,14 +910,14 @@ CONTAINS
             k = o1dv_kmax
             DO WHILE ((k .GE. 1) .AND. (o1dv_hwat - (o1dv_zc(k) - o1dv_dz(k)/2.0_rsh) .LT. htmp))
                dz = dz + o1dv_dz(k)
-               udz = udz + SQRT(pow(o1dv_uz(k), 2.0_rsh) + pow(o1dv_vz(k), 2.0_rsh))*o1dv_dz(k)
+               udz = udz + SQRT(o1dv_uz(k)**2.0_rsh + o1dv_vz(k)**2.0_rsh)*o1dv_dz(k)
                k = k - 1
             END DO
          ELSE ! * UPWARD
             k = 1
             DO WHILE ((k .LE. o1dv_kmax) .AND. (o1dv_zc(k) + o1dv_dz(k)/2.0_rsh .LT. htmp))
                dz = dz + o1dv_dz(k)
-               udz = udz + SQRT(pow(o1dv_uz(k), 2.0_rsh) + pow(o1dv_vz(k), 2.0_rsh))*o1dv_dz(k)
+               udz = udz + SQRT(o1dv_uz(k)**2.0_rsh + o1dv_vz(k)**2.0_rsh)*o1dv_dz(k)
                k = k + 1
             END DO
          END IF ! END TEST ON UPWARD/DOWNWARD
@@ -1507,14 +1507,14 @@ CONTAINS
                IF (o1dv_obst_param(iv)%l_abdelrough_cste) THEN
                   coef = o1dv_obst_param(iv)%c_crough_x0
                ELSE
-                  coef = o1dv_obst_param(iv)%c_crough_x1 + o1dv_obst_param(iv)%c_crough_x0*(pow(o1dv_height_f(iv), 2.0_rsh))/ &
-                         ((pow(o1dv_output%height(iv), 2.0_rsh))*o1dv_width_f(iv)*o1dv_dens_f(iv))
+                  coef = o1dv_obst_param(iv)%c_crough_x1 + o1dv_obst_param(iv)%c_crough_x0*(o1dv_height_f(iv)**2.0_rsh)/ &
+                         ((o1dv_output%height(iv)**2.0_rsh)*o1dv_width_f(iv)*o1dv_dens_f(iv))
                END IF
                a = o1dv_width_f(iv)*o1dv_height_f(iv)*(o1dv_output%height(iv)/o1dv_height_f(iv))
                d = (coef*o1dv_output%height(iv)*o1dv_output%height(iv)*o1dv_width_f(iv))/ &
                    (a + coef*o1dv_width_f(iv)*o1dv_output%height(iv))
                z0a = (0.5_rsh*o1dv_width_f(iv)*o1dv_output%height(iv)*o1dv_output%height(iv)*a)/ &
-                     pow((a + coef*o1dv_width_f(iv)*o1dv_output%height(iv)), 2.0_rsh)
+                     (a + coef*o1dv_width_f(iv)*o1dv_output%height(iv))**2.0_rsh
                z0a = MAX(z0a + d, o1dv_z0bed)
                ! Now apply fraction
                o1dv_output%z0obst(iv) = (z0a*o1dv_position(iv)) + ((1.0_rsh - o1dv_position(iv))*o1dv_z0bed)
@@ -1607,7 +1607,7 @@ CONTAINS
       ! *************** TURBULENT VARIABLES *************** !
       ! *************************************************** !
       DO k = 1, o1dv_kmax
-         uzvz = SQRT(pow(o1dv_uz(k), 2.0_rsh) + pow(o1dv_vz(k), 2.0_rsh))
+         uzvz = SQRT(o1dv_uz(k)**2.0_rsh + o1dv_vz(k)**2.0_rsh)
          IF (uzvz .GT. 0.0001_rsh) THEN
             ! *************************************************** !
             ! *********** TURBULENT VARIABLES 1ST PART ********** !
@@ -1656,8 +1656,8 @@ CONTAINS
                   ! Here, tuz has unit:
                   ! [tuz] = s-1 * m.s-1 * m.s-1
                   ! [tuz] = m2.s-3
-                  tuz = tuz + fuv*(pow(o1dv_uz(k), 2.0_rsh))
-                  tvz = tvz + fuv*(pow(o1dv_vz(k), 2.0_rsh))
+                  tuz = tuz + fuv*(o1dv_uz(k)**2.0_rsh)
+                  tvz = tvz + fuv*(o1dv_vz(k)**2.0_rsh)
                   !-------------------------------
                   ! * Averaging coefficient for lz
                   !-------------------------------
@@ -1675,7 +1675,7 @@ CONTAINS
                !--------------------------
                ! Here, o1dv_t has unit:
                ! [o1dv_t] = m2.s-3
-               o1dv_output%t(k) = SQRT(pow(tuz, 2.0_rsh) + pow(tvz, 2.0_rsh))
+               o1dv_output%t(k) = SQRT(tuz**2.0_rsh + tvz**2.0_rsh)
                !-------------------------------------
                ! * Smallest distance between elements
                !-------------------------------------
@@ -1686,7 +1686,7 @@ CONTAINS
                ! ----------------------------------------------------
                IF ((o1dv_output%t(k) /= 0.0_rsh) .AND. (o1dv_c2turb /= 0.0_rsh) .AND. (o1dv_cmu /= 0.0_rsh)) THEN
                   o1dv_output%tau(k) = 1.0_rsh/(1.0_rsh/(o1dv_c2turb*sqrt(o1dv_cmu))* &
-                                                pow(((lz*lz)/(o1dv_output%t(k))), (1.0_rsh/3.0_rsh)))
+                                                ((lz*lz)/(o1dv_output%t(k)))**(1.0_rsh/3.0_rsh))
                END IF
             END IF ! * END TEST ON OBSTRUCTION DENSITY
          END IF ! * END TEST ON ENOUGH VELOCITY

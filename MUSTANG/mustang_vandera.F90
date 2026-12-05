@@ -285,21 +285,21 @@ CONTAINS
 ! Ursell number defined as 3/(32*pi^2) * Hs*L^2/h^3
 !               (Fourier coeff for NL terms)
 !
-      Ur = max(0.375D0*H_s/(k_wn*k_wn*pow(depth, 3.D0)), 1.D-12)
+      Ur = max(0.375D0*H_s/(k_wn*k_wn*depth**3.D0), 1.D-12)
 !
 ! Ruessink et al. (2012), Eq 9
 !
       cff = EXP((p3 - log10(Ur))/p4)
       B = p1 + ((p2 - p1)/(1.D0 + cff))
 !
-      psi = -90.D0*deg2rad*(1.D0 - TANH(p5/pow(Ur, p6)))
+      psi = -90.D0*deg2rad*(1.D0 - TANH(p5/Ur**p6))
 !
 !
 ! Markaley and Davies, equation provides bb which is "b" in paper
 ! Check from where CRS found these equations
 !
-      bb = sqrt(2.D0)*B/(sqrt(2.D0*pow(B, 2.D0) + 9.D0))
-      skew_asym_r = 2.D0*bb/(pow(bb, 2.D0) + 1.D0)
+      bb = sqrt(2.D0)*B/(sqrt(2.D0*B**2.D0 + 9.D0))
+      skew_asym_r = 2.D0*bb/(bb**2.D0 + 1.D0)
 !
 ! Ruessink et al., 2012 under Equation 12.
 !
@@ -353,7 +353,7 @@ CONTAINS
       c = b*SIN(phi_new)
 !
       cff1 = 4.D0*c*(b*b - c*c) + (1.D0 - b*b)*(1.D0 + b*b - 2.D0*c*c)
-      cff2 = pow((1.D0 + b*b), 2.D0) - 4.D0*c*c
+      cff2 = (1.D0 + b*b)**2.D0 - 4.D0*c*c
       ratio = cff1/cff2
 !
 ! These "if" conditionals prevent ASIN to be between [-1,1] and prevent NaNs
@@ -368,7 +368,7 @@ CONTAINS
       tmc = ASIN(ratio)
 !
       cff1 = 4.D0*c*(b*b - c*c) - (1.D0 - b*b)*(1.D0 + b*b - 2.D0*c*c)
-      cff2 = pow((1.D0 + b*b), 2.D0) - 4.D0*c*c
+      cff2 = (1.D0 + b*b)**2.D0 - 4.D0*c*c
       ratio = cff1/cff2
       IF (ratio .gt. 1.D0) THEN
          ratio = 1.D0
@@ -407,9 +407,9 @@ CONTAINS
 ! MD, under equation 18
 !
       IF (r .le. 0.5D0) THEN
-         F0 = 1.0D0 - 0.27D0*pow((2.D0*r), (2.1D0))
+         F0 = 1.0D0 - 0.27D0*(2.D0*r)**(2.1D0)
       ELSE
-         F0 = 0.59D0 + 0.14D0*pow((2.D0*r), (-6.2D0))
+         F0 = 0.59D0 + 0.14D0*(2.D0*r)**(-6.2D0)
       END IF
 !
 ! MD, Equation 15a,b
@@ -430,7 +430,7 @@ CONTAINS
 ! MD, Table 1, get asymmetry parameterization
 ! using GSSO (10a,b)
 !
-      cff = SQRT(2.D0*pow((1.D0 + b*b), 3.D0))
+      cff = SQRT(2.D0*(1.D0 + b*b)**3.D0)
       Sk = 3.D0*SIN(phi_new)/cff
       Ak = -3.D0*COS(phi_new)/cff
 !
@@ -502,7 +502,7 @@ CONTAINS
 ! For irregular waves, use Rayleigh distributed maximum value
 ! - VA2013, text under equation Appendix B.4
 !
-      psi = pow((1.27D0*uhat), 2.D0)*osmgd
+      psi = (1.27D0*uhat)**2.D0*osmgd
 !
 ! Use Appendix B eqn B.1 and B.2 to get ripple height and length
 !
@@ -541,7 +541,7 @@ CONTAINS
 !
 ! Time-averaged absolute Shields stress - VA2013 Appendix Eq. A.3
 !
-         theta_avg = osmgd*0.25D0*fw*pow(uhat, 2.D0)
+         theta_avg = osmgd*0.25D0*fw*uhat**2.D0
 !
          IF (ABS(theta_avg - theta_avg_old) .lt. tol) THEN
             EXIT
@@ -608,7 +608,7 @@ CONTAINS
 !
 ! Magnitude of Shields parameter - VA2013 Eq 17
 !
-      theta_hat_i = 0.5D0*fwd_i*pow(uhat_i, 2.D0)*osmgd
+      theta_hat_i = 0.5D0*fwd_i*uhat_i**2.D0*osmgd
 !
 ! Sheet flow thickness - VA2013 Appendix C C.1
 !
@@ -629,7 +629,7 @@ CONTAINS
 !
 ! Magnitude of Shields parameter - VA2013 Eq 17
 !
-      mag_theta_i = MAX(0.5D0*fwd_i*osmgd*(pow(mag_ui, 2.D0)), eps)
+      mag_theta_i = MAX(0.5D0*fwd_i*osmgd*(mag_ui**2.D0), eps)
 !
 ! Shields parameter in crest cycle
 ! rho0 is required for non-dimensionalizing
@@ -713,7 +713,7 @@ CONTAINS
 ! VA2013 Eq 2: Sandload entrained during each half-cycle
 !
       theta_diff = MAX((theta_ieff - theta_cr), 0.D0)
-      om_i = m_fac*pow((theta_diff), n_fac)
+      om_i = m_fac*(theta_diff)**n_fac
 !
 ! VA2013 Eq 23-26: Sandload transported within the
 !        half-cycle (om_ii) or in the next (om_iy)
@@ -768,8 +768,8 @@ CONTAINS
       END IF
       n_lambda = n_eta
 !
-      eta = MAX(0.D0, m_eta*n_eta*(0.275D0 - 0.022D0*pow(psi, 0.42D0)))
-      rlen = MAX(eps, m_lambda*n_lambda*(1.97D0 - 0.44D0*pow(psi, 0.21D0)))
+      eta = MAX(0.D0, m_eta*n_eta*(0.275D0 - 0.022D0*psi**0.42D0))
+      rlen = MAX(eps, m_lambda*n_lambda*(1.97D0 - 0.44D0*psi**0.21D0))
 !
       RETURN
    END SUBROUTINE ripple_dim
@@ -792,7 +792,7 @@ CONTAINS
       IF (depth .lt. 0.D0) THEN  ! avoid negative wavenumber
          x = 0.D0
       ELSE
-         x = pow(omega, 2.D0)*depth/g
+         x = omega**2.D0*depth/g
       END IF
 !
       IF (x .lt. 1.D0) THEN
@@ -831,10 +831,10 @@ CONTAINS
       REAL(KIND=rsh) :: cff, cff1
 !
       s = rhos/rho0
-      dstar = pow((g*(s - 1.D0)/(nu*nu)), (1.D0/3.D0))*d50
+      dstar = (g*(s - 1.D0)/(nu*nu))**(1.D0/3.D0)*d50
       cff = nu/d50
       cff1 = 10.36D0
-      w_s_calc = cff*(SQRT(cff1*cff1 + 1.049D0*pow(dstar, 3.D0)) - cff1)
+      w_s_calc = cff*(SQRT(cff1*cff1 + 1.049D0*dstar**3.D0) - cff1)
 !
       RETURN
    END FUNCTION w_s_calc
@@ -859,12 +859,12 @@ CONTAINS
       cff = 0.125D0
       worb = cff*worb1* &
              SQRT(64.D0 - &
-                  pow((-worb1 + &
-                   SQRT(pow(worb1, 2.D0) + 32.D0*pow(worb2, 2.D0))), 2.D0)/ &
-                  (pow(worb2, 2.D0))) + &
+                  (-worb1 + &
+                   SQRT(worb1**2.D0 + 32.D0*worb2**2.D0))**2.D0/ &
+                  (worb2**2.D0)) + &
              worb2*SIN(2.*ACOS( &
                        cff*(-worb1 + &
-                            SQRT(pow(worb1, 2.D0) + 32.D0*pow(worb2, 2.D0)))/ &
+                            SQRT(worb1**2.D0 + 32.D0*worb2**2.D0))/ &
                        worb2))
 !
 ! Prevent worb from going to Infinity when worb2=0.0
@@ -887,7 +887,7 @@ CONTAINS
       REAL(KIND=rsh) :: cff1, cff2
 !
       s = rhos/rho0
-      dstar = pow((g*(s - 1.D0)/(nu*nu)), (1.D0/3.D0))*d50
+      dstar = (g*(s - 1.D0)/(nu*nu))**(1.D0/3.D0)*d50
       cff1 = 0.3D0/(1.D0 + 1.2D0*dstar)
       cff2 = 0.055D0*(1.-EXP(-0.02D0*dstar))
       theta_cr_calc = cff1 + cff2
@@ -913,7 +913,7 @@ CONTAINS
       ratio = ahat/ksw
       IF (ratio .gt. 1.587D0) THEN
          cff1 = MAX((T_iu/T_i), 0.D0)
-         cff2 = pow((2.D0*cff1), c1)
+         cff2 = (2.D0*cff1)**c1
          cff3 = cff2*ratio
 !
 ! These "if" condition prevents arithematic overflow error
@@ -922,7 +922,7 @@ CONTAINS
          IF (cff3 .le. 0.D0) THEN
             fwi_calc = 0.D0
          ELSE
-            fwi_calc = 0.00251D0*EXP(5.21D0*pow((cff3), (-0.19D0)))
+            fwi_calc = 0.00251D0*EXP(5.21D0*(cff3)**(-0.19D0))
          END IF
       END IF
 !
@@ -984,7 +984,7 @@ CONTAINS
       REAL(KIND=rsh) :: ripple_fac, ksw, rlenmax
 !
       rlenmax = MAX(rlen, d50)
-      ripple_fac = 0.4D0*pow(eta, 2.D0)/rlenmax
+      ripple_fac = 0.4D0*eta**2.D0/rlenmax
       ksw_calc = MAX(d50, d50*(mu + 6.D0*(theta_avg - 1.D0))) + ripple_fac
 !
       RETURN
@@ -1001,7 +1001,7 @@ CONTAINS
 !
       ratio = ahat/ksw
       IF (ratio .gt. 1.587D0) THEN
-         fw_calc = 0.00251D0*EXP(5.21D0*pow((ratio), (-0.19D0)))
+         fw_calc = 0.00251D0*EXP(5.21D0*(ratio)**(-0.19D0))
       ELSE
          fw_calc = 0.3D0
       END IF
@@ -1019,7 +1019,7 @@ CONTAINS
       REAL(KIND=rsh) :: ripple_fac, rlenmax
 !
       rlenmax = MAX(rlen, d50)
-      ripple_fac = 0.4D0*pow(eta, 2.D0)/rlenmax
+      ripple_fac = 0.4D0*eta**2.D0/rlenmax
       ksd_calc = MAX(3.D0*d90, d50*(mu + 6.D0*(theta_avg - 1.D0))) + ripple_fac
 !
       RETURN
@@ -1038,7 +1038,7 @@ CONTAINS
       IF (udelta .lt. min_udelta) THEN
          fd_calc_santoss = 0.D0
       ELSE
-         fd_calc_santoss = 2.D0*pow((von_k/LOG(30.D0*delta/ksd)), 2.D0)
+         fd_calc_santoss = 2.D0*(von_k/LOG(30.D0*delta/ksd))**2.D0
       END IF
 
       RETURN
