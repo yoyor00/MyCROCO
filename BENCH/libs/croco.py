@@ -246,6 +246,20 @@ class Croco:
                 os.path.join(self.dirname, "AGRIF_FixedGrids.in"),
             )
 
+        # XIOS (independent of OASIS coupling - a case may use XIOS alone)
+        if self.croco_build.cppdef_h_is_defined("XIOS"):
+            xios_dir = self.config.host.get("xios_dir")
+            if not xios_dir:
+                raise Exception(
+                    f"Case '{self.case_name}': XIOS is enabled but no 'xios_dir' "
+                    f"was declared for host '{self.config.use_host_config}' "
+                    f"(see hosts.<name>.xios_dir in libs/schema.json) - point "
+                    f"it at an XIOS install (containing lib/libxios.a, inc/, "
+                    f"bin/xios_server.exe)."
+                )
+            self.croco_build.set_xios_dir(xios_dir)
+            self.setup_xios()
+
         # COUPLING
         if self.croco_build.cppdef_h_is_defined(
             "OA_COUPLING"
@@ -424,19 +438,6 @@ class Croco:
                 Messaging.step(f"Use {comp_name} namelist : {comp['nml_file']}")
                 shutil.copyfile(nml_src, nml_dest)
                 substitute_angle_vars(nml_dest, template_vars)
-
-        if self.croco_build.cppdef_h_is_defined("XIOS"):
-            xios_dir = self.config.host.get("xios_dir")
-            if not xios_dir:
-                raise Exception(
-                    f"Case '{self.case_name}': XIOS is enabled but no 'xios_dir' "
-                    f"was declared for host '{self.config.use_host_config}' "
-                    f"(see hosts.<name>.xios_dir in libs/schema.json) - point "
-                    f"it at an XIOS install (containing lib/libxios.a, inc/, "
-                    f"bin/xios_server.exe)."
-                )
-            self.croco_build.set_xios_dir(xios_dir)
-            self.setup_xios()
 
     def setup_xios(self):
         """
