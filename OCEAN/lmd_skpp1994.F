@@ -131,7 +131,7 @@
 !
 !  Initialize relevant parameters.
 !
-      lmd_Cg=lmd_Cstar*vonKar*pow((lmd_cs*vonKar*lmd_epsilon), (1./3.))
+      lmd_Cg=lmd_Cstar*vonKar*(lmd_cs*vonKar*lmd_epsilon)**(1./3.)
       Vtc=lmd_Cv*sqrt(-lmd_betaT)/( sqrt(lmd_cs*lmd_epsilon)
      &                                        *Ric*vonKar*vonKar )
 !

@@ -611,7 +611,7 @@ CONTAINS
       ! This is based on a fractal dimension of 2.56 and a spectral
       ! slope of -3.6 (identical to what is used in p4zsink to compute
       ! aggregation
-      solgoc = 0.04/ 2.56 * 1./ ( 1.-pow(50._wp, (-0.04)) )
+      solgoc = 0.04/ 2.56 * 1./ ( 1.-50**(-0.04) )
       !
       rbound = 1.e+01_wp
       !

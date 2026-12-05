@@ -881,7 +881,7 @@ c*        if (may_day_flag.ne.0) return    !-->  EXIT
 #  endif
                 uwnd(i,j)=val6
                 vwnd(i,j)=val7
-                wspd(i,j) = SQRT(pow(val6, 2.0)+pow(val7, 2.0))
+                wspd(i,j) = SQRT(val6**2.0+val7**2.0)
               enddo
             enddo
           endif  !ltairgrd
@@ -1105,7 +1105,7 @@ c*        if (may_day_flag.ne.0) return    !-->  EXIT
 #  ifdef READ_PATM
               patm2d(i,j)=val8
 #  endif
-              wspd(i,j)=sqrt(pow(uwnd(i,j), 2.0)+pow(vwnd(i,j), 2.0))
+              wspd(i,j)=sqrt(uwnd(i,j)**2.0+vwnd(i,j)**2.0)
             enddo
           enddo
         endif

@@ -765,18 +765,14 @@
 
 # ifdef LISS_MERLIVAT  /*Liss and Merlivat (1986)*/
           if (wind_loc.LT.3.6) then
-            aKwo2=(0.17*wind_loc)*pow((Sco2/595.), (-2.
-     & /3.))                 !cm/h
+            aKwo2=(0.17*wind_loc)*(Sco2/595.)**(-2./3.)                 !cm/h
           else if (wind_loc.LT.13.) then
-            aKwo2=(2.85*wind_loc-9.65)*pow((Sco2/595.),
-     & (-0.5))              !cm/h
+            aKwo2=(2.85*wind_loc-9.65)*(Sco2/595.)**(-0.5)              !cm/h
           else
-            aKwo2=(5.9*wind_loc-49.3)*pow((Sco2/595.),
-     & (-0.5))               !cm/h
+            aKwo2=(5.9*wind_loc-49.3)*(Sco2/595.)**(-0.5)               !cm/h
           end if
 # elif defined WANNINKHOF /*Wanninkhof (1992)*/
-          aKwo2=(0.31*wind_loc**2)*(pow((Sco2/660.),
-     & (-0.5)))                !cm/h
+          aKwo2=(0.31*wind_loc**2)*((Sco2/660.)**(-0.5))                !cm/h
 # endif
 
 !  conversion ( aKwo2 : cm/h ----> m/d )
@@ -861,18 +857,14 @@
 
 #  ifdef LISS_MERLIVAT /*Liss and Merlivat (1986)*/
           if (wind_loc.LT.3.6) then
-            aKwn2o=(0.17*wind_loc)*pow((Scn2o/595.), (-2.
-     & /3.))               !cm/h
+            aKwn2o=(0.17*wind_loc)*(Scn2o/595.)**(-2./3.)               !cm/h
           else if (wind_loc.LT.13.) then
-            aKwn2o=(2.85*wind_loc-9.65)*pow((Scn2o/595.),
-     & (-0.5))            !cm/h
+            aKwn2o=(2.85*wind_loc-9.65)*(Scn2o/595.)**(-0.5)            !cm/h
           else
-            aKwn2o=(5.9*wind_loc-49.3)*pow((Scn2o/595.),
-     & (-0.5))             !cm/h
+            aKwn2o=(5.9*wind_loc-49.3)*(Scn2o/595.)**(-0.5)             !cm/h
           end if
 #  elif defined WANNINKHOF /*Wanninkhof (1992)*/
-          aKwn2o=(0.31*wind_loc**2)*(pow((Scn2o/660.),
-     & (-0.5)))              !cm/h
+          aKwn2o=(0.31*wind_loc**2)*((Scn2o/660.)**(-0.5))              !cm/h
 #  endif
 
 !  conversion ( aKwn2o : cm/h ----> m/d )
