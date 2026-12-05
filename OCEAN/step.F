@@ -1045,6 +1045,12 @@ C$OMP END MASTER
 #   ifdef SUBSTANCE
       USE submassbalance, ONLY :  submassbalance_main
 #   endif
+#ifdef LAGRANGIAN
+      use lagr_plug_croco, only: lagrangian_update_main
+#endif
+#ifdef FOIL
+      USE foil_plug_croco,     ONLY : ibm_update_main
+#endif
 #ifdef MUSTANG
       use plug_MUSTANG_CROCO, only: mustang_update_main
       use plug_MUSTANG_CROCO, only: mustang_deposition_main
@@ -1197,6 +1203,19 @@ C$OMP BARRIER
 C$OMP BARRIER
 
 # endif
+
+#if defined LAGRANGIAN && !defined FOIL 
+! LAGRANGIAN directly updated by FOIL
+      do tile=my_first,my_last
+       call lagrangian_update_main(tile)
+      end do
+#endif
+
+#ifdef FOIL
+      do tile=my_first,my_last
+            call ibm_update_main(tile)
+      enddo
+#endif
 
 #endif /* SOLVE3D */
 

@@ -601,6 +601,9 @@
     PSOURCE / PSOURCE_NCFILE option
 ======================================================================
 */
+#if defined PSOURCE_NCFILE_TS && !defined PSOURCE_NCFILE
+# define PSOURCE_NCFILE
+#endif
 #if defined PSOURCE_NCFILE
 # ifndef PSOURCE_MASS
 #  define PSOURCE
@@ -1090,4 +1093,21 @@
 #define DOLOOP2D(i1,i2,j1,j2) do j=j1,j2
 #else
 #define DOLOOP2D_R(irange,jrange) DOLOOP2D(irange,jrange)
+#endif
+
+/*
+======================================================================
+   Consistency checks (formerly check_switches2.F, now at build time)
+   Reported here to reproduce this exact behaviour but many others
+   could be done.
+======================================================================
+*/
+#if defined EW_PERIODIC && ( defined OBC_WEST || defined OBC_EAST )
+# error "EW_PERIODIC is incompatible with OBC_WEST / OBC_EAST"
+#endif
+#if defined NS_PERIODIC && ( defined OBC_SOUTH || defined OBC_NORTH )
+# error "NS_PERIODIC is incompatible with OBC_SOUTH / OBC_NORTH"
+#endif
+#if defined ANA_VMIX && defined LMD_MIXING
+# error "More than one vertical mixing scheme: ANA_VMIX and LMD_MIXING"
 #endif
