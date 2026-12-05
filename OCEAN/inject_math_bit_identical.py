@@ -24,6 +24,12 @@ Rules
   itself or creates a circular module dependency.
 * Continuation lines are honoured; the statement is inserted after the last
   line of a continued unit statement.
+* Function statements carrying a type specification (``REAL(KIND=rsh)
+  FUNCTION f()``, ``INTEGER*4 FUNCTION``, ``CHARACTER(len=*) FUNCTION``,
+  ``TYPE(t) FUNCTION``, in any order with ``pure``/``elemental``/...) are
+  recognised like plain ones.
+* A bare ``end`` closes a unit as well (common in fixed-form sources);
+  ``end if``/``end do``/``end type``/... do not.
 
 Usage
 -----
@@ -51,7 +57,22 @@ LIBRARY_MODULES = {"math_bit_identical"}
 FORTRAN_SUFFIXES = {".f", ".for", ".f77", ".f90", ".f95", ".f03", ".f08",
                     ".F", ".FOR", ".F77", ".F90", ".F95", ".F03", ".F08"}
 
-PREFIXES = r"(?:(?:pure|impure|elemental|recursive|non_recursive|module)\s+)*"
+# A function statement may carry a type specification, in any order with the
+# attribute keywords: 'REAL(KIND=rsh) FUNCTION f()', 'INTEGER*4 FUNCTION g()',
+# 'CHARACTER(len=*) FUNCTION h()', 'TYPE(t) FUNCTION i()', 'PURE REAL
+# FUNCTION j()'.  Missing these left the unit without its 'use' statement
+# (and made the 'end function' below close the enclosing unit too early).
+_TYPE_SPEC = (
+    r"(?:double\s+precision|real|integer|logical|complex|character"
+    r"|type\s*\([^)]*\)|class\s*\([^)]*\))"
+    r"(?:\s*\([^)]*\)|\s*\*\s*(?:[0-9]+|\([^)]*\)))?"
+)
+_PREFIX_ITEM = (
+    r"(?:(?:pure|impure|elemental|recursive|non_recursive|module)\b|"
+    + _TYPE_SPEC
+    + r")"
+)
+PREFIXES = r"(?:" + _PREFIX_ITEM + r"\s+)*"
 UNIT_START_RE = re.compile(
     r"^(?P<indent>\s*)" + PREFIXES + r"(?P<kind>subroutine|function|program)\b",
     re.IGNORECASE,
@@ -60,8 +81,11 @@ END_UNIT_RE = re.compile(
     r"^\s*end\s*(?:subroutine|function|program)?\s*(?:\w+)?\s*$",
     re.IGNORECASE,
 )
+# 'end' on its own also closes a unit (common in fixed-form sources), but
+# 'end if'/'end do'/'end type'/... must not: only a bare 'end' or one followed
+# by a unit kind is accepted.
 END_NAMED_RE = re.compile(
-    r"^\s*end\s*(?P<kind>subroutine|function|program)\b", re.IGNORECASE
+    r"^\s*end\s*(?:(?P<kind>subroutine|function|program)\b|$)", re.IGNORECASE
 )
 INTERFACE_START_RE = re.compile(
     r"^\s*(?:abstract\s+)?interface\b", re.IGNORECASE

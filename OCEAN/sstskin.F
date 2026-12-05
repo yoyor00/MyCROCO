@@ -127,7 +127,8 @@
           cff5=cff4/usw**4
           q2=max(1./(rho0*Cp),-q)             ! avoid iterative procedure
                                               ! between zs and fs (impact <0.03C)
-          ds=6./pow(pow((1.+(cff5, 2)**)0.75), 0.333)   ! sublayer thickness (m)
+          ds=6./pow((1.+pow((cff5*q2), 0.75)), &
+     &              0.333)   ! sublayer thickness (m)
           ds=ds*visc/usw                      ! --> eq 6 of Z&B-2005
           fs=0.065+11.*ds
      &            -(6.6e-5/ds)                ! fract. of solar rad. absorbed

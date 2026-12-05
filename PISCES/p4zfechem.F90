@@ -34,7 +34,10 @@ MODULE p4zfechem
    REAL(wp), PUBLIC ::   kfep         !: rate constant for nanoparticle formation
    REAL(wp), PUBLIC ::   scaveff      !: Fraction of scavenged iron that is considered as being subject to solubilization
 
-   REAL(wp)         ::   xcons = pow(10, (-6.3))
+   ! Module-level initialiser: evaluated once on the host, identically in a
+   ! CPU and a GPU build, so it keeps the '**' operator ('pow' is not in
+   ! scope here: the injector adds the module only inside program units).
+   REAL(wp)         ::   xcons = 10**(-6.3)
    LOGICAL  :: l_dia_fechem
 
    !! * Substitutions
