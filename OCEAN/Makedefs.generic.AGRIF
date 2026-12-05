@@ -20,6 +20,7 @@ CROCO_MATH_INJECT_FREE = python3 ./inject_math_bit_identical.py
 	@(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F)
 	@$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F | ./mpc > $*_.f
+	$(CROCO_MATH_INJECT_FIXED) $*_.f
 
 .F.o:
 	$(CPP) -P $(CPPFLAGS) $*.F | ./mpc > CROCOFILES/$*.F

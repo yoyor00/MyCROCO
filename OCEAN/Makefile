@@ -286,23 +286,24 @@ FORCE:
 
 # The utility programs link objects (lenstr.o, insert_node.o) that are built
 # through the injected pattern rules, so they carry 'use math_bit_identical'.
-# Linking the math objects as well keeps the tools building even if one of
-# those shared sources ever calls a shadowed intrinsic.
-partit: partit.F insert_node.o lenstr.o $(BITMATH_OBJS)
+# Injection alone does not create a link dependency: like cppcheck/srcscheck,
+# these tools only need the math objects if a shared source actually calls a
+# shadowed intrinsic, which none of them do.
+partit: partit.F insert_node.o lenstr.o
 	$(CPP) -P $(CPPFLAGS) partit.F > partit._.f
 	$(CFT) -c $(FFLAGS) partit._.f -o partit.o
-	$(LDR) $(FFLAGS) $(LDFLAGS) -o partit partit.o insert_node.o  lenstr.o $(BITMATH_OBJS) $(LCDF)
+	$(LDR) $(FFLAGS) $(LDFLAGS) -o partit partit.o insert_node.o  lenstr.o $(LCDF)
 
 ncjoin: ncjoin.F lenstr.o mpc
 	$(CPP) -P $(CPPFLAGS) ncjoin.F | ./mpc  > ncjoin._.f
 	$(CFT) -c $(FFLAGS) ncjoin._.f -o ncjoin.o
-	$(LDR) $(FFLAGS) $(LDFLAGS) -o ncjoin ncjoin.o lenstr.o $(BITMATH_OBJS) $(LCDF)
+	$(LDR) $(FFLAGS) $(LDFLAGS) -o ncjoin ncjoin.o lenstr.o $(LCDF)
 
 
 ncrename: ncrename.F lenstr.o mpc
 	$(CPP) -P $(CPPFLAGS) ncrename.F | ./mpc > ncrename._.f
 	$(CFT) -c $(FFLAGS) ncrename._.f -o ncrename.o
-	$(LDR) $(FFLAGS) $(LDFLAGS) -o ncrename ncrename.o lenstr.o $(BITMATH_OBJS) $(LCDF)
+	$(LDR) $(FFLAGS) $(LDFLAGS) -o ncrename ncrename.o lenstr.o $(LCDF)
 
 depend: checkdefs
 	./make_depend.py -o $(DEPFILE) *.F90 *.F

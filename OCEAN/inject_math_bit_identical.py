@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Inject ``use math_bit_identical`` into Fortran program units.
 
-The pure-Fortran math library in ``math_bit_identical/`` exports ``sin``,
-``cos``, ..., ``pow`` as module procedures.  A program unit only picks them
-up (instead of the compiler intrinsics) when it carries
+The pure-Fortran math module in ``OCEAN/math_bit_identical.F90`` exports
+``sin``, ``cos``, ..., ``pow`` as module procedures.  A program unit only picks
+them up (instead of the compiler intrinsics) when it carries
 
     use math_bit_identical
 

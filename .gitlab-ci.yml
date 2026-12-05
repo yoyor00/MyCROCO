@@ -129,6 +129,16 @@ gfortran_parallel:
 # so the comparison is exact: no tolerance and no non-strict mode exists in
 # BENCH any more.  This is the guard for the property itself: if it goes red,
 # either the module stopped being used or a transcendental crept back in.
+#
+# Coverage note: BASIN compiles neither GLS_MIXING nor BULK_FLUX, and no CI
+# case currently runs DUNE3D/ECUME.  The two exponent-2 sites reverted in
+# ee5bfbe3f (ana_grid.F:1071-1073, bulk_flux.F:356) and every remaining device
+# pow() call therefore rest on a one-off probe, recorded in that commit:
+# under -O2 -fast -g -r8 -i4 -mcmodel=medium -Kieee -Mnofma the host object has
+# no pow symbol and the -acc=gpu -gpu=cc86,nofma,noflushz,rdc image calls
+# __nv_dmul_rn (not __nv_pow) for x**2.  When the pre-existing ESTUARY /
+# DUNE_SEDIMENT build failures are fixed, add a GLS_MIXING+BULK_FLUX case to
+# this matrix so the probe becomes a permanent gate.
 nvfortran_openacc_gpu_bitidentical:
   <<: *nvfortran_gpu
   parallel:
