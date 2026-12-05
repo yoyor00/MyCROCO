@@ -96,7 +96,7 @@
   recordsperday = 24
   yearend = 2016
   monthend = 1
-  pathbulk = "met_vilaine_201501.nc"
+  pathbulk = "./"
 /
 
 &croco_wave_offline
