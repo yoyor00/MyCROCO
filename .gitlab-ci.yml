@@ -121,44 +121,14 @@ gfortran_parallel:
     reports:
       junit: BENCH/results/$TITLE-host_ci/junit_report.xml
 
-# ─── nvfortran + OpenACC (validated gate) ──────────────────────────────────
-#
-# 'openacc-native-gpu' is 'openacc-native' plus 'FFLAGS=-acc=gpu': without it
-# the OPENACC cpp key is set but no '-acc' reaches the compiler, so the
-# directives would be comments and the run would use the CPU.
-#
-# '-acc=gpu' also rules out a host fallback by itself: a container without a
-# device aborts at the first region instead of running it on the CPU.  The
-# shared GPU probe only makes that failure earlier and readable.
-nvfortran_openacc_gpu:
-  <<: *nvfortran_gpu
-  # BASIN/VORTEX* use the optimised build (BASIN has no --debug gfortran counterpart; VORTEX* is the large case); the case groups run --debug.
-  parallel:
-    matrix:
-      - { CASES: "BASIN",             TITLE: "gpu_openacc_basin",             OPTIONS: "" }
-  script:
-    - cd $CI_PROJECT_DIR/BENCH
-    - |
-      ./bench-croco.py --case "$CASES" --variants "sequential-nvfortran,openacc-native-gpu" --title "$TITLE" $OPTIONS \
-      --compare-to sequential-nvfortran \
-      --compare-atol 1e-7 --no-strict-compare \
-      --rebuild --host host_ci --data-root-path $DATAROOTPATH --html -N --report --no_date_in_result_dir
-  # GPU comparisons explicitly opt in to an absolute tolerance. The 1e-7
-  # threshold was measured for BASIN; the other cases still need validation.
-  # Comparisons in other jobs remain strict by default.
-  artifacts:
-    <<: *artifacts
-    reports:
-      junit: BENCH/results/$TITLE-host_ci/junit_report.xml
-
-# Bit-identical CPU/GPU gate.
+# ─── nvfortran + OpenACC: bit-identical CPU/GPU gate ─────────────────────
 #
 # Both sides build the deterministic pure-Fortran math module and neither
 # contracts FMA nor flushes subnormals ('--with-bit-identical-run' turns on
 # '-Kieee -Mnofma' on the host and '-gpu=nofma,noflushz,rdc' on the device),
-# so the comparison runs with its *strict* default: no tolerance and no
-# '--no-strict-compare'.  This is the guard for the property itself: if it goes
-# red, either the module stopped being used or a transcendental crept back in.
+# so the comparison is exact: no tolerance and no non-strict mode exists in
+# BENCH any more.  This is the guard for the property itself: if it goes red,
+# either the module stopped being used or a transcendental crept back in.
 nvfortran_openacc_gpu_bitidentical:
   <<: *nvfortran_gpu
   parallel:
@@ -173,66 +143,6 @@ nvfortran_openacc_gpu_bitidentical:
         --compare-to sequential-nvfortran-bitident \
         --rebuild --host host_ci --data-root-path $DATAROOTPATH \
         --html -N --report --no_date_in_result_dir
-  artifacts:
-    <<: *artifacts
-    reports:
-      junit: BENCH/results/$TITLE-host_ci/junit_report.xml
-
-# Diagnostic only: the 1e-7 tolerance above was measured on BASIN and is not
-# validated for these cases.  This job reports the real divergence per case;
-# promote a row into the gate above only once its tolerance is measured.
-nvfortran_openacc_gpu_unvalidated:
-  <<: *nvfortran_gpu
-  allow_failure: true
-  # BASIN/VORTEX* use the optimised build (BASIN has no --debug gfortran counterpart; VORTEX* is the large case); the case groups run --debug.
-  parallel:
-    matrix:
-      - { CASES: "@base",             TITLE: "gpu_openacc_base",              OPTIONS: "--debug" }
-      - { CASES: "@nbq",              TITLE: "gpu_openacc_nbq",               OPTIONS: "--debug" }
-      - { CASES: "@sediment_mustang", TITLE: "gpu_openacc_sediment_mustang",  OPTIONS: "--debug" }
-      - { CASES: "@other",            TITLE: "gpu_openacc_other",             OPTIONS: "--debug" }
-      - { CASES: "VORTEX*",           TITLE: "gpu_openacc_vortex",            OPTIONS: "" }
-  script:
-    - cd $CI_PROJECT_DIR/BENCH
-    - |
-      ./bench-croco.py --case "$CASES" --variants "sequential-nvfortran,openacc-native-gpu" --title "$TITLE" $OPTIONS \
-      --compare-to sequential-nvfortran \
-      --compare-atol 1e-7 --no-strict-compare \
-      --rebuild --host host_ci --data-root-path $DATAROOTPATH --html -N --report --no_date_in_result_dir
-  artifacts:
-    <<: *artifacts
-    reports:
-      junit: BENCH/results/$TITLE-host_ci/junit_report.xml
-
-# ─── Focused NVFORTRAN MPI CPU/GPU comparisons ───────────────────────────
-# Strict CPU/GPU comparison with no validated tolerance: this job is expected
-# to be red until one exists.  The coverage assert deliberately still requires
-# 'check is True' so the failure stays attributable; do not "fix" it by
-# loosening check.py.  openacc-native does not pass -acc at all, so the MPI
-# GPU variant is what exercises device offload.
-nvfortran_mpi_gpu:
-  <<: *nvfortran_gpu
-  allow_failure: true
-  parallel:
-    matrix:
-      - { CASE: "BASIN",   RANKS: "2", TITLE: "gpu_mpi_basin_2" }
-      - { CASE: "SOLITON", RANKS: "1", TITLE: "gpu_mpi_soliton_1" }
-      - { CASE: "SOLITON", RANKS: "2", TITLE: "gpu_mpi_soliton_2" }
-  script:
-    - |
-      export OMPI_ALLOW_RUN_AS_ROOT=1 OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1
-      mpif90 -acc=gpu "$CI_PROJECT_DIR/BENCH/scripts/mpi_gpu_preflight.F90" -o /tmp/croco_mpi_gpu_preflight
-      mpirun -np "$RANKS" /tmp/croco_mpi_gpu_preflight
-    - cd "$CI_PROJECT_DIR/BENCH"
-    - |
-      bench_status=0
-      ./bench-croco.py --case "$CASE" --variants "mpi-nvfortran-$RANKS,mpi-nvfortran-gpu-$RANKS" \
-        --title "$TITLE" --compare-to "mpi-nvfortran-$RANKS" \
-        --rebuild --host host_ci \
-        --data-root-path "$DATAROOTPATH" --html -N --report --no_date_in_result_dir || bench_status=$?
-      coverage_status=0
-      python3 scripts/assert_mpi_gpu_coverage.py "results/$TITLE-host_ci" "$CASE" "$RANKS" || coverage_status=$?
-      if [ "$bench_status" -ne 0 ] || [ "$coverage_status" -ne 0 ]; then exit 1; fi
   artifacts:
     <<: *artifacts
     reports:

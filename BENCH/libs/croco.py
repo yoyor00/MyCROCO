@@ -688,16 +688,8 @@ class Croco:
         self.apply_patches(patches)
 
     def _compare(self, ref_file: str, actual_file: str) -> None:
-        """
-        Compare two result files.  Strict (bit-identical) unless the command
-        line asked for a tolerance.
-        """
-        compare_netcdf_files(
-            ref_file,
-            actual_file,
-            strict=self.config.compare_strict,
-            atol=self.config.compare_atol,
-        )
+        """Compare two result files, requiring exact (bit-identical) equality."""
+        compare_netcdf_files(ref_file, actual_file)
 
     def check_one_file_from_seq_ref(self, filename: str) -> None:
         # extract vars

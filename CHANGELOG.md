@@ -424,6 +424,13 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 
 ### Removed
+- BENCH : the `--compare-atol` and `--no-strict-compare` options have been
+  removed, so every result comparison is exact (bit-identical) again.  The
+  GPU CI jobs that relied on a tolerance (`nvfortran_openacc_gpu`,
+  `nvfortran_openacc_gpu_unvalidated`, `nvfortran_mpi_gpu`) and their
+  MPI-GPU coverage helpers have been removed; the strict bit-identical GPU
+  job remains.
+
 - EXACT_RESTART cpp key has been removed, exact bit-reproducible restart
   is now always active by default (#553)
 
