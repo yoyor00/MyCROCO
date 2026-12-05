@@ -171,10 +171,9 @@ def test_edge_only_differences_do_not_fail(tmp_path, ndim):
     write_array(ref_file, ref)
     write_array(actual_file, actual)
     compare_netcdf_files(str(ref_file), str(actual_file))
-    compare_netcdf_files(str(ref_file), str(actual_file), strict=False, atol=0.25)
 
 
-def test_strict_and_tolerance_modes(tmp_path):
+def test_exact_mismatch_is_reported(tmp_path):
     ref = numpy.zeros((4, 4))
     actual = ref.copy()
     actual[1, 2] = 0.125
@@ -182,18 +181,13 @@ def test_strict_and_tolerance_modes(tmp_path):
     write_array(ref_file, ref)
     write_array(actual_file, actual)
 
-    compare_netcdf_files(str(ref_file), str(actual_file), strict=False, atol=0.125)
-    with pytest.raises(Exception, match="Non strict equality"):
-        compare_netcdf_files(str(ref_file), str(actual_file), strict=True, atol=0.25)
-    for atol in (0.0, 0.0625):
-        with pytest.raises(Exception, match="Non close equality") as exc:
-            compare_netcdf_files(str(ref_file), str(actual_file), strict=False, atol=atol)
-        assert "1,2" in str(exc.value)
+    with pytest.raises(Exception, match="Non strict equality") as exc:
+        compare_netcdf_files(str(ref_file), str(actual_file))
+    assert "1,2" in str(exc.value)
 
 
-@pytest.mark.parametrize("strict,atol", [(True, 0.0), (False, 0.0), (False, 0.1)])
 @pytest.mark.parametrize("value", [numpy.nan, numpy.inf, -numpy.inf])
-def test_nonfinite_values_are_diagnosed(tmp_path, strict, atol, value):
+def test_nonfinite_values_are_diagnosed(tmp_path, value):
     ref = numpy.zeros((4, 4))
     actual = ref.copy()
     actual[1, 2] = value
@@ -201,7 +195,7 @@ def test_nonfinite_values_are_diagnosed(tmp_path, strict, atol, value):
     write_array(ref_file, ref)
     write_array(actual_file, actual)
     with pytest.raises(Exception) as exc:
-        compare_netcdf_files(str(ref_file), str(actual_file), strict=strict, atol=atol)
+        compare_netcdf_files(str(ref_file), str(actual_file))
     assert "1,2" in str(exc.value)
     assert str(value) in str(exc.value)
 
@@ -213,13 +207,13 @@ def test_matching_infinities_and_nan_semantics(tmp_path):
     ref_file, actual_file = tmp_path / "ref.nc", tmp_path / "actual.nc"
     write_array(ref_file, ref)
     write_array(actual_file, ref)
-    compare_netcdf_files(str(ref_file), str(actual_file), strict=False, atol=0.1)
+    compare_netcdf_files(str(ref_file), str(actual_file))
 
     ref[1, 2] = numpy.nan
     write_array(ref_file, ref)
     write_array(actual_file, ref)
     with pytest.raises(Exception, match="1,2"):
-        compare_netcdf_files(str(ref_file), str(actual_file), strict=False, atol=0.1)
+        compare_netcdf_files(str(ref_file), str(actual_file))
 
 
 @pytest.mark.parametrize("shape,index", [((), ()), ((4,), (0,)), ((2, 2, 2, 2, 2), (0, 0, 0, 0, 0))])
@@ -230,5 +224,5 @@ def test_other_dimensions_compare_the_whole_array(tmp_path, shape, index):
     ref_file, actual_file = tmp_path / "ref.nc", tmp_path / "actual.nc"
     write_array(ref_file, ref)
     write_array(actual_file, actual)
-    with pytest.raises(Exception, match="Non close equality"):
-        compare_netcdf_files(str(ref_file), str(actual_file), strict=False)
+    with pytest.raises(Exception, match="Non strict equality"):
+        compare_netcdf_files(str(ref_file), str(actual_file))

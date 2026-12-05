@@ -1,4 +1,3 @@
-import re
 from pathlib import Path
 
 import pytest
@@ -26,29 +25,17 @@ def script_text(job):
     return str(script)
 
 
-def allows_failure(job):
-    return job.get("allow_failure", False) is True
-
-
-def test_unvalidated_gpu_jobs_are_non_blocking():
-    jobs = load_jobs()
-
-    assert allows_failure(jobs["nvfortran_mpi_gpu"])
-    assert allows_failure(jobs["nvfortran_openacc_gpu_unvalidated"])
-    assert not allows_failure(jobs["nvfortran_openacc_gpu"])
-
-
-def test_tolerance_requires_explicit_non_strict_compare():
+def test_no_tolerance_options_remain():
+    """BENCH comparisons are exact; the tolerance flags must stay removed."""
     for name, job in load_jobs().items():
         script = script_text(job)
-        if "--compare-atol" in script:
-            assert "--no-strict-compare" in script, name
+        assert "--compare-atol" not in script, name
+        assert "--no-strict-compare" not in script, name
 
 
-def test_gpu_reference_comparison_is_tolerant_or_non_blocking():
-    for name, job in load_jobs().items():
-        script = script_text(job)
-        for match in re.finditer(r"--compare-to\s+[\"']?([^\s\"'\\]+)", script):
-            reference = match.group(1)
-            if "-gpu-" in reference:
-                assert "--compare-atol" in script or allows_failure(job), name
+def test_bit_identical_gpu_gate_is_blocking():
+    job = load_jobs()["nvfortran_openacc_gpu_bitidentical"]
+    assert job.get("allow_failure", False) is not True
+    script = script_text(job)
+    assert "sequential-nvfortran-bitident,openacc-native-gpu-bitident" in script
+    assert "--compare-to sequential-nvfortran-bitident" in script

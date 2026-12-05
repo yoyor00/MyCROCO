@@ -89,20 +89,6 @@ class Config:
             default="sequential",
         )
         parser.add_argument(
-            "--compare-atol",
-            help="Absolute tolerance of the result comparison (default=0, i.e. exact). "
-            "Ignored unless --no-strict-compare is given.",
-            type=float,
-            default=0.0,
-        )
-        parser.add_argument(
-            "--no-strict-compare",
-            help="Drop the bit-identical requirement and compare with --compare-atol "
-            "only. Use when exact agreement is not currently expected, for example "
-            "when comparing a GPU build against a CPU reference.",
-            action="store_true",
-        )
-        parser.add_argument(
             "--cvtk",
             help="Enable usage of CVTK_DEBUG for comparison with a reference",
             action="store_true",
@@ -254,8 +240,6 @@ class Config:
         )
         self.use_host_config = self.args.host
         self.variant_ref_name = self.args.compare_to
-        self.compare_atol = self.args.compare_atol
-        self.compare_strict = not self.args.no_strict_compare
         self.cvtk = self.args.cvtk
         self.continue_on_error = self.args.continue_on_error
         self.report = self.args.report

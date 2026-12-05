@@ -21,39 +21,15 @@ class CompareErrorLogger:
         self.max_stored = max_stored
         self.max_total = max_total
 
-    def append(
-        self,
-        varname: str,
-        ref,
-        actual,
-        coord: list,
-        is_strict_compare: bool = True,
-    ):
-        # to help readability with right operator displayed
-        if is_strict_compare:
-            compare_name = "strict"
-            operator = "!="
-        else:
-            compare_name = "close"
-            operator = "!~="
-
+    def append(self, varname: str, ref, actual, coord: list):
         # calc diff
         diff = abs(ref - actual)
 
         # build message
         self.append_raw(
             varname,
-            "Non %s equality in variable '%s' at %s: ref %s actual : %s %s %s (diff=%s)"
-            % (
-                compare_name,
-                varname,
-                {",".join(coord)},
-                operator,
-                ref,
-                operator,
-                actual,
-                diff,
-            ),
+            "Non strict equality in variable '%s' at %s: ref %s actual : %s (diff=%s)"
+            % (varname, {",".join(coord)}, ref, actual, diff),
         )
 
     def append_raw(self, varname: str, message: str):
@@ -114,24 +90,16 @@ def compare_netcdf_variables(
     ref: Dataset,
     actual: Dataset,
     skipped=["spherical", "hc", "time_step"],
-    *,
-    strict: bool = True,
-    atol: float = 0.0,
 ) -> None:
     """
     Compare variables between two NetCDF datasets, checking for shape consistency
-    and value equality. Logs detailed errors if discrepancies are found.
+    and exact value equality. Logs detailed errors if discrepancies are found.
 
     Args:
         ref: Reference NetCDF dataset.
         actual: Actual NetCDF dataset to compare with.
-        skipped: List of variable names to skip during comparison (default is ["spherical", "hc"]).
-        strict: Also require bit-identical values (default True).  The
-            tolerance only applies when this is False.
-        atol: Absolute tolerance, ignored while 'strict' is True (default 0,
-            i.e. exact).  Absolute rather than relative on purpose: a relative
-            tolerance is decided by the near-zero tail of a field, not by its
-            physics, and gives no slack at all where the reference is 0.
+        skipped: List of variable names to skip during comparison (default is
+            ["spherical", "hc", "time_step"]).
     """
     for var in ref.variables.keys():
         if var in skipped:
@@ -140,15 +108,11 @@ def compare_netcdf_variables(
         compare_shapes(ref, actual, var)
 
         # Compare values: interior domain or entire array
-        need_value_compare, error_logger = compare_values(
-            ref, actual, var, strict=strict, atol=atol
-        )
+        need_value_compare, error_logger = compare_values(ref, actual, var)
 
         if need_value_compare:
             # Log detailed errors with recursion if needed
-            log_comparison_errors(
-                ref, actual, var, error_logger, strict=strict, atol=atol
-            )
+            log_comparison_errors(ref, actual, var, error_logger)
 
 
 def compare_shapes(ref: Dataset, actual: Dataset, var: str) -> None:
@@ -159,31 +123,14 @@ def compare_shapes(ref: Dataset, actual: Dataset, var: str) -> None:
         raise Exception(f"Shape is not the same for variable '{var}'")
 
 
-def compare_values(
-    ref: Dataset,
-    actual: Dataset,
-    var: str,
-    *,
-    strict: bool = True,
-    atol: float = 0.0,
-):
+def compare_values(ref: Dataset, actual: Dataset, var: str):
     np_ref, np_actual = extract_comparable_arrays(ref, actual, var)
 
     need_value_compare = False
     # Error logger for differences
     error_logger = CompareErrorLogger(max_stored=10, max_total=50)
 
-    # 'atol' defaults to 0, so this is exact equality unless the caller asked
-    # for a tolerance: the default comparison is the strict one.
-    if not numpy.allclose(np_ref, np_actual, rtol=0.0, atol=atol):
-        need_value_compare = True
-        error_logger.append_raw(
-            var,
-            f"Variable '{var}' not close equal via numpy.allclose() "
-            + f"(atol={atol:g})",
-        )
-
-    if strict and (np_ref != np_actual).any():
+    if (np_ref != np_actual).any():
         need_value_compare = True
         error_logger.append_raw(
             var, f"Variable '{var}' not strict equal via numpy.any()"
@@ -224,9 +171,6 @@ def log_comparison_errors(
     actual: Dataset,
     var: str,
     error_logger: CompareErrorLogger,
-    *,
-    strict: bool = True,
-    atol: float = 0.0,
 ) -> None:
     # Diagnose precisely the domain checked by compare_values.  Otherwise
     # edge differences, which do not trigger the gate, can exhaust the log
@@ -237,22 +181,11 @@ def log_comparison_errors(
     offsets = (0,) * (ndim - 2) + (1, 1) if 2 <= ndim <= 4 else (0,) * ndim
     # Use numpy's elementwise predicate, including its non-finite and dtype
     # behavior, so the detailed mismatches are exactly those of the gate.
-    close_errors = ~numpy.isclose(np_ref, np_actual, rtol=0.0, atol=atol)
     strict_errors = np_ref != np_actual
-    if strict and atol == 0.0:
-        close_errors = numpy.zeros_like(close_errors, dtype=bool)
-    if not strict:
-        strict_errors = numpy.zeros_like(strict_errors, dtype=bool)
-    for flat_index in numpy.flatnonzero(close_errors | strict_errors):
+    for flat_index in numpy.flatnonzero(strict_errors):
         index = numpy.unravel_index(flat_index, np_ref.shape)
         coord = [str(i + offset) for i, offset in zip(index, offsets)]
-        if close_errors[index]:
-            error_logger.append(
-                var, np_ref[index], np_actual[index], coord,
-                is_strict_compare=False,
-            )
-        if strict_errors[index]:
-            error_logger.append(var, np_ref[index], np_actual[index], coord)
+        error_logger.append(var, np_ref[index], np_actual[index], coord)
 
     if not error_logger.has_error():
         raise Exception(
@@ -265,16 +198,14 @@ def log_comparison_errors(
 
 
 ##########################################################
-def compare_netcdf_files(
-    ref_file: str, actual_file: str, *, strict: bool = True, atol: float = 0.0
-) -> None:
+def compare_netcdf_files(ref_file: str, actual_file: str) -> None:
     # load
     ref = Dataset(ref_file, "r")
     actual = Dataset(actual_file, "r")
 
     # check & forward exception if has one
     try:
-        compare_netcdf_variables(ref, actual, strict=strict, atol=atol)
+        compare_netcdf_variables(ref, actual)
     except Exception as e:
         raise Exception(
             "Error while checking\n"

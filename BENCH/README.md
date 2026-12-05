@@ -258,10 +258,10 @@ example through the two paired variants:
   --compare-to sequential-nvfortran-bitident
 ```
 
-The comparison runs with its strict default (no tolerance): if it ever needs a
-tolerance, the bit-identical property is broken. `sequential-nvfortran-bitident`
-and `openacc-native-gpu-bitident` are defined in
-`config.d/variants/sequential.jsonc` and `config.d/variants/openacc.jsonc`.
+The comparison is exact: BENCH has no tolerance option any more, so if the
+check ever fails, the bit-identical property is broken.  The two variants are
+defined in `config.d/variants/sequential.jsonc` and
+`config.d/variants/openacc.jsonc`.
 
 Notes and limitations:
 
