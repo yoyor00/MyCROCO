@@ -8,6 +8,7 @@
 ##########################################################
 # imports
 from netCDF4 import Dataset
+import math
 import numpy
 from .helpers import Messaging
 
@@ -21,15 +22,39 @@ class CompareErrorLogger:
         self.max_stored = max_stored
         self.max_total = max_total
 
-    def append(self, varname: str, ref, actual, coord: list):
+    def append(
+        self,
+        varname: str,
+        ref,
+        actual,
+        coord: list,
+        is_strict_compare: bool = True,
+    ):
+        # to help readability with right operator displayed
+        if is_strict_compare:
+            compare_name = "strict"
+            operator = "!="
+        else:
+            compare_name = "close"
+            operator = "!~="
+
         # calc diff
         diff = abs(ref - actual)
 
         # build message
         self.append_raw(
             varname,
-            "Non strict equality in variable '%s' at %s: ref %s actual : %s (diff=%s)"
-            % (varname, {",".join(coord)}, ref, actual, diff),
+            "Non %s equality in variable '%s' at %s: ref %s actual : %s %s %s (diff=%s)"
+            % (
+                compare_name,
+                varname,
+                {",".join(coord)},
+                operator,
+                ref,
+                operator,
+                actual,
+                diff,
+            ),
         )
 
     def append_raw(self, varname: str, message: str):
@@ -86,20 +111,100 @@ class CompareErrorLogger:
 
 
 ##########################################################
+def recurse_compare_current_dim(
+    error_log: CompareErrorLogger,
+    varname: str,
+    shape_ref: tuple,
+    shape_actual: tuple,
+    cusor_ref,
+    cursor_actual,
+    dim_id: int,
+    current_dims: list = [],
+) -> None:
+    """
+    Recursively compare the values of each dimensions of the mesh.
+
+    It is usefull mostly if we want to see which value is incorrect opposite to
+    numpy who currently say only what is the mistake. It also offer a different
+    approach to crosscheck we are right with the way of using numpy on top of
+    netcdf.
+
+    Parameters:
+    -----------
+    varname: str
+        Name of the variable we are looping over.
+    shape_ref: tuple
+        Size of each dimensions in ref file.
+    shape_actual: tuple
+        Size of each dimensions in ref file.
+    cursor_ref:
+        Dimension we are looping over. At first call it is a netCDF4.Variable,
+        after if is an array in principle.
+    cursor_actual:
+        Dimension we are looping over. At first call it is a netCDF4.Variable,
+        after if is an array in principle.
+    dim_id: int
+        The current dimension we are looping in.
+    """
+    # check
+    if len(shape_ref) != len(shape_actual):
+        raise Exception(f"Shape is not same in both file for '{varname}'")
+
+    # nothing to check
+    if len(shape_ref) == 0:
+        return
+
+    # check
+    assert dim_id < len(shape_ref)
+
+    # check size of the dim
+    if shape_actual[dim_id] != shape_ref[dim_id]:
+        Messaging.step_error(f"Shape is not same in both file for '{varname}'")
+        raise Exception(f"Shape is not same in both file for '{varname}'")
+
+    # is last level
+    if dim_id == len(shape_ref) - 1:
+        # loop
+        for i in range(shape_actual[dim_id]):
+            if not math.isclose(cusor_ref[i], cursor_actual[i]):
+                error_log.append(
+                    varname,
+                    cusor_ref[i],
+                    cursor_actual[i],
+                    current_dims + [str(i)],
+                )
+            if not cusor_ref[i] == cursor_actual[i]:
+                error_log.append(
+                    varname,
+                    cusor_ref[i],
+                    cursor_actual[i],
+                    current_dims + [str(i)],
+                )
+    else:
+        for i in range(shape_actual[dim_id]):
+            recurse_compare_current_dim(
+                error_log,
+                varname,
+                shape_ref,
+                shape_actual,
+                cusor_ref[i],
+                cursor_actual[i],
+                dim_id + 1,
+                current_dims=current_dims + [str(i)],
+            )
+
+
 def compare_netcdf_variables(
-    ref: Dataset,
-    actual: Dataset,
-    skipped=["spherical", "hc", "time_step"],
+    ref: Dataset, actual: Dataset, skipped=["spherical", "hc", "time_step"]
 ) -> None:
     """
     Compare variables between two NetCDF datasets, checking for shape consistency
-    and exact value equality. Logs detailed errors if discrepancies are found.
+    and value equality. Logs detailed errors if discrepancies are found.
 
     Args:
         ref: Reference NetCDF dataset.
         actual: Actual NetCDF dataset to compare with.
-        skipped: List of variable names to skip during comparison (default is
-            ["spherical", "hc", "time_step"]).
+        skipped: List of variable names to skip during comparison (default is ["spherical", "hc"]).
     """
     for var in ref.variables.keys():
         if var in skipped:
@@ -123,12 +228,18 @@ def compare_shapes(ref: Dataset, actual: Dataset, var: str) -> None:
         raise Exception(f"Shape is not the same for variable '{var}'")
 
 
-def compare_values(ref: Dataset, actual: Dataset, var: str):
+def compare_values(ref: Dataset, actual: Dataset, var: str) -> None:
     np_ref, np_actual = extract_comparable_arrays(ref, actual, var)
 
     need_value_compare = False
     # Error logger for differences
     error_logger = CompareErrorLogger(max_stored=10, max_total=50)
+
+    if not numpy.allclose(np_ref, np_actual):
+        need_value_compare = True
+        error_logger.append_raw(
+            var, f"Variable '{var}' not close equal via numpy.allclose()"
+        )
 
     if (np_ref != np_actual).any():
         need_value_compare = True
@@ -167,25 +278,17 @@ def extract_comparable_arrays(ref: Dataset, actual: Dataset, var: str):
 
 
 def log_comparison_errors(
-    ref: Dataset,
-    actual: Dataset,
-    var: str,
-    error_logger: CompareErrorLogger,
+    ref: Dataset, actual: Dataset, var: str, error_logger: CompareErrorLogger
 ) -> None:
-    # Diagnose precisely the domain checked by compare_values.  Otherwise
-    # edge differences, which do not trigger the gate, can exhaust the log
-    # before the interior mismatch is reported.  Keep NetCDF coordinates.
-    np_ref, np_actual = extract_comparable_arrays(ref, actual, var)
-    np_ref, np_actual = numpy.asarray(np_ref), numpy.asarray(np_actual)
-    ndim = len(ref.variables[var].shape)
-    offsets = (0,) * (ndim - 2) + (1, 1) if 2 <= ndim <= 4 else (0,) * ndim
-    # Use numpy's elementwise predicate, including its non-finite and dtype
-    # behavior, so the detailed mismatches are exactly those of the gate.
-    strict_errors = np_ref != np_actual
-    for flat_index in numpy.flatnonzero(strict_errors):
-        index = numpy.unravel_index(flat_index, np_ref.shape)
-        coord = [str(i + offset) for i, offset in zip(index, offsets)]
-        error_logger.append(var, np_ref[index], np_actual[index], coord)
+    recurse_compare_current_dim(
+        error_logger,
+        var,
+        ref.variables[var].shape,
+        actual.variables[var].shape,
+        ref.variables[var],
+        actual.variables[var],
+        0,
+    )
 
     if not error_logger.has_error():
         raise Exception(

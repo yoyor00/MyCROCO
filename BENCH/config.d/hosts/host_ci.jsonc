@@ -27,7 +27,7 @@
         "extra": "-tp=native",
         "standard": "-O2 -fast -g -r8 -i4 -mcmodel=medium",
         "debug": "-O0 -fast -g -r8 -i4 -mcmodel=medium",
-        "mpi_options": "--allow-run-as-root --mca osc ^rdma",
+        "mpi_options": "",
       },
       "environ": {
         "OMP_PROC_BIND": "spread",

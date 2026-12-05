@@ -103,10 +103,6 @@
         "properties": {
           "configure": { "type": "string" },
           "tuning_familly": { "type": "string" },
-          "cppkeys": {
-            "type": "object",
-            "additionalProperties": { "type": "boolean" }
-          },
           "environ": {
             "type": "object",
             "additionalProperties": { "type": ["string", "integer"] }
