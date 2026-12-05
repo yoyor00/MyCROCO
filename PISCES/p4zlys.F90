@@ -118,7 +118,7 @@ CONTAINS
       !        DISSOLOUTION AND PRECIPITATION OF CACO3 (BE AWARE OF
       !        MGCO3)
       !     ---------------------------------------------------------
-      zkd = kdca * 0.2**(nca - 0.2)
+      zkd = kdca * pow(0.2, (nca - 0.2))
       DO_3D( 0, 0, 0, 0, 1, jpkm1)
 
          ! DEVIATION OF [CO3--] FROM SATURATION VALUE
@@ -132,9 +132,9 @@ CONTAINS
          zexcess0 = MAX( 0., excess(ji,jj,jk) )
 
         IF( zomegaca < 0.8 ) THEN
-            zdispot = kdca * zexcess0**nca
+            zdispot = kdca * pow(zexcess0, nca)
         ELSE
-            zdispot = zkd * zexcess0**0.2
+            zdispot = zkd * pow(zexcess0, 0.2)
         ENDIF
 
         !  CHANGE OF [CO3--] , [ALK], PARTICULATE [CACO3],
@@ -302,7 +302,7 @@ CONTAINS
       !        MGCO3)
       !     ---------------------------------------------------------
 
-      zkd = kdca * 0.2**(nca - 0.2)
+      zkd = kdca * pow(0.2, (nca - 0.2))
       DO_3D( 0, 0, 0, 0, 1, jpkm1)
 
          ! DEVIATION OF [CO3--] FROM SATURATION VALUE
@@ -316,10 +316,10 @@ CONTAINS
          zexcess0 = MAX( 0., excess(ji,jj,jk) )
 
          IF( zomegaca < 0.8 ) THEN
-            zexcess = kdca * zexcess0**nca
+            zexcess = kdca * pow(zexcess0, nca)
             ! AMOUNT CACO3 THAT RE-ENTERS SOLUTION
          ELSE
-            zexcess = zkd * zexcess0**0.2
+            zexcess = zkd * pow(zexcess0, 0.2)
          ENDIF
 
          ! Calcite dissolution

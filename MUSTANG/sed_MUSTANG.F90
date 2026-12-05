@@ -1377,7 +1377,7 @@ ENDIF
     DO izz = 1, nbcche
        hzed  = 0.5_rsh * (hzi(izz) + hzi(izz+1))
        dzcche = hzi(izz) - hzi(izz+1)
-       pval  = ((h_total - hzed) / hzed)**rouse
+       pval  = pow(((h_total - hzed) / hzed), rouse)
        som      = som     + dzcche * pval
        einstein = einstein + dzcche * pval * LOG(hzed / z0)
     ENDDO
@@ -1398,7 +1398,7 @@ ENDIF
     REAL(KIND=rsh), INTENT(OUT)   :: extrap, corflux, corfluy
     REAL(KIND=rsh) :: asmr, som_n, einstein_n
  
-    asmr      = (aref / (h_total - aref))**rouse
+    asmr      = pow((aref / (h_total - aref)), rouse)
     som_n     = som     * asmr
     einstein_n = einstein * asmr
  
@@ -2637,9 +2637,9 @@ END SUBROUTINE MUSTANG_reconstruct_rouse2D_profile
    IF (isand2 > 0 .AND. somsan > 0.0_rsh) THEN
      diamsan = MAX(diamsan / (somsan + epsilon_MUSTANG), diam_sed(isand2))
      taucr_sand = MAX(taucr_sand / (somsan + epsilon_MUSTANG), stresscri0(isand2))
-     diamsanstar = diamsan * 10000.0_rsh * (g * (rossan / rho0 - 1.0_rsh))**0.33_rsh
+     diamsanstar = diamsan * 10000.0_rsh * pow((g * (rossan / rho0 - 1.0_rsh)), 0.33_rsh)
      ! according to Soulsby, 1997, and if viscosity = 10-6 m/s :
-     wssand = .000001_rsh * ((107.33_rsh + 1.049_rsh * diamsanstar**3)**0.5_rsh - 10.36_rsh) / diamsan
+     wssand = .000001_rsh * (pow((107.33_rsh + 1.049_rsh * diamsanstar**3), 0.5_rsh) - 10.36_rsh) / diamsan
      E0_sand_loc = MUSTANG_E0sand(diamsan, taucr_sand, rossan, wssand) 
    ENDIF
    cmudr = sommud / (1.0_rsh - frvolsangrv)
@@ -2702,9 +2702,9 @@ END SUBROUTINE MUSTANG_reconstruct_rouse2D_profile
         pinterp = (frmudcr2 - frmudsup) / (frmudcr2 - frmudcr1)
         !!! Formulation of Julie Vareilles (2013) 
         !!! according to Van Ledden (2001) and Carniello et al (2012)
-        xeros = ( (E0_sand_loc / E0_mud)**pinterp ) * E0_mud
-        taucr = ( (taucr_sand / taucr_mud)**pinterp ) * taucr_mud
-        excespowr = ( (n_eros_sand / n_eros_mud)**pinterp ) * n_eros_mud
+        xeros = ( pow((E0_sand_loc / E0_mud), pinterp) ) * E0_mud
+        taucr = ( pow((taucr_sand / taucr_mud), pinterp) ) * taucr_mud
+        excespowr = ( pow((n_eros_sand / n_eros_mud), pinterp) ) * n_eros_mud
       ELSE ! III) Mud Behavior 
         xeros = E0_mud
         taucr = taucr_mud
@@ -2788,7 +2788,7 @@ END SUBROUTINE MUSTANG_reconstruct_rouse2D_profile
    !! * Executable part
    
    ! Partheniades :
-   sed_eros_flx = xeros * (tenfo/toce - 1.0_rsh)**excespowr
+   sed_eros_flx = xeros * pow((tenfo/toce - 1.0_rsh), excespowr)
 !   or choice one other formula 
 !  sed_eros_flx=xeros*corfluero*(tenfo-toce)**excespowr
     
@@ -4806,8 +4806,8 @@ END SUBROUTINE MUSTANG_reconstruct_rouse2D_profile
             ! WARNING: homogeneous ros hypothesis whatever the type of sediment
             ! obstruction by the too much vase which prevents the segregation sand / vase (1st term)
             ! obstructed by too much sand that does not allow the passage between the grains (2nd term)
-            hinder(k)=(MAX(0.0_rsh,MIN(1.0_rsh-somcmud/(1-(somcsan+somcgrav)/ros(1))/csegreg,   &
-                   1.0_rsh-(somcsan+somcgrav)/csandseg)))**4.65_rsh
+            hinder(k)=pow((MAX(0.0_rsh,MIN(1.0_rsh-somcmud/(1-(somcsan+somcgrav)/ros(1))/csegreg,   &
+                   1.0_rsh-(somcsan+somcgrav)/csandseg))), 4.65_rsh)
 
             IF (l_outsed_consolidation) THEN
               var3Dksed_hinder(k,i,j)=hinder(k)
@@ -4832,8 +4832,8 @@ END SUBROUTINE MUSTANG_reconstruct_rouse2D_profile
               DO iv=imud1,imud2
                 somcmud=somcmud+cv_sed(iv,k,i,j)
               ENDDO
-              hinder(k)=(MAX(0.0_rsh,MIN(1.0_rsh-somcmud/(1-(somcsan+somcgrav)/ros(1))/csegreg,   &
-                   1.0_rsh-(somcsan+somcgrav)/csandseg)))**4.65_rsh
+              hinder(k)=pow((MAX(0.0_rsh,MIN(1.0_rsh-somcmud/(1-(somcsan+somcgrav)/ros(1))/csegreg,   &
+                   1.0_rsh-(somcsan+somcgrav)/csandseg))), 4.65_rsh)
             ENDDO
         
             k=ksmax
@@ -5374,7 +5374,7 @@ END SUBROUTINE MUSTANG_reconstruct_rouse2D_profile
                     Sc = HUGE(Sc)       ! D0=0: no molecular diffusion
                   ENDIF
                 ENDIF
-                disvi(k,ivv)=0.0889*ustarbot(i,j)*Sc**(-0.704)
+                disvi(k,ivv)=0.0889*ustarbot(i,j)*pow(Sc, (-0.704))
                 !write(*,*)'Beta mass transfert coef at the interface =',disvi(k)
               ENDIF
               disvi(k,ivv)=disvi(k,ivv)*hcrit/(hcrit+epsilon_MUSTANG)
@@ -6015,7 +6015,7 @@ END SUBROUTINE MUSTANG_reconstruct_rouse2D_profile
      !  permeability with voidratio:
      voidratio=poro(k,i,j)/(1.0000001_rsh-poro(k,i,j))
      voidratio=MAX(voidratio,0.0_rsh)
-     permeab_e=2.0e-9_rsh*voidratio**3.7_rsh   ! best param for Co<120 kg/m3 (Grasso et al., Ocean Dynamics 2014)
+     permeab_e=2.0e-9_rsh*pow(voidratio, 3.7_rsh)   ! best param for Co<120 kg/m3 (Grasso et al., Ocean Dynamics 2014)
 
      !  permeability with cvolrelmud (relative volumic concentration of mud, cvolrelmud=cvolmud/(1-cvolsand), cf. Merckelbach & Kranenburg, 2004)
      crelmud=somcmud/(1.0_rsh-cvolsangrv)
@@ -6605,9 +6605,9 @@ END SUBROUTINE MUSTANGV2_fusion_with_poro
 
        IF (l_bedload .and. l_fsusp .and. iv.le.ibedload2) THEN
          speed = SQRT( ubar(i+1,j,knew)**2+ vbar(i,j+1,knew)**2)
-         fsusp= (0.0000262_rsh*((speed/ws_sand(iv))**1.74_rsh)) /  &
-                ( (0.0000262_rsh*((speed/ws_sand(iv))**1.74_rsh))  &
-                + (0.0053_rsh*(tauskin(i,j)/toce_loc(iv)-1.0_rsh)**0.46_rsh) )
+         fsusp= (0.0000262_rsh*(pow((speed/ws_sand(iv)), 1.74_rsh))) /  &
+                ( (0.0000262_rsh*(pow((speed/ws_sand(iv)), 1.74_rsh)))  &
+                + (0.0053_rsh*pow((tauskin(i,j)/toce_loc(iv)-1.0_rsh), 0.46_rsh)) )
          E0_sand_loc(iv)=fsusp*E0_sand_loc(iv)
           IF (l_outsed_fsusp) var2D_fsusp(iv,i,j)=fsusp ! check output
        END IF
@@ -7253,10 +7253,10 @@ END SUBROUTINE MUSTANGV2_manage_small_mass_in_ksmax
 
       siggeo2=0.0_rsh
       DO iv=igrav1,isand2
-        siggeo2=siggeo2+( frac_noncoh(iv)*(psi_sed(iv)-psim)**2.0_rsh )
+        siggeo2=siggeo2+( frac_noncoh(iv)*pow((psi_sed(iv)-psim), 2.0_rsh) )
       END DO
 
-      siggeo  = siggeo2**(0.5_rsh)
+      siggeo  = pow(siggeo2, (0.5_rsh))
       stdgeo  = MAX(1.0_rsh,MIN(2.0_rsh**(siggeo),4.0_rsh)) ! to remain in ranges of values described by Wooster et al. (2008)
 
       diam_gravsan = (2.0_rsh**(psim))/1000.0_rsh !psi_sed is computed with diam_sed in mm --> /1e3
@@ -7293,7 +7293,7 @@ END SUBROUTINE MUSTANGV2_manage_small_mass_in_ksmax
 
           ! Nc : Number of fines particles needed to cover the surface of a coarse
           !      particle
-          Nc = 4.0_rsh*pi/( (beta**2.0_rsh) * COS(pi/6.0_rsh) )
+          Nc = 4.0_rsh*pi/( (pow(beta, 2.0_rsh)) * COS(pi/6.0_rsh) )
 
           ! n : Minimum number of layers of fine particles required to fill up 
           !     the voids of coarse particles
@@ -7303,7 +7303,7 @@ END SUBROUTINE MUSTANGV2_manage_small_mass_in_ksmax
           ! Rn : The number of fine particles available to cover a coarse
           !      particle, which is equal to the ratio of the numbers of
           !      fine and coarse particles in the sediment mixture
-          Rn = (frac_mud*diam_gravsan**3.)/(frac_gravsan*diam_mud**3.)
+          Rn = (frac_mud*pow(diam_gravsan, 3.))/(frac_gravsan*pow(diam_mud, 3.))
           !print *,'Rn',Rn
   
           ! P2 : The probability of a coarse particle contacting with a
@@ -7758,15 +7758,15 @@ SUBROUTINE MUSTANGV2_eval_bedload(i, j, ksmax, flx_bxij, flx_byij)
      END IF
 
 # if defined key_ANA_bedload
-     phi_bed=0.001*ubar(i,j,knew)**3.0_rsh
+     phi_bed=0.001*pow(ubar(i,j,knew), 3.0_rsh)
      qb=phi_bed & !  m2/s
                   *ros(iv)*cv_sed(iv,ksmax,i,j)/(c_sedtot(ksmax,i,j)+epsilon_MUSTANG) ! kg/m/s
 # else
-     phi_bed=0.0053_rsh*(max((tauskin(i,j)/toce_loc(iv))-1.0_rsh,0.0_rsh))**2.2_rsh
+     phi_bed=0.0053_rsh*pow((max((tauskin(i,j)/toce_loc(iv))-1.0_rsh,0.0_rsh)), 2.2_rsh)
 
      ! Calculation of the rate of transport by bedload for class iv.
      ! We multiply by ros (iv) so we choose to have qb in kg/m/ s and not in m2/s     
-     qb=phi_bed*sqrt((ros(iv)/rho0-1.0_rsh)*g*diam_sed(iv)**3.0_rsh)  &
+     qb=phi_bed*sqrt((ros(iv)/rho0-1.0_rsh)*g*pow(diam_sed(iv), 3.0_rsh))  &
                     *ros(iv)*cv_sed(iv,ksmax,i,j)/(c_sedtot(ksmax,i,j)+epsilon_MUSTANG) ! kg/m/s
 # endif
      !qb_ini(iv,i,j)=qb !pour ecriture en sortie
@@ -7798,7 +7798,7 @@ SUBROUTINE MUSTANGV2_eval_bedload(i, j, ksmax, flx_bxij, flx_byij)
            betan=ATAN(-dhdx*flx_byij(iv)/(qb+epsilon_MUSTANG)+dhdy*flx_bxij(iv)/(qb+epsilon_MUSTANG))
 
            alphas=1.0_rsh+alphabs*(tand30/(COS(betas)*(tand30-TAN(betas))+epsilon_MUSTANG)-1)
-           alphan=alphabn*(toce_loc(iv)/(tauskin(i,j)+epsilon_MUSTANG))**0.5_rsh*TAN(betan)
+           alphan=alphabn*pow((toce_loc(iv)/(tauskin(i,j)+epsilon_MUSTANG)), 0.5_rsh)*TAN(betan)
 
            !============Application Lesser==============
            flx_bxij_star= alphas*flx_bxij(iv)
@@ -7881,8 +7881,8 @@ if (E0_sand_option==0) then
   MUSTANG_E0sand = E0_sand_Cst
 elseif (E0_sand_option == 1 .and. rossan .gt. 1000_rsh) then
   ! E0_sand computed from Van Rijn (1984) formulation
-  MUSTANG_E0sand = 0.00033_rsh * rossan*((rossan / 1000.0_rsh - 1.0_rsh) * 9.81 * diamsan)**0.5_rsh &
-    * (diamsan * ((rossan / 1000.0_rsh - 1) * 9.81_rsh/(0.000001_rsh)**2)**(1.0_rsh/3.0_rsh))**(0.3_rsh)
+  MUSTANG_E0sand = 0.00033_rsh * rossan*pow(((rossan / 1000.0_rsh - 1.0_rsh) * 9.81 * diamsan), 0.5_rsh) &
+    * pow((diamsapow(n * ((rossan / 1000.0_rsh - 1) * 9.81_rsh/(0.000001_rsh), 2)**(1.0_rsh/3.0_)rsh)), (0.3_rsh))
 elseif (E0_sand_option == 2) then
   ! E0_sand computed by an erodimetry formulation (function of mean sand diameter)
   MUSTANG_E0sand = taucr**n_eros_sand * min(0.27, 1000. * diamsan - 0.01)

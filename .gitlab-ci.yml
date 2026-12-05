@@ -151,6 +151,33 @@ nvfortran_openacc_gpu:
     reports:
       junit: BENCH/results/$TITLE-host_ci/junit_report.xml
 
+# Bit-identical CPU/GPU gate.
+#
+# Both sides build the deterministic pure-Fortran math module and neither
+# contracts FMA nor flushes subnormals ('--with-bit-identical-run' turns on
+# '-Kieee -Mnofma' on the host and '-gpu=nofma,noflushz,rdc' on the device),
+# so the comparison runs with its *strict* default: no tolerance and no
+# '--no-strict-compare'.  This is the guard for the property itself: if it goes
+# red, either the module stopped being used or a transcendental crept back in.
+nvfortran_openacc_gpu_bitidentical:
+  <<: *nvfortran_gpu
+  parallel:
+    matrix:
+      - { CASE: "BASIN", TITLE: "gpu_bitidentical_basin" }
+  script:
+    - cd $CI_PROJECT_DIR/BENCH
+    - |
+      ./bench-croco.py --case "$CASE" \
+        --variants "sequential-nvfortran-bitident,openacc-native-gpu-bitident" \
+        --title "$TITLE" \
+        --compare-to sequential-nvfortran-bitident \
+        --rebuild --host host_ci --data-root-path $DATAROOTPATH \
+        --html -N --report --no_date_in_result_dir
+  artifacts:
+    <<: *artifacts
+    reports:
+      junit: BENCH/results/$TITLE-host_ci/junit_report.xml
+
 # Diagnostic only: the 1e-7 tolerance above was measured on BASIN and is not
 # validated for these cases.  This job reports the real divergence per case;
 # promote a row into the gate above only once its tolerance is measured.

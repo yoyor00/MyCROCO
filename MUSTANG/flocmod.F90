@@ -214,7 +214,7 @@ ierrorlog = ierrorlog_in
 
 f_diam(:) = f_diam_in(:)
 f_vol(:) = pi / 6. * (f_diam(:))**3
-f_rho(:) = rhoref + (ros_in(:) - rhoref) * (f_dp0 / f_diam(:))**(3. - f_nf)
+f_rho(:) = rhoref + (ros_in(:) - rhoref) * pow((f_dp0 / f_diam(:)), (3. - f_nf))
 f_mass(1:nv_mud) = f_vol(1:nv_mud) * (f_rho(1:nv_mud) - rhoref) / (1 - rhoref / ros_in(1:nv_mud))
 f_mass(nv_mud+1) = f_mass(nv_mud) * 2. + 1.  
 if (f_diam(1) .eq. f_dp0) then
@@ -224,7 +224,7 @@ if (l_0Dcase) then
     ! for 0D test case, we need to suppress all settling process
     f_ws(1:nv_mud) = 0.
 else
-    f_ws(1:nv_mud) = gravity * (f_rho(1:nv_mud) - rhoref) * f_diam(1:nv_mud)**2. / (18. * 0.001)
+    f_ws(1:nv_mud) = gravity * (f_rho(1:nv_mud) - rhoref) * pow(f_diam(1:nv_mud), 2.) / (18. * 0.001)
 endif
 
 ! kernels computation
@@ -325,7 +325,7 @@ do iv1=1,nv_mud
         endif
     
         f_g3(iv2,iv1)=f_g3(iv2,iv1)+(1.-f_ero_frac)*(1.-f_ater)*f_weight*f_beta &
-                    *f_diam(iv2)*((f_diam(iv2)-f_dp0)/f_dp0)**(3.-f_nf)           &
+                    *f_diam(iv2)*pow(((f_diam(iv2)-f_dp0)/f_dp0), (3.-f_nf))           &
                     *f_mass(iv2)/f_mass(iv1)
 
         ! ternary fragmentation
@@ -350,7 +350,7 @@ do iv1=1,nv_mud
             endif
             ! update for ternary fragments
             f_g3(iv2,iv1)=f_g3(iv2,iv1)+(1.-f_ero_frac)*(f_ater)*f_weight*f_beta &
-                    *f_diam(iv2)*((f_diam(iv2)-f_dp0)/f_dp0)**(3.-f_nf)           &
+                    *f_diam(iv2)*pow(((f_diam(iv2)-f_dp0)/f_dp0), (3.-f_nf))           &
                     *f_mass(iv2)/f_mass(iv1)   
 
             ! Floc erosion
@@ -378,13 +378,13 @@ do iv1=1,nv_mud
                 ! update for eroded floc masses 
     
                 f_g3(iv2,iv1)=f_g3(iv2,iv1)+f_ero_frac*f_weight*f_beta                    &
-                        *f_diam(iv2)*((f_diam(iv2)-f_dp0)/f_dp0)**(3.-f_nf)           &
+                        *f_diam(iv2)*pow(((f_diam(iv2)-f_dp0)/f_dp0), (3.-f_nf))           &
                         *(f_mass(iv2)-f_mass(f_ero_iv)*f_ero_nbfrag)/f_mass(iv1)
     
                 if (iv1 == f_ero_iv) then
             
                     f_g3(iv2,iv1)=f_g3(iv2,iv1)+f_ero_frac*f_beta                           &
-                        *f_diam(iv2)*((f_diam(iv2)-f_dp0)/f_dp0)**(3.-f_nf)           &
+                        *f_diam(iv2)*pow(((f_diam(iv2)-f_dp0)/f_dp0), (3.-f_nf))           &
                         *f_ero_nbfrag*f_mass(f_ero_iv)/f_mass(iv1)
                 endif
             endif
@@ -413,10 +413,10 @@ enddo
 do iv1 = 1, nv_mud
     if (f_diam(iv1) > f_dmin_frag) then
         ! shear fragmentation
-        f_l3(iv1) = f_l3(iv1)+(1. - f_ero_frac)*f_beta*f_diam(iv1)*((f_diam(iv1)-f_dp0)/f_dp0)**(3. - f_nf)
+        f_l3(iv1) = f_l3(iv1)+(1. - f_ero_frac)*f_beta*f_diam(iv1)*pow(((f_diam(iv1)-f_dp0)/f_dp0), (3. - f_nf))
         ! shear erosion
         if ((f_mass(iv1) - f_mass(f_ero_iv)*f_ero_nbfrag) > f_mass(f_ero_iv)) then
-            f_l3(iv1)=f_l3(iv1)+f_ero_frac*f_beta*f_diam(iv1)*((f_diam(iv1)-f_dp0)/f_dp0)**(3. - f_nf)
+            f_l3(iv1)=f_l3(iv1)+f_ero_frac*f_beta*f_diam(iv1)*pow(((f_diam(iv1)-f_dp0)/f_dp0), (3. - f_nf))
         endif
     endif    
 enddo
@@ -433,9 +433,9 @@ integer :: iv1, iv2
     
 do iv1 = 1, nv_mud
     do iv2 = 1, nv_mud
-        f_coll_prob_sh(iv1, iv2) = 1. / 6. * (f_diam(iv1) + f_diam(iv2))**3.
+        f_coll_prob_sh(iv1, iv2) = 1. / 6. * pow((f_diam(iv1) + f_diam(iv2)), 3.)
         
-        f_coll_prob_ds(iv1, iv2) = 0.25 * pi * (f_diam(iv1) + f_diam(iv2))**2. &
+        f_coll_prob_ds(iv1, iv2) = 0.25 * pi * pow((f_diam(iv1) + f_diam(iv2)), 2.) &
                                   * abs(f_ws(iv1) - f_ws(iv2))
     enddo
 enddo
@@ -626,7 +626,7 @@ do iv1=1,nv_mud
             endif
         enddo
 
-        tmp_g3=tmp_g3+f_g3(iv2,iv1)*NNin(iv2)*Gval**1.5
+        tmp_g3=tmp_g3+f_g3(iv2,iv1)*NNin(iv2)*pow(Gval, 1.5)
 
         if (l_ASH) then
             f_l1_tmp(iv2,iv1)=f_l1_tmp(iv2,iv1)+f_l1_sh(iv2,iv1)*Gval
@@ -645,7 +645,7 @@ do iv1=1,nv_mud
     tmp_l1=tmp_l1*NNin(iv1)
     tmp_l4=tmp_l4*NNin(iv1)
 
-    tmp_l3=f_l3(iv1)*Gval**1.5*NNin(iv1)
+    tmp_l3=f_l3(iv1)*pow(Gval, 1.5)*NNin(iv1)
 
     NNout(iv1)=NNin(iv1)+f_dt*(tmp_g1+tmp_g3+tmp_g4-(tmp_l1+tmp_l3+tmp_l4))
 
@@ -683,12 +683,12 @@ do iv3 = iv2, nv_mud
 ! fragmentation after collision probability based on Gval for particles iv2 and iv3
 ! gcolfrag=(collision induced shear) / (floc strength)
 
-gcolfragmin=2.*(Gval*(f_diam(iv2)+f_diam(iv3)))**2.*f_mass(iv2)*f_mass(iv3)  &
-  /(pi*f_fy*f_fp*f_diam(iv3)**2.*(f_mass(iv2)+f_mass(iv3))         &
- *((f_rho(iv3)-rhoref)/rhoref)**(2./(3.-f_nf)))
+gcolfragmin=2.*pow((Gval*(f_diam(iv2)+f_diam(iv3))), 2.)*f_mass(iv2)*f_mass(iv3)  &
+  /(pi*f_fy*f_fp*pow(f_diam(iv3), 2.)*(f_mass(iv2)+f_mass(iv3))         &
+ *pow(((f_rho(iv3)-rhoref)/rhoref), (2./(3.-f_nf))))
 
-gcolfragmax=2.*(Gval*(f_diam(iv2)+f_diam(iv3)))**2.*f_mass(iv2)*f_mass(iv3)  &
- /(pi*f_fy*f_fp*f_diam(iv2)**2.*(f_mass(iv2)+f_mass(iv3))         &
+gcolfragmax=2.*pow((Gval*(f_diam(iv2)+f_diam(iv3))), 2.)*f_mass(iv2)*f_mass(iv3)  &
+ /(pi*f_fy*f_fp*pow(f_diam(iv2), 2.)*(f_mass(iv2)+f_mass(iv3))         &
 *((f_rho(iv2)-rhoref)/rhoref)**(2./(3.-f_nf)))
 
 
@@ -792,13 +792,13 @@ enddo
 do iv1 = 1, nv_mud
     do iv2 = 1, nv_mud
 
-        gcolfragiv1 = 2.*(Gval*(f_diam(iv1)+f_diam(iv2)))**2.*f_mass(iv1)*f_mass(iv2)  &
-            /(pi*f_fy*f_fp*f_diam(iv1)**2.*(f_mass(iv1)+f_mass(iv2))         &
-            *((f_rho(iv1)-rhoref)/rhoref)**(2./(3.-f_nf)))
+        gcolfragiv1 = 2.*pow((Gval*(f_diam(iv1)+f_diam(iv2))), 2.)*f_mass(iv1)*f_mass(iv2)  &
+            /(pi*f_fy*f_fp*pow(f_diam(iv1), 2.)*(f_mass(iv1)+f_mass(iv2))         &
+            *pow(((f_rho(iv1)-rhoref)/rhoref), (2./(3.-f_nf))))
 
-        gcolfragiv2 = 2.*(Gval*(f_diam(iv1)+f_diam(iv2)))**2.*f_mass(iv1)*f_mass(iv2)  &
-            /(pi*f_fy*f_fp*f_diam(iv2)**2.*(f_mass(iv1)+f_mass(iv2))         &
-            *((f_rho(iv2)-rhoref)/rhoref)**(2./(3.-f_nf)))    
+        gcolfragiv2 = 2.*pow((Gval*(f_diam(iv1)+f_diam(iv2))), 2.)*f_mass(iv1)*f_mass(iv2)  &
+            /(pi*f_fy*f_fp*pow(f_diam(iv2), 2.)*(f_mass(iv1)+f_mass(iv2))         &
+            *pow(((f_rho(iv2)-rhoref)/rhoref), (2./(3.-f_nf))))    
 
         mult = 1.
         if (iv1.eq.iv2) mult = 2.

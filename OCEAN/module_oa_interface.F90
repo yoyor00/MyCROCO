@@ -7914,7 +7914,7 @@
           exp( - ( t_p /scale_p ) ** 2 / fb_p )                        & 
         * exp( t_p / scale_p * fc_p*(2.*pi_oa) * (0.,1.) )             & 
 !       / (2*pi_oa)**0.5                                               & 
-        / (pi_oa)**0.25                                                & 
+        / pow((pi_oa), 0.25)                                                & 
 !       * sqrt( dti_p/ scale_p )    
         / sqrt( scale_p )    
 
@@ -7990,7 +7990,7 @@
           exp( - ( t_p /scale_p )** 2 / fb_p )                         & 
         * exp( t_p / scale_p * fc_p*(2.*pi_oa) * (0.,1.) )             & 
 !       / (2*pi_oa)**0.5                                               & 
-        / (pi_oa)**0.25                                                & 
+        / pow((pi_oa), 0.25)                                                & 
 !       * sqrt( dti_p/ scale_p )    
         / sqrt( scale_p )    
 
@@ -8043,9 +8043,9 @@
         implicit none
         real, intent(in) :: sigma2
         if (sigma2==1.) then
-            morlet_psi_normalization_oa = 1. / ( pi_oa )**0.25
+            morlet_psi_normalization_oa = 1. / pow(( pi_oa ), 0.25)
         else
-            morlet_psi_normalization_oa = 1. / ( pi_oa * sigma2 )**0.25
+            morlet_psi_normalization_oa = 1. / pow(( pi_oa * sigma2 ), 0.25)
         endif
       end function morlet_psi_normalization_oa
 
@@ -8226,7 +8226,7 @@
        FT_morlet_psi_oa =                                                    & 
           exp( - fb_p * ( scale_p * w_p - 2. * pi_oa * fc_p )**2 / 4.   )    & 
         * exp( u_p * w_p  * (0.,1.) )                                        & 
-        * (2*pi_oa*fb_p)**0.25                                               & 
+        * pow((2*pi_oa*fb_p), 0.25)                                               & 
         * sqrt( scale_p )    
 
 
@@ -8328,7 +8328,7 @@
           ! BLXD : removing imaginary part ; abs value shouldn't be useful since factors are all positive
           module_morlet_psi_oa =                                 &
                exp( - 2.* ( t_p /scale_p ) ** 2 / fb_p )         & 
-             / (pi_oa)**0.5                                      & 
+             / pow((pi_oa), 0.5)                                      & 
              / scale_p    
 
         endif
@@ -8430,7 +8430,7 @@
          module_FT_morlet_psi_oa =                                           & 
           exp( - fb_p * ( scale_p * w_p - 2. * pi_oa * fc_p ) ** 2 / 2. )    & 
         !* exp( u_p * w_p  * (0.,1.) )                                        & 
-        * (2*pi_oa*fb_p)**0.5                                                & 
+        * pow((2*pi_oa*fb_p), 0.5)                                                & 
         * scale_p    
 
 
@@ -8720,7 +8720,7 @@
       do ib=1,20001
        npsi2=npsi2+exp(-tb(ib)*tb(ib)/fb_oa*2)
       enddo
-      npsi2=npsi2*dtb/(pi_oa**0.5) !torrence
+      npsi2=npsi2*dtb/(pow(pi_oa, 0.5)) !torrence
 
 !---------------------------------------------------------------
 !      npsi2=npsi2*dtb/(2.*pi_oa)  !matlab
@@ -8741,7 +8741,7 @@
       do ib=1,10001
       w0bb=w0bb+wb(ib)*exp(-(wb(ib)-w0b)*(wb(ib)-w0b)*fb_oa/2.)*fb_oa/2. ! torrence
       enddo
-      w0bb=w0bb*dwb/npsi2/(pi_oa**0.5) !torrence
+      w0bb=w0bb*dwb/npsi2/(pow(pi_oa, 0.5)) !torrence
 
 !---------------------------------------------------------------
 !      w0bb=w0bb*dwb/npsi2/(2.*pi_oa) !matlab
@@ -8751,7 +8751,7 @@
       do ib=1,20001
       dtbb=dtbb+(tb(ib)-t0b)*(tb(ib)-t0b)*exp(-tb(ib)*tb(ib)/fb_oa*2.)
       enddo
-      dtbb=sqrt(dtbb*dtb/npsi2/(pi_oa**0.5)) !torrence
+      dtbb=sqrt(dtbb*dtb/npsi2/(pow(pi_oa, 0.5))) !torrence
 
 !---------------------------------------------------------------
 !      dtbb=sqrt(dtbb*dtb/npsi2/(2.*pi_oa)) !matlab
@@ -8762,7 +8762,7 @@
       dwbb=dwbb+(wb(ib)-w0bb)*(wb(ib)-w0bb)*exp(-(wb(ib)-w0b)*(wb(ib)-w0b)*fb_oa/2.)*fb_oa/2.   ! torrence
       enddo
 
-      dwbb=sqrt(dwbb*dwb/npsi2/(pi_oa**0.5)) !torrence
+      dwbb=sqrt(dwbb*dwb/npsi2/(pow(pi_oa, 0.5))) !torrence
 
 !---------------------------------------------------------------
 !      dwbb=sqrt(dwbb*dwb/npsi2/(2.*pi_oa)) !matlab

@@ -399,7 +399,7 @@ C$OMP BARRIER
 !
 ! Compute some constant bed slope parameters.
 !
-      sed_angle=DTAN(33.*pi/180.)
+      sed_angle=tan(33.*pi/180.)
 !
 !  Compute angle between currents and waves (radians).
 !
@@ -530,7 +530,7 @@ C$OMP BARRIER
 #    else
             ksd_wbl=30.*Zob(i,j)
 #    endif
-            thck_wbl=0.09*ksd_wbl*(ahat/ksd_wbl)**0.82
+            thck_wbl=0.09*ksd_wbl*pow((ahat/ksd_wbl), 0.82)
             !thck_wbl=0.1
             ustrc_wbl=sqrt(mag_bstrc)
             cff1=MAX(MIN(0.9*depth, thck_wbl), 1.1*ksd_wbl)
@@ -662,20 +662,20 @@ C$OMP BARRIER
 ! Use partitions of stress from upwind direction, still at rho points.
 !
 #    ifdef BEDLOAD_MPM
-            bedld=8.*(MAX((ABS(tau_wX(i,j))*osmgd-0.047),0.)**1.5)
+            bedld=8.*(pow(MAX((ABS(tau_wX(i,j))*osmgd-0.047),0.), 1.5))
 #    elif defined BEDLOAD_WULIN
             cff=ABS(tau_wX(i,j))/tau_ce_2d(i,j,ised)-1.
-            bedld=0.0053*(MAX(cff,0.)**2.2)
+            bedld=0.0053*(pow(MAX(cff,0.), 2.2))
 #    elif defined BEDLOAD_MARIEU
             bedld=(0.001*ubar(i,j,knew)**3)
 #    endif
      &                                 *smgdr*SIGN(1.,tau_wX(i,j))
             FX_r(i,j)=bedld*on_r(i,j)*dt
 #    ifdef BEDLOAD_MPM
-            bedld=8.*(MAX((ABS(tau_wE(i,j))*osmgd-0.047),0.)**1.5)
+            bedld=8.*(pow(MAX((ABS(tau_wE(i,j))*osmgd-0.047),0.), 1.5))
 #    elif defined BEDLOAD_WULIN
             cff=ABS(tau_wE(i,j))/tau_ce_2d(i,j,ised)-1
-            bedld=0.0053*(MAX(cff,0.)**2.2)
+            bedld=0.0053*(pow(MAX(cff,0.), 2.2))
 #    elif defined BEDLOAD_MARIEU
             bedld=0.
 #    endif
@@ -688,10 +688,10 @@ C$OMP BARRIER
 ! Use mean stress tau_w at rho points
 !
 #    ifdef BEDLOAD_MPM
-            bedld=8.*(MAX((tau_w(i,j)*osmgd-0.047),0.)**1.5)*smgdr
+            bedld=8.*(pow(MAX((tau_w(i,j)*osmgd-0.047),0.), 1.5))*smgdr
 #    elif defined BEDLOAD_WULIN
             cff=tau_w(i,j)/tau_ce_2d(i,j,ised)-1.
-            bedld=0.0053*(MAX(cff,0.)**2.2)*smgdr
+            bedld=0.0053*(pow(MAX(cff,0.), 2.2))*smgdr
 #    elif defined BEDLOAD_MARIEU
             bedld=(0.001*ubar(i,j,knew)**3)*smgdr
 #    endif
@@ -1029,7 +1029,7 @@ C$OMP BARRIER
           do i=Istr,Iend+1
             dzdx=(h(i,j)-h(i-1,j))/om_u(i,j)
             dzdy=(h(i,j)-h(i,j-1))/on_v(i,j)
-            dzdxdy=sqrt(dzdx**2.+dzdy**2.)
+            dzdxdy=sqrt(pow(dzdx, 2.)+pow(dzdy, 2.))
             cff=Srho(ised)*(1.-bed_poros(i,j,1))
             slopefac_local=cff*dt*slopefac MORPH_FAC
             cff=ABS(dzdxdy)-sedslope_crit
@@ -1046,7 +1046,7 @@ C$OMP BARRIER
           do i=Istr,Iend
             dzdy=(h(i,j)-h(i,j-1))/on_v(i,j) ! positive is downhill
             dzdx=(h(i,j)-h(i-1,j))/om_u(i,j)
-            dzdxdy=sqrt(dzdx**2.+dzdy**2.)
+            dzdxdy=sqrt(pow(dzdx, 2.)+pow(dzdy, 2.))
             cff=Srho(ised)*(1.-bed_poros(i,j,1))
             slopefac_local=cff*dt*slopefac MORPH_FAC
             cff=ABS(dzdxdy)-sedslope_crit
@@ -3550,7 +3550,7 @@ C$OMP BARRIER
               ph=ph+bed_frac(i,j,1,ised0)*cff*Sd(ised0)  ! prob hiding
               pe=pe+bed_frac(i,j,1,ised0)*cff*Sd(ised )  ! prob exposure
             enddo
-            tau_ce_2d(i,j,ised)=tau_ce(ised)*(pe/ph)**(-0.6)
+            tau_ce_2d(i,j,ised)=tau_ce(ised)*pow((pe/ph), (-0.6))
           enddo
         enddo
       enddo
@@ -3606,7 +3606,7 @@ C$OMP BARRIER
             phis=phis+((phik-phim)**2)*bed_frac(i,j,1,ised) ! std
           enddo
           phis=SQRT(phis)
-          cff=1./(1.-0.29*phis)**5. ! 1/lambda**5
+          cff=1./pow((1.-0.29*phis), 5.) ! 1/lambda**5
           do ised=1,NST
             tau_ce_2d(i,j,ised)=tau_ce_2d(i,j,ised)*cff
           enddo
@@ -3786,7 +3786,7 @@ C$OMP BARRIER
 ! Re-compute critical shear stress tau_ce (Wu & Lin, 2014)
 !
 # ifdef TAU_CRIT_SHIELDS
-           cff1=10*Sd(i)*(g*(Srho(i)/rho0 -1.))**0.33        ! Sd_star (m)
+           cff1=10*Sd(i)*pow((g*(Srho(i)/rho0 -1.)), 0.33)        ! Sd_star (m)
            cff2=0.3/(1.+1.2*cff1)+0.055*(1.-exp(-0.02*cff1)) ! Critical shield
            tau_ce(i)=cff2*Sd(i)/1000*g*(Srho(i)-rho0)        ! tau_ce (N/m2)
 # elif defined TAU_CRIT_WULIN
@@ -4120,7 +4120,7 @@ C$OMP BARRIER
 ! VA2013 Eq 2: Sandload entrained during each half-cycle
 !
       theta_diff=MAX((theta_ieff-theta_cr),0.)
-      om_i=m_fac*(theta_diff)**n_fac
+      om_i=m_fac*pow((theta_diff), n_fac)
 !
 ! VA2013 Eq 23-26: Sandload transported within the
 !        half-cycle (om_ii) or in the next (om_iy)
@@ -4258,8 +4258,8 @@ C$OMP BARRIER
 #  ifdef BEDLOAD_VANDERA_ZEROCURR
         theta_avg=osmgd*0.25*fw*uhat**2
 #  else
-        theta_avg=osmgd*(0.50*fd*udelta**2.+
-     &                   0.25*fw*uhat**2.)
+        theta_avg=osmgd*(0.50*fd*pow(udelta, 2.)+
+     &                   0.25*fw*pow(uhat, 2.))
 #  endif
 !
         if (ABS(theta_avg-theta_avg_old).lt.tol) then
@@ -4284,7 +4284,7 @@ C$OMP BARRIER
 !
 #  ifdef BEDLOAD_VANDERA_WAVE_AVG_STRESS
       alpha_w=0.424
-      tau_wRe=MAX((rho0*fwd*alpha_w*uhat**3./(2.*c_w)),eps)
+      tau_wRe=MAX((rho0*fwd*alpha_w*pow(uhat, 3.)/(2.*c_w)),eps)
 #  else
       tau_wRe=0.
 #  endif
@@ -4393,7 +4393,7 @@ C$OMP BARRIER
 !
 ! Magnitude of Shields parameter - VA2013 Eq 17
 !
-      mag_theta_i=MAX(0.5*fwd_i*osmgd*(mag_ui**2.), eps)
+      mag_theta_i=MAX(0.5*fwd_i*osmgd*(pow(mag_ui, 2.)), eps)
 !
 ! Shields parameter in crest cycle
 ! rho0 is required for non-dimensionalizing
@@ -4590,8 +4590,8 @@ C$OMP BARRIER
       endif
       n_lambda=n_eta
 !
-      eta=MAX(0.,m_eta*n_eta*(0.275-0.022*psi**0.42))
-      rlen=MAX(eps,m_lambda*n_lambda*(1.97-0.44*psi**0.21))
+      eta=MAX(0.,m_eta*n_eta*(0.275-0.022*pow(psi, 0.42)))
+      rlen=MAX(eps,m_lambda*n_lambda*(1.97-0.44*pow(psi, 0.21)))
 !
       return
       end
@@ -4635,14 +4635,14 @@ C$OMP BARRIER
 ! Ursell number defined as 3/(32*pi^2) * Hs*L^2/h^3
 !               (Fourier coeff for NL terms)
 !
-      Ur=max(0.375*H_s/(k_wn*k_wn*depth**3.),1.e-12)
+      Ur=max(0.375*H_s/(k_wn*k_wn*pow(depth, 3.)),1.e-12)
 !
 ! Ruessink et al. (2012), Eq 9
 !
       cff=EXP((p3-log10(Ur))/p4)
       B=p1+((p2-p1)/(1.+cff))
 !
-      psi=-90.*deg2rad*(1.-TANH(p5/Ur**p6))
+      psi=-90.*deg2rad*(1.-TANH(p5/pow(Ur, p6)))
 !
 #  ifdef BEDLOAD_VANDERA_ASYM_LIMITS
       B=MIN(B,0.8554) ! according to fig.2, max values w.r.t Ur=24
@@ -4652,8 +4652,8 @@ C$OMP BARRIER
 ! Markaley and Davies, equation provides bb which is "b" in paper
 ! Check from where CRS found these equations
 !
-      bb=sqrt(2.)*B/(sqrt(2.*B**2.+9.))
-      r=2.*bb/(bb**2.+1.)
+      bb=sqrt(2.)*B/(sqrt(2.*pow(B, 2.)+9.))
+      r=2.*bb/(pow(bb, 2.)+1.)
 !
 ! Ruessink et al., 2012 under Equation 12.
 !
@@ -4712,7 +4712,7 @@ C$OMP BARRIER
       c=b*SIN(phi_new)
 !
       cff1=4.*c*(b*b-c*c)+(1.-b*b)*(1.+b*b-2.*c*c)
-      cff2=(1.+b*b)**2.-4.*c*c
+      cff2=pow((1.+b*b), 2.)-4.*c*c
       ratio=cff1/cff2
 !
 ! These "if" conditionals prevent ASIN to be between [-1,1] and prevent NaNs
@@ -4727,7 +4727,7 @@ C$OMP BARRIER
       tmc=ASIN(ratio)
 !
       cff1=4.*c*(b*b-c*c)-(1.-b*b)*(1.+b*b-2.*c*c)
-      cff2=(1.+b*b)**2.-4.*c*c
+      cff2=pow((1.+b*b), 2.)-4.*c*c
       ratio=cff1/cff2
       if(ratio.gt.1.)then
         ratio=1.
@@ -4766,9 +4766,9 @@ C$OMP BARRIER
 ! MD, under equation 18
 !
       if(r.le.0.5) then
-        F0=1.0-0.27*(2.*r)**(2.1)
+        F0=1.0-0.27*pow((2.*r), (2.1))
       else
-        F0=0.59+0.14*(2.*r)**(-6.2)
+        F0=0.59+0.14*pow((2.*r), (-6.2))
       endif
 !
 ! MD, Equation 15a,b
@@ -4789,7 +4789,7 @@ C$OMP BARRIER
 ! MD, Table 1, get asymmetry parameterization
 ! using GSSO (10a,b)
 !
-      cff=SQRT(2.*(1.+b*b)**3.)
+      cff=SQRT(2.*pow((1.+b*b), 3.))
       Sk=3.*SIN(phi_new)/cff
       Ak=-3.*COS(phi_new)/cff
 !
@@ -4844,7 +4844,7 @@ C$OMP BARRIER
       if(depth.lt.0.) then  ! avoid negative wavenumber
         x=0.
       else
-        x=omega**2.*depth/g
+        x=pow(omega, 2.)*depth/g
       endif
 !
       if(x.lt.1.) then
@@ -4890,10 +4890,10 @@ C$OMP BARRIER
       real cff, cff1
 !
       s=rhos/rho0
-      dstar=(g*(s-1)/(nu*nu))**(1./3.)*d50
+      dstar=pow((g*(s-1)/(nu*nu)), (1./3.))*d50
       cff=nu/d50
       cff1=10.36
-      w_s_calc=cff*(sqrt(cff1*cff1+1.049*dstar**3.)-cff1)
+      w_s_calc=cff*(sqrt(cff1*cff1+1.049*pow(dstar, 3.))-cff1)
 !
       return
       end
@@ -4920,11 +4920,11 @@ C$OMP BARRIER
 !  Using the SANTOSS model formulation
 !
       cff=0.125
-      worb=cff*worb1*SQRT(64.-(-worb1+
-     &          SQRT(worb1**2.+32.*
-     &               worb2**2.))**2./(worb2**2.))+
+      worb=cff*worb1*SQRT(64.-pow((-worb1+
+     &          SQRT(pow(worb1, 2.)+32.*
+     &               pow(worb2, 2.))), 2.)/(pow(worb2, 2.)))+
      &               worb2*SIN(2.*ACOS(cff*(-worb1+
-     &          SQRT(worb1**2.+32.*worb2**2.))/worb2))
+     &          SQRT(pow(worb1, 2.)+32.*pow(worb2, 2.)))/worb2))
 !
 ! Prevent worb from going to Infinity when worb2=0.0
 !
@@ -4970,7 +4970,7 @@ C$OMP BARRIER
       real ripple_fac
 !
       rlen=MAX(rlen,d50)
-      ripple_fac=0.4*eta**2./rlen
+      ripple_fac=0.4*pow(eta, 2.)/rlen
       ksd_calc=MAX( 3.*d90, d50*(mu+6.*(theta_avg-1.)) )
      &         + ripple_fac
 !
@@ -4989,7 +4989,7 @@ C$OMP BARRIER
       real ripple_fac, ksw
 !
       rlen=MAX(rlen,d50)
-      ripple_fac=0.4*eta**2./rlen
+      ripple_fac=0.4*pow(eta, 2.)/rlen
       ksw_calc=MAX( d50, d50*(mu+6.*(theta_avg-1.)) )
      &         + ripple_fac
 !
@@ -5008,7 +5008,7 @@ C$OMP BARRIER
 !
       ratio=ahat/ksw
       if(ratio.gt.1.587) then
-        fw_calc=0.00251*EXP(5.21*(ratio)**(-0.19))
+        fw_calc=0.00251*EXP(5.21*pow((ratio), (-0.19)))
       else
         fw_calc=0.3
       endif
@@ -5034,7 +5034,7 @@ C$OMP BARRIER
       if(udelta.lt.min_udelta) then
         fd_calc_santoss=0.
       else
-        fd_calc_santoss=2.*(von_k/LOG(30.*delta/ksd))**2.
+        fd_calc_santoss=2.*pow((von_k/LOG(30.*delta/ksd)), 2.)
       endif
 
       return
@@ -5089,7 +5089,7 @@ C$OMP BARRIER
       ratio=ahat/ksw
       if(ratio.gt.1.587) then
         cff1=MAX( (T_iu/T_i),0. )
-        cff2=(2.*cff1)**c1
+        cff2=pow((2.*cff1), c1)
         cff3=cff2*ratio
 !
 ! These "if" condition prevents arithematic overflow error
@@ -5098,7 +5098,7 @@ C$OMP BARRIER
         if(cff3.le.0.) then
           fwi_calc=0.
         else
-          fwi_calc=0.00251*EXP(5.21*(cff3)**(-0.19))
+          fwi_calc=0.00251*EXP(5.21*pow((cff3), (-0.19)))
         end if
       end if
 !
@@ -5148,7 +5148,7 @@ C$OMP BARRIER
       real cff1, cff2
 !
       s=rhos/rho0
-      dstar=(g*(s-1)/(nu*nu))**(1./3.)*d50
+      dstar=pow((g*(s-1)/(nu*nu)), (1./3.))*d50
       cff1=0.3/(1.+1.2*dstar)
       cff2=0.055*(1.-EXP(-0.02*dstar))
       theta_cr_calc=cff1+cff2
@@ -5211,11 +5211,12 @@ C$OMP BARRIER
 #    ifdef BBL
                 ustr2 =sqrt((bustrw(i,j)**2
      &                      +bvstrw(i,j)**2))
-                effecz = (ustr2**0.5)*Pwave(i,j)*0.5/pi
-                diss = MAX((ustr2**(1.5))/(vonKar*effecz),diss)
+                effecz = (pow(ustr2, 0.5))*Pwave(i,j)*0.5/pi
+                diss = MAX((pow(ustr2, (1.5)))/(vonKar*effecz),diss)
 #    else
-                ustr2 =sqrt((bustr(i,j)**2.0+bvstr(i,j)**2.0 ))
-                diss = MAX((ustr2**(1.5))/(vonKar*
+                ustr2 =sqrt((pow(bustr(i,j), 2.0)+pow(bvstr(i,j),
+     & 2.0) ))
+                diss = MAX((pow(ustr2, (1.5)))/(vonKar*
      &                       (z_r(i,j,1)-z_w(i,j,0))),diss)
 #    endif
               endif

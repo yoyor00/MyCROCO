@@ -354,13 +354,13 @@
            cff=0.1875*sqrtpi*g*(wave_btg**3)/(wave_gam**2)*otwopi
            cff1=wh(i,j)/(wave_gam*Dstp(i,j))
            ebrk(i,j)=cff/(Dstp(i,j)**3)*(wh(i,j)**5)*
-     &                           (1.-(1.+cff1**2)**(-2.5))
+     &                           (1.-pow((1.+cff1**2), (-2.5)))
 #    elif defined WAVE_BREAK_CT93
            cff=0.1875*sqrtpi*g*(wave_btg**3)*otwopi
            cff1=wh(i,j)/(wave_gam*Dstp(i,j))
            ebrk(i,j)=cff/Dstp(i,j)*(wh(i,j)**3)
      &              *( 1.+tanh(8.*(cff1-1.)) )*
-     &               ( 1.-(1.+cff1**2)**(-2.5) )
+     &               ( 1.-pow((1.+cff1**2), (-2.5)) )
 #    elif defined WAVE_BREAK_R93
            cff=0.25*g*(wave_btg**3)*otwopi
            cff1=wh(i,j)/(wave_gam*Dstp(i,j))
@@ -421,7 +421,7 @@
 #  elif defined WAVE_FRICTION
 #   ifdef OW_COUPLING_FULL
           urms=ubr(i,j)
-          fw=1.39*(fr(i,j)*Zob(i,j)/max(urms,eps))**0.52
+          fw=1.39*pow((fr(i,j)*Zob(i,j)/max(urms,eps)), 0.52)
 #   else
           abot=wh(i,j)/max(2.*sinh(min(kD(i,j),khmax)),eps)
           urms=fr(i,j)*abot
@@ -429,7 +429,7 @@
           if (Zob_my(i,j).ge.0.D0 .and. abot.gt.0.D0) then
             arg_fw=Zob_my(i,j)/abot
             if (arg_fw.gt.0.D0 .and. arg_fw.eq.arg_fw) then
-              fw=1.39D0*(arg_fw)**0.52D0                ! Soulsby (1995)
+              fw=1.39D0*pow((arg_fw), 0.52D0)                ! Soulsby (1995)
             else
               fw=1.39D0
             endif
@@ -1147,7 +1147,7 @@
 #   else
           abot=wh(i,j)/max(2.*sinh(min(kD(i,j),khmax)),eps)
 #   endif
-          delta=0.09*ks*(abot/max(ks,eps))**0.82       ! WBL thickness
+          delta=0.09*ks*pow((abot/max(ks,eps)), 0.82)       ! WBL thickness
           kfrc=1./min(max(a_frc*delta,eps),Dstp(i,j))  ! friction scale
           frc2d(i,j)=0.
           fb1=1. -exp(-2.*kfrc*Dstp(i,j))

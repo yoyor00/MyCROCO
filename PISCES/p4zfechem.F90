@@ -34,7 +34,7 @@ MODULE p4zfechem
    REAL(wp), PUBLIC ::   kfep         !: rate constant for nanoparticle formation
    REAL(wp), PUBLIC ::   scaveff      !: Fraction of scavenged iron that is considered as being subject to solubilization
 
-   REAL(wp)         ::   xcons = 10**(-6.3)
+   REAL(wp)         ::   xcons = pow(10, (-6.3))
    LOGICAL  :: l_dia_fechem
 
    !! * Substitutions
@@ -89,12 +89,12 @@ CONTAINS
       ! -------------------------------------------------
       IF ( ln_ligvar .OR. ln_ligand ) THEN
          DO_3D( 0, 0, 0, 0, 1, jpkm1)
-            xfecolagg(ji,jj,jk) = 0.225 + 0.01 * MAX(0., (chemo2(ji,jj,jk) &
-                       &          - tr(ji,jj,jk,jpoxy,Kbb) ) * 1E6 )**0.8
+            xfecolagg(ji,jj,jk) = 0.225 + 0.01 * pow(MAX(0., (chemo2(ji,jj,jk) &
+                       &          - tr(ji,jj,jk,jpoxy,Kbb) ) * 1E6 ), 0.8)
          END_3D
          IF ( ln_ligvar ) THEN
             DO_3D( 0, 0, 0, 0, 1, jpkm1)
-               ztotlig(ji,jj,jk) =  0.225 + 0.07 * 0.667 * (tr(ji,jj,jk,jpdoc,Kbb) * 1.E6)**0.8  &
+               ztotlig(ji,jj,jk) =  0.225 + 0.07 * 0.667 * pow((tr(ji,jj,jk,jpdoc,Kbb) * 1.E6), 0.8)  &
                        &            + xfecolagg(ji,jj,jk)
                ztotlig(ji,jj,jk) =  MIN( ztotlig(ji,jj,jk), 10. )
             END_3D

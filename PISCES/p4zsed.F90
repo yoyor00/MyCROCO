@@ -107,7 +107,7 @@ CONTAINS
            zpdenit = -2.2567 - 1.185 * zflx1 - 0.221 * zflx1 * zflx1 &
              &       - 0.3995 * zno3 * zo2 + 1.25 * zno3    &
              &       + 0.4721 * zo2 - 0.0996 * LOG10(zdep) + 0.4256 * zflx1 * zo2
-           zdenit2d(ji,jj) = 10.0**zpdenit
+           zdenit2d(ji,jj) = pow(10.0, zpdenit)
            !
            zflx1 = ( 7.0 + zflx )
            zbureff = bureffmin + bureffvar * zflx * zflx &

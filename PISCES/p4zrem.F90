@@ -112,11 +112,11 @@ CONTAINS
       DO_3D( 0, 0, 0, 0, 1, jpkm1)
          zdep = MAX( hmld(ji,jj), heup_01(ji,jj), gdept(ji,jj,1,Kmm) )
          IF ( gdept(ji,jj,jk,Kmm) <= zdep ) THEN
-            zdepbac(ji,jj,jk) = 0.6 * ( tr(ji,jj,jk,jpzoo,Kbb) * 1.0E6 )**0.6 * 1.E-6
+            zdepbac(ji,jj,jk) = 0.6 * pow(( tr(ji,jj,jk,jpzoo,Kbb) * 1.0E6 ), 0.6) * 1.E-6
             ztempbac(ji,jj)   = zdepbac(ji,jj,jk)
          ELSE
             zdepmin = zdep / gdept(ji,jj,jk,Kmm)
-            zdepbac(ji,jj,jk) = zdepmin**0.683 * ztempbac(ji,jj)
+            zdepbac(ji,jj,jk) = pow(zdepmin, 0.683) * ztempbac(ji,jj)
          ENDIF
       END_3D
 
@@ -258,11 +258,11 @@ CONTAINS
          zdep = MAX( hmld(ji,jj), heup_01(ji,jj), gdept(ji,jj,1,Kmm) )
          IF ( gdept(ji,jj,jk,Kmm) <= zdep ) THEN
             zootot = tr(ji,jj,jk,jpzoo,Kbb) + tr(ji,jj,jk,jpmes,Kbb)
-            zdepbac(ji,jj,jk) = 0.6 * ( MAX(0.0, zootot ) * 1.0E6 )**0.6 * 1.E-6
+            zdepbac(ji,jj,jk) = 0.6 * pow(( MAX(0.0, zootot ) * 1.0E6 ), 0.6) * 1.E-6
             ztempbac(ji,jj)   = zdepbac(ji,jj,jk)
          ELSE
             zdepmin = MIN( 1., zdep / gdept(ji,jj,jk,Kmm) )
-            zdepbac(ji,jj,jk) = zdepmin**0.683 * ztempbac(ji,jj)
+            zdepbac(ji,jj,jk) = pow(zdepmin, 0.683) * ztempbac(ji,jj)
          ENDIF
       END_3D
 
@@ -343,7 +343,7 @@ CONTAINS
          zdep = MAX( hmld(ji,jj), heup_01(ji,jj) )
          IF( gdept(ji,jj,jk,Kmm) >= zdep ) THEN
             zdepmin = MIN( 1., zdep / gdept(ji,jj,jk,Kmm) )
-            zdepeff = 0.3_wp * zdepmin**0.6
+            zdepeff = 0.3_wp * pow(zdepmin, 0.6)
          ELSE
             zdepeff = 0.3_wp
          ENDIF
@@ -382,7 +382,7 @@ CONTAINS
              &     / ( sio3eq(ji,jj,jk) + rtrn ) )
          zsatur2  = ( 1. + ts(ji,jj,jk,jp_tem,Kmm) / 400.)**37
          znusil   = 0.225  * ( 1. + ts(ji,jj,jk,jp_tem,Kmm) / 15.) &
-             &     * zsatur + 0.775 * zsatur2 * zsatur**9.25
+             &     * zsatur + 0.775 * zsatur2 * pow(zsatur, 9.25)
  
          ! Two fractions of bSi are considered : a labile one and a more
          ! refractory one based on the commonly observed two step 

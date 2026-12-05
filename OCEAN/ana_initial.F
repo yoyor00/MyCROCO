@@ -214,9 +214,9 @@
                 cffi=(float(i))
                 cffj=(float(j))
 # endif
-                Rij = sqrt( (cffi-28.)**2.+
-     &                      (cffj-25.)**2. )
-                ubar(i,j,1)=cff2/(1-0.5*exp(-cff*(2.*(Rij))**2.))
+                Rij = sqrt( pow((cffi-28.), 2.)+
+     &                      pow((cffj-25.), 2.) )
+                ubar(i,j,1)=cff2/(1-0.5*exp(-cff*pow((2.*(Rij)), 2.)))
               else
                 ubar(i,j,1) = cff2/(1-
      &                   0.5*exp(-cff*(xp(i,j)-0.5*xl)**2))
@@ -555,7 +555,8 @@
                 u(i,j,k,1)  = -du*tanh((z_r(1,1,k)-zu0)/hu0)
                 u(i,j,k,1)  = u(i,j,k,1) + 0.01*du *
      &                         (-2.*tanh((z_r(1,1,k)-zu0)/hup0))*
-     &                         (1. -tanh((z_r(1,1,k)-zu0)/hup0)**2.)
+     &                         (1. -pow(tanh((z_r(1,1,k)-zu0)/hup0),
+     & 2.))
      &                                        *sin(2.*2.*pi/xl*xp(i,j))
      &                         *(1.+eps3D*(sin( 2.*4.*pi/el*yr(i,j))))
                 u(i,j,k,2)  = u(i,j,k,1)
@@ -852,13 +853,13 @@
 # ifdef TEMPERATURE
                 t(i,j,k,1,itemp) = 13.+ 1.*drho * (
      &                              0.1*(z_r(1,1,k)-zr0)/depth +
-     &                            dtanh((z_r(1,1,k)-zr0)/htemp0)
+     &                            tanh((z_r(1,1,k)-zr0)/htemp0)
      &                                                )  / Tcoef
                 t(i,j,k,2,itemp) = t(i,j,k,1,itemp)
 # endif
 # ifdef SALINITY
                 t(i,j,k,1,isalt) = 35. +0.05*drho* ( 1. -
-     &                          (dtanh((z_r(1,1,k)-zr0)/hsalt0))**2 )
+     &                          (tanh((z_r(1,1,k)-zr0)/hsalt0))**2 )
                 t(i,j,k,2,isalt) = t(i,j,k,1,isalt)
 # endif
               enddo
@@ -1268,13 +1269,15 @@
                 zdye10 = -0.65*depth
                 t(i,j,k,1,itpas) =
      &              + 35 +0.05* drho* (
-     &                1. - (dtanh( (z_r(1,1,k)-zdye10)/hsalt0 ) )**2.
+     &                1. - pow((tanh( (z_r(1,1,k)-zdye10)/hsalt0 ) ),
+     & 2.)
      &                       )
                 t(i,j,k,2,itpas) = t(i,j,k,1,itpas)
                 zdye20 = -0.35*depth
                 t(i,j,k,1,itpas+1) =
      &              + 35 +0.05* drho* (
-     &                1. - (dtanh( (z_r(1,1,k)-zdye20)/hsalt0 ) )**2.
+     &                1. - pow((tanh( (z_r(1,1,k)-zdye20)/hsalt0 ) ),
+     & 2.)
      &                       )
                 t(i,j,k,2,itpas+1) = t(i,j,k,1,itpas+1)
               case ('SED_TOY', 'SED_TOY_ROUSE', 'SED_TOY_FLOC_0D',
@@ -1906,7 +1909,7 @@ C$OMP BARRIER
      &     rhomaxs,bgdrhos,zs1,dzs,drhos,drhosfs,
      &     rhomaxn,bgdrhon,zn1,dzn,drhon,drhosfn,
      &     drhosf,z0,z0p,dzs_a,dzn_a,zk,
-     &     Ljet,cff_perturb,tanh
+     &     Ljet,cff_perturb,tanh_scl
       real*QUAD mssh,area,cff1
       real rhoprof(0:N,2)
       real ru(PRIVATE_2D_SCRATCH_ARRAY,N),

@@ -785,12 +785,14 @@ C$OMP BARRIER
 # elif defined WAVE_BREAK_TG86A
           cff1=hrm(i,j,wnew)/(wkb_gam*Dstp(i,j))
           wsb(i,j,wnew)=sbc/(Dstp(i,j)**3)*(hrm(i,j,wnew)**5)
-     &                                    *(1.0-(1.0+peg**2)**(-2.5))
+     &                                    *(1.0-pow((1.0+peg**2),
+     & (-2.5)))
 # elif defined WAVE_BREAK_CT93
           cff1=hrm(i,j,wnew)/(wkb_gam*Dstp(i,j))
           wsb(i,j,wnew) =sbc/Dstp(i,j)*(hrm(i,j,wnew)**3)
      &                                *( 1.0+tanh(8.0*(cff1-1.0)) )
-     &                                *( 1.0-(1.0+cff1**2)**(-2.5) )
+     &                                *( 1.0-pow((1.0+cff1**2),
+     & (-2.5)) )
 # elif defined WAVE_BREAK_R93
           cff1=hrm(i,j,wnew)/(wkb_gam*Dstp(i,j))
           wsb(i,j,wstp)=sbc/Dstp(i,j)*hrm(i,j,wnew)**3*cff1**4
@@ -832,7 +834,7 @@ C$OMP BARRIER
           inv_f= 1.0/max(frq(i,j,wnew),eps)
           urms = 0.5*frq(i,j,wnew)*hrm(i,j,wnew)/max(sinh(khn),eps)
           abot = inv_f*urms
-          fw   = 1.39*(Zob(i,j)/max(abot,eps))**0.52 ! Soulsby (1995)
+          fw   = 1.39*pow((Zob(i,j)/max(abot,eps)), 0.52) ! Soulsby (1995)
           wfc(i,j,wnew) = cfrc*fw*inv_f*urms**3 ! ep_d/rho/sigma
 #  undef Zob
 # else

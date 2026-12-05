@@ -15,6 +15,11 @@
 #======================================================================
 
 include Makedefs
+
+# The bit-identical block below introduces rules before 'all'; keep 'all' as
+# the default goal whatever the order of the file.
+.DEFAULT_GOAL := all
+
 #======================================================================
 # Model Configuration:
 #======================================================================
@@ -177,7 +182,33 @@ include Makedefs
 	comionc4.F90 ionc4.F90 lagr_comtraj.F90 lagr_trajectools.F90 lagr_trajmpi.F90 \
 	lagr_trajinitsave.F90 lagr_traject3d.F90 lagr_plug_croco.F90\
 	foil_ibmtools.F90 foil_ibmmove.F90 foil_debmodel.F90 foil_ibm.F90 foil_plug_croco.F90
-	
+
+#
+# Deterministic math module (jobcomp --bit-identical-run).
+# ============= ==== ====== ==========
+# 'math_bit_identical.F90' is always built, in one of two modes selected by
+# the CROCO_BIT_IDENTICAL_RUN macro: normally it exports only pow(), so the
+# compiler intrinsics stay in effect (a real-exponent ** now goes through the
+# general real-power path instead of the compiler's strength reduction, which
+# may move the last bits);
+# with the option enabled it exports sin, cos, ..., sqrt, pow and shadows them
+# with the same code on host and device.  All program units carry
+# 'use math_bit_identical' (injected after CPP), so one source tree serves
+# both modes.
+#
+BITMATH_OBJS = math_bit_identical.o
+
+SRCS90 += math_bit_identical.F90
+
+# The math source gets its own rule: it is plain Fortran with no #include of
+# the model headers, no timing annotations and no loops to rewrite, and the
+# injector skips it (it defines the module).  This also keeps it out of
+# AGRIF's 'conv' pass, whose parser rejects BOZ literals such as
+# z'7FF0000000000000' (Makedefs.generic.AGRIF applies it to every .F90 of the
+# build).
+math_bit_identical.o: math_bit_identical.F90
+	$(CPP) -P $(CPPFLAGS) $< > $*_.f90
+	$(CFT) -c $(FFLAGS) $*_.f90 -o $*.o
 
 AMRDIR = AGRIF/AGRIF_YOURFILES
 
@@ -192,6 +223,8 @@ RCS90 = $(SRCS90:.F90=.f90)
 
 OBJS = $(RCS:.f=.o)
 OBJS90 = $(RCS90:.f90=.o)
+
+$(filter-out $(BITMATH_OBJS),$(OBJS) $(OBJS90)): $(BITMATH_OBJS)
 
 SBIN = croco
 
@@ -251,21 +284,25 @@ cppdefs_info.F90: FORCE
 FORCE:
 
 
-partit: partit.F insert_node.o lenstr.o
+# The utility programs link objects (lenstr.o, insert_node.o) that are built
+# through the injected pattern rules, so they carry 'use math_bit_identical'.
+# Linking the math objects as well keeps the tools building even if one of
+# those shared sources ever calls a shadowed intrinsic.
+partit: partit.F insert_node.o lenstr.o $(BITMATH_OBJS)
 	$(CPP) -P $(CPPFLAGS) partit.F > partit._.f
 	$(CFT) -c $(FFLAGS) partit._.f -o partit.o
-	$(LDR) $(FFLAGS) $(LDFLAGS) -o partit partit.o insert_node.o  lenstr.o $(LCDF)
+	$(LDR) $(FFLAGS) $(LDFLAGS) -o partit partit.o insert_node.o  lenstr.o $(BITMATH_OBJS) $(LCDF)
 
 ncjoin: ncjoin.F lenstr.o mpc
 	$(CPP) -P $(CPPFLAGS) ncjoin.F | ./mpc  > ncjoin._.f
 	$(CFT) -c $(FFLAGS) ncjoin._.f -o ncjoin.o
-	$(LDR) $(FFLAGS) $(LDFLAGS) -o ncjoin ncjoin.o lenstr.o $(LCDF)
+	$(LDR) $(FFLAGS) $(LDFLAGS) -o ncjoin ncjoin.o lenstr.o $(BITMATH_OBJS) $(LCDF)
 
 
 ncrename: ncrename.F lenstr.o mpc
 	$(CPP) -P $(CPPFLAGS) ncrename.F | ./mpc > ncrename._.f
 	$(CFT) -c $(FFLAGS) ncrename._.f -o ncrename.o
-	$(LDR) $(FFLAGS) $(LDFLAGS) -o ncrename ncrename.o lenstr.o $(LCDF)
+	$(LDR) $(FFLAGS) $(LDFLAGS) -o ncrename ncrename.o lenstr.o $(BITMATH_OBJS) $(LCDF)
 
 depend: checkdefs
 	./make_depend.py -o $(DEPFILE) *.F90 *.F
@@ -304,8 +341,12 @@ my_barrier.o: my_barrier.f
 #
 # When timings are enabled, `make depend` scans the original *.F/*.F90
 # sources, where the timing annotations are still comments.
+#
+# The math module objects are excluded on both sides: they do not use timings,
+# and making them depend on timings.o (while every other object already depends
+# on the math module) would close a dependency cycle.
 ifeq ($(CROCO_TIMINGS),1)
-$(filter-out timings.o,$(OBJS) $(OBJS90)): timings.o
+$(filter-out timings.o $(BITMATH_OBJS),$(OBJS) $(OBJS90)): timings.o
 endif
 
 #
