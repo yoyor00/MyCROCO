@@ -223,35 +223,6 @@ automatically skip those configs :
 ./bench-croco.py --case @all --variants @all -r --auto-skip
 ```
 
-Bit-identical CPU/GPU runs
---------------------------
-
-A CPU build and a GPU build normally disagree in the last bits: host and device
-math are different code (up to a few ULP), and FMA contraction / flush-to-zero
-differ between targets.  `jobcomp --bit-identical-run` (BENCH:
-`--with-bit-identical-run`) builds the deterministic pure-Fortran math module
-(`OCEAN/math_bit_identical.F90`), uses strict IEEE flags (no FMA, no
-flush-to-zero) and rewrites real-exponent `**` to `pow()` in device code only.
-
-Enable it with the paired variants:
-
-```sh
-./bench-croco.py --case BASIN \
-  --variants sequential-nvfortran-bitident,openacc-native-gpu-bitident \
-  --compare-to sequential-nvfortran-bitident
-```
-
-The comparison is exact: BENCH has no tolerance option any more, so a failure
-means the bit-identical property is broken.
-
-Notes and limitations:
-
-- Both sides must use the same compiler family and optimization level.
-- A bit-identical build may differ from a plain one by a few ULP: in device
-  code the compiler's strength-reduced `x**2.` -> `x*x` becomes `pow()`.
-- Compile-time `PARAMETER` constants must not call the module-shadowed
-  intrinsics (gfortran 15 ICEs, nvfortran S-0087); they are literals.
-
 Performance
 -----------
 
