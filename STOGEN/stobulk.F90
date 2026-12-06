@@ -28,8 +28,6 @@ MODULE stobulk
    INTEGER,  SAVE :: nupdate = 1  ! update frequency of autoregressive process (in time steps)
 
    PUBLIC sto_bulk, sto_bulk_init
-   ! Called from a sibling procedure; nvfortran resolves such a
-   ! call to an external symbol once the caller has a USE statement.
    PUBLIC :: read_parameters
 
 CONTAINS

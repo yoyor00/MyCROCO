@@ -15,11 +15,6 @@
 #======================================================================
 
 include Makedefs
-
-# The bit-identical block below introduces rules before 'all'; keep 'all' as
-# the default goal whatever the order of the file.
-.DEFAULT_GOAL := all
-
 #======================================================================
 # Model Configuration:
 #======================================================================
@@ -181,23 +176,8 @@ include Makedefs
 	sed_MUSTANG.F90 initMUSTANG.F90 plug_MUSTANG_CROCO.F90 \
 	comionc4.F90 ionc4.F90 lagr_comtraj.F90 lagr_trajectools.F90 lagr_trajmpi.F90 \
 	lagr_trajinitsave.F90 lagr_traject3d.F90 lagr_plug_croco.F90\
-	foil_ibmtools.F90 foil_ibmmove.F90 foil_debmodel.F90 foil_ibm.F90 foil_plug_croco.F90
-
-#
-# Deterministic math module (jobcomp --bit-identical-run): normally exports
-# only pow(), with the option it shadows sin/cos/.../sqrt on host and device.
-# Every unit carries 'use math_bit_identical', so one tree serves both modes.
-#
-BITMATH_OBJS = math_bit_identical.o
-
-SRCS90 += math_bit_identical.F90
-
-# Own rule: no model headers, timing or loop rewrites, and AGRIF's 'conv'
-# pass rejects its BOZ literals (z'7FF0000000000000'), so keep it out of the
-# injected rules.
-math_bit_identical.o: math_bit_identical.F90
-	$(CPP) -P $(CPPFLAGS) $< > $*_.f90
-	$(CFT) -c $(FFLAGS) $*_.f90 -o $*.o
+	foil_ibmtools.F90 foil_ibmmove.F90 foil_debmodel.F90 foil_ibm.F90 foil_plug_croco.F90\
+	math_bit_identical.F90
 
 AMRDIR = AGRIF/AGRIF_YOURFILES
 
@@ -212,8 +192,6 @@ RCS90 = $(SRCS90:.F90=.f90)
 
 OBJS = $(RCS:.f=.o)
 OBJS90 = $(RCS90:.f90=.o)
-
-$(filter-out $(BITMATH_OBJS),$(OBJS) $(OBJS90)): $(BITMATH_OBJS)
 
 SBIN = croco
 
@@ -234,6 +212,15 @@ AMROBJS=$(AMRRCS:.f=.o)
 # Everything
 # ==========
 all: tools depend $(SBIN)
+
+# Deterministic math module (jobcomp --bit-identical-run).  Own rule: no model
+# headers, no timing or loop rewrite, and AGRIF's 'conv' pass rejects its BOZ
+# literals.  Every other object needs the module before it is compiled.
+$(filter-out math_bit_identical.o,$(OBJS) $(OBJS90)): math_bit_identical.o
+
+math_bit_identical.o: math_bit_identical.F90
+	$(CPP) -P $(CPPFLAGS) $< > $*_.f90
+	$(CFT) -c $(FFLAGS) $*_.f90 -o $*.o
 
 #
 # Executable file.
@@ -273,7 +260,6 @@ cppdefs_info.F90: FORCE
 FORCE:
 
 
-# partit/ncjoin link injected objects; they need no math objects (no shadowed calls).
 partit: partit.F insert_node.o lenstr.o
 	$(CPP) -P $(CPPFLAGS) partit.F > partit._.f
 	$(CFT) -c $(FFLAGS) partit._.f -o partit.o
@@ -327,11 +313,8 @@ my_barrier.o: my_barrier.f
 #
 # When timings are enabled, `make depend` scans the original *.F/*.F90
 # sources, where the timing annotations are still comments.
-#
-# Exclude the math objects from the timings dependency: it would close a cycle.
-# (They do not use timings.)
 ifeq ($(CROCO_TIMINGS),1)
-$(filter-out timings.o $(BITMATH_OBJS),$(OBJS) $(OBJS90)): timings.o
+$(filter-out timings.o math_bit_identical.o,$(OBJS) $(OBJS90)): timings.o
 endif
 
 #

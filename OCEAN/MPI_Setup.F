@@ -60,21 +60,22 @@
 
 # ifdef OPENACC 
 #  ifndef JEANZAY
-       number_of_devices=acc_get_num_devices(acc_device_nvidia)
+       number_of_devices=acc_get_num_devices(acc_device_default)
        if (number_of_devices > 0) then
         my_acc_device=mod(mynode,number_of_devices)
         compute_on_device=.TRUE.
-       else
+       else 
         compute_on_device=.FALSE.
         call get_environment_variable('CROCO_REQUIRE_GPU',
      &                                 require_gpu)
         if (require_gpu.ne.' ' .and. require_gpu.ne.'0') then
           write(stdout,'(/1x,A/)')
-     &      'CROCO: CROCO_REQUIRE_GPU is set but no NVIDIA device is visible'
+     &      'CROCO: CROCO_REQUIRE_GPU is set but no accelerator is visible'
           ierr=98
           return
         endif
        endif
+       !if (mynode < 5) compute_on_device=.FALSE.
 #  endif       
 # endif
 
