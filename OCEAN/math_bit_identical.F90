@@ -4,12 +4,15 @@
 ! Two modes, selected at build time by CROCO_BIT_IDENTICAL_RUN:
 !   not defined: export only pow(), a thin wrapper over '**', so a normal build
 !                compiles and the compiler intrinsics for sin/cos/... stay in effect.
-!   defined:     export deterministic sin/cos/.../sqrt/pow, injected as
+!   defined:     export deterministic sin/cos/.../pow, injected as
 !                'use math_bit_identical' into every unit; same host and device code.
 !
 ! Each name is a real64/real32 generic that hides the intrinsic.
 ! Build-time opt-out: -DMATH_BIT_IDENTICAL_NO_REAL32 / -DMATH_BIT_IDENTICAL_NO_REAL64.
-! A compile-time PARAMETER initialiser must not call a shadowed name: gfortran 15 ICEs, nvfortran gives S-0087. Hence the literal values in params_bulk.h, abl1d.h, abl_ini.F, bulk_flux.F.
+! A compile-time PARAMETER initialiser must not call a shadowed name: gfortran 15
+! ICEs, nvfortran gives S-0087.  Hence the literal values in params_bulk.h,
+! abl_ini.F and bulk_flux.F.  'sqrt' is not shadowed: IEEE-754 square root is
+! correctly rounded on host and device, so it stays intrinsic.
 !
 module math_bit_identical
   use iso_fortran_env, only: real32, real64, int64
@@ -55,7 +58,7 @@ contains
 
 #if !defined(MATH_BIT_IDENTICAL_NO_REAL32) || !defined(MATH_BIT_IDENTICAL_NO_REAL64)
   public :: sin, cos, tan, asin, acos, atan, atan2
-  public :: sinh, cosh, tanh, exp, log, log10, sqrt, pow
+  public :: sinh, cosh, tanh, exp, log, log10, pow
 #endif
 
   real(real64), parameter :: PI     = 3.14159265358979323846264338327950288_real64
@@ -225,15 +228,6 @@ contains
     module procedure log10_r4
 #endif
   end interface log10
-
-  interface sqrt
-#if !defined(MATH_BIT_IDENTICAL_NO_REAL64)
-    module procedure sqrt_r8
-#endif
-#if !defined(MATH_BIT_IDENTICAL_NO_REAL32)
-    module procedure sqrt_r4
-#endif
-  end interface sqrt
 
   interface pow
 #if !defined(MATH_BIT_IDENTICAL_NO_REAL64)
@@ -1382,24 +1376,6 @@ contains
     real(real32) :: y
     y = real(approx_log10(real(x, real64)), real32)
   end function log10_r4
-#endif
-
-#if !defined(MATH_BIT_IDENTICAL_NO_REAL64)
-  elemental function sqrt_r8(x) result(y)
-    !$acc routine seq
-    real(real64), intent(in) :: x
-    real(real64) :: y
-    y = approx_sqrt(x)
-  end function sqrt_r8
-#endif
-
-#if !defined(MATH_BIT_IDENTICAL_NO_REAL32)
-  elemental function sqrt_r4(x) result(y)
-    !$acc routine seq
-    real(real32), intent(in) :: x
-    real(real32) :: y
-    y = real(approx_sqrt(real(x, real64)), real32)
-  end function sqrt_r4
 #endif
 
 #if !defined(MATH_BIT_IDENTICAL_NO_REAL64)
