@@ -28,6 +28,9 @@ MODULE stostress
    INTEGER,  SAVE :: nupdate = 1  ! update frequency of autoregressive process (in time steps)
 
    PUBLIC sto_stress_init, sto_stress
+   ! Called from a sibling procedure; nvfortran resolves such a
+   ! call to an external symbol once the caller has a USE statement.
+   PUBLIC :: read_parameters
 
 CONTAINS
 
