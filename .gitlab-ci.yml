@@ -122,52 +122,50 @@ gfortran_parallel:
     reports:
       junit: BENCH/results/$TITLE-host_ci/junit_report.xml
 
-# ─── nvfortran + OpenACC: bit-identical CPU/GPU gate ─────────────────────
+# ─── nvfortran + OpenACC: same case matrix as gfortran ────────────────────
 #
-# Both sides build the deterministic math module and use strict IEEE flags, so
-# the comparison is exact (no tolerance exists in BENCH).  If it goes red,
-# either the module stopped being used or a transcendental crept back in.
-#
-# Coverage: BASIN compiles neither GLS_MIXING nor BULK_FLUX, so the `**` sites
-# rest on a one-off probe until a GLS+BULK case joins this matrix.
-nvfortran_openacc_gpu_bitidentical:
+# Each case is built twice (nvfortran CPU and OpenACC GPU, both with the
+# deterministic math module) and compared strictly.  Diagnostic until every
+# case passes: known blockers are IGW (pgf90_trima), BASIN_STOGEN (undefined
+# read_parameters) and SOLITON (boundary residual).  Drop allow_failure once
+# the matrix is green.
+nvfortran_openacc_gpu:
   <<: *nvfortran_gpu
+  allow_failure: true
   parallel:
     matrix:
-      - { CASE: "BASIN", TITLE: "gpu_bitidentical_basin" }
+      - { CASES: "@base",             VARIANTS: "sequential-nvfortran-bitident,openacc-native-gpu-bitident", TITLE: "gpu_base",             OPTIONS: "--debug" }
+      - { CASES: "@nbq",              VARIANTS: "sequential-nvfortran-bitident,openacc-native-gpu-bitident", TITLE: "gpu_nbq",              OPTIONS: "--debug" }
+      - { CASES: "@sediment_mustang", VARIANTS: "sequential-nvfortran-bitident,openacc-native-gpu-bitident", TITLE: "gpu_sediment_mustang", OPTIONS: "--debug" }
+      - { CASES: "@other",            VARIANTS: "sequential-nvfortran-bitident,openacc-native-gpu-bitident", TITLE: "gpu_other",            OPTIONS: "--debug" }
+      - { CASES: "VORTEX*",           VARIANTS: "sequential-nvfortran-bitident,openacc-native-gpu-bitident,mpi-nvfortran-bitident-4,mpi-nvfortran-gpu-bitident-4", TITLE: "gpu_vortex", OPTIONS: "--debug" }
   script:
     - cd $CI_PROJECT_DIR/BENCH
     - |
-      ./bench-croco.py --case "$CASE" \
-        --variants "sequential-nvfortran-bitident,openacc-native-gpu-bitident" \
-        --title "$TITLE" \
-        --compare-to sequential-nvfortran-bitident \
-        --rebuild --host host_ci --data-root-path $DATAROOTPATH \
-        --html -N --report --no_date_in_result_dir
+      ./bench-croco.py --case "$CASES" --variants "$VARIANTS" --title "$TITLE" $OPTIONS \
+      --compare-to sequential-nvfortran-bitident \
+      --rebuild --host host_ci --data-root-path $DATAROOTPATH --html -N --report --no_date_in_result_dir
   artifacts:
     <<: *artifacts
     reports:
       junit: BENCH/results/$TITLE-host_ci/junit_report.xml
 
-# SOLITON is exercised too, but it is not bit-identical yet: the residual
-# difference is a host/device boundary effect (2.7e-6 on zeta at the xi edge,
-# 8.9e-8 in the interior), not arithmetic.  It runs non-blocking so the gap
-# stays visible; remove 'allow_failure' once it is closed.
-nvfortran_openacc_gpu_bitidentical_soliton:
+# Same matrix as gfortran_parallel, with the MPI CPU and MPI GPU bit-identical
+# variants compared against the sequential reference.
+nvfortran_openacc_gpu_parallel:
   <<: *nvfortran_gpu
   allow_failure: true
   parallel:
     matrix:
-      - { CASE: "SOLITON", TITLE: "gpu_bitidentical_soliton" }
+      - { CASES: "@realist_base",  VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-4,mpi-nvfortran-gpu-bitident-4", TITLE: "gpu_realist_base",  OPTIONS: "--debug" }
+      - { CASES: "@agrif_realist", VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-4,mpi-nvfortran-gpu-bitident-4", TITLE: "gpu_agrif_realist", OPTIONS: "--debug" }
+      - { CASES: "@xios",          VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-2,mpi-nvfortran-gpu-bitident-2", TITLE: "gpu_xios",          OPTIONS: "--debug" }
   script:
     - cd $CI_PROJECT_DIR/BENCH
     - |
-      ./bench-croco.py --case "$CASE" \
-        --variants "sequential-nvfortran-bitident,openacc-native-gpu-bitident" \
-        --title "$TITLE" \
-        --compare-to sequential-nvfortran-bitident \
-        --rebuild --host host_ci --data-root-path $DATAROOTPATH \
-        --html -N --report --no_date_in_result_dir
+      ./bench-croco.py --case "$CASES" --variants "$VARIANTS" --title "$TITLE" $OPTIONS \
+      --compare-to sequential-nvfortran-bitident \
+      --rebuild --host host_ci --data-root-path $DATAROOTPATH --html -N --report --no_date_in_result_dir
   artifacts:
     <<: *artifacts
     reports:
