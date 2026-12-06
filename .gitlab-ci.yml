@@ -149,6 +149,30 @@ nvfortran_openacc_gpu_bitidentical:
     reports:
       junit: BENCH/results/$TITLE-host_ci/junit_report.xml
 
+# SOLITON is exercised too, but it is not bit-identical yet: the residual
+# difference is a host/device boundary effect (2.7e-6 on zeta at the xi edge,
+# 8.9e-8 in the interior), not arithmetic.  It runs non-blocking so the gap
+# stays visible; remove 'allow_failure' once it is closed.
+nvfortran_openacc_gpu_bitidentical_soliton:
+  <<: *nvfortran_gpu
+  allow_failure: true
+  parallel:
+    matrix:
+      - { CASE: "SOLITON", TITLE: "gpu_bitidentical_soliton" }
+  script:
+    - cd $CI_PROJECT_DIR/BENCH
+    - |
+      ./bench-croco.py --case "$CASE" \
+        --variants "sequential-nvfortran-bitident,openacc-native-gpu-bitident" \
+        --title "$TITLE" \
+        --compare-to sequential-nvfortran-bitident \
+        --rebuild --host host_ci --data-root-path $DATAROOTPATH \
+        --html -N --report --no_date_in_result_dir
+  artifacts:
+    <<: *artifacts
+    reports:
+      junit: BENCH/results/$TITLE-host_ci/junit_report.xml
+
 # ─── gfortran (schedule) ──────────────────────────────────────────────────
 
 gfortran_schedule:
