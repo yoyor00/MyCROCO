@@ -126,9 +126,8 @@ gfortran_parallel:
 #
 # Each case is built twice (nvfortran CPU and OpenACC GPU, both with the
 # deterministic math module) and compared strictly.  Diagnostic until every
-# case passes: known blockers are IGW (pgf90_trima), BASIN_STOGEN (undefined
-# read_parameters) and SOLITON (boundary residual).  Drop allow_failure once
-# the matrix is green.
+# case passes: known blockers are IGW (pgf90_trima) and BASIN_STOGEN (undefined
+# read_parameters).  Drop allow_failure once the matrix is green.
 nvfortran_openacc_gpu:
   <<: *nvfortran_gpu
   allow_failure: true

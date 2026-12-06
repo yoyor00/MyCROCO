@@ -332,14 +332,12 @@
 
 #if defined EW_PERIODIC || defined NS_PERIODIC || defined MPI
 !
-!  With MPI this routine runs on the host (see croco_initialize), but the
-!  exchanges below run on the device.  Push the state first, or they fill
-!  the ghost cells from whatever the device still holds -- at this point
-!  the uninitialized values -- and the seam stays wrong for the whole run.
-!  Bring the exchanged ghosts back afterwards, so the host copy pushed to
-!  the device by 'ana_initial_to_devices' does not undo the exchange.
+!  The initialization above may have run on either side.  Make the host
+!  authoritative before the device exchange, then the device authoritative
+!  afterwards, so the host copy pushed by 'ana_initial_to_devices' does not
+!  undo the exchange.
 !
-#if defined OPENACC && defined MPI
+#if defined OPENACC
       if (compute_on_device) then
 !$acc update device(zeta,ubar,vbar)
       endif
@@ -356,7 +354,7 @@
      &                        ubar(START_2D_ARRAY,2))
       call exchange_v2d_tile (Istr,Iend,Jstr,Jend,
      &                        vbar(START_2D_ARRAY,2))
-#if defined OPENACC && defined MPI
+#if defined OPENACC
       if (compute_on_device) then
 !$acc update self(zeta,ubar,vbar)
       endif
@@ -1701,11 +1699,11 @@
 
 #if defined EW_PERIODIC || defined NS_PERIODIC || defined MPI
 !
-!  Initialization above ran on the host; MPI exchanges use device data.
+!  Initialization above ran on the host; the exchanges use device data.
 !  Synchronize before exchange and copy the exchanged halos back before
 !  the final host-to-device initialization update.
 !
-#if defined OPENACC && defined MPI
+#if defined OPENACC
 !$acc update device(u,v) if(compute_on_device)
 # ifdef TRACERS
 !$acc update device(t) if(compute_on_device)
@@ -1776,7 +1774,7 @@
         endif
       enddo
 # endif /* TRACERS */
-#if defined OPENACC && defined MPI
+#if defined OPENACC
 !$acc update self(u,v) if(compute_on_device)
 # ifdef TRACERS
 !$acc update self(t) if(compute_on_device)
