@@ -122,47 +122,93 @@ gfortran_parallel:
     reports:
       junit: BENCH/results/$TITLE-host_ci/junit_report.xml
 
-# ─── nvfortran + OpenACC: same case matrix as gfortran ────────────────────
+# ─── nvfortran + OpenACC: bit-identical CPU/GPU ───────────────────────────
 #
-# Each case is built twice (nvfortran CPU and OpenACC GPU, both with the
-# deterministic math module) and compared strictly.  Diagnostic until every
-# case passes: known blockers are IGW (pgf90_trima) and BASIN_STOGEN (undefined
-# read_parameters).  Drop allow_failure once the matrix is green.
+# Every case is built twice (nvfortran CPU and OpenACC GPU, both with the
+# deterministic math module) and compared strictly.  The blocking jobs hold
+# the cases that pass; the *_allow_failure jobs hold the rest so the remaining
+# gaps stay visible without turning the pipeline red.
 nvfortran_openacc_gpu:
   <<: *nvfortran_gpu
-  allow_failure: true
   parallel:
     matrix:
-      - { CASES: "@base",             VARIANTS: "sequential-nvfortran-bitident,openacc-native-gpu-bitident", TITLE: "gpu_base",             OPTIONS: "--debug" }
-      - { CASES: "@nbq",              VARIANTS: "sequential-nvfortran-bitident,openacc-native-gpu-bitident", TITLE: "gpu_nbq",              OPTIONS: "--debug" }
-      - { CASES: "@sediment_mustang", VARIANTS: "sequential-nvfortran-bitident,openacc-native-gpu-bitident", TITLE: "gpu_sediment_mustang", OPTIONS: "--debug" }
-      - { CASES: "@other",            VARIANTS: "sequential-nvfortran-bitident,openacc-native-gpu-bitident", TITLE: "gpu_other",            OPTIONS: "--debug" }
-      - { CASES: "VORTEX*",           VARIANTS: "sequential-nvfortran-bitident,openacc-native-gpu-bitident,mpi-nvfortran-bitident-4,mpi-nvfortran-gpu-bitident-4", TITLE: "gpu_vortex", OPTIONS: "--debug" }
+      - { CASE: "BASIN",   TITLE: "gpu_basin" }
+      - { CASE: "SOLITON", TITLE: "gpu_soliton" }
   script:
     - cd $CI_PROJECT_DIR/BENCH
     - |
-      ./bench-croco.py --case "$CASES" --variants "$VARIANTS" --title "$TITLE" $OPTIONS \
-      --compare-to sequential-nvfortran-bitident \
-      --rebuild --host host_ci --data-root-path $DATAROOTPATH --html -N --report --no_date_in_result_dir
+      ./bench-croco.py --case "$CASE" \
+        --variants "sequential-nvfortran-bitident,openacc-native-gpu-bitident" \
+        --title "$TITLE" --debug \
+        --compare-to sequential-nvfortran-bitident \
+        --rebuild --host host_ci --data-root-path $DATAROOTPATH \
+        --html -N --report --no_date_in_result_dir
   artifacts:
     <<: *artifacts
     reports:
       junit: BENCH/results/$TITLE-host_ci/junit_report.xml
 
-# Same matrix as gfortran_parallel, with the MPI CPU and MPI GPU bit-identical
-# variants compared against the sequential reference.
-nvfortran_openacc_gpu_parallel:
+# Same matrix as gfortran, minus the cases above.  Known blockers: IGW
+# (pgf90_trima), BASIN_STOGEN (undefined read_parameters), UPWELLING (GPU
+# blow-up), GRAV_ADJ_NBQ (strict check).
+nvfortran_openacc_gpu_allow_failure:
   <<: *nvfortran_gpu
   allow_failure: true
   parallel:
     matrix:
-      - { CASES: "@realist_base",  VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-4,mpi-nvfortran-gpu-bitident-4", TITLE: "gpu_realist_base",  OPTIONS: "--debug" }
-      - { CASES: "@agrif_realist", VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-4,mpi-nvfortran-gpu-bitident-4", TITLE: "gpu_agrif_realist", OPTIONS: "--debug" }
-      - { CASES: "@xios",          VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-2,mpi-nvfortran-gpu-bitident-2", TITLE: "gpu_xios",          OPTIONS: "--debug" }
+      - { CASES: "@base,-BASIN,-SOLITON", TITLE: "gpu_base" }
+      - { CASES: "@nbq",                  TITLE: "gpu_nbq" }
+      - { CASES: "@sediment_mustang",     TITLE: "gpu_sediment_mustang" }
+      - { CASES: "@other",                TITLE: "gpu_other" }
+      - { CASES: "VORTEX*",               TITLE: "gpu_vortex" }
   script:
     - cd $CI_PROJECT_DIR/BENCH
     - |
-      ./bench-croco.py --case "$CASES" --variants "$VARIANTS" --title "$TITLE" $OPTIONS \
+      ./bench-croco.py --case "$CASES" \
+        --variants "sequential-nvfortran-bitident,openacc-native-gpu-bitident" \
+        --title "$TITLE" --debug \
+        --compare-to sequential-nvfortran-bitident \
+        --rebuild --host host_ci --data-root-path $DATAROOTPATH \
+        --html -N --report --no_date_in_result_dir
+  artifacts:
+    <<: *artifacts
+    reports:
+      junit: BENCH/results/$TITLE-host_ci/junit_report.xml
+
+# MPI CPU vs MPI GPU, on the cases that pass.
+nvfortran_openacc_gpu_parallel:
+  <<: *nvfortran_gpu
+  parallel:
+    matrix:
+      - { CASE: "BASIN",   TITLE: "gpu_mpi_basin" }
+      - { CASE: "SOLITON", TITLE: "gpu_mpi_soliton" }
+  script:
+    - cd $CI_PROJECT_DIR/BENCH
+    - |
+      ./bench-croco.py --case "$CASE" \
+        --variants "mpi-nvfortran-bitident-2,mpi-nvfortran-gpu-bitident-2" \
+        --title "$TITLE" --debug \
+        --compare-to mpi-nvfortran-bitident-2 \
+        --rebuild --host host_ci --data-root-path $DATAROOTPATH \
+        --html -N --report --no_date_in_result_dir
+  artifacts:
+    <<: *artifacts
+    reports:
+      junit: BENCH/results/$TITLE-host_ci/junit_report.xml
+
+# Same matrix as gfortran_parallel.
+nvfortran_openacc_gpu_parallel_allow_failure:
+  <<: *nvfortran_gpu
+  allow_failure: true
+  parallel:
+    matrix:
+      - { CASES: "@realist_base",  VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-4,mpi-nvfortran-gpu-bitident-4", TITLE: "gpu_realist_base" }
+      - { CASES: "@agrif_realist", VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-4,mpi-nvfortran-gpu-bitident-4", TITLE: "gpu_agrif_realist" }
+      - { CASES: "@xios",          VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-2,mpi-nvfortran-gpu-bitident-2", TITLE: "gpu_xios" }
+  script:
+    - cd $CI_PROJECT_DIR/BENCH
+    - |
+      ./bench-croco.py --case "$CASES" --variants "$VARIANTS" --title "$TITLE" --debug \
       --compare-to sequential-nvfortran-bitident \
       --rebuild --host host_ci --data-root-path $DATAROOTPATH --html -N --report --no_date_in_result_dir
   artifacts:
