@@ -260,7 +260,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   (`-fimplicit-none`), ifort/ifx (`-implicitnone -warn declarations -warn
   errors`) and nvfortran/pgfortran (`-Mdclchk`). Sources may still opt out
   individually with their own `IMPLICIT` statement. Use
-  `--no-strict-implicit` to restore the previous behaviour.
+  `--no-strict-implicit` to restore the previous behaviour. (#636 #643)
 
 - Default namelist values changed following EXACT_RESTART removal: `nrst`
   now defaults to -1 (restart file written once, at the end of the run,
