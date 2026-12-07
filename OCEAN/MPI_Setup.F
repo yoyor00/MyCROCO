@@ -30,7 +30,7 @@
 !    &    myiend,myjend
       integer,dimension(0:NNODES-1) :: mymynode2
       integer ncid,varid,nerr
-      integer ip1,im1,jp1,jm1,inu2
+      integer ip1,im1,jp1,jm1,inu2,inu,i,j
       integer Npts
 # ifndef MP_3PTS
       parameter (Npts=2)
