@@ -23,8 +23,10 @@
       REAL, PARAMETER ::  dWstar0   = 1.E-6
       REAL, PARAMETER ::  dTstar0   = 1.E-6
       REAL, PARAMETER ::  dQstar0   = 1.E-9
+#ifdef BULK_LW
       REAL, PARAMETER ::  emiss_lw  =  0.985
       REAL, PARAMETER ::  SigmaSB   =  5.6697E-8
+#endif
       REAL            :: psurf
 #ifndef READ_PATM
       PARAMETER (psurf=100000.0)

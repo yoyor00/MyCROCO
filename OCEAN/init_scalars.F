@@ -2620,7 +2620,16 @@ CR      write(stdout,'(1x,A,I3)') 'indxRHUM =',indxRHUM
       vname(5,indxRHUM)='specific_humidity                        '
       vname(6,indxRHUM)='lat_rho lon_rho                          '
       vname(7,indxRHUM)='                                         '
-
+#  ifndef BULK_LW
+CR      write(stdout,'(1x,A,I3)') 'indxRADLW =',indxRADLW
+      vname(1,indxRADLW)='radlw                                   '
+      vname(2,indxRADLW)='net outward longwave radiation      '
+      vname(3,indxRADLW)='Watts meter-2                           '
+      vname(4,indxRADLW)='net outward longwave, scalar, series    '
+      vname(5,indxRADLW)='surface_net_outward_longwave_flux      '
+      vname(6,indxRADLW)='                                        '
+      vname(7,indxRADLW)='                                        '
+#  else
 CR      write(stdout,'(1x,A,I3)') 'indxRADLW =',indxRADLW
       vname(1,indxRADLW)='radlw_in                                '
       vname(2,indxRADLW)='downward longwave radiation             '
@@ -2629,7 +2638,7 @@ CR      write(stdout,'(1x,A,I3)') 'indxRADLW =',indxRADLW
       vname(5,indxRADLW)='surface_downward_longwave_flux      '
       vname(6,indxRADLW)='                                        '
       vname(7,indxRADLW)='                                        '
-
+#  endif   /* BULK_LW */
 
 CR      write(stdout,'(1x,A,I3)') 'indxPRATE =',indxPRATE
       vname(1,indxPRATE)='prate                                   '

@@ -649,10 +649,18 @@
 !++  Compute turbulent latent heat flux (W/m2).
           hflat = - Hlv*rhoAir*Wstar(mb)*Qstar
 !++ Longwave Radiation.
-!++  Treat input longwave data as downwelling radiation only and add
-!++  outgoing IR from model sea surface temperature.
+#  ifndef BULK_LW
+!++ when LW is given net (and outward convention)
+!++ note that model SST will not be considered as the flux is net
+!++ the SST that was seen by the atmopsheric product was thus considered
+!++ change it to downward convention -> warming the ocean
+          hflw   = -radlw(i,j) 
+#  else
+!++  Treat input longwave data as downwelling radiation only and
+!++  subtract outgoing IR from model sea surface temperature.
           hflw   = radlw(i,j)  ! positive downward
      &           - emiss_lw*rho0i*cpi*SigmaSB*TseaK*TseaK*TseaK*TseaK
+#  endif
 !++  Compute Webb correction (Webb effect) to latent heat flux, Hlw.
           upvel=-1.61*Wstar(mb)*Qstar-(1.0+1.61*Q)*Wstar(mb)
      &                                            *Tstar/TairK

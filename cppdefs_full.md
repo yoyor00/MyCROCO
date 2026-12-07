@@ -216,6 +216,7 @@ polynomial fit, Shchepetkin & McWilliams 2003):
 Without `BULK_FLUX`: use prescribed flux fields + `QCORRECTION`.
 
 - `BULK_FLUX` — Bulk air-sea flux formulation
+  - `BULK_LW` — Long-wave radiation feedback from model SST
   - `BULK_ECUMEV0` — ECUME_v0 parameterization _(mutually exclusive with other BULK_ schemes)_
   - `BULK_ECUMEV6` — ECUME_v6 parameterization _(mutually exclusive with other BULK_ schemes)_
   - `BULK_WASP` — WASP parameterization _(mutually exclusive with other BULK_ schemes)_

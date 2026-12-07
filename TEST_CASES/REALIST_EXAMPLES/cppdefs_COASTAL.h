@@ -126,6 +126,7 @@
 */
 # define BULK_FLUX
 # ifdef BULK_FLUX
+#  undef  BULK_LW
 #  undef  BULK_ECUMEV0
 #  undef  BULK_ECUMEV6
 #  undef  BULK_WASP
