@@ -243,7 +243,7 @@ MODULE comMUSTANG
 
 
     ! namsedim_poro
-    INTEGER :: poro_option = 2 ! choice of porosity formulation. Also selects
+    INTEGER :: poro_option = 3 ! choice of porosity formulation. Also selects
         ! the deposition algorithm (sed_MUSTANG_effdep_SEQUENTIAL for 1,
         ! sed_MUSTANG_effdep_BYMIXTURE for 2/3 - see sed_MUSTANG_effdep)
         ! 1: constant, V1-equivalent (incompatible with l_erosion_by_class).
@@ -251,8 +251,8 @@ MODULE comMUSTANG
         !    eroded, persisting mixture (derived from remaining composition,
         !    not a prescribed closure law), so this option is compatible
         !    with consolidation
-        ! 2: Wu and Li (2017) (default, incompatible with consolidation)
-        ! 3: mix ideal coarse/fine packing (compatible with consolidation)
+        ! 2: Wu and Li (2017) (incompatible with consolidation)
+        ! 3: mix ideal coarse/fine packing (default, compatible with consolidation)
     REAL(KIND=rsh) :: Awooster = 0.42_rsh ! parameter of the formulation of
         ! Wooster et al. (2008) for estimating porosity associated to the
         ! non-cohesive sediment see Cui et al. (1996) ref value = 0.42

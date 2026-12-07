@@ -272,9 +272,20 @@
 :           ero_option= 1 : linear interpolation between sand and mud 
 :                           behavior, depend on proportions of the mixture
 :           ero_option= 2 : formulation derived from that of J.Vareilles (2013)
-:           ero_option= 3 : formulations proposed by B. Mengual (2015) with 
-:                           exponential coefficients depend on proportions of 
+:           ero_option= 3 : formulations proposed by B. Mengual (2015) with
+:                           exponential coefficients depend on proportions of
 :                           the mixture
+:    l_erosion_by_class : boolean, choice of erosion algorithm for non-cohesive
+:                     sediment.
+:                     .FALSE. : sediment always eroded as
+:                           a mixture, same algorithm whatever the composition,
+:                           no bedload.
+:                     .TRUE. : non-cohesive layers
+:                           (frmudsup<frmudcr1) are eroded class by class
+:                           (needed for bedload transport, l_bedload); cohesive
+:                           layers are still eroded as a mixture either way.
+:                     INCOMPATIBLE with poro_option=1 (constant) -- see
+:                     namsedim_poro below.
 :    l_xexp_ero_cst : boolean, set to .true. if xexp_ero estimated from
 :                     empirical formulation, depending on frmudcr1
 :                     (only used if ero_option=3)
@@ -324,6 +335,7 @@
    E0_mud_para_indep = 1.
    n_eros_mud = 1.
    ero_option = 3
+   l_erosion_by_class = .FALSE.
    l_xexp_ero_cst = .FALSE.
    xexp_ero = 40.0
    x1xexp_ero = 78.5

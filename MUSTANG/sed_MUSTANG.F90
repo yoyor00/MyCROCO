@@ -2419,14 +2419,11 @@ END SUBROUTINE mustang_reconstruct_rouse2D_profile
         xeros = E0_sand_loc
         taucr = taucr_sand
         excespowr = n_eros_sand
-      ELSE IF (.NOT. l_erosion_by_class .AND. frmudsup .GT. frmudcr2) THEN ! III) Mud Behavior
-                                                     ! (V1 only: V2 has no frmudcr2 ceiling, see the
-                                                     ! intermediate case below)
+      ELSE IF (frmudsup .GT. frmudcr2) THEN ! III) Mud Behavior
         xeros = E0_mud
         taucr = taucr_mud
         excespowr = n_eros_mud
-      ELSE ! II) Intermediate sand / mud (no frmudcr2 ceiling in V2, so this also covers
-           ! what would be "mud behavior" there)
+      ELSE ! II) Intermediate sand / mud
         IF (.NOT. l_xexp_ero_cst) xexp_ero = x1xexp_ero * frmudcr1 - x2xexp_ero !xexp_ero=f(diamsan) with min/max values based on frmudcr1
                                                                   !Mainly based on Fig 2 in Le Hir et al. CSR (2011) but
                                                                   !consitent with other experiments from the literature

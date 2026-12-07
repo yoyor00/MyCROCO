@@ -47,8 +47,14 @@
         {
           "mode": "replace",
           "what": "poro_option=1",
-          "by": "   poro_option=2",
+          "by": "   poro_option=3",
           "descr": "VILAINE_VANDERA: poro_option=1 is incompatible with l_erosion_by_class=.TRUE.",
+        },
+        {
+          "mode": "replace",
+          "what": "   l_diss_insed=.true.",
+          "by": "   l_diss_insed=.false.",
+          "descr": "VILAINE_VANDERA: no l_diss_insed",
         }
       ],
     },
