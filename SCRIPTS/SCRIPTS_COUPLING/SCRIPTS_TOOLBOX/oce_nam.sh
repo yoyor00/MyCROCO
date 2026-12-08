@@ -97,14 +97,12 @@ do
     idx_rst=-1
     scrumt=${times%%,*}
 
-    if [[ ${EXACT_RESTART} == "TRUE" ]]; then
-        idx_rst=0
-        if [[ ${RESTART_FLAG} == "TRUE" ]]; then
-            idx_ini=2
-            scrumt=${times##*,}
-        fi
+    idx_rst=0
+    if [[ ${RESTART_FLAG} == "TRUE" ]]; then
+      idx_ini=2
+      scrumt=${times##*,}
     fi
-
+    
     printf "Find vertical streching values from croco_ini.nc\n"
     ts=$(ncdump -h croco_ini.nc${agrif_ext}| grep "theta_s = " | cut -d '=' -f 2 | cut -d ' ' -f 2)
     tb=$(ncdump -h croco_ini.nc${agrif_ext}| grep "theta_b = " | cut -d '=' -f 2 | cut -d ' ' -f 2)
