@@ -212,7 +212,7 @@ CONTAINS
       !&E---------------------------------------------------------------------
       !! * Modules used
 
-      USE lagr_hydro_interface !,  ONLY : pi,stdout,start_time,time_end, &
+      USE lagr_hydro_interface !,  ONLY : pi,stdout,start_time, &
       !          Eradius,h,latr,lonu,latv,sc_r,sc_w,N, lagrangianname
       USE lagr_trajectools, ONLY: h0int, xeint, loc_h0, update_htot, update_wz, compute_dsig_dcuds, &
                                   ztosiggen, hc_sigint, tool_latlon2ij, &
@@ -336,7 +336,6 @@ CONTAINS
       jmax = MMm
       kmax = N
 
-      time_start = start_time
       time_end = tool_datosec(end_date)
 
       !init ionc4
@@ -453,21 +452,29 @@ CONTAINS
          ! Read starting date of trajectory
          READ (49, '(a)', iostat=eof) dateread
          t_traj_beg = tool_datosec(dateread)
-         IF (t_traj_beg < time_start .OR. t_traj_beg > time_end) THEN
+         IF (t_traj_beg < start_time) THEN
             IF_MPI(MASTER) THEN
             WRITE (iscreenlog, *) ' '
             WRITE (iscreenlog, *) 'WARNING : PATCH NUMBER : ', npa
-            WRITE (iscreenlog, *) 'WARNING : Starting date ', trim(dateread), ' is uncorrect (before 3D simulation starting).'
-            WRITE (iscreenlog, *) 'WARNING : Consequently trajectory starts with departure of 3D run on ' &
-               , tool_sectodat(time_start)
+            WRITE (iscreenlog, *) 'WARNING : Starting date ', trim(dateread), ' is uncorrect (before start of simulation).'
+            WRITE (iscreenlog, *) 'WARNING : Consequently patch starts with departure of 3D run on ' &
+               , tool_sectodat(start_time)
             ENDIF_MPI
-            t_traj_beg = time_start
+            t_traj_beg = start_time
+         END IF
+         IF (t_traj_beg > time_end) THEN
+            IF_MPI(MASTER) THEN
+            WRITE (iscreenlog, *) ' '
+            WRITE (iscreenlog, *) 'WARNING : PATCH NUMBER : ', npa
+            WRITE (iscreenlog, *) 'WARNING : Starting date ', trim(dateread), ' is uncorrect (after end of simulation).'
+            WRITE (iscreenlog, *) 'WARNING : Consequently patch will not be activated'
+            ENDIF_MPI
          END IF
 
          ! Read ending date of trajectory
          READ (49, '(a)', iostat=eof) dateread
          t_traj_end = tool_datosec(dateread)
-         IF (t_traj_end < time_start .OR. t_traj_end > time_end) THEN
+         IF (t_traj_end < start_time .OR. t_traj_end > time_end) THEN
             IF_MPI(MASTER) THEN
             WRITE (iscreenlog, *) ' '
             WRITE (iscreenlog, *) 'WARNING : PATCH NUMBER : ', npa
