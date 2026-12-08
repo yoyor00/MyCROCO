@@ -92,7 +92,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   generations. Individual growth, reproduction, and bioenergetics are 
   represented using a Dynamic Energy Budget (DEB) model, 
   while a dedicated movement component represents the active displacement 
-  of non-passive fish stages. (#462)
+  of non-passive fish stages. (#462, #641)
 
 
 ### Fixed
@@ -198,6 +198,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   WAVEMAKER : fix computation of velocities in wavemaker (#569)
 
 - WAVE_OFFLINE : fix computation of wave direction for MUSTANG with CURVGRID (#638)
+- WAVE_OFFLINE : fix time interpolation of wave direction across 360/0 deg (#639)
 
 - SCRIPTS_COUPLING : Fix NCO module load/unload handling when module is not available (#529)
 - COUPLING : Corrects typo in WW3 modified function w3ogcmmd.ftn for BBL related variables (#537)
@@ -244,6 +245,16 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - NH : Fix rhs typo (#538)
 
 ### Changed
+- BUILD : CPP-switches are resolved by the preprocessor at build time
+  (`OCEAN/gen_cppdefs_info.py`, run by `make`) instead of the Fortran
+  scanners `cppcheck.F`/`srcscheck.F`, and the consistency checks of
+  `check_switches2.F` are now compile-time `#error` directives in
+  `cppdefs_dev.h`. The `SRCS` global attribute is replaced by
+  `code_version` (`git describe`) and `local_files` (sources overridden
+  by `jobcomp`); `CPP-options` now also reports valued switches with
+  their value (`WJ_GRADP=0.125`). A plain `make` without `jobcomp`
+  reports `unknown` for both new attributes (#577)
+
 - BUILD : `jobcomp` now assumes `IMPLICIT NONE` by default and rejects
   variables that are not explicitly declared, for gfortran
   (`-fimplicit-none`), ifort/ifx (`-implicitnone -warn declarations -warn
@@ -513,4 +524,5 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - New contributors : 
   M. Belharet, J.-M. Brankart, D. Gourves, Q. Jamet, L. Weiss,
   M. Plus, M. Schreiber, A. Zribi, B. Lemieux-Dudon, C. Menu, E. Le Bouedec
-  S. Theetten, A. Mittermair, L. Maillard, N. Herry
+  S. Theetten, A. Mittermair, L. Maillard, N. Herry,
+  M. Huret

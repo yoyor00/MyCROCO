@@ -34,7 +34,7 @@ include Makedefs
 #        analysis routines
 #======================================================================
 
- SRCS = step.F		read_inp.F\
+ SRCS = step.F\
 	init_scalars.F	init_arrays.F	set_weights.F\
 	set_scoord.F	ana_grid.F	setup_grid1.F	setup_grid2.F\
 	set_nudgcof.F	ana_initial.F	analytical.F	zonavg.F\
@@ -59,8 +59,7 @@ include Makedefs
 	lmd_skpp.F	lmd_bkpp.F	lmd_swfrac.F	lmd_wscale.F\
 \
 	diag.F		wvlcty.F	checkdims.F	grid_stiffness.F\
-	bio_diag.F	check_srcs.F\
-	check_switches1.F		check_switches2.F\
+	bio_diag.F\
 	debug.F\
 \
 	param.F    ncscrum.F   scalars.F\
@@ -134,6 +133,7 @@ include Makedefs
  SRCS90 = \
 	timings.F90\
 	croco.F90	croco_initialize.F90	croco_finalize.F90\
+	cppdefs_info.F90\
 	croco_namelist.F90\
 	mod_tides_mas.F90\
 	croco_namelist_read.F90 croco_namelist_init.F90 croco_namelist_check.F90\
@@ -184,7 +184,7 @@ AMRDIR = AGRIF/AGRIF_YOURFILES
 
 #======================================================================
 
-TOOLS = mpc cppcheck srcscheck partit ncjoin ncrename
+TOOLS = mpc partit ncjoin ncrename
 
 
 RCS = $(SRCS:.F=.f)
@@ -233,26 +233,23 @@ mpc: mpc.F
 	$(CPP) -P $(CPPFLAGS) mpc.F > mpc_.f
 	$(LDR) $(FFLAGS) $(LDFLAGS) -o mpc mpc_.f
 
-cppcheck:  mpc cppcheck.F
-	$(CPP) -P $(CPPFLAGS) cppcheck.F | ./mpc > cppcheck_.f
-	$(CFT) -c $(FFLAGS) cppcheck_.f -o cppcheck.o
-	$(LDR) $(FFLAGS) $(LDFLAGS) -o cppcheck cppcheck.o
+$(OBJS): mpc
 
-srcscheck: mpc srcscheck.F
-	$(CPP) -P $(CPPFLAGS) srcscheck.F | ./mpc > srcscheck_.f
-	$(CFT) -c $(FFLAGS) srcscheck_.f -o srcscheck.o
-	$(LDR) $(FFLAGS) $(LDFLAGS) -o srcscheck srcscheck.o
-	rm -f check_srcs.F
+# cppdefs_info.F90 bakes in inputs make cannot see as prerequisites: the
+# git state (code_version, --dirty) and the md5 of the files listed in
+# local_files.txt by jobcomp.  The generator therefore runs on every
+# make and rewrites the file only when its content changes, so an
+# unchanged module keeps its timestamp and recompiles nothing.
+LOCAL_FILES = local_files.txt
 
+checkdefs: cppdefs_info.F90
 
-checkdefs: check_switches1.F
+cppdefs_info.F90: FORCE
+	python3 gen_cppdefs_info.py --cpp="$(CPP)" --cppflags="$(CPPFLAGS)" \
+		--srcdir="$(CROCO_SRC_DIR)" --local-files=$(LOCAL_FILES) -o $@
 
-check_switches1.F: cppcheck cppdefs.h
-	cat cppdefs.h cppdefs_dev.h > mergcpp.txt
-	./cppcheck
-
-check_srcs.F: srcscheck Makefile
-	./srcscheck
+.PHONY: FORCE
+FORCE:
 
 
 partit: partit.F insert_node.o lenstr.o
@@ -260,13 +257,13 @@ partit: partit.F insert_node.o lenstr.o
 	$(CFT) -c $(FFLAGS) partit._.f -o partit.o
 	$(LDR) $(FFLAGS) $(LDFLAGS) -o partit partit.o insert_node.o  lenstr.o $(LCDF)
 
-ncjoin: ncjoin.F lenstr.o
+ncjoin: ncjoin.F lenstr.o mpc
 	$(CPP) -P $(CPPFLAGS) ncjoin.F | ./mpc  > ncjoin._.f
 	$(CFT) -c $(FFLAGS) ncjoin._.f -o ncjoin.o
 	$(LDR) $(FFLAGS) $(LDFLAGS) -o ncjoin ncjoin.o lenstr.o $(LCDF)
 
 
-ncrename: ncrename.F lenstr.o
+ncrename: ncrename.F lenstr.o mpc
 	$(CPP) -P $(CPPFLAGS) ncrename.F | ./mpc > ncrename._.f
 	$(CFT) -c $(FFLAGS) ncrename._.f -o ncrename.o
 	$(LDR) $(FFLAGS) $(LDFLAGS) -o ncrename ncrename.o lenstr.o $(LCDF)
@@ -280,7 +277,8 @@ mymodules: $(MOBJS) $(AMROBJS)
 # ====== == ====== === =====
 #
 tarfile:
-	tar cvf croco.tar Make* *.h *.F *.F90 *.nml *.nml.*
+	tar cvf croco.tar --exclude=cppdefs_info.F90 --exclude=local_files.txt \
+		Make* *.h *.F *.F90 *.nml *.nml.*
 #
 # Cleaning:
 # =========
@@ -288,10 +286,10 @@ tarfile:
 rmtools:
 	/bin/rm -f $(TOOLS)
 clean:
-	/bin/rm -rf core *.o $(AMRDIR)/*.o *.i *.s *.f *.f90 *.f1 *.f2 *.tmp *.trace *.mod ${COMP_FILES}
+	/bin/rm -rf core *.o $(AMRDIR)/*.o *.i *.s *.f *.f90 *.f1 *.f2 *.tmp *.trace *.mod ${COMP_FILES} cppdefs_info.F90
 
 clobber: clean
-	/bin/rm -rf $(SBIN) $(TOOLS) ./rii_files
+	/bin/rm -rf $(SBIN) $(TOOLS) ./rii_files local_files.txt
 
 
 plotter: plotter.F
