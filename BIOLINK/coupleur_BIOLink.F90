@@ -1622,7 +1622,7 @@ END FUNCTION  BIOLink2hydro_3D
 
     INTEGER                  :: i,j,k,iv ! Spatial and tracer counters
     INTEGER                  :: i1,i2,i3,i4 ! Internal BIOLink counters
-    REAL(KIND=rsh), DIMENSION(ARRAY_WATER_CONC0) :: xnegtr ! Array for
+!    REAL(KIND=rsh), DIMENSION(ARRAY_WATER_CONC0) :: xnegtr ! Array for
                                                            ! negative
                                                            ! tracers
                                                            ! concentrations
@@ -1700,11 +1700,12 @@ END SUBROUTINE  BIOLink2hydro
     INTEGER                  :: i,j,ks,iv ! Spatial and tracer counters
     INTEGER                  :: i1,i2,i3,i4 ! Internal BIOLink counters
     INTEGER                  :: isubs,ind_diag2d,ind_diag3d_sed,ind_diag3d_wat
-    REAL(KIND=rsh), DIMENSION(ARRAY_WATER_CONC0,nv_adv) :: xnegtr ! Variable to 
+!    REAL(KIND=rsh), DIMENSION(ARRAY_WATER_CONC0,nv_adv) :: xnegtr ! Variable to 
                                                            ! limit the 
                                                            ! flux out
                                                            ! or in the 
                                                            ! cell
+    REAL(KIND=rsh),ALLOCATABLE :: xnegtr(:,:,:,:)
     REAL(KIND=rsh)           :: ztra ! Ratio between the concentration
                                      ! and the flux
     REAL(KIND=rsh)           :: sinsksourcesdt ! Sink and source terms 
@@ -1721,7 +1722,8 @@ END SUBROUTINE  BIOLink2hydro
       ! ECO3M takes care itself of the negative concentrations, no need to do
       ! this here        
 #if ! defined ECO3M
-         xnegtr(:,:,:,:) = 1.e+0 ! 
+         ALLOCATE(xnegtr(ARRAY_WATER_CONC0,nv_adv))
+         xnegtr(:,:,:,:) = 1.e+0_rsh ! 
 
 !$OMP DO SCHEDULE(RUNTIME)
 
