@@ -156,7 +156,8 @@ Script to setup your own configuration:
     (or of the parent case files, e.g. param_IGW.h for IGW_NBQ).
     To switch to another sub-case of the directory, copy its files by hand
     (e.g. cp croco_SANDBAR_OFFSHORE.nml croco.nml).
-    ./create_config.bash -c list : list the available test cases
+    ./create_config.bash -c list : list the test case names that can be given
+    to -c, by TEST_CASES directory
 
   - OR edit the USER SECTION of the script to define the following variables :
 
@@ -210,11 +211,19 @@ if [ -n "$x_c" ]; then
     case_nml=$(ls ${CROCO_DIR}/TEST_CASES/*/croco_${x_c}.nml 2>/dev/null | head -1)
     if [ -z "$case_nml" ]; then
         [ "$x_c" != "list" ] && echo "Unknown test case: $x_c"
-        echo "Available test cases (TEST_CASES directory: cases):"
+        echo ""
+        echo "Available test cases: give one NAME to -c (e.g. -c SANDBAR_ONSHORE)"
+        echo ""
+        printf '  %-22s %s\n' "TEST_CASES directory" "NAME (for -c NAME)"
+        printf '  %-22s %s\n' "--------------------" "------------------"
         for d in ${CROCO_DIR}/TEST_CASES/*/; do
-            l=$(ls $d/croco_*.nml 2>/dev/null | sed 's#.*/croco_##; s#\.nml$##' | tr '\n' ' ')
-            [ -n "$l" ] && printf '  %-18s %s\n' "$(basename $d)" "$l"
+            dn=$(basename $d)
+            l=$(ls $d/croco_*.nml 2>/dev/null | sed 's#.*/croco_##; s#\.nml$##' \
+                | awk -v dn=$dn '{print ($0==dn ? 0 : 1), $0}' | sort | cut -d' ' -f2 | tr '\n' ' ')
+            [ -n "$l" ] && printf '  %-22s %s\n' "$dn/" "$(echo $l | sed 's/ /  /g')"
         done
+        echo ""
+        [ "$x_c" = "list" ] && exit 0
         exit 1
     fi
     case_dir=$(dirname $case_nml)
