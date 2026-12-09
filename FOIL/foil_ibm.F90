@@ -61,7 +61,7 @@ MODULE foil_ibm
    INTEGER                                         :: max_part
 
    ! Logicals to manage spawn
-   LOGICAL, DIMENSION(nb_species)                  :: spawn, first_spawn, newseason
+   LOGICAL, DIMENSION(nb_species)                  :: spawn, first_spawn, new_cohort
    ! Integers to save current year and day for repro and age of fish
    INTEGER                                         :: current_year, current_day
    ! Logical to update fish AgeClass
@@ -446,7 +446,7 @@ CONTAINS
       IF (repro) THEN
 
          ! Init repro booleans
-         newseason = .true.
+         new_cohort = .true.
          first_spawn = .false.
          spawn = .false.
 
@@ -455,8 +455,8 @@ CONTAINS
             patch => patches%first
             DO n = 1, patches%nb
                IF (patch%yearref == current_year) THEN
-                  IF (patch%species == 'anchovy') newseason(1) = .false.
-                  IF (patch%species == 'sardine') newseason(2) = .false.
+                  IF (patch%species == 'anchovy') new_cohort(1) = .false.
+                  IF (patch%species == 'sardine') new_cohort(2) = .false.
                END IF
                patch => patch%next
             END DO
@@ -683,7 +683,7 @@ CONTAINS
          ! Implement time_to_spawn for the patch and then update patch%t_spawn
          time_to_spawn = (time >= patch%t_spawn) .AND. (time <= patch%t_end) .AND. (hh == 0) .AND. (current_day /= jj)
          ! We set the first spawning of the year (creation of a new child patch) on the timing of a save, better for restart 
-         IF (time_to_spawn .AND. newseason(ind_species)) time_to_spawn = (time >= patch%t_save)
+         IF (time_to_spawn .AND. new_cohort(ind_species)) time_to_spawn = (time >= patch%t_save)
          IF (time_to_spawn) THEN
             patch%t_spawn = patch%t_spawn + patch%dt_spawn
             ! if at least one patch can spawn, there may be a child patch created since eggs from all 
@@ -1106,8 +1106,8 @@ CONTAINS
 
       IF (repro) THEN
 
-         ! Test if we have changed the year and update newseason for all species
-         IF (current_year /= aaaa) newseason = .TRUE.
+         ! Test if we have changed the year and update new_cohort for all species
+         IF (current_year /= aaaa) new_cohort = .TRUE.
 
          ! Init des objets avant MPI pour eviter toute valeur par defaut
          mat_all_eggs = 0._rsh
@@ -1125,11 +1125,11 @@ CONTAINS
 
          DO ind = 1, nb_species
             spawn(ind) = (may_spawn .AND. SUM(mat_all_eggs(:, :, ind)) > 0.0_rlg) ! Some particles in the patch are spawning...
-            first_spawn(ind) = spawn(ind) .AND. newseason(ind)                        ! ... and this is the first time .
+            first_spawn(ind) = spawn(ind) .AND. new_cohort(ind)                        ! ... and this is the first time .
 
             ! --- Create new patch and new file to store new patch (at each first spawn of each year for each species)
             IF (first_spawn(ind)) THEN
-               newseason(ind) = .FALSE.
+               new_cohort(ind) = .FALSE.
 
                ! If spawning happen for the first time, we have to create an appropriate data structure :
                ! it is a new patch (a child one).
