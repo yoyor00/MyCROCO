@@ -146,10 +146,17 @@
       blk_vname(2,4)='Net_Short-Wave_Rad_Flux                  '
       blk_vname(3,4)='W/m^2                                    '
 
-      ! Downward_Long-Wave_Rad_Flux
-      blk_vname(1,5)='STRD                                     '
-      blk_vname(2,5)='Downward_Long-Wave_Rad_Flux              '
+#  ifndef BULK_LW
+      ! Net_Downward_Long-Wave_Rad_Flux
+      blk_vname(1,5)='STR                                      '
+      blk_vname(2,5)='Net_Downward_Long-Wave_Rad_Flux          '
       blk_vname(3,5)='W/m^2                                    '
+#  else
+      ! Incoming_Downward_Long-Wave_Rad_Flux
+      blk_vname(1,5)='STRD                                     '
+      blk_vname(2,5)='Incoming_Downward_Long-Wave_Rad_Flux     '
+      blk_vname(3,5)='W/m^2                                    '
+#  endif
 
 #  ifdef ABL1D
       ! U-component_of_wind

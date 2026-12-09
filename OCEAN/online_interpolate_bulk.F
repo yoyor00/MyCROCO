@@ -210,7 +210,7 @@
 !
       elseif (blkvar_id.eq.7) then
 !
-! 9 process vwnd
+! 7 process vwnd
 ! V-component_of_wind
 !
 ! + rotates the wind and put it at u- and v- points
@@ -276,7 +276,7 @@
       elseif (blkvar_id.eq.8) then
 
 # ifdef READ_PATM
-! 10 process sea surface pressure
+! 8 process sea surface pressure
         call MYINTERP(1, NXref, 1, NYref,
      &                lonref, latref, varref,
      &                I_RANGE,J_RANGE,

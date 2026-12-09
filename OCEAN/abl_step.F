@@ -398,11 +398,10 @@
           hflat = - Hlv*rhoAir*WstarQstar
 !++ Longwave Radiation.
 # ifndef BULK_LW
-!++ when LW is given net (and outward convention)
+!++ when LW is given net (downward convention -> warming the ocean)
 !++ note that model SST will not be considered as the flux is net
 !++ the SST that was seen by the atmopsheric product was thus considered
-!++ change it to downward convention -> warming the ocean
-          hflw   = -radlw(i,j) 
+          hflw   = radlw(i,j) 
 # else
 !++  Treat input longwave data as downwelling radiation only and
 !++  subtract outgoing IR from model sea surface temperature
