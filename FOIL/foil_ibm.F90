@@ -563,7 +563,7 @@ CONTAINS
 
       ! Indexes to calculate num in reproduction part
       INTEGER :: idx_s, idx_e, new_size, part_num, last_ind
-      LOGICAL :: time_to_spawn, has_spawn ! Logical for compliance with the reproduction time condition
+      LOGICAL :: time_to_spawn, may_spawn ! Logical for compliance with the reproduction time condition
 
 #ifdef MPI
       ! Per-rank particle counts/displacements giving idx_s a private,
@@ -623,7 +623,7 @@ CONTAINS
 
       !!----------------------------------------------------------------------
       !! * Executable part
-      ! Save particle properties (before any change for getting exact initial properties)
+      ! Save particle properties (before any change for getting exact release properties)
       CALL ibm_save
 
       ! If transport not needed (e.g. juvenile/adult stage), this will be handled in
@@ -657,7 +657,7 @@ CONTAINS
       left_give = 0
 #endif
 
-      has_spawn = .false.  ! Bool to know if a particle has released eggs during the time step
+      may_spawn = .false.  ! Boolean to know if at least a patch can spawn during the time step
 
       ! ================================
       ! ===     Start loop on patches
@@ -684,7 +684,9 @@ CONTAINS
          time_to_spawn = (time >= patch%t_spawn) .AND. (time <= patch%t_end) .AND. (hh == 0) .AND. (current_day /= jj)
          IF (time_to_spawn) THEN
             patch%t_spawn = patch%t_spawn + patch%dt_spawn
-            has_spawn = .true.
+            ! if at least one patch can spawn, there may be a child patch created since eggs from all 
+            ! parents patches go in the same child patch 
+            may_spawn = .true.
          END IF
 
          ! ================================
@@ -1109,7 +1111,7 @@ CONTAINS
          mat_all_eggs = 0._rsh
 
          ! Si temps a pondu, partage des informations de reproduction obtenus par chaque proc
-         IF (has_spawn) THEN
+         IF (may_spawn) THEN
 #ifdef MPI
             ! Somme tous les oeufs relaches dans mat_all_eggs et partage cette matrice a tous les procs
             CALL MPI_ALLREDUCE(mat_eggs, mat_all_eggs, (imax + 2)*(jmax + 2)*nb_species, MPI_DOUBLE_PRECISION, &
@@ -1117,10 +1119,10 @@ CONTAINS
 #else
             mat_all_eggs = mat_eggs
 #endif
-         END IF  ! has_spawn
+         END IF  ! may_spawn
 
          DO ind = 1, nb_species
-            spawn(ind) = (has_spawn .AND. SUM(mat_all_eggs(:, :, ind)) > 0.0_rlg) ! Some particles in the patch are spawning...
+            spawn(ind) = (may_spawn .AND. SUM(mat_all_eggs(:, :, ind)) > 0.0_rlg) ! Some particles in the patch are spawning...
             first_spawn(ind) = spawn(ind) .AND. newseason(ind)                        ! ... and this is the first time .
 
             ! --- Create new patch and new file to store new patch (at each first spawn of each year for each species)
