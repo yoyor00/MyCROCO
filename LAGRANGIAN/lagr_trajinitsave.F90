@@ -212,7 +212,7 @@ CONTAINS
       !&E---------------------------------------------------------------------
       !! * Modules used
 
-      USE lagr_hydro_interface !,  ONLY : pi,stdout,start_time,time_end, &
+      USE lagr_hydro_interface !,  ONLY : pi,stdout,start_time, &
       !          Eradius,h,latr,lonu,latv,sc_r,sc_w,N, lagrangianname
       USE lagr_trajectools, ONLY: h0int, xeint, loc_h0, update_htot, update_wz, compute_dsig_dcuds, &
                                   ztosiggen, hc_sigint, tool_latlon2ij, &
@@ -336,7 +336,6 @@ CONTAINS
       jmax = MMm
       kmax = N
 
-      time_start = start_time
       time_end = tool_datosec(end_date)
 
       !init ionc4
@@ -453,21 +452,29 @@ CONTAINS
          ! Read starting date of trajectory
          READ (49, '(a)', iostat=eof) dateread
          t_traj_beg = tool_datosec(dateread)
-         IF (t_traj_beg < time_start .OR. t_traj_beg > time_end) THEN
+         IF (t_traj_beg < start_time) THEN
             IF_MPI(MASTER) THEN
             WRITE (iscreenlog, *) ' '
             WRITE (iscreenlog, *) 'WARNING : PATCH NUMBER : ', npa
-            WRITE (iscreenlog, *) 'WARNING : Starting date ', trim(dateread), ' is uncorrect (before 3D simulation starting).'
-            WRITE (iscreenlog, *) 'WARNING : Consequently trajectory starts with departure of 3D run on ' &
-               , tool_sectodat(time_start)
+            WRITE (iscreenlog, *) 'WARNING : Starting date ', trim(dateread), ' is uncorrect (before start of simulation).'
+            WRITE (iscreenlog, *) 'WARNING : Consequently patch starts with departure of 3D run on ' &
+               , tool_sectodat(start_time)
             ENDIF_MPI
-            t_traj_beg = time_start
+            t_traj_beg = start_time
+         END IF
+         IF (t_traj_beg > time_end) THEN
+            IF_MPI(MASTER) THEN
+            WRITE (iscreenlog, *) ' '
+            WRITE (iscreenlog, *) 'WARNING : PATCH NUMBER : ', npa
+            WRITE (iscreenlog, *) 'WARNING : Starting date ', trim(dateread), ' is uncorrect (after end of simulation).'
+            WRITE (iscreenlog, *) 'WARNING : Consequently patch will not be activated'
+            ENDIF_MPI
          END IF
 
          ! Read ending date of trajectory
          READ (49, '(a)', iostat=eof) dateread
          t_traj_end = tool_datosec(dateread)
-         IF (t_traj_end < time_start .OR. t_traj_end > time_end) THEN
+         IF (t_traj_end < start_time .OR. t_traj_end > time_end) THEN
             IF_MPI(MASTER) THEN
             WRITE (iscreenlog, *) ' '
             WRITE (iscreenlog, *) 'WARNING : PATCH NUMBER : ', npa
@@ -1131,13 +1138,18 @@ CONTAINS
 
                CALL_MPI init_mpi_type_particle
 
-#if defined LAGRANGIAN && !defined FOIL
+               ! Currently first saving in Lagrangian_upate
+!#if defined LAGRANGIAN && !defined FOIL
                ! Save initialization only if LAGRANGIAN.
                ! If we save here when FOIL is activated, we will create a file with not
                ! enough variables inside, which will create an error while calling ibm_save
                ! First save done in ibm_init
-               CALL traj_save3d
-#endif
+               !IF (.not. lagrangian_restart) THEN
+                  ! if restart then do not need to save the release location since
+                  ! this is included in the restart file as the last record
+               !   CALL traj_save3d 
+               !ENDIF
+!#endif
 
                END SUBROUTINE LAGRANGIAN_init
 
@@ -1326,6 +1338,8 @@ CONTAINS
 
                      ! Update of the save date
                      patch%t_save = time + dtsave_traj*3600.0_rlg
+
+                     MPI_master_only write(stdout,*) '      TRAJ_SAVE3D -- wrote netcdf file for patch ',npa
 
                      patch => patch%next
                   END DO
