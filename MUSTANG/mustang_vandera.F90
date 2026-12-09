@@ -123,10 +123,10 @@ CONTAINS
       ! point (which would otherwise read in a garbage Td/Hs/depth).
       IF (Td <= vandera_epsilon .OR. Hs <= vandera_epsilon .OR. &
           depth <= vandera_epsilon) THEN
-        qbw_x = 0.0_rsh
-        qbw_y = 0.0_rsh
-        RETURN
-      ENDIF
+         qbw_x = 0.0_rsh
+         qbw_y = 0.0_rsh
+         RETURN
+      END IF
 
       k_wn = kh_calc(Td, depth)/depth ! Wave number
       c_w = twopi/(k_wn*Td)          ! Wave speed

@@ -80,11 +80,11 @@ CONTAINS
          flx_s2w_corjp1(:, :, :) = 0.0_rsh
          flx_s2w_corjm1(:, :, :) = 0.0_rsh
          IF (l_fluxwat_IWS) THEN
-         phieau_s2w_corip1(:, :) = 0.0_rsh
-         phieau_s2w_corim1(:, :) = 0.0_rsh
-         phieau_s2w_corjp1(:, :) = 0.0_rsh
-         phieau_s2w_corjm1(:, :) = 0.0_rsh
-         ENDIF
+            phieau_s2w_corip1(:, :) = 0.0_rsh
+            phieau_s2w_corim1(:, :) = 0.0_rsh
+            phieau_s2w_corjp1(:, :) = 0.0_rsh
+            phieau_s2w_corjm1(:, :) = 0.0_rsh
+         END IF
       END IF  ! end if coef_erolat
    END SUBROUTINE lateral_erosion_reset
 
@@ -258,11 +258,11 @@ CONTAINS
 
    !============================================================================
    SUBROUTINE lateral_erosion_saveflx_IWS(erolat_res, phieau_ero_ij &
-                                      , phieau_s2w_corip1_ij &
-                                      , phieau_s2w_corim1_ij &
-                                      , phieau_s2w_corjm1_ij &
-                                      , phieau_s2w_corjp1_ij &
-                                      )
+                                          , phieau_s2w_corip1_ij &
+                                          , phieau_s2w_corim1_ij &
+                                          , phieau_s2w_corjm1_ij &
+                                          , phieau_s2w_corjp1_ij &
+                                          )
       !!------------------------------------------------------------------------
       !!                ***  ROUTINE lateral_erosion_saveflx_IWS ***
       !!
@@ -327,12 +327,12 @@ CONTAINS
                                              flx_s2w_corjm1(iv, i, j + 1))
                END DO
                IF (l_fluxwat_IWS) THEN
-               phieau_s2w(i, j) = phieau_s2w(i, j) + &
-                                  phieau_s2w_corip1(i - 1, j) + &
-                                  phieau_s2w_corim1(i + 1, j) + &
-                                  phieau_s2w_corjp1(i, j - 1) + &
-                                  phieau_s2w_corjm1(i, j + 1)
-               ENDIF
+                  phieau_s2w(i, j) = phieau_s2w(i, j) + &
+                                     phieau_s2w_corip1(i - 1, j) + &
+                                     phieau_s2w_corim1(i + 1, j) + &
+                                     phieau_s2w_corjp1(i, j - 1) + &
+                                     phieau_s2w_corjm1(i, j + 1)
+               END IF
             END DO
          END DO
 

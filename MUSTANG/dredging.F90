@@ -10,7 +10,7 @@ MODULE dredging
    !! This is done by removing sediments in areas where a given sediment height
    !! is exceeded and optionnaly dumping them in other areas of the domain.
    !!
-   !! This module is linked to modules : module_substance, 
+   !! This module is linked to modules : module_substance,
    !! comsubstance, comMUSTANG
    !! This module also use netcdf
    !!
@@ -689,8 +689,6 @@ CONTAINS
 # ifdef MPI
 #     include "mpi_cpl.h"
       integer status(MPI_STATUS_SIZE), blank, ierr
-
-
 
       INTEGER :: iz, ierror
       REAL(KIND=rsh) :: tmp
