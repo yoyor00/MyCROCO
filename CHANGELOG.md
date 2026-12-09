@@ -285,7 +285,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   behavior (and no longer exist). A new namelist option `lresetrec`
   (`&croco_initial`, default false) can be used to reset the record
   counters to zero on restart, e.g. to change an output frequency or
-  start a new branch run (Issue #108)
+  start a new branch run (Issue #108, #643)
 
 - Vertical coordinate : only the new s-coordinate (Vtransform = 2,
   Shchepetkin & McWilliams 2009) is kept (#396).
