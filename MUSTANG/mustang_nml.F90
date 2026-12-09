@@ -1,6 +1,6 @@
 ! Copyright (C) 2022-2026 IFREMER
 ! License: CeCILL-C
-! See LICENSES/LICENSE_MUSTANG.txt
+! See LICENSES/LICENSE_SUBSTANCE_MUSTANG.txt
 
 MODULE mustang_nml
 
