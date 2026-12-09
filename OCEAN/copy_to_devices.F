@@ -44,6 +44,12 @@
 # if defined NBQ
 #  include "nbq.h"
 # endif
+!
+!  'bbl.h' declares the bed variables named in the 'enter data' clause below
+!  (Abed, Hripple, w_set, ...); without it they are undeclared (S-0038).
+# if defined BBL || defined SEDIMENT
+#  include "bbl.h"
+# endif
 
 !$acc enter data if(compute_on_device) copyin(testcase_name
 !$acc& ,h
@@ -243,7 +249,7 @@
 # if defined WKB_WWAVE
 #  include "wkb_wwave.h"
 # endif
-# if defined BBL
+# if defined BBL || defined SEDIMENT
 #  include "bbl.h"
 # endif
 # if defined NBQ

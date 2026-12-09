@@ -751,7 +751,14 @@
 !----------------------
 
 
+!
+!  The region opened above must be closed before the ABL1D branch: its
+!  'end kernels' lives inside '#ifndef ABL1D', so an ABL1D build (KILPATRICK)
+!  otherwise keeps the region open.
+!
+!$acc end kernels
 # ifndef ABL1D
+!$acc kernels if(compute_on_device) default(present)
 !
 !======================================================================
 !  SWITCH OFF shortwave radiation over "sea-ice"

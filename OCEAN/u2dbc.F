@@ -73,6 +73,10 @@ C$    integer omp_get_thread_num
 #endif
 #ifdef WET_DRY
       real wetdry_mask_clamp
+!  The definition carries the device annotation, but the callers are a
+!  separate translation unit: repeat it here or nvfortran cannot emit the
+!  call from a compute region (S-1061).
+!$acc routine(wetdry_mask_clamp) seq
 #endif
 #include "param.h"
 #include "boundary.h"

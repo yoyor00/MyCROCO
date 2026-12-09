@@ -782,16 +782,10 @@
 # endif
 # ifdef M3FAST
 # endif
-# ifdef SEDIMENT
-!$acc&, rstSed
-# endif
-# ifdef MUSTANG
-!$acc&, rstMUS
-# endif
 #endif
-#ifdef BBL
-!$acc&, rstBBL
-#endif
+!  'rstSed'/'rstMUS'/'rstBBL' are netCDF output ids: host-side bookkeeping,
+!  never read in a device region, so they are deliberately not copied.
+!  ('rstMUS' never existed; the MUSTANG module declares 'rstMust'.)
 #ifdef WAVE_IO
 !$acc&, rstWAVE, hisWAVE
 #endif

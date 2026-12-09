@@ -596,9 +596,11 @@
 !
         do j=Jstr,Jend
           do i=Istr,Iend
-            if (trim(testcase_name) == 'DUNE' .or.
-     &          trim(testcase_name) == 'DUNE3D' .or.
-     &          trim(testcase_name) == 'ANA_DUNE') then
+!  'trim' cannot be inlined on the device; the blank-padded comparison is
+!  equivalent and is what the device compiler can emit.
+            if (testcase_name == 'DUNE' .or.
+     &          testcase_name == 'DUNE3D' .or.
+     &          testcase_name == 'ANA_DUNE') then
               znots=Zobt
             else
               znots=Ssize(i,j)/12.
