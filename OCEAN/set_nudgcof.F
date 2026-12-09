@@ -115,7 +115,9 @@
 #  endif
 # endif
 
-          if (trim(testcase_name) == 'IGW') then
+!  'trim' cannot be inlined on the device; comparing the blank-padded
+!  name is equivalent and is what the device compiler can emit.
+          if (testcase_name == 'IGW') then
             if (ibnd .ge. isp) then
               wrk(i,j)=0.
             else
@@ -199,8 +201,8 @@
         enddo
       enddo
 #  endif /* TNUDGING */
-      if (trim(testcase_name) == 'JET' .or.
-     &    trim(testcase_name) == 'ANA_JET') then
+      if (testcase_name == 'JET' .or.
+     &    testcase_name == 'ANA_JET') then
         do j=JstrR,JendR
           do i=IstrR,IendR
 #   ifdef ZNUDGING

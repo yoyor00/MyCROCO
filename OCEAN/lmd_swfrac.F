@@ -56,12 +56,13 @@
 
 !$acc kernels if(compute_on_device) default(present) async(1)
 !
-!  On first call: initialize (for now) initialize index for Jerlov
-!  water type to 1 (type I). This variable is used in the computation
-!  of the fraction solar shortwave flux.
+!  Scalars assigned per grid point must be private: with 'default(present)'
+!  they would otherwise be looked up in the device present table.
 !
       if (FIRST_RST_TIME_STEP) then
+!$acc loop
         do j=Jstr,Jend
+!$acc loop
           do i=Istr,Iend
             Jwtype(i,j)=lmd_Jwt
           enddo
@@ -71,7 +72,9 @@
 !  Use Paulson and Simpson (1977) two wavelength bands solar
 !  absorption model.
 !
+!$acc loop private(indx,cff1,cff2,cff3,cff4)
       do j=Jstr,Jend
+!$acc loop
         do i=Istr,Iend
           indx=Jwtype(i,j)
           cff1=Z(i,j)*Zscale/lmd_mu1(indx)
@@ -176,7 +179,9 @@
 !  of the fraction solar shortwave flux.
 !
       if (FIRST_RST_TIME_STEP) then
+!$acc loop
         do j=J_EXT_RANGE
+!$acc loop
           do i=I_EXT_RANGE
             Jwtype(i,j)=lmd_Jwt
           enddo
@@ -186,7 +191,9 @@
 !  Use Paulson and Simpson (1977) two wavelength bands solar
 !  absorption model.
 !
+!$acc loop private(indx,cff1,cff2,cff3,cff4)
       do j=J_EXT_RANGE
+!$acc loop
         do i=I_EXT_RANGE
           indx=Jwtype(i,j)
           cff1=Z(i,j)*Zscale/lmd_mu1(indx)
