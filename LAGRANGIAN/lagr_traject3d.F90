@@ -152,6 +152,16 @@ CONTAINS
       !!----------------------------------------------------------------------
       !! * Executable part
 
+      !************************
+      ! Ecriture des sorties, before any update to get exact position at release
+      !************************
+
+#if defined LAGRANGIAN && !defined FOIL
+      ! Save only if LAGRANGIAN.
+      ! FOIL is saved in foil_ibm.F90             
+      CALL traj_save3d
+#endif
+
       ! Initialization
       !------------
       dtm = dt
@@ -214,11 +224,6 @@ CONTAINS
          patch => patch%next
 
       END DO
-
-!**********************************
-! Ecriture des sorties (before any advection to get the exact release location in the output file
-!**********************************
-      CALL traj_save3d
 
 #ifdef MPI
       down_give = 0

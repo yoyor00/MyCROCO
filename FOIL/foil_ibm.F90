@@ -471,8 +471,12 @@ CONTAINS
          ! 183 = nb de jours de ponte pendant une annee pour la sardine, si 2 saisons, sinon 122
       END IF
 
-      ! save initialization
-      CALL ibm_save
+      ! save initialization (not needed since ibm_save called at beginning of ibm_3d, so before any update)
+      !IF (.not. lagrangian_restart) THEN
+      !   ! if restart then do not need to save since everything
+      !   ! is included in the restart file as the last record
+      !   CALL ibm_save
+      !ENDIF
 
    END SUBROUTINE ibm_init
 
@@ -1895,6 +1899,9 @@ CONTAINS
          DEALLOCATE (deaddeb_out, deadfishing_out, deadnatural_out)
 
          patch%t_save = time + dtsave_traj*3600.0_rlg
+
+         MPI_master_only write(stdout,*) '      IBM_SAVE -- wrote netcdf file for patch ',n
+
          patch => patch%next
 
       END DO

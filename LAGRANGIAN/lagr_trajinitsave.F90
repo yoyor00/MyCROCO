@@ -1138,13 +1138,18 @@ CONTAINS
 
                CALL_MPI init_mpi_type_particle
 
-#if defined LAGRANGIAN && !defined FOIL
+               ! Currently first saving in Lagrangian_upate
+!#if defined LAGRANGIAN && !defined FOIL
                ! Save initialization only if LAGRANGIAN.
                ! If we save here when FOIL is activated, we will create a file with not
                ! enough variables inside, which will create an error while calling ibm_save
                ! First save done in ibm_init
-               CALL traj_save3d
-#endif
+               !IF (.not. lagrangian_restart) THEN
+                  ! if restart then do not need to save the release location since
+                  ! this is included in the restart file as the last record
+               !   CALL traj_save3d 
+               !ENDIF
+!#endif
 
                END SUBROUTINE LAGRANGIAN_init
 
@@ -1333,6 +1338,8 @@ CONTAINS
 
                      ! Update of the save date
                      patch%t_save = time + dtsave_traj*3600.0_rlg
+
+                     MPI_master_only write(stdout,*) '      TRAJ_SAVE3D -- wrote netcdf file for patch ',npa
 
                      patch => patch%next
                   END DO
