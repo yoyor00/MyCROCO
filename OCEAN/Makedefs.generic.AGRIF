@@ -5,9 +5,10 @@
 # add croco suffixes
 .SUFFIXES: .o .f .i .F .F90 .f90
 
-# Inject 'use math_bit_identical' after CPP (see Makedefs.generic); idempotent, skips the library.
-CROCO_MATH_INJECT_FIXED = python3 ./inject_math_bit_identical.py --fixed-form
-CROCO_MATH_INJECT_FREE = python3 ./inject_math_bit_identical.py
+# Match the module's CPP flag: ordinary AGRIF builds are not instrumented.
+CROCO_MATH_ENABLED = $(filter -DCROCO_BIT_IDENTICAL_RUN -DCROCO_BIT_IDENTICAL_RUN=%,$(CPPFLAGS))
+CROCO_MATH_INJECT_FIXED = $(if $(CROCO_MATH_ENABLED),python3 ./inject_math_bit_identical.py --fixed-form,:)
+CROCO_MATH_INJECT_FREE = $(if $(CROCO_MATH_ENABLED),python3 ./inject_math_bit_identical.py,:)
 
 .f.o:
 	$(CFT) -c $(FFLAGS) $*_.f -o $*.o

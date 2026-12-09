@@ -9,7 +9,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - BIT-IDENTICAL RUN : new `jobcomp --bit-identical-run` option (BENCH:
   `--with-bit-identical-run`) makes a CPU and a GPU build produce bit-identical
   results, using the deterministic pure-Fortran math module
-  (`OCEAN/math_bit_identical.F90`), strict IEEE flags and a build-time
+  (`DEV/math_bit_identical.F90`), strict IEEE flags and a build-time
   `**` -> `pow()` rewrite in device code.  BENCH pairs the variants
   `sequential-nvfortran-bitident` and `openacc-native-gpu-bitident` with the
   strict (no tolerance) comparison.

@@ -1,11 +1,9 @@
 ! math_bit_identical.F90 -- origin: https://gitlab.inria.fr/mule/math_bit_identical
 ! Vendored self-contained (upstream helper and compatibility modules merged).
 !
-! Two modes, selected at build time by CROCO_BIT_IDENTICAL_RUN:
-!   not defined: export only pow(), a thin wrapper over '**', so a normal build
-!                compiles and the compiler intrinsics for sin/cos/... stay in effect.
-!   defined:     export deterministic sin/cos/.../pow, injected as
-!                'use math_bit_identical' into every unit; same host and device code.
+! The model builds this module only with CROCO_BIT_IDENTICAL_RUN enabled.
+! It then exports deterministic sin/cos/.../pow to instrumented program units.
+! Without the macro a standalone build exports only a pow() fallback over '**'.
 !
 ! Each name is a real64/real32 generic that hides the intrinsic.
 ! Build-time opt-out: -DMATH_BIT_IDENTICAL_NO_REAL32 / -DMATH_BIT_IDENTICAL_NO_REAL64.
@@ -21,12 +19,8 @@ module math_bit_identical
 
 #ifndef CROCO_BIT_IDENTICAL_RUN
   ! ------------------------------------------------------------------
-  ! Normal build: export 'pow' only.
-  !
-  ! The model's sources call pow(base, exponent) for every non-integer
-  ! '**', because '**' is an operator and cannot be resolved to a module.
-  ! Here pow simply forwards to it, so a normal build is unchanged and
-  ! still compiles; all transcendental intrinsics stay in effect.
+  ! Standalone build without the bit-identical option: export 'pow' only.
+  ! The model does not inject calls or compile this module in normal builds.
   ! ------------------------------------------------------------------
   public :: pow
 

@@ -21,9 +21,11 @@ else
 CROCO_TIMINGS_CONVERT = cp
 endif
 
-# Inject 'use math_bit_identical' after CPP, before timings; idempotent, skips the library.
-CROCO_MATH_INJECT_FIXED = python3 ./inject_math_bit_identical.py --fixed-form
-CROCO_MATH_INJECT_FREE = python3 ./inject_math_bit_identical.py
+# Only instrument builds which opt in to deterministic math.  Use the CPP
+# flag so a later invocation of make uses the same mode as the module build.
+CROCO_MATH_ENABLED = $(filter -DCROCO_BIT_IDENTICAL_RUN -DCROCO_BIT_IDENTICAL_RUN=%,$(CPPFLAGS))
+CROCO_MATH_INJECT_FIXED = $(if $(CROCO_MATH_ENABLED),python3 ./inject_math_bit_identical.py --fixed-form,:)
+CROCO_MATH_INJECT_FREE = $(if $(CROCO_MATH_ENABLED),python3 ./inject_math_bit_identical.py,:)
 
 .F.o:
 	$(CPP) -P $(CPPFLAGS) $*.F > $*_.f1
