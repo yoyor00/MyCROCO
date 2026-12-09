@@ -116,7 +116,7 @@ include Makedefs
 	cpl_prism_define.F	cpl_prism_put.F 	cpl_prism_init.F\
 	cpl_prism_get.F 	cpl_prism_getvar.F      cpl_prism_grid.F\
 \
-	lagr_hydro_interface.F module_substance.F  module_OBSTRUCTIONS.F\
+	lagr_hydro_interface.F substance_hydro_interface.F  module_OBSTRUCTIONS.F\
 	foil_hydro_interface.F\
 \
 	abl_step.F  abl_ini.F  abl_tke.F\
@@ -168,12 +168,12 @@ include Makedefs
 	module_oa_level.F90 module_oa_interface.F90 var_oa.F90\
 	tools_string.F90\
 	tools_calendar.F90\
-	flocmod.F90 comsubstance.F90 submassbalance.F90 substance.F90\
+	flocmod.F90 substance_com.F90 substance_massbalance.F90 substance.F90\
 	OBSTRUCTIONS1DV.F90 com_OBSTRUCTIONS.F90 init_OBSTRUCTIONS.F90\
 	OBSTRUCTIONS.F90 plug_OBSTRUCTIONS.F90\
-	MUSTANG_namelist.F90 comMUSTANG.F90 dredging.F90 lateral_erosion.F90\
-	coupler_MUSTANG.F90 mustang_vandera.F90 sed_MUSTANG_CROCO.F90\
-	sed_MUSTANG.F90 initMUSTANG.F90 plug_MUSTANG_CROCO.F90 \
+	mustang_nml.F90 mustang_com.F90 mustang_dredging.F90 mustang_erolat.F90\
+	mustang_coupler.F90 mustang_vandera.F90 mustang_croco.F90\
+	mustang_core.F90 mustang_initialize.F90 mustang_plug_croco.F90 \
 	comionc4.F90 ionc4.F90 lagr_comtraj.F90 lagr_trajectools.F90 lagr_trajmpi.F90 \
 	lagr_trajinitsave.F90 lagr_traject3d.F90 lagr_plug_croco.F90\
 	foil_ibmtools.F90 foil_ibmmove.F90 foil_debmodel.F90 foil_ibm.F90 foil_plug_croco.F90

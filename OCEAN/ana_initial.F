@@ -346,7 +346,7 @@
       use Agrif_Util
 # endif
 # ifdef SUBSTANCE
-      USE comsubstance, ONLY: cini_wat, cini_wat_fix, cvfix_wat
+      USE substance_com, ONLY: cini_wat, cini_wat_fix, cvfix_wat
 # endif
       implicit none
 # include "param.h"

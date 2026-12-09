@@ -2,14 +2,14 @@
 ! License: CeCILL-C
 ! See LICENSES/LICENSE_MUSTANG.txt
 
-MODULE sed_MUSTANG
+MODULE mustang_core
 
 #include "cppdefs.h"
 
 #if defined MUSTANG
 
    !&E==========================================================================
-   !&E                   ***  MODULE  sed_MUSTANG  ***
+   !&E                   ***  MODULE  mustang_core  ***
    !&E
    !&E ** Purpose : concerns subroutines related to sediment dynamics
    !&E
@@ -92,11 +92,11 @@ MODULE sed_MUSTANG
    !&E===================================================================================================================
 
    !! variables  SUBSTANCE and variable from croco known via
-   USE comsubstance
-   USE module_substance
+   USE substance_com
+   USE substance_hydro_interface
 
-   USE commustang
-   USE coupler_mustang
+   USE mustang_com
+   USE mustang_coupler
    USE croco_namelist, ONLY: rho0
 
    IMPLICIT NONE
@@ -146,20 +146,20 @@ CONTAINS
       !&E
       !&E--------------------------------------------------------------------------
    !! * Modules used
-      USE sed_mustang_CROCO, ONLY: sed_mustang_settlveloc
-      USE sed_mustang_CROCO, ONLY: sed_skinstress
-      USE sed_mustang_CROCO, ONLY: sed_gradvit
-      USE sed_mustang_CROCO, ONLY: sed_bottom_slope
-      USE sed_mustang_CROCO, ONLY: sed_bedload_bc_edges
+      USE mustang_croco, ONLY: sed_mustang_settlveloc
+      USE mustang_croco, ONLY: sed_skinstress
+      USE mustang_croco, ONLY: sed_gradvit
+      USE mustang_croco, ONLY: sed_bottom_slope
+      USE mustang_croco, ONLY: sed_bedload_bc_edges
 #if defined MPI
-      USE sed_mustang_CROCO, ONLY: sed_exchange_flxbedload
-      USE sed_mustang_CROCO, ONLY: sed_exchange_maskbedload
+      USE mustang_croco, ONLY: sed_exchange_flxbedload
+      USE mustang_croco, ONLY: sed_exchange_maskbedload
 #endif
 
-      USE sed_mustang_CROCO, ONLY: sed_obc_corflu
-      USE sed_mustang_CROCO, ONLY: sed_meshedges_corflu
+      USE mustang_croco, ONLY: sed_obc_corflu
+      USE mustang_croco, ONLY: sed_meshedges_corflu
 #if defined EW_PERIODIC || defined NS_PERIODIC || defined MPI
-      USE sed_mustang_CROCO, ONLY: sed_exchange_corflu
+      USE mustang_croco, ONLY: sed_exchange_corflu
 #endif
 
 #if defined key_BLOOM_insed && defined key_oxygen && ! defined key_biolo_opt2
@@ -170,8 +170,8 @@ CONTAINS
       USE OBSTRUCTIONS1DV, ONLY: o1dv_comp_z0sedim
       USE com_OBSTRUCTIONS, ONLY: obst_position, obst_height, obst_dens_inst, obst_width_inst
 #endif
-      USE dredging, ONLY: l_dredging, dredging_main
-      USE lateral_erosion, ONLY: lateral_erosion_reset, lateral_erosion_apply
+      USE mustang_dredging, ONLY: l_dredging, dredging_main
+      USE mustang_erolat, ONLY: lateral_erosion_reset, lateral_erosion_apply
 
    !! * Arguments
       INTEGER, INTENT(IN)                                       :: ifirst, ilast, jfirst, jlast
@@ -229,7 +229,7 @@ CONTAINS
 !!!!!!!!!!!!!!!! FORCING : G dU/dz (taux de cisaillement : shear rate)   !!!!!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
       ! computing  gradvit - depending on hydro code ==> in mustang_HYDROCODE.F90
-      ! out : gradvit in common commustang
+      ! out : gradvit in common mustang_com
       call sed_gradvit(ifirst, ilast, jfirst, jlast)
 
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -278,7 +278,7 @@ CONTAINS
          CALL sed_exchange_corflu(ifirst, ilast, jfirst, jlast, 0)
 #endif
          ! corflux are interpolated on mesh edges (in u & v)
-         ! depends on model mesh (ARAKAWA grid), coded in sed_mustang_CROCO
+         ! depends on model mesh (ARAKAWA grid), coded in mustang_croco
          CALL sed_meshedges_corflu(ifirst, ilast, jfirst, jlast)
          CALL sed_obc_corflu(ifirst, ilast, jfirst, jlast)
 #if defined EW_PERIODIC || defined NS_PERIODIC || defined MPI
@@ -447,7 +447,7 @@ CONTAINS
       !&E--------------------------------------------------------------------------
    !! * Modules used
 #if defined MPI
-      USE sed_mustang_CROCO, ONLY: sed_exchange_w2s
+      USE mustang_croco, ONLY: sed_exchange_w2s
 #endif
    !! * Arguments
       INTEGER, INTENT(IN)  :: ifirst, ilast, jfirst, jlast
@@ -1051,7 +1051,7 @@ CONTAINS
       !&E         z0hydro : roughness length (m)
       !&E
       !&E
-      !&E ** Called by :  initmustang and mustang_update
+      !&E ** Called by :  mustang_initialize and mustang_update
       !&E
       !&E--------------------------------------------------------------------------
    !! * Modules used
@@ -1116,10 +1116,10 @@ CONTAINS
       !&E         loops  :ifirst,ilast,jfirst,jlast
       !&E
       !&E  variables OUT:
-      !&E         flx_w2s : deposit trends (m/s) ranged in commustang
+      !&E         flx_w2s : deposit trends (m/s) ranged in mustang_com
       !&E
       !&E  need to be know by hydrodynamic code:
-      !&E         kmax=N  (known from module_substance)
+      !&E         kmax=N  (known from substance_hydro_interface)
       !&E
       !&E  need to be know by code treated substance
       !&E         igrav2,isand2, nvpc, nvp, nv_adv :
@@ -1456,7 +1456,7 @@ CONTAINS
       !&E              .NOT. l_erosion_by_class - erodes the layer as one mixture)
       !&E--------------------------------------------------------------------------
    !! * Modules used
-      USE lateral_erosion, ONLY: lateral_erosion_get, lateral_erosion_type
+      USE mustang_erolat, ONLY: lateral_erosion_get, lateral_erosion_type
 
       INTEGER, INTENT(IN)                        :: ifirst, ilast, jfirst, jlast
       REAL(KIND=rsh), INTENT(IN)                  :: dtinv
@@ -1673,7 +1673,7 @@ CONTAINS
       !&E--------------------------------------------------------------------------
    !! * Modules used
 
-      USE lateral_erosion, ONLY: lateral_erosion_compute, &
+      USE mustang_erolat, ONLY: lateral_erosion_compute, &
                                  lateral_erosion_saveflx, lateral_erosion_saveflx_IWS, &
                                  lateral_erosion_type
 
@@ -1874,7 +1874,7 @@ CONTAINS
       !&E
       !&E--------------------------------------------------------------------------
    !! * Modules used
-      USE lateral_erosion, ONLY: lateral_erosion_compute, &
+      USE mustang_erolat, ONLY: lateral_erosion_compute, &
                                  lateral_erosion_saveflx, lateral_erosion_saveflx_IWS, &
                                  lateral_erosion_type
 
@@ -2488,7 +2488,7 @@ CONTAINS
       !&E
       !&E--------------------------------------------------------------------------
    !! * Modules used
-      USE dredging, ONLY: l_dredging, dump_gravel_flx
+      USE mustang_dredging, ONLY: l_dredging, dump_gravel_flx
 
    !! * Arguments
       INTEGER, INTENT(IN)  :: ifirst, ilast, jfirst, jlast
@@ -3123,7 +3123,7 @@ CONTAINS
       !&E
       !&E--------------------------------------------------------------------------
    !! * Modules used
-      USE dredging, ONLY: l_dredging, dump_gravel_flx
+      USE mustang_dredging, ONLY: l_dredging, dump_gravel_flx
 
    !! * Arguments
       INTEGER, INTENT(IN)  :: ifirst, ilast, jfirst, jlast
@@ -3905,9 +3905,9 @@ CONTAINS
       !&E  arguments IN :
       !&E          loops : ifirst,ilast,jfirst,jlast
       !&E
-      !&E   variables in  (commustang)      flx_w2s_sum
+      !&E   variables in  (mustang_com)      flx_w2s_sum
       !&E
-      !&E   variables OUT: (commustang)
+      !&E   variables OUT: (mustang_com)
       !&E         flx_w2s_corip1,flx_w2s_corim1,flx_w2s_corjp1,flx_w2s_corjm1
       !&E         flx_w2s_corin
       !&E
@@ -4473,7 +4473,7 @@ CONTAINS
 !           de la couche en cas d un resultat juge  non coherent
                               ! poro_min is now the universal consolidation floor, used
                               ! regardless of poro_option (1/2/3) - see its declaration in
-                              ! commustang.F90 for why this replaced the old ad hoc
+                              ! mustang_com.F90 for why this replaced the old ad hoc
                               ! 1-cvolmaxmel-0.01 threshold that used to apply here
                               IF (poro(k, i, j) .LT. poro_min) THEN
                                  poro(k, i, j) = poro_min
@@ -7007,7 +7007,7 @@ CONTAINS
    !! * Modules used
 # if defined WAVE_OFFLINE || defined MRL_WCI || defined OW_COUPLING
       USE mustang_vandera, ONLY: vandera_qbw
-      USE sed_mustang_CROCO, ONLY: wave_height, wave_period, wave_direction
+      USE mustang_croco, ONLY: wave_height, wave_period, wave_direction
 # endif
 
    !! * Arguments
@@ -7137,7 +7137,7 @@ CONTAINS
 
          ! sedimask_h0plusxe : = 1 si h+ssh .GT. 1    = 0 sinon
          ! ==> Le flux charrie en X et Y est mis a 0 si la maille voisine est a terre
-         !TODO : put this in subroutine in sed_mustang_CROCO because it is host dependant (raphbx&raphby)
+         !TODO : put this in subroutine in mustang_croco because it is host dependant (raphbx&raphby)
 
          flx_bxij(iv) = (flx_bxij(iv) + abs(flx_bxij(iv)))*0.5_rsh*raphbx(i + 1, j)*sedimask_h0plusxe(i + 1, j) + &
                         (flx_bxij(iv) - abs(flx_bxij(iv)))*0.5_rsh*raphbx(i, j)*sedimask_h0plusxe(i - 1, j)
@@ -7241,5 +7241,5 @@ CONTAINS
 !!==============================================================================
 #endif  /* end if define MUSTANG */
 
-END MODULE sed_MUSTANG
+END MODULE mustang_core
 

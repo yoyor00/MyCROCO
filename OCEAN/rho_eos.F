@@ -115,7 +115,7 @@
       use debug
 #endif
 #  ifdef MUSTANG
-      USE comsubstance, ONLY : ros, nvpc, l_subs2D
+      USE substance_com, ONLY : ros, nvpc, l_subs2D
 #  endif
 #  if !defined NONLIN_EOS
       USE croco_namelist, ONLY: R0, T0, S0, Tcoef, Scoef

@@ -4,17 +4,17 @@
 
 #include "cppdefs.h"
 
-module submassbalance
+module substance_massbalance
 
 #if defined SUBSTANCE
-   USE module_substance
+   USE substance_hydro_interface
    USE croco_namelist, only: dt
-   USE comsubstance
+   USE substance_com
 #ifdef MUSTANG
-   USE comMUSTANG
+   USE mustang_com
 #endif
 !======================================================================
-!                   ***  MODULE  submassbalance  ***
+!                   ***  MODULE  substance_massbalance  ***
 ! Ocean dynamics Bio Sed:  Mass budget in one or several zones
 !                          and fluxes threw one or several borders
 !
@@ -107,7 +107,7 @@ contains
       MPI_master_only write (stdout, *) ' '
       MPI_master_only write (stdout, *) ' '
       MPI_master_only write (stdout, *) '**************************************************'
-      MPI_master_only write (stdout, *) '*************** submassbalance *******************'
+      MPI_master_only write (stdout, *) '*************** substance_massbalance *******************'
       MPI_master_only write (stdout, *) '**************************************************'
       MPI_master_only write (stdout, *) ' '
       MPI_master_only write (stdout, *) 'file defining budget zones and borders for estimate fluxes :'
@@ -1337,4 +1337,4 @@ contains
 !==========================================================================
 #endif /* ifdef SUBSTANCE */
 !!======================================================================
-end module submassbalance
+end module substance_massbalance

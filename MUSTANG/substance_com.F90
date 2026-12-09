@@ -4,10 +4,10 @@
 
 #include "cppdefs.h"
 
-MODULE comsubstance
+MODULE substance_com
 
 !!=============================================================================
-!!  ***  MODULE comsubstance   ***
+!!  ***  MODULE substance_com   ***
 !!  Purpose : declare all common variables related to substance
 !!=============================================================================
 
@@ -139,4 +139,4 @@ MODULE comsubstance
 #endif /* ifdef SUBSTANCE */
 
 !!=============================================================================
-END MODULE comsubstance
+END MODULE substance_com

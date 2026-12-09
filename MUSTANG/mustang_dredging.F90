@@ -2,16 +2,16 @@
 ! License: CeCILL-C
 ! See LICENSES/LICENSE_MUSTANG.txt
 
-MODULE dredging
+MODULE mustang_dredging
    !============================================================================
-   !!                   ***  MODULE  dredging  ***
+   !!                   ***  MODULE  mustang_dredging  ***
    !!
    !! This module manage dredging effect on sediment.
    !! This is done by removing sediments in areas where a given sediment height
    !! is exceeded and optionnaly dumping them in other areas of the domain.
    !!
-   !! This module is linked to modules : module_substance,
-   !! comsubstance, comMUSTANG
+   !! This module is linked to modules : substance_hydro_interface,
+   !! substance_com, mustang_com
    !! This module also use netcdf
    !!
    !! This module has been adapted and generalized in 2024 by F. Grasso and
@@ -22,17 +22,17 @@ MODULE dredging
 #include "cppdefs.h"
 
 #if defined MUSTANG
-   USE module_substance ! for dimension
-   USE comsubstance, ONLY: lchain, rsh, rlg, riosh, nvp, isand1, isand2, &
+   USE substance_hydro_interface ! for dimension
+   USE substance_com, ONLY: lchain, rsh, rlg, riosh, nvp, isand1, isand2, &
                            igrav1, igrav2, surf_cell, l_subs2D, name_var, nv_tot
-   USE comMUSTANG, ONLY: dredging_location_file, dredging_settings_file, &
+   USE mustang_com, ONLY: dredging_location_file, dredging_settings_file, &
                          dredging_out_file, dredging_dt, dredging_dt_out, &
                          dredging_dumping_layer
 
    IMPLICIT NONE
    PRIVATE
 
-   PUBLIC dredging_init_param ! called by initMUSTANG
+   PUBLIC dredging_init_param ! called by mustang_initialize
    PUBLIC dredging_main ! called by mustang_update
    PUBLIC l_dredging ! boolean , TRUE to activate dredging
    PUBLIC dump_gravel_flx ! to put gravel directly in deposit (not in water)
@@ -1014,4 +1014,4 @@ CONTAINS
 
 #endif /* ifdef MUSTANG */
    !============================================================================
-END MODULE dredging
+END MODULE mustang_dredging

@@ -4,17 +4,17 @@
 
 #include "cppdefs.h"
 
-MODULE comMUSTANG
+MODULE mustang_com
 
 #ifdef MUSTANG
 
     !!============================================================================
-    !! ***  MODULE  comMUSTANG  ***
+    !! ***  MODULE  mustang_com  ***
     !! Purpose : declare all common variables related to sediment dynamics
     !!============================================================================
 
     !! * Modules used
-   USE comsubstance ! for lchain, rsh, rlg, riosh
+   USE substance_com ! for lchain, rsh, rlg, riosh
 
    implicit none
 
@@ -635,7 +635,7 @@ MODULE comMUSTANG
    REAL(KIND=riosh), DIMENSION(:, :, :), ALLOCATABLE  :: var2D_diagsed
 #endif
 
-!  used in lateral_erosion only
+!  used in mustang_erolat only
    REAL(KIND=rsh), DIMENSION(:, :, :), ALLOCATABLE :: flx_s2w_corim1
    REAL(KIND=rsh), DIMENSION(:, :, :), ALLOCATABLE :: flx_s2w_corip1
    REAL(KIND=rsh), DIMENSION(:, :, :), ALLOCATABLE :: flx_s2w_corjm1
@@ -670,4 +670,4 @@ CONTAINS
 
 #endif /* ifdef MUSTANG */
 
-END MODULE comMUSTANG
+END MODULE mustang_com

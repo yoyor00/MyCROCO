@@ -8,7 +8,7 @@
 
 #if defined SUBSTANCE
 
-      module module_substance
+      module substance_hydro_interface
 
    ! pass from fix (F) to free format (F90)
 
@@ -22,9 +22,9 @@
 #include "ocean3d.h"  
       ! ocean3d needed for Hz
 
-      end module module_substance
+      end module substance_hydro_interface
 #else
-      module module_substance
-      end module module_substance
+      module substance_hydro_interface
+      end module substance_hydro_interface
       
 #endif /* SUBSTANCE */

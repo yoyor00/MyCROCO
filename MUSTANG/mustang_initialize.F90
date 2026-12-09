@@ -2,14 +2,14 @@
 ! License: CeCILL-C
 ! See LICENSES/LICENSE_MUSTANG.txt
 
-MODULE initMUSTANG
+MODULE mustang_initialize
 
 #include "cppdefs.h"
 
 #ifdef MUSTANG
 
 !&E============================================================================
-!&E                   ***  MODULE  initMUSTANG  ***
+!&E                   ***  MODULE  mustang_initialize  ***
 !&E
 !&E ** Purpose : concerns all subroutines related to module MUSTANG
 !&E              initialization
@@ -31,15 +31,15 @@ MODULE initMUSTANG
 !&E
 !&E============================================================================
     !! * Modules used
-   USE comMUSTANG
-   USE sed_MUSTANG, ONLY: mustang_E0sand
-   USE sed_MUSTANG, ONLY: mustang_comp_poro_mixsed
-   USE comsubstance
-   USE module_substance
+   USE mustang_com
+   USE mustang_core, ONLY: mustang_E0sand
+   USE mustang_core, ONLY: mustang_comp_poro_mixsed
+   USE substance_com
+   USE substance_hydro_interface
    USE croco_namelist, ONLY: sedname_must, rho0, testcase_name
    USE flocmod, ONLY: flocmod_alloc, flocmod_init
    USE flocmod, ONLY: f_ws, f_diam, f_vol, f_rho, f_mass
-   USE mustang_namelist, ONLY: mustang_readnml, mustang_param_log
+   USE mustang_nml, ONLY: mustang_readnml, mustang_param_log
 
    IMPLICIT NONE
 
@@ -73,11 +73,11 @@ CONTAINS
       !&E
       !&E------------------------------------------------------------------------
    !! * Modules used
-      USE dredging, ONLY: dredging_init_param
-      USE coupler_MUSTANG, ONLY: coupl_conv2MUSTANG
-      USE sed_MUSTANG, ONLY: sed_mustang_comp_z0hydro
-      USE sed_MUSTANG, ONLY: sed_mustang_split_surflayer
-      USE sed_MUSTANG_CROCO, ONLY: sed_bottom_slope
+      USE mustang_dredging, ONLY: dredging_init_param
+      USE mustang_coupler, ONLY: coupl_conv2MUSTANG
+      USE mustang_core, ONLY: sed_mustang_comp_z0hydro
+      USE mustang_core, ONLY: sed_mustang_split_surflayer
+      USE mustang_croco, ONLY: sed_bottom_slope
 
     !! * Arguments
       INTEGER, INTENT(IN)                    :: ifirst, ilast, jfirst, jlast
@@ -103,7 +103,7 @@ CONTAINS
     !! * Executable part
       h0fond = h0fondin
 
-      ! Read user namelist (default values are set directly in comMUSTANG)
+      ! Read user namelist (default values are set directly in mustang_com)
       lstr = lenstr(sedname_must)
       filepc_user = sedname_must(1:lstr)
       CALL mustang_readnml(filepc_user)
@@ -417,7 +417,8 @@ CONTAINS
                      MPI_master_only WRITE (ierrorlog, *) '****************************'
                      MPI_master_only WRITE (ierrorlog, *) ' FATAL ERROR'
                      MPI_master_only WRITE (ierrorlog, *) ' The "SAND" variables should be stored in substance file '
-                     MPI_master_only WRITE (ierrorlog, *) ' in order of decreasing diameters (the coarsest sand to the finest sand)'
+                     MPI_master_only WRITE (ierrorlog, *) ' in order of decreasing diameters'
+                     MPI_master_only WRITE (ierrorlog, *) ' (the coarsest sand to the finest sand)'
                      MPI_master_only WRITE (ierrorlog, *) ' It is not the case : (see in substance file) '
                      STOP 1
                   END IF
@@ -678,7 +679,7 @@ CONTAINS
       !&E
       !&E-------------------------------------------------------------------------
     !! * Modules used
-      USE dredging, ONLY: l_dredging, dredg_hsed_init
+      USE mustang_dredging, ONLY: l_dredging, dredg_hsed_init
 
       implicit none
 
@@ -820,7 +821,8 @@ CONTAINS
 
             do k = ksdmin, ksdmax
                cv_sed(iv, k, :, :) = tmp3d(:, :, k)
-               WHERE (cv_sed(iv, k, GLOBAL_2D_ARRAY) == -valmanq) cv_sed(iv, k, GLOBAL_2D_ARRAY) = 0.0_rsh
+               WHERE (cv_sed(iv, k, GLOBAL_2D_ARRAY) == -valmanq) &
+                  cv_sed(iv, k, GLOBAL_2D_ARRAY) = 0.0_rsh
                c_sedtot(k, :, :) = c_sedtot(k, :, :) + cv_sed(iv, k, :, :)*typart(iv)
             end do
 
@@ -902,8 +904,8 @@ CONTAINS
 2     format(/1x, 'mustang_init_fromfile - error while reading variable:', 1x, A, &
               2x, 'at time record =', i4/15x, 'in input NetCDF file:', 1x, A/)
 3     format(/1x, 'mustang_init_fromfile - unable to find variable:', 1x, A, /10x, A, &
-                     &                            /15x, 'in input NetCDF file:', 1x, A, &
-                         1x, '-> analytical value (cini_sed)'/)
+                         &                            /15x, 'in input NetCDF file:', 1x, A, &
+                             1x, '-> analytical value (cini_sed)'/)
       return
 
    END SUBROUTINE mustang_init_fromfile
@@ -921,7 +923,7 @@ CONTAINS
       !&E ** Called by :  mustang_init_sediment only if l_unised
       !&E
       !&E--------------------------------------------------------------------------
-      USE dredging, ONLY: l_dredging, dredg_hsed_init
+      USE mustang_dredging, ONLY: l_dredging, dredg_hsed_init
 
       implicit none
 
@@ -1385,7 +1387,7 @@ CONTAINS
       !! ** Purpose : initialize MUSTANG output vname and variables
       !!
       !!---------------------------------------------------------------------
-      USE dredging, ONLY: l_dredging
+      USE mustang_dredging, ONLY: l_dredging
 
       IMPLICIT NONE
 
@@ -2279,9 +2281,9 @@ CONTAINS
 
       ! phieau_s2w/phieau_s2w_drycell/phieau_s2w_consol are only ever
       ! written/read inside IF (l_fluxwat_IWS) blocks - verified across
-      ! sed_MUSTANG.F90 (both erosion/effdep bodies, mustang_eval_dissvar_IWSflux,
+      ! mustang_core.F90 (both erosion/effdep bodies, mustang_eval_dissvar_IWSflux,
       ! sed_mustang_consol_diff_bioturb, two previously-unconditional writes to
-      ! phieau_s2w_consol there now guarded too) and lateral_erosion.F90 -
+      ! phieau_s2w_consol there now guarded too) and mustang_erolat.F90 -
       ! safe to guard the allocation as well.
       IF (l_fluxwat_IWS) THEN
          ALLOCATE (phieau_s2w(GLOBAL_2D_ARRAY))
@@ -2360,4 +2362,4 @@ CONTAINS
 
 #endif /* MUSTANG */
 
-END MODULE initMUSTANG
+END MODULE mustang_initialize

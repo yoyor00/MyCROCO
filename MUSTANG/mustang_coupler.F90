@@ -4,13 +4,13 @@
 
 #include "cppdefs.h"
 !----------------------------------------------------------------------------
-MODULE coupler_MUSTANG
+MODULE mustang_coupler
 !----------------------------------------------------------------------------
 
 #if defined MUSTANG
 
 !&E==========================================================================
-!&E                   ***  MODULE  coupler_MUSTANG  ***
+!&E                   ***  MODULE  mustang_coupler  ***
 !&E
 !&E ** Purpose : concerns coupling MUSTANG with hydro code
 !&E
@@ -21,9 +21,9 @@ MODULE coupler_MUSTANG
 !&E
 !&E==========================================================================
 
-   USE comMUSTANG
-   USE comsubstance
-   USE module_substance
+   USE mustang_com
+   USE substance_com
+   USE substance_hydro_interface
    USE croco_namelist, ONLY: rho0
 
    IMPLICIT NONE
@@ -45,7 +45,7 @@ CONTAINS
       !&E
       !&E ** Description :
       !&E  arguments IN : WATER_CONCENTRATION
-      !&E  arguments OUT: no (all variables  in comMUSTANG)
+      !&E  arguments OUT: no (all variables  in mustang_com)
       !&E
       !&E   variables OUT :
       !&E       htot (total water height )
@@ -176,7 +176,7 @@ CONTAINS
       !&E ** Purpose : transfer flx_w2s , ws3 ,flx_s2w for hydro code
       !&E
       !&E ** Description : conversion for hydro code
-      !&E  arguments OUT: no because stored in comMUSTANG
+      !&E  arguments OUT: no because stored in mustang_com
       !&E     flx_w2s_CROCO : deposit trends
       !&E     flx_s2w_CROCO : erosion flux
       !&E     EROS_FLUX_TEMP_s2w et eros_flix_SAL : erosion flux for
@@ -214,4 +214,4 @@ CONTAINS
 !!===========================================================================
 #endif /* ifdef MUSTANG */
 
-END MODULE coupler_MUSTANG
+END MODULE mustang_coupler

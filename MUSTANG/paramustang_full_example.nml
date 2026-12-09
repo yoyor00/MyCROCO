@@ -497,7 +497,7 @@
 : WARNING : 
 : same bioturbation coefficients for dissolved and particulate currently - 
 : the user must modify it at his convenience in the routine 
-: sed_MUSTANG_coefbioturb in sed_MUSTANG.F90 
+: sed_MUSTANG_coefbioturb in mustang_core.F90 
 :------------------------------------------------------------------------------
 :    l_bioturb : boolean, set to .true. if taking into account particulate 
 :                bioturbation (diffusive mixing) in sediment

@@ -6,22 +6,22 @@
 
 #if defined MUSTANG
 
-      module plug_MUSTANG_CROCO
+      module mustang_plug_croco
 
-      USE module_substance
+      USE substance_hydro_interface
       USE croco_namelist, only: dt
 # ifdef WET_DRY
       USE croco_namelist, only: D_wetdry
 # endif
-      USE initMUSTANG, ONLY : mustang_init
-      USE initMUSTANG, ONLY : mustang_morphoinit
+      USE mustang_initialize, ONLY : mustang_init
+      USE mustang_initialize, ONLY : mustang_morphoinit
 # ifdef MORPHODYN
-      USE initMUSTANG, ONLY : mustang_morphoinit_dh
+      USE mustang_initialize, ONLY : mustang_morphoinit_dh
 # endif
-      USE sed_MUSTANG, ONLY : mustang_update
-      USE sed_MUSTANG, ONLY : mustang_deposition
+      USE mustang_core, ONLY : mustang_update
+      USE mustang_core, ONLY : mustang_deposition
 # ifdef MORPHODYN
-      USE sed_MUSTANG, ONLY : mustang_morpho
+      USE mustang_core, ONLY : mustang_morpho
 # endif
 
       IMPLICIT NONE
@@ -102,11 +102,11 @@ CONTAINS
 # endif
 !-----------------------------------------------------------------------
 !
-      end module plug_mustang_CROCO
+      end module mustang_plug_croco
 
 #else
 
-      module plug_mustang_CROCO
-      end module plug_mustang_CROCO
+      module mustang_plug_croco
+      end module mustang_plug_croco
       
 #endif /* MUSTANG */

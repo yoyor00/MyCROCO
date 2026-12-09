@@ -38,7 +38,7 @@
 # endif
       use croco_namelist, only: rho0
 # ifdef SUBSTANCE
-      USE comsubstance, ONLY: cv_rain, sub_flx_atm
+      USE substance_com, ONLY: cv_rain, sub_flx_atm
 # endif
       implicit none
 # include "param.h"

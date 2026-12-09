@@ -2,13 +2,13 @@
 ! License: CeCILL-C
 ! See LICENSES/LICENSE_MUSTANG.txt
 
-MODULE sed_MUSTANG_CROCO
+MODULE mustang_croco
 
 #include "cppdefs.h"
 #if defined MUSTANG
 
 !&E=========================================================================
-!&E                   ***  MODULE  sed_mustang_CROCO  ***
+!&E                   ***  MODULE  mustang_croco  ***
 !&E
 !&E ** Purpose : concerns subroutines related to sediment dynamics link to
 !&E              hydrodynamic model to be used in CROCO system
@@ -33,9 +33,9 @@ MODULE sed_MUSTANG_CROCO
 !&E==========================================================================
 
     !! * Modules used
-   USE comMUSTANG
-   USE comsubstance
-   USE module_substance   ! provides Uwave, Dwave, Pwave when WAVE_OFFLINE
+   USE mustang_com
+   USE substance_com
+   USE substance_hydro_interface   ! provides Uwave, Dwave, Pwave when WAVE_OFFLINE
    USE croco_namelist, ONLY: rho0
    USE flocmod, ONLY: f_ws
    IMPLICIT NONE
@@ -89,7 +89,7 @@ CONTAINS
 !&E         kmax=N : number of layer in water
 !&E
 !&E  need to be know by code treated substance
-!&E  (if not ==> coupler_MUSTANG.F90)
+!&E  (if not ==> mustang_coupler.F90)
 !&E         imud1, nvpc, nvp, nv_adv, isand1, isand2
 !&E         f_ws(iv) (if l_flocmod)
 !&E         ws_free_opt, ws_free_para, ws_free_min, ws_free_max,
@@ -224,7 +224,7 @@ CONTAINS
 !&E                 to be programmed using hydrodynamic knowledge
 !&E           using htot, rho0, sig, epn, nz ..
 !&E
-!&E     output : gradvit (in comMUSTANG)
+!&E     output : gradvit (in mustang_com)
 !&E
 !&E ** Called by :  mustang_update
 !&E
@@ -287,7 +287,7 @@ CONTAINS
 !&E              from combined wave and current interaction (Soulsby 1995).
 !&E
 !&E ** Description :
-!&E   Available options (set via logical flags in comMUSTANG) :
+!&E   Available options (set via logical flags in mustang_com) :
 !&E   - l_tauskin_ubar   : use depth-averaged velocity (ubar) instead of u(k=1)
 !&E   - l_tauskin_center : compute tauskin_c directly at rho point
 !&E   - l_tauskin_upwind : use upwind interpolation for tauskin_x/y
@@ -1200,4 +1200,4 @@ CONTAINS
 
 #endif
 
-END MODULE sed_MUSTANG_CROCO
+END MODULE mustang_croco

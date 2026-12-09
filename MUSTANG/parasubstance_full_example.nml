@@ -484,7 +484,7 @@
 :-----------------------------------------------------------------------------
 : nmlsubmassbalance : 
 :-----------------------------------------------------------------------------
-:    submassbalance_l : boolean, activate submassbalance computation
+:    submassbalance_l : boolean, activate substance_massbalance computation
 :    submassbalance_nb_border  : integer, nomber of polygons and lines
 :    submassbalance_input_file : string, path of the input file (if '' or 'all_domain', 
 :                  only one budget zone is taking into account 

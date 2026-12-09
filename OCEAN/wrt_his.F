@@ -16,12 +16,12 @@
       USE croco_namelist, only: dt, rho0
       USE croco_namelist, ONLY: nrpfhis, hisname
 #ifdef SUBSTANCE
-      USE comsubstance, ONLY : cvfix_wat, nvpc
+      USE substance_com, ONLY : cvfix_wat, nvpc
 #endif
 #ifdef MUSTANG
-      USE sed_MUSTANG,  ONLY : sed_MUSTANG_outres, MUSTANG_reconstruct_rouse2D_profile
-      USE comsubstance, ONLY : ws_part, l_subs2D, nv_grav, nv_sand, l_outsandrouse
-      USE comMUSTANG,   ONLY : vname_Must, hisMust, outMust,
+      USE mustang_core,  ONLY : sed_MUSTANG_outres, MUSTANG_reconstruct_rouse2D_profile
+      USE substance_com, ONLY : ws_part, l_subs2D, nv_grav, nv_sand, l_outsandrouse
+      USE mustang_com,   ONLY : vname_Must, hisMust, outMust,
      &                         nk_nivsed_out, var3D_cvsed, var3D_dzs,
      &                         var3D_TEMP, var3D_SAL, var3D_poro,
      &                         var2D_hsed, ksma, tauskin, tauskin_c, tauskin_w,

@@ -14,9 +14,9 @@ MODULE substance
 
 #if defined SUBSTANCE
 
-   USE module_substance
-   USE comsubstance
-   USE submassbalance, ONLY: submassbalance_readdomain
+   USE substance_hydro_interface
+   USE substance_com
+   USE substance_massbalance, ONLY: submassbalance_readdomain
    USE croco_namelist, ONLY: subsfilename, dt
    USE tools_calendar, ONLY: tool_datosec
 
@@ -24,7 +24,7 @@ MODULE substance
    USE comBIOLink
 # endif
 #if defined MUSTANG
-   USE comMUSTANG, ONLY: D0_funcT_opt, D0_m0, D0_m1, l_diss_insed
+   USE mustang_com, ONLY: D0_funcT_opt, D0_m0, D0_m1, l_diss_insed
 #endif
 
    IMPLICIT NONE
@@ -438,7 +438,7 @@ CONTAINS
          ! safe default if left unset in the namelist: D0_funcT_opt_n=1
          ! with D0_m0_n=D0_m1_n=0. gives D0=0 (no molecular-diffusion
          ! enhancement in sediment porewater), instead of being left
-         ! uninitialized (see sed_MUSTANG.F90, which has no ELSE branch
+         ! uninitialized (see mustang_core.F90, which has no ELSE branch
          ! for D0_funcT_opt not in {1,2})
          D0_funcT_opt_n(:) = 1
          D0_m0_n(:) = 0.

@@ -2,17 +2,17 @@
 ! License: CeCILL-C
 ! See LICENSES/LICENSE_MUSTANG.txt
 
-MODULE MUSTANG_namelist
+MODULE mustang_nml
 
 #include "cppdefs.h"
 
 #ifdef MUSTANG
 
 !&E============================================================================
-!&E                   ***  MODULE  MUSTANG_namelist  ***
+!&E                   ***  MODULE  mustang_nml  ***
 !&E
 !&E ** Purpose : declare the MUSTANG namelist groups (default values are set
-!&E              directly on the corresponding variables in comMUSTANG) and
+!&E              directly on the corresponding variables in mustang_com) and
 !&E              concerns reading and logging of the user namelist
 !&E
 !&E ** Description :
@@ -21,7 +21,7 @@ MODULE MUSTANG_namelist
 !&E
 !&E============================================================================
     !! * Modules used
-   USE comMUSTANG
+   USE mustang_com
    USE flocmod, ONLY: f_ws, f_diam, f_vol, f_rho, f_mass
 #ifdef MPI
    USE scalars, ONLY: mynode
@@ -35,7 +35,7 @@ MODULE MUSTANG_namelist
    PRIVATE
 
     !! * Local declarations
-   ! declaration of namelists, variables described and defaulted in comMUSTANG
+   ! declaration of namelists, variables described and defaulted in mustang_com
    namelist /namsedim_init/ filrepsed, l_unised, &
       date_start_morpho, date_start_dyninsed, &
       hseduni, cseduni, ksmiuni, ksmauni, &
@@ -277,4 +277,4 @@ CONTAINS
 
 #endif /* ifdef MUSTANG */
 
-END MODULE mustang_namelist
+END MODULE mustang_nml

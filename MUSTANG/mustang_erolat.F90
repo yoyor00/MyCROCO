@@ -2,9 +2,9 @@
 ! License: CeCILL-C
 ! See LICENSES/LICENSE_MUSTANG.txt
 
-MODULE lateral_erosion
+MODULE mustang_erolat
    !============================================================================
-   !!                   ***  MODULE  lateral_erosion  ***
+   !!                   ***  MODULE  mustang_erolat  ***
    !!
    !! This module manage lateral erosion effect
    !============================================================================
@@ -13,14 +13,14 @@ MODULE lateral_erosion
 
 #if defined MUSTANG
 
-   USE comMUSTANG, ONLY: coef_erolat, htncrit_eros, coef_tauskin_lat, &
+   USE mustang_com, ONLY: coef_erolat, htncrit_eros, coef_tauskin_lat, &
                          l_erolat_wet_cell, flx_s2w, l_fluxwat_IWS, &
                          flx_s2w_corip1, flx_s2w_corim1, &
                          flx_s2w_corjp1, flx_s2w_corjm1, &
                          phieau_s2w, phieau_s2w_corip1, phieau_s2w_corim1, &
                          phieau_s2w_corjp1, phieau_s2w_corjm1, &
                          h0fond
-   USE comsubstance, ONLY: nv_adv, rsh
+   USE substance_com, ONLY: nv_adv, rsh
 
    IMPLICIT NONE
    PRIVATE
@@ -349,7 +349,7 @@ CONTAINS
       !! ** Called by : lateral_erosion_apply
       !-------------------------------------------------------------------------
 
-      USE module_substance ! for dimensions
+      USE substance_hydro_interface ! for dimensions
 
       !! * Arguments
       INTEGER, INTENT(IN) :: ifirst, ilast, jfirst, jlast
@@ -386,4 +386,4 @@ CONTAINS
 
 #endif /* ifdef MUSTANG */
    !============================================================================
-END MODULE lateral_erosion
+END MODULE mustang_erolat
