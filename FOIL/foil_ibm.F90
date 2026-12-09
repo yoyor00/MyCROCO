@@ -682,6 +682,8 @@ CONTAINS
 
          ! Implement time_to_spawn for the patch and then update patch%t_spawn
          time_to_spawn = (time >= patch%t_spawn) .AND. (time <= patch%t_end) .AND. (hh == 0) .AND. (current_day /= jj)
+         ! We set the first spawning of the year (creation of a new child patch) on the timing of a save, better for restart 
+         if newseason(ind_species) time_to_spawn = (time >= patch%t_save)
          IF (time_to_spawn) THEN
             patch%t_spawn = patch%t_spawn + patch%dt_spawn
             ! if at least one patch can spawn, there may be a child patch created since eggs from all 
