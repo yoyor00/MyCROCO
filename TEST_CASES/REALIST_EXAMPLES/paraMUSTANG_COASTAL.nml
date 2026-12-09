@@ -64,7 +64,8 @@
 &namsedim_erosion
    frmudcr2=0.7
    coef_frmudcr1=1000.
-   x1toce_mud=0.3   
+   diam_sand_max=0.002
+   x1toce_mud=0.3
    x2toce_mud=0.
    E0_sand_option=0
    E0_sand_Cst=0.0002  

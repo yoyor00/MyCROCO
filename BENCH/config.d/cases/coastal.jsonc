@@ -55,6 +55,12 @@
           "what": "   l_diss_insed=.true.",
           "by": "   l_diss_insed=.false.",
           "descr": "VILAINE_VANDERA: no l_diss_insed",
+        },
+        {
+          "mode": "replace",
+          "what": "   diam_sand_max=0.002",
+          "by": "   diam_sand_max=1.0",
+          "descr": "VILAINE_VANDERA: diam_sand_max = 1",
         }
       ],
     },

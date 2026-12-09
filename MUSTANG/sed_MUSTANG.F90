@@ -2165,21 +2165,13 @@ END SUBROUTINE mustang_reconstruct_rouse2D_profile
             ENDIF    ! end test erosi=0
 
           ! fusion of the two superficial layers, as long as dzs (ksmax) <dzsmin
-          !        et si l_consolid=TRUE et couche diminuee par erosion
-          !        dans ce cas, il faudrait rajouter un test
-          !        sur la difference entre les concentrations des 2 couches superficielles
-          !        pas encore fait
+
           ! ----------------------------------------------------------
           ! runs every pass, before looping back to retry erosion (not just
           ! once at the end), so a layer that just became too thin gets fused
-          ! before the next pass operates on it. Uses the same shared
-          ! small-mass fusion helper as the erosion branches above (proper
-          ! poro_mud/crel_mud blending via mustang_comp_poro_mixsed, and
-          ! mass-conservative dissolved-variable fusion with water-flux
-          ! correction, instead of the old assume-no-net-flux blend), so its
-          ! own phieau_ero_ij/flx_s2w_eroij accumulators have to be reset and
-          ! re-flushed here, separately from the erosion branches' own flush.
-          IF(ero > 0.0_rsh) THEN
+          ! before the next pass operates on it.
+
+          IF (ero > 0.0_rsh) THEN
             phieau_ero_ij=0.0_rsh
             flx_s2w_eroij(:)=0.0_rsh
             fusion = .true.
@@ -2652,7 +2644,7 @@ END SUBROUTINE mustang_reconstruct_rouse2D_profile
             masdepmud=0.0_rsh
               
             !test 1 (deposit)
-            IF(fludep.GT.0.0_rsh)THEN
+            IF(fludep.GT.epsi30_MUSTANG)THEN
                l_increase_dep=.FALSE.
 
               ! case 1:  there is deposition
@@ -2730,10 +2722,12 @@ END SUBROUTINE mustang_reconstruct_rouse2D_profile
                dzsa=dzs(ksmax,i,j)
 
                frac_seda(:)=0.0_rsh
+               if (c_sedtot(ksmax,i,j)> 0._rsh)then
                DO iv=1,nvpc
                  frac_seda(iv)=cv_sed(iv,ksmax,i,j)/c_sedtot(ksmax,i,j)
                END DO
                dzsmina=dzsmin
+              endif
 
                      
                !test  (mixing layer)
@@ -3231,7 +3225,7 @@ END SUBROUTINE mustang_reconstruct_rouse2D_profile
             dmasmud3 = 0.0_rsh
             dmasmud4 = 0.0_rsh
               
-            IF(fludep.GT.0.0_rsh)THEN
+            IF(fludep.GT.epsi30_MUSTANG)THEN
 
              ! case 1:  there is deposition
              ! ****************************
@@ -6658,6 +6652,12 @@ END SUBROUTINE mustang_manage_small_mass_in_ksmax
           !crel_mud_kij=MIN( crel_mud_kij, ros(1)* ( (1.0_rsh-poro_gravsan)/poro_gravsan )* ( (1.0_rsh/frac_gravsan)-1.0_rsh ) )
           !poro_kij = (ros(1)-crel_mud_kij)/(ros(1)+crel_mud_kij*((1.0_rsh/frac_mud) -1.0_rsh))
           poro_kij=(ros(1)-crel_mud_kij)/(ros(1)+crel_mud_kij*((1.0_rsh/frac_mud)-1.0_rsh))
+          ! clamp away from 1 : when frac_mud and crel_mud_kij are both
+          ! near-zero floating-point residues (not a consistent physical
+          ! trace-mud limit), this ratio can round to exactly 1 in double
+          ! precision, which otherwise divides by zero wherever poro_kij
+          ! is later used as 1/(1-poro_kij)
+          poro_kij=MIN(poro_kij,1.0_rsh-epsilon_mustang)
 
         END IF
 
