@@ -111,16 +111,22 @@ class TestLocalFiles(TempDirTest):
         lst = self.write("local_files.txt", "")
         self.assertEqual(gi.get_local_files(str(lst)), "none")
 
-    def test_configuration_files_are_not_listed(self):
+    def test_configuration_files_are_listed(self):
         import hashlib
 
-        body = "      x = 1\n"
-        self.write("step.F", body)
-        self.write("cppdefs.h", "#define FOO\n")
-        self.write("param.h", "      integer nx\n")
-        lst = self.write("local_files.txt", "cppdefs.h param.h step.F\n")
-        digest = hashlib.md5(body.encode()).hexdigest()[:8]
-        self.assertEqual(gi.get_local_files(str(lst)), f"step.F({digest})")
+        bodies = {
+            "cppdefs.h": "#define FOO\n",
+            "param.h": "      integer nx\n",
+            "step.F": "      x = 1\n",
+        }
+        for name, body in bodies.items():
+            self.write(name, body)
+        lst = self.write("local_files.txt", "step.F cppdefs.h param.h\n")
+        expected = " ".join(
+            f"{name}({hashlib.md5(body.encode()).hexdigest()[:8]})"
+            for name, body in sorted(bodies.items())
+        )
+        self.assertEqual(gi.get_local_files(str(lst)), expected)
 
 
 class TestGenerator(TempDirTest):
