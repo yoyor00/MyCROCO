@@ -1008,7 +1008,7 @@ CONTAINS
          IF (h(i, j) /= -valmanq) THEN
 #ifdef MASKING
             IF (rmask(i, j) == 1.0_rsh) THEN
-#else
+#endif
                DO k = ksmi(i, j), ksma(i, j)
                   c_sedtot(k, i, j) = 0.0_rsh
                   DO iv = 1, nvpc
@@ -1060,7 +1060,7 @@ CONTAINS
             END IF
 #ifdef MASKING
          END IF
-#else
+#endif
       END DO
       END DO
 
