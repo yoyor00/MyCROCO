@@ -1,15 +1,17 @@
-"""Tests for OCEAN/inject_math_bit_identical.py.
+"""Tests for DEV/inject_math_bit_identical.py.
 
 Pins continuation handling (free and fixed form), idempotency/interface/module
 skipping and non-UTF-8 sources; standard library only.
 """
 
 import importlib.util
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-INJECTOR = Path(__file__).resolve().parents[1] / "inject_math_bit_identical.py"
+INJECTOR = Path(__file__).resolve().parents[2] / "DEV" / "inject_math_bit_identical.py"
 
 spec = importlib.util.spec_from_file_location("inject_math_bit_identical", INJECTOR)
 inject = importlib.util.module_from_spec(spec)
@@ -184,6 +186,84 @@ class TestPowerRewrite(unittest.TestCase):
         )
         self.assertIn("b = pow(a, 0.5)", self.rewrite(src))
 
+    def test_real_power_bases_are_complete_fortran_tokens(self):
+        cases = {
+            "cm0**rp": "pow(cm0, rp)",
+            "alpha_12**rp": "pow(alpha_12, rp)",
+            "state%cm0**rp": "pow(state%cm0, rp)",
+            "state(i)%cm0**rp": "pow(state(i)%cm0, rp)",
+            "values (i, j)**rp": "pow(values (i, j), rp)",
+            "1.0e-3**rp": "pow(1.0e-3, rp)",
+            "1.0D+3**rp": "pow(1.0D+3, rp)",
+            "1.0e+3_real64**rp": "pow(1.0e+3_real64, rp)",
+            ".5_real64**rp": "pow(.5_real64, rp)",
+        }
+        for original, expected in cases.items():
+            with self.subTest(original=original):
+                src = (
+                    "      subroutine s()\n"
+                    "      real rp\n"
+                    "!$acc kernels\n"
+                    f"      x = {original}\n"
+                    "!$acc end kernels\n"
+                    "      end\n"
+                )
+                self.assertIn(f"x = {expected}", self.rewrite(src))
+
+    def test_power_in_character_literal_is_not_rewritten(self):
+        src = (
+            "      subroutine s()\n"
+            "      real cm0, rp\n"
+            "!$acc kernels\n"
+            "      print *, 'cm0**rp', cm0**rp ! cm0**rp\n"
+            "!$acc end kernels\n"
+            "      end\n"
+        )
+        out = self.rewrite(src)
+        self.assertIn("'cm0**rp', pow(cm0, rp) ! cm0**rp", out)
+
+    @unittest.skipUnless(shutil.which("gfortran"), "gfortran not available")
+    def test_rewritten_bases_compile_and_run_with_real_module(self):
+        src = (
+            "program check_powers\n"
+            "  use iso_fortran_env, only: real64\n"
+            "  implicit none\n"
+            "  type field\n"
+            "    real(real64) :: value0\n"
+            "  end type\n"
+            "  type(field) :: state(1)\n"
+            "  real(real64) :: cm0, rp, x, y, z\n"
+            "  cm0 = 4.0_real64\n"
+            "  rp = 0.5_real64\n"
+            "  state(1)%value0 = 9.0_real64\n"
+            "!$acc kernels\n"
+            "  x = cm0**rp\n"
+            "  y = 1.0e-3_real64**rp\n"
+            "  z = state(1)%value0**rp\n"
+            "!$acc end kernels\n"
+            "  if (abs(x - 2.0_real64) > 1e-12_real64) stop 1\n"
+            "  if (abs(y - sqrt(1.0e-3_real64)) > 1e-12_real64) stop 2\n"
+            "  if (abs(z - 3.0_real64) > 1e-12_real64) stop 3\n"
+            "end program check_powers\n"
+        )
+        transformed, _ = injected(src)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            driver = tmp / "driver.f90"
+            driver.write_text(transformed)
+            module = INJECTOR.parent / "math_bit_identical.F90"
+            subprocess.run(
+                ["gfortran", "-cpp", "-DCROCO_BIT_IDENTICAL_RUN", "-J", str(tmp),
+                 "-c", str(module), "-o", str(tmp / "math.o")],
+                check=True, capture_output=True, text=True,
+            )
+            subprocess.run(
+                ["gfortran", "-I", str(tmp), str(driver), str(tmp / "math.o"),
+                 "-o", str(tmp / "check")],
+                check=True, capture_output=True, text=True,
+            )
+            subprocess.run([str(tmp / "check")], check=True, capture_output=True)
+
     def test_integer_exponent_is_left_alone(self):
         src = (
             "      subroutine s(a, b)\n"
@@ -319,7 +399,7 @@ class TestPowerRewrite(unittest.TestCase):
 class TestRealCrocoSource(unittest.TestCase):
     def test_fixed_form_source_is_handled(self):
         """The injector must place the statement outside a continued signature."""
-        sample = INJECTOR.parent / "rhs3d.F"
+        sample = Path(__file__).resolve().parents[1] / "rhs3d.F"
         if not sample.is_file():
             self.skipTest("rhs3d.F not available")
         text = sample.read_text(encoding="utf-8", errors="surrogateescape")

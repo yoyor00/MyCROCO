@@ -176,8 +176,11 @@ include Makedefs
 	sed_MUSTANG.F90 initMUSTANG.F90 plug_MUSTANG_CROCO.F90 \
 	comionc4.F90 ionc4.F90 lagr_comtraj.F90 lagr_trajectools.F90 lagr_trajmpi.F90 \
 	lagr_trajinitsave.F90 lagr_traject3d.F90 lagr_plug_croco.F90\
-	foil_ibmtools.F90 foil_ibmmove.F90 foil_debmodel.F90 foil_ibm.F90 foil_plug_croco.F90\
-	math_bit_identical.F90
+	foil_ibmtools.F90 foil_ibmmove.F90 foil_debmodel.F90 foil_ibm.F90 foil_plug_croco.F90
+
+ifneq ($(CROCO_MATH_ENABLED),)
+ SRCS90 += math_bit_identical.F90
+endif
 
 AMRDIR = AGRIF/AGRIF_YOURFILES
 
@@ -216,11 +219,13 @@ all: tools depend $(SBIN)
 # Deterministic math module (jobcomp --bit-identical-run).  Own rule: no model
 # headers, no timing or loop rewrite, and AGRIF's 'conv' pass rejects its BOZ
 # literals.  Every other object needs the module before it is compiled.
+ifneq ($(CROCO_MATH_ENABLED),)
 $(filter-out math_bit_identical.o,$(OBJS) $(OBJS90)): math_bit_identical.o
 
 math_bit_identical.o: math_bit_identical.F90
 	$(CPP) -P $(CPPFLAGS) $< > $*_.f90
 	$(CFT) -c $(FFLAGS) $*_.f90 -o $*.o
+endif
 
 #
 # Executable file.

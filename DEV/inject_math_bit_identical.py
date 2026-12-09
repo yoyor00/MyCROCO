@@ -328,50 +328,82 @@ def _parse_exponent(
     return None
 
 
+# Tokenize the base from left to right: scanning backwards from a final digit
+# confuses names such as cm0 with literals and splits 1.0e-3 at the minus sign.
+_BASE_TOKEN_RE = re.compile(
+    r"(?P<space>\s+)"
+    r"|(?P<string>'(?:''|[^'])*'|\"(?:\"\"|[^\"])*\")"
+    r"|(?P<number>(?:(?:\d+\.\d*|\.\d+)(?:[eEdDqQ][+-]?\d+)?"
+    r"|\d+[eEdDqQ][+-]?\d+|\d+)(?:_(?:[A-Za-z]\w*|\d+))?)"
+    r"|(?P<name>[A-Za-z_]\w*)"
+    r"|(?P<other>.)"
+)
+
+
 def _base_start(text: str, star: int) -> int | None:
     """Start index of the operand that '**' raises to a power, or None."""
-    i = star - 1
-    while i >= 0 and text[i] in " \t":
-        i -= 1
-    if i < 0:
-        return None
+    tokens = [m for m in _BASE_TOKEN_RE.finditer(text, 0, star)
+              if m.lastgroup != "space"]
 
-    if text[i] == ")":
-        depth = 0
-        j = i
-        while j >= 0:
-            if text[j] == ")":
-                depth += 1
-            elif text[j] == "(":
-                depth -= 1
-                if depth == 0:
-                    break
-            j -= 1
-        if j < 0:
+    def primary(end: int) -> int | None:
+        if end < 0:
             return None
-        # A name directly before the '(' makes it a call or an array reference.
-        k = j - 1
-        while k >= 0 and (text[k].isalnum() or text[k] in "_%"):
-            k -= 1
-        return k + 1 if k + 1 < j else j
+        token = tokens[end]
+        if token.lastgroup in ("name", "number"):
+            start = end
+        elif token.group() == ")":
+            depth = 1
+            start = end - 1
+            while start >= 0 and depth:
+                value = tokens[start].group()
+                if value == ")":
+                    depth += 1
+                elif value == "(":
+                    depth -= 1
+                start -= 1
+            if depth:
+                return None
+            start += 1
+            # A name before '(' denotes an array reference or function call.
+            if start > 0 and tokens[start - 1].lastgroup == "name":
+                start -= 1
+        else:
+            return None
 
-    if text[i].isdigit() or text[i] == ".":
-        j = i
-        while j >= 0 and (text[j].isdigit() or text[j] == "."):
-            j -= 1
-        if j >= 0 and text[j] in "eEdD":
-            j -= 1
-            if j >= 0 and text[j] in "+-":
-                j -= 1
-            while j >= 0 and text[j].isdigit():
-                j -= 1
-        return j + 1 if j + 1 <= i else None
+        # Include the parent designator, including indexed derived types:
+        # state(i)%component0 must be one operand, not just component0.
+        while start > 0 and tokens[start - 1].group() == "%":
+            parent = primary(start - 2)
+            if parent is None:
+                return None
+            start = parent
+        return start
 
-    j = i
-    while j >= 0 and (text[j].isalnum() or text[j] in "_%"):
-        j -= 1
-    start = j + 1
-    return start if start <= i else None
+    start = primary(len(tokens) - 1)
+    return tokens[start].start() if start is not None else None
+
+
+def _power_positions(code: str) -> list[int]:
+    """Positions of '**' operators outside Fortran character literals."""
+    positions = []
+    quote = None
+    i = 0
+    while i < len(code):
+        ch = code[i]
+        if quote:
+            if ch == quote:
+                if i + 1 < len(code) and code[i + 1] == quote:
+                    i += 2
+                    continue
+                quote = None
+        elif ch in ("'", '"'):
+            quote = ch
+        elif code[i : i + 2] == "**":
+            positions.append(i)
+            i += 2
+            continue
+        i += 1
+    return positions
 
 
 def rewrite_powers_in_code(
@@ -382,9 +414,10 @@ def rewrite_powers_in_code(
     count = 0
     pos = len(out)
     while True:
-        star = out.rfind("**", 0, pos)
-        if star < 0:
+        stars = [i for i in _power_positions(out) if i < pos]
+        if not stars:
             return out, count
+        star = stars[-1]
         pos = star
         exponent = _parse_exponent(out, star + 2, real_names, int_names)
         if exponent is None:

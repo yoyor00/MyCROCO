@@ -233,6 +233,18 @@ ls "${ROOT_DIR}/"FOIL/*          > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"FOIL/
 ls "${SOURCE}/"croco_ascii.txt   > /dev/null  2>&1 && \cp "${SOURCE}/"croco_ascii.txt "$SCRDIR"
 ls "${ROOT_DIR}/"STOGEN/*        > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"STOGEN/* "$SCRDIR"
 
+# The deterministic math implementation and injector are developer tools;
+# copy them into the build directory only for an explicitly enabled run.
+if [[ "$CROCO_BIT_IDENTICAL_RUN" == "1" ]] ; then
+   for f in math_bit_identical.F90 inject_math_bit_identical.py; do
+      if [[ ! -f "${ROOT_DIR}/DEV/$f" ]] ; then
+         echo "ERROR: missing ${ROOT_DIR}/DEV/$f" >&2
+         exit 1
+      fi
+      \cp -f "${ROOT_DIR}/DEV/$f" "$SCRDIR" || exit 1
+   done
+fi
+
 if [[ -e "namelist_sto" ]] ; then
         echo "  file namelist_sto exist in Run directory"
 else
@@ -573,7 +585,7 @@ if [[ "$CROCO_BIT_IDENTICAL_RUN" == "1" ]] ; then
             ;;
       esac
    fi
-   # Selects the deterministic branch of math_bit_identical.F90; without it it exports only pow().
+   # Selects the deterministic module and enables instrumentation in Makedefs.
    CPPFLAGS1="$CPPFLAGS1 -DCROCO_BIT_IDENTICAL_RUN"
    echo "Bit-identical run: enabled (math_bit_identical${COMPILEOPENACC:+, OpenACC nofma/noflushz/rdc})"
 else
