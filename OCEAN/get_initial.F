@@ -332,6 +332,22 @@
               ibuffdg(idgc)=ibuff(3)
               ibuffdg(idgc+1)=ibuff(4)
             enddo
+            if (tindx.eq.1 .and. .not.lresetrec) then
+              MPI_master_only write(stdout,
+     &        '(/1x,2A/10x,A,I6,A,I6/10x,2A/10x,2A/10x,2A/10x,A/)')
+     &        'WARNING: restart file has no ''time_step_dg'' variable.',
+     &        ' Diagnostics record counters are assumed equal to',
+     &        ' history/averages: nrechis=', ibuff(3),
+     &        ' nrecavg=', ibuff(4),
+     &        'This is only correct if diagnostics share the same',
+     &        ' output frequency as history/averages.',
+     &        'Check that the diagnostics file(s) named in the namelist',
+     &        ' (dianame, dianameM, diags_*name, ablname, dianamebio,',
+     &        ' and their _avg variants) already have that many records',
+     &        ' (e.g. ncdump -h <file> | grep UNLIMITED),',
+     &        'or set lresetrec=.true. to start new output files'//
+     &        ' (his/avg/diag), but existing his/avg files will also be new files.'
+            endif
           endif
 
 # ifdef DIAGNOSTICS_TS
