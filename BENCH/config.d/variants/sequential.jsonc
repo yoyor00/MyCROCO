@@ -28,6 +28,18 @@
       "cpu": 1,
     },
   },
+  // CPU reference built with the deterministic pure-Fortran math module and
+  // strict IEEE flags.  Pair with 'openacc-native-gpu-bitident'; the two are
+  // expected to be bit-identical.
+  "sequential-nvfortran-bitident": {
+    "configure": "--with-bit-identical-run FC=nvfortran",
+    "tuning_familly": "nvfortran",
+    "environ": {},
+    "command_prefix": "",
+    "requires": {
+      "cpu": 1,
+    },
+  },
   "sequential-ifx": {
     "configure": "FC=ifx",
     "tuning_familly": "intel",

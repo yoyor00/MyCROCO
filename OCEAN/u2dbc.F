@@ -73,6 +73,8 @@ C$    integer omp_get_thread_num
 #endif
 #ifdef WET_DRY
       real wetdry_mask_clamp
+!  Callers are a separate unit: repeat the device annotation (S-1061).
+!$acc routine(wetdry_mask_clamp) seq
 #endif
 #include "param.h"
 #include "boundary.h"
