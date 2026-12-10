@@ -128,12 +128,19 @@ gfortran_parallel:
 # deterministic math module) and compared strictly.  The blocking jobs hold
 # the cases that pass; the *_allow_failure jobs hold the rest so the remaining
 # gaps stay visible without turning the pipeline red.
+#
+# A case moves here only when the pipeline reported Build, Run and Check all
+# True for it; the *_allow_failure job below keeps the rest.
 nvfortran_openacc_gpu:
   <<: *nvfortran_gpu
   parallel:
     matrix:
-      - { CASE: "BASIN",   TITLE: "gpu_basin" }
-      - { CASE: "SOLITON", TITLE: "gpu_soliton" }
+      - { CASE: "BASIN",        TITLE: "gpu_basin" }
+      - { CASE: "SOLITON",      TITLE: "gpu_soliton" }
+      - { CASE: "VORTEX",       TITLE: "gpu_vortex" }
+      - { CASE: "THACKER_2DV",  TITLE: "gpu_thacker_2dv" }
+      - { CASE: "EQUATOR",      TITLE: "gpu_equator" }
+      - { CASE: "OVERFLOW",     TITLE: "gpu_overflow" }
   script:
     - cd $CI_PROJECT_DIR/BENCH
     - |
@@ -148,19 +155,26 @@ nvfortran_openacc_gpu:
     reports:
       junit: BENCH/results/$TITLE-host_ci/junit_report.xml
 
-# Same matrix as gfortran, minus the cases above.  Known blockers: IGW
-# (pgf90_trima), BASIN_STOGEN (undefined read_parameters), UPWELLING (GPU
-# blow-up), GRAV_ADJ_NBQ (strict check).
+# Same matrix as gfortran, minus the cases promoted above.
+#
+# Remaining blockers, by the step that fails:
+#   build  BASIN_STOGEN (sto_stress has no acc routine), RIVER and
+#          RIVER_PSOURCE_MASS (get_qshape_exp has no device body),
+#          SEAGRASS (same), DUNE_MUSTANG and TIDAL_FLAT_MUSTANG (loop
+#          structure lost in t3dmix_tridiagonal_substance.h);
+#   run    IGW, SHOREFACE, KILPATRICK, DUNE_SEDIMENT, SANDBAR_OFFSHORE, RIP;
+#   check  GRAV_ADJ, ISOLITON, UPWELLING, GRAV_ADJ_NBQ (strict comparison);
+#   agrif  VORTEX_AGRIF_1WAY/2WAY (undefined sub_loop_* with nvfortran).
 nvfortran_openacc_gpu_allow_failure:
   <<: *nvfortran_gpu
   allow_failure: true
   parallel:
     matrix:
-      - { CASES: "@base,-BASIN,-SOLITON", TITLE: "gpu_base" }
+      - { CASES: "@base,-BASIN,-SOLITON,-EQUATOR,-OVERFLOW", TITLE: "gpu_base" }
       - { CASES: "@nbq",                  TITLE: "gpu_nbq" }
       - { CASES: "@sediment_mustang",     TITLE: "gpu_sediment_mustang" }
-      - { CASES: "@other",                TITLE: "gpu_other" }
-      - { CASES: "VORTEX*",               TITLE: "gpu_vortex" }
+      - { CASES: "@other,-THACKER_2DV",   TITLE: "gpu_other" }
+      - { CASES: "VORTEX_AGRIF*",         TITLE: "gpu_vortex_agrif" }
   script:
     - cd $CI_PROJECT_DIR/BENCH
     - |
