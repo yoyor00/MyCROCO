@@ -236,7 +236,7 @@ doc_makepdf:
   image: registry.gitlab.inria.fr/croco-ocean/croco_docker/sphinx_pdf:2.0.0
   <<: *doc_rules
   script:
-    - cd DOCUMENTATION && make latexpdf
+    - make -C DOCUMENTATION latexpdf
     - mv DOCUMENTATION/build/latex/crocodoc.pdf .
   artifacts:
     paths: [crocodoc.pdf]
