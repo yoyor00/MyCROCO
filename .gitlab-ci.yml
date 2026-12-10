@@ -24,7 +24,7 @@ variables:
   tags: [ci.inria.fr, large]
   image: registry.gitlab.inria.fr/croco-ocean/croco_docker/debian_gfortran:dev
 
-.gfortran_parallel: &gfortran_parallel
+.gfortran_parallel_io: &gfortran_parallel_io
   stage: bench
   tags: [ci.inria.fr, large]
   image: registry.gitlab.inria.fr/croco-ocean/croco_docker/ubuntu_gfortran_parallel:dev
@@ -104,16 +104,64 @@ gfortran:
     reports:
       junit: BENCH/results/$TITLE-host_ci/junit_report.xml
 
-# ─── gfortran_parallel (always-on) ────────────────────────────────────────
+# ─── gfortran_parallel_io (always-on) ─────────────────────────────────────
 
-gfortran_parallel:
-  <<: *gfortran_parallel
+gfortran_parallel_io:
+  <<: *gfortran_parallel_io
   parallel:
     matrix:
       - { CASES: "@realist_base",  VARIANTS: "sequential,mpi-4", TITLE: "debug_realist_base",  OPTIONS: "--debug" }
       - { CASES: "@agrif_realist", VARIANTS: "sequential,mpi-4", TITLE: "debug_agrif_realist", OPTIONS: "--debug" }
       - { CASES: "@xios",          VARIANTS: "mpi-2",            TITLE: "debug_xios",          OPTIONS: "--debug" }
   script:
+    - cd $CI_PROJECT_DIR/BENCH
+    - |
+      ./bench-croco.py --case "$CASES" --variants "$VARIANTS" --title "$TITLE" $OPTIONS \
+      --rebuild --host host_ci --data-root-path $DATAROOTPATH --html -N --report --no_date_in_result_dir
+  artifacts:
+    <<: *artifacts
+    reports:
+      junit: BENCH/results/$TITLE-host_ci/junit_report.xml
+
+# ─── ifx (always-on) ──────────────────────────────────────────────────────
+#
+# Intel counterpart of the always-on gfortran job: same case matrix, same
+# --debug mode, but the @debug-ifx variants (sequential-ifx, mpi-ifx-4) and
+# sequential-ifx as the check reference.
+ifx:
+  <<: *ifx
+  parallel:
+    matrix:
+      - { CASES: "@base",             VARIANTS: "@debug-ifx", TITLE: "debug_ifx-base",             OPTIONS: "--debug --compare-to sequential-ifx" }
+      - { CASES: "@nbq",              VARIANTS: "@debug-ifx", TITLE: "debug_ifx-nbq",              OPTIONS: "--debug --compare-to sequential-ifx" }
+      - { CASES: "@sediment_mustang", VARIANTS: "@debug-ifx", TITLE: "debug_ifx-sediment_mustang", OPTIONS: "--debug --compare-to sequential-ifx" }
+      - { CASES: "@other",            VARIANTS: "@debug-ifx", TITLE: "debug_ifx-other",            OPTIONS: "--debug --compare-to sequential-ifx" }
+      - { CASES: "VORTEX*",           VARIANTS: "sequential-ifx,mpi-ifx-4", TITLE: "debug_ifx-vortex", OPTIONS: "--debug --compare-to sequential-ifx" }
+  script:
+    - ulimit -s unlimited
+    - cd $CI_PROJECT_DIR/BENCH
+    - |
+      ./bench-croco.py --case "$CASES" --variants "$VARIANTS" --title "$TITLE" $OPTIONS \
+      --rebuild --host host_ci --data-root-path $DATAROOTPATH --html -N --report --no_date_in_result_dir
+  artifacts:
+    <<: *artifacts
+    reports:
+      junit: BENCH/results/$TITLE-host_ci/junit_report.xml
+
+# ─── ifx_parallel_io (always-on) ──────────────────────────────────────────
+#
+# Intel counterpart of gfortran_parallel_io.  There is a single Intel image
+# (ubuntu_intel_parallel), so this job reuses the .ifx anchor.
+ifx_parallel_io:
+  <<: *ifx
+  parallel:
+    matrix:
+      - { CASES: "@realist_base",  VARIANTS: "sequential-ifx,mpi-ifx-4", TITLE: "debug_ifx-realist_base",  OPTIONS: "--debug --compare-to sequential-ifx" }
+      - { CASES: "@agrif_realist", VARIANTS: "sequential-ifx,mpi-ifx-4", TITLE: "debug_ifx-agrif_realist", OPTIONS: "--debug --compare-to sequential-ifx" }
+      # XIOS forces MPI and has no sequential reference, exactly as for gfortran.
+      - { CASES: "@xios",          VARIANTS: "mpi-ifx-2",               TITLE: "debug_ifx-xios",          OPTIONS: "--debug" }
+  script:
+    - ulimit -s unlimited
     - cd $CI_PROJECT_DIR/BENCH
     - |
       ./bench-croco.py --case "$CASES" --variants "$VARIANTS" --title "$TITLE" $OPTIONS \
@@ -192,7 +240,7 @@ nvfortran_openacc_gpu_allow_failure:
       junit: BENCH/results/$TITLE-host_ci/junit_report.xml
 
 # MPI CPU vs MPI GPU, on the cases that pass.
-nvfortran_openacc_gpu_parallel:
+nvfortran_openacc_gpu_parallel_io:
   <<: *nvfortran_gpu
   parallel:
     matrix:
@@ -212,8 +260,8 @@ nvfortran_openacc_gpu_parallel:
     reports:
       junit: BENCH/results/$TITLE-host_ci/junit_report.xml
 
-# Same matrix as gfortran_parallel.
-nvfortran_openacc_gpu_parallel_allow_failure:
+# Same matrix as gfortran_parallel_io.
+nvfortran_openacc_gpu_parallel_io_allow_failure:
   <<: *nvfortran_gpu
   allow_failure: true
   parallel:
@@ -256,10 +304,10 @@ gfortran_schedule:
     reports:
       junit: BENCH/results/$TITLE-host_ci/junit_report.xml
 
-# ─── gfortran_parallel (schedule) ─────────────────────────────────────────
+# ─── gfortran_parallel_io (schedule) ──────────────────────────────────────
 
-gfortran_parallel_schedule:
-  <<: [*gfortran_parallel, *schedule]
+gfortran_parallel_io_schedule:
+  <<: [*gfortran_parallel_io, *schedule]
   parallel:
     matrix:
       - { CASES: "@realist",                       VARIANTS: "sequential,mpi-4", TITLE: "debug_realist",                  OPTIONS: "--debug" }
@@ -278,17 +326,47 @@ gfortran_parallel_schedule:
       junit: BENCH/results/$TITLE-host_ci/junit_report.xml
 
 # ─── ifx (schedule) ───────────────────────────────────────────────────────
-
+#
+# Mirrors gfortran_schedule: the always-on 'ifx' / 'ifx_parallel_io' jobs
+# already cover the base and realist matrices, these add the slow cases and
+# the plotphy validation modes.
 ifx_schedule:
   <<: [*ifx, *schedule]
   parallel:
     matrix:
-      - { CASES: "@base",             VARIANTS: "@debug-ifx", TITLE: "debug_ifx-base",             OPTIONS: "--debug --compare-to sequential-ifx" }
-      - { CASES: "@nbq",              VARIANTS: "@debug-ifx", TITLE: "debug_ifx-nbq",              OPTIONS: "--debug --compare-to sequential-ifx" }
-      - { CASES: "@sediment_mustang", VARIANTS: "@debug-ifx", TITLE: "debug_ifx-sediment_mustang", OPTIONS: "--debug --compare-to sequential-ifx" }
-      - { CASES: "@other",            VARIANTS: "@debug-ifx", TITLE: "debug_ifx-other",            OPTIONS: "--debug --compare-to sequential-ifx" }
-      - { CASES: "@realist",          VARIANTS: "@debug-ifx", TITLE: "debug_ifx-realist",          OPTIONS: "--debug --compare-to sequential-ifx" }
-      - { CASES: "@agrif_realist",    VARIANTS: "@debug-ifx", TITLE: "debug_ifx-agrif_realist",    OPTIONS: "--debug --compare-to sequential-ifx" }
+      - { CASES: "@complement",                 VARIANTS: "@debug-ifx",     TITLE: "debug_ifx-complement",              OPTIONS: "--debug --compare-to sequential-ifx" }
+      - { CASES: "@base",                       VARIANTS: "mpi-ifx-2",      TITLE: "plotphy_ifx_base",                  OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "@nbq",                        VARIANTS: "mpi-ifx-2",      TITLE: "plotphy_ifx_nbq",                   OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "@sediment_mustang",           VARIANTS: "mpi-ifx-2",      TITLE: "plotphy_ifx_sediment_mustang",      OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "@other",                      VARIANTS: "mpi-ifx-2",      TITLE: "plotphy_ifx_other",                 OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "VORTEX*",                     VARIANTS: "mpi-ifx-4",      TITLE: "plotphy_ifx_vortex",                OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "@complement",                 VARIANTS: "mpi-ifx-2",      TITLE: "plotphy_ifx-complement",            OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "@complement_sequential_only", VARIANTS: "sequential-ifx", TITLE: "plotphy_ifx-complement-sequential", OPTIONS: "-s build,run,plotphy" }
+  script:
+    - ulimit -s unlimited
+    - cd $CI_PROJECT_DIR/BENCH
+    - |
+      ./bench-croco.py --case "$CASES" --variants "$VARIANTS" --title "$TITLE" $OPTIONS \
+      --rebuild --host host_ci --data-root-path $DATAROOTPATH --html -N --report --no_date_in_result_dir
+  artifacts:
+    <<: *artifacts
+    reports:
+      junit: BENCH/results/$TITLE-host_ci/junit_report.xml
+
+# ─── ifx_parallel_io (schedule) ───────────────────────────────────────────
+#
+# Mirrors gfortran_parallel_io_schedule: full @realist matrix, AGRIF
+# complement, restartability checks and realist plotphy, with the ifx
+# variants as both the tested builds and the check reference.
+ifx_parallel_io_schedule:
+  <<: [*ifx, *schedule]
+  parallel:
+    matrix:
+      - { CASES: "@realist",                       VARIANTS: "@debug-ifx",     TITLE: "debug_ifx-realist",                  OPTIONS: "--debug --compare-to sequential-ifx" }
+      - { CASES: "@agrif_realist_complement",      VARIANTS: "@debug-ifx",     TITLE: "debug_ifx-agrif_realist_complement", OPTIONS: "--debug --compare-to sequential-ifx" }
+      - { CASES: "@realist",                       VARIANTS: "mpi-ifx-4",      TITLE: "restart_ifx-realist",                OPTIONS: "--restart --compare-to mpi-ifx-4" }
+      - { CASES: "THACKER",                        VARIANTS: "sequential-ifx", TITLE: "restart_ifx-wetdry",                 OPTIONS: "--debug --restart --compare-to sequential-ifx" }
+      - { CASES: "BENGUELA_LR_TIDES_BULK,VILAINE", VARIANTS: "mpi-ifx-4",      TITLE: "plotphy_ifx_realist",                OPTIONS: "-s build,run,plotphy" }
   script:
     - ulimit -s unlimited
     - cd $CI_PROJECT_DIR/BENCH
@@ -303,7 +381,7 @@ ifx_schedule:
 # ─── Performance tracking ─────────────────────────────────────────────────
 
 track_perf:
-  <<: *gfortran_parallel
+  <<: *gfortran_parallel_io
   script:
     - |
       mkdir -p $CI_PROJECT_DIR/BENCH/previous
