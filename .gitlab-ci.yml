@@ -209,19 +209,14 @@ bench_report:
 
 # ─── Documentation (Sphinx) ───────────────────────────────────────────────
 #
-# doc_makehtml/doc_makepdf/pages always run on master and on release-vX.Y.x
-# branches (so every other pipeline can fetch a fresh copy of their build via
-# the GitLab API), and on any other branch only when DOCUMENTATION/ itself
-# was touched, to avoid rebuilding the doc on every unrelated commit. None of
-# them depend on test/bench, so they also skip waiting on those stages.
+# doc_makehtml/doc_makepdf/pages always run, on every branch, so that any
+# push keeps that branch's "dev" preview and (on master/release-vX.Y.x) the
+# master/release tiers available for other pipelines to fetch via the
+# GitLab API. None of them depend on test/bench, so they skip waiting on
+# those stages too.
 
 .doc_rules: &doc_rules
   needs: []
-  rules:
-    - if: $CI_COMMIT_BRANCH == "master"
-    - if: $CI_COMMIT_BRANCH =~ /^release-v/
-    - changes:
-        - DOCUMENTATION/**/*
 
 doc_makehtml:
   stage: docs
