@@ -31,7 +31,7 @@ variables:
 
 .ifx: &ifx
   stage: bench
-  tags: [ci.inria.fr]
+  tags: [ci.inria.fr, large_more_disk]
   image: registry.gitlab.inria.fr/croco-ocean/croco_docker/ubuntu_intel_parallel:dev
 
 # nvfortran + OpenACC, on a runner whose containers get the NVIDIA devices.
