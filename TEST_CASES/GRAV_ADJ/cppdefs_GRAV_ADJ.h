@@ -1,7 +1,7 @@
 /* Gravitational Adjustment Example */
 # undef  OPENMP
 # undef  MPI
-/* define NBQ for Boussinesq; also use param_Grav_adj_nbq.h (300x1x30) */
+/* NBQ (Boussinesq): see the GRAV_ADJ_NBQ case */
 # undef  NBQ
 # undef  XIOS
 # define SOLVE3D

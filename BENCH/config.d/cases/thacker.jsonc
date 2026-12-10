@@ -15,6 +15,7 @@
     "title": "THACKER - 2DV - (200 x 1 x 5 : 4320)",
     "case": "THACKER",
     "nml_file": "TEST_CASES/THACKER/croco_THACKER_2DV.nml",
+    "cppdefs_file": "TEST_CASES/THACKER/cppdefs_THACKER_2DV.h",
     "param_file": "TEST_CASES/THACKER/param_THACKER_2DV.h",
     "plotphy": {
       "plotphy_script": "./TEST_CASES/THACKER/plot_thacker.py",
