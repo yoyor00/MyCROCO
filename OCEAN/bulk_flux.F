@@ -114,7 +114,7 @@
 !     PARAMETER ( logus10   = LOG(blk_ZW/10.0) )
 !     PARAMETER ( logts10   = LOG(blk_ZT/10.0) )
       PARAMETER ( logus10   = 0.0 )
-      PARAMETER ( logts10   = -1.6094379124341003 )
+      PARAMETER ( logts10   = -1.6094379124341003746 )
 #  endif
       REAL           :: bulk_psiu_ecume, bulk_psit_ecume
       REAL           :: deltau10n(2), deltat10n, deltaq10n
