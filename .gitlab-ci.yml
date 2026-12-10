@@ -8,6 +8,19 @@ stages:
 variables:
   DATAROOTPATH: "/data"
 
+# ─── Pipeline creation ────────────────────────────────────────────────────
+#
+# Avoid creating both a branch pipeline and a merge request pipeline for the
+# same push (which would run the same jobs twice):
+#   schedules, merge requests, manual runs and the default branch only.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - when: never
+
 # ─── Compiler selection ───────────────────────────────────────────────────
 #
 # CROCO_CI_COMPILERS selects which compiler families run:
