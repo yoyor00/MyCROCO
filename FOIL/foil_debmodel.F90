@@ -936,10 +936,10 @@ CONTAINS
                ! enough energy to spawn 1 batch and same amount remains for vitellogenesis (Somarakis Reproduce Del.), explicit
                Ebatch = Eb
                particle%Nbatch = particle%Nbatch + 1
-               particle%Neggs = particle%Neggs + Ebatch/E0*(particle%super/2.0_rlg)
                ! total egg spawned per particle over dt_spawn (see ibm)
-               particle%Neggs_tot = particle%Neggs_tot + Ebatch/E0*(particle%super/2.0_rlg)
+               particle%Neggs = particle%Neggs + Ebatch/E0*(particle%super/2.0_rlg)
                ! total egg spawned per particle over life cycle
+               particle%Neggs_tot = particle%Neggs_tot + Ebatch/E0*(particle%super/2.0_rlg)
 
                !test if first batch...
                IF (year >= particle%yearspawn) THEN

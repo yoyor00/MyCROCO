@@ -152,16 +152,6 @@ CONTAINS
       !!----------------------------------------------------------------------
       !! * Executable part
 
-      !************************
-      ! Ecriture des sorties, before any update to get exact position at release
-      !************************
-
-#if defined LAGRANGIAN && !defined FOIL
-      ! Save only if LAGRANGIAN.
-      ! FOIL is saved in foil_ibm.F90             
-      CALL traj_save3d
-#endif
-
       ! Initialization
       !------------
       dtm = dt
@@ -506,6 +496,15 @@ CONTAINS
       END DO   ! Ends loop on number of patches
 
       CALL_MPI ex_traj(down_give, up_give, right_give, left_give)
+
+      !************************
+      ! Ecriture des sorties
+      !************************
+#if defined LAGRANGIAN && !defined FOIL
+      ! Save only if LAGRANGIAN.
+      ! FOIL is saved in foil_ibm.F90             
+      CALL traj_save3d
+#endif
 
    END SUBROUTINE LAGRANGIAN_update
 

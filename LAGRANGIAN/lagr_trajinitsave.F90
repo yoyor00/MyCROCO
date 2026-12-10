@@ -37,7 +37,7 @@ MODULE lagr_trajinitsave
                     ionc4_write_time, ionc4_sync, ionc4_close, &
                     ionc4_write_trajt, ionc4_read_dimtraj, &
                     ionc4_read_trajt, ionc4_openr, ionc4_init, ionc4_read_dimt, &
-                    ionc4_var_exists
+                    ionc4_var_exists, ionc4_read_time
 
    IMPLICIT NONE
 
@@ -958,7 +958,16 @@ CONTAINS
                   CALL ionc4_read_trajt(trim(new_patch%file_inp), "latitude", lat_nc, 1, nb_part_nc, idimt)
                   CALL ionc4_read_trajt(trim(new_patch%file_inp), "DEPTH", depth_nc, 1, nb_part_nc, idimt)
 
-                  IF (lagrangian_restart) CALL ionc4_read_trajt(trim(new_patch%file_inp), "NUM", num_nc, 1, nb_part_nc, idimt)
+                  IF (lagrangian_restart) THEN
+                     CALL ionc4_read_trajt(trim(new_patch%file_inp), "NUM", num_nc, 1, nb_part_nc, idimt)
+
+                     ! update the beginning date of patch at restart date, 
+                     ! should not be needed if dates set properly in patch file
+                     CALL ionc4_read_time(trim(new_patch%file_inp), idimt, patch%t_beg)
+                     ! savetraj is delayed not to have twice same time step in output
+                     ! this is included in the restart file as the last record
+                     patch%t_save = patch%t_beg + dtsave_traj*3600.0_rlg
+                  ENDIF
 
                   nb_part = 0
                   DO nn = 1, nb_part_nc
@@ -1139,17 +1148,13 @@ CONTAINS
                CALL_MPI init_mpi_type_particle
 
                ! Currently first saving in Lagrangian_upate
-!#if defined LAGRANGIAN && !defined FOIL
+#if defined LAGRANGIAN && !defined FOIL
                ! Save initialization only if LAGRANGIAN.
                ! If we save here when FOIL is activated, we will create a file with not
                ! enough variables inside, which will create an error while calling ibm_save
                ! First save done in ibm_init
-               !IF (.not. lagrangian_restart) THEN
-                  ! if restart then do not need to save the release location since
-                  ! this is included in the restart file as the last record
-               !   CALL traj_save3d 
-               !ENDIF
-!#endif
+               CALL traj_save3d 
+#endif
 
                END SUBROUTINE LAGRANGIAN_init
 

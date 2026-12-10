@@ -62,6 +62,7 @@ MODULE foil_ibm
 
    ! Logicals to manage spawn
    LOGICAL, DIMENSION(nb_species)                  :: spawn, first_spawn, new_cohort
+   REAL(KIND=rlg)                                  :: t_spawn               !
    ! Integers to save current year and day for repro and age of fish
    INTEGER                                         :: current_year, current_day
    ! Logical to update fish AgeClass
@@ -136,7 +137,7 @@ CONTAINS
       INTEGER :: idimt ! Read last time in restart file
       INTEGER :: num ! For restart loop to keep good num info
 
-      LOGICAL :: found_yearref, found_t_spawn
+      LOGICAL :: found_yearref
       LOGICAL :: found_restart_var
       CHARACTER(LEN=16), DIMENSION(17) :: required_restart_vars
 
@@ -188,6 +189,9 @@ CONTAINS
       READ (50, namibmdeb)
       READ (50, namibmfiles)
       CLOSE (50)
+
+      dt_spawn = dt_spawn*3600.0_rlg
+      t_spawn = time + dt_spawn
 
       lstr = lenstr(fileanchovy)
       OPEN (51, file=fileanchovy(1:lstr), status='old', form='formatted', access='sequential')
@@ -254,12 +258,10 @@ CONTAINS
 
       patch => patches%first
       DO n = 1, patches%nb
-         ! Init patch general data
-         patch%dt_spawn = dt_spawn*3600.0_rlg
 
+         ! Init patch general data
          IF (.NOT. lagrangian_restart) THEN
             patch%yearref = current_year - 1
-            patch%t_spawn = patch%t_beg
          END IF
 
          ! -------------------------
@@ -305,7 +307,6 @@ CONTAINS
 
             CALL ionc4_read_dimtraj(file_inp, nb_part_nc) !clara
             CALL ionc4_gatt_read(file_inp, 'yearref', patch%yearref, found_yearref)
-            CALL ionc4_gatt_read(file_inp, 't_spawn', patch%t_spawn, found_t_spawn)
 
             ! Restart files created before these attributes were introduced.
             IF (.NOT. found_yearref) patch%yearref = current_year - 1
@@ -400,19 +401,6 @@ CONTAINS
             DEALLOCATE (age_nc, AgeClass_nc, num_nc, hmove_nc)
             DEALLOCATE (death_deb_nc, death_fish_nc, death_nat_nc)
 
-            ! update the date of restart, and savetraj is delayed not to have twice same time step in output
-            ! CALL ionc4_read_time(trim(file_inp), 1, patch%t_beg)
-            CALL ionc4_read_time(trim(file_inp), idimt, patch%t_beg)
-            patch%t_save = patch%t_beg + dtsave_traj*3600.0_rlg
-
-            IF (.NOT. found_t_spawn) THEN
-               patch%t_spawn = patch%t_beg
-               IF (patch%dt_spawn > 0.0_rlg) THEN
-                  DO WHILE (patch%t_spawn <= time)
-                     patch%t_spawn = patch%t_spawn + patch%dt_spawn
-                  END DO
-               END IF
-            END IF
             CALL ionc4_close(file_inp)
 
             ! -------------------------
@@ -465,18 +453,15 @@ CONTAINS
          ! Contrainte du nombre de particules a chaque generation selon max_part
 
          ! Calcul nb particules a creer a chaque evenement de ponte
-         target_particles_per_spawn(1) = NINT(max_part*(dt_spawn/24.d0)/(138.d0))
+         target_particles_per_spawn(1) = NINT(max_part*(dt_spawn/(24_rlg*3600_rlg))/(138_rlg))
+         MPI_master_only write(stdout,*) ' Ponte ', target_particles_per_spawn(1), dt_spawn, max_part
          ! 138 = nb de jours de ponte pendant une annee pour l'anchois
-         target_particles_per_spawn(2) = NINT(max_part*(dt_spawn/24.d0)/(122.d0))
+         target_particles_per_spawn(2) = NINT(max_part*(dt_spawn/(24_rlg*3600_rlg))/(122_rlg))
          ! 183 = nb de jours de ponte pendant une annee pour la sardine, si 2 saisons, sinon 122
       END IF
 
-      ! save initialization (not needed since ibm_save called at beginning of ibm_3d, so before any update)
-      !IF (.not. lagrangian_restart) THEN
-      !   ! if restart then do not need to save since everything
-      !   ! is included in the restart file as the last record
-      !   CALL ibm_save
-      !ENDIF
+      ! save initialization states
+      CALL ibm_save
 
    END SUBROUTINE ibm_init
 
@@ -563,7 +548,8 @@ CONTAINS
 
       ! Indexes to calculate num in reproduction part
       INTEGER :: idx_s, idx_e, new_size, part_num, last_ind
-      LOGICAL :: time_to_spawn, may_spawn ! Logical for compliance with the reproduction time condition
+      ! Logical for compliance with the reproduction timing condition
+      LOGICAL       :: time_to_spawn 
 
 #ifdef MPI
       ! Per-rank particle counts/displacements giving idx_s a private,
@@ -623,8 +609,6 @@ CONTAINS
 
       !!----------------------------------------------------------------------
       !! * Executable part
-      ! Save particle properties (before any change for getting exact release properties)
-      CALL ibm_save
 
       ! If transport not needed (e.g. juvenile/adult stage), this will be handled in
       ! LAGRANGIAN_update through particle%hadv and particle%itypevert
@@ -657,7 +641,16 @@ CONTAINS
       left_give = 0
 #endif
 
-      may_spawn = .false.  ! Boolean to know if at least a patch can spawn during the time step
+      ! Managing numerical spawning = release of new particle (real adult spawning is hanled in foil_debmodel)
+      ! Test if we have changed the year and update new_cohort for all species
+      IF (current_year /= aaaa) new_cohort = .TRUE.
+      
+      ! Implement time_to_spawn, synchronous for all patches
+      ! independently of spawning season which is controled by foil_debmodel
+      time_to_spawn = (time >= t_spawn)
+      IF (time_to_spawn) THEN
+         t_spawn = t_spawn + dt_spawn
+      END IF
 
       ! ================================
       ! ===     Start loop on patches
@@ -679,17 +672,6 @@ CONTAINS
             CALL_MPI MPI_FINALIZE(ierr_mpi)
             STOP
          END SELECT
-
-         ! Implement time_to_spawn for the patch and then update patch%t_spawn
-         time_to_spawn = (time >= patch%t_spawn) .AND. (time <= patch%t_end) .AND. (hh == 0) .AND. (current_day /= jj)
-         ! We set the first spawning of the year (creation of a new child patch) on the timing of a save, better for restart 
-         IF (time_to_spawn .AND. new_cohort(ind_species)) time_to_spawn = (time >= patch%t_save)
-         IF (time_to_spawn) THEN
-            patch%t_spawn = patch%t_spawn + patch%dt_spawn
-            ! if at least one patch can spawn, there may be a child patch created since eggs from all 
-            ! parents patches go in the same child patch 
-            may_spawn = .true.
-         END IF
 
          ! ================================
          ! ===     Start loop on particles
@@ -1106,14 +1088,11 @@ CONTAINS
 
       IF (repro) THEN
 
-         ! Test if we have changed the year and update new_cohort for all species
-         IF (current_year /= aaaa) new_cohort = .TRUE.
-
          ! Init des objets avant MPI pour eviter toute valeur par defaut
          mat_all_eggs = 0._rsh
 
-         ! Si temps a pondu, partage des informations de reproduction obtenus par chaque proc
-         IF (may_spawn) THEN
+         ! If time to spawn, partage des informations de reproduction obtenus par chaque proc
+         IF (time_to_spawn) THEN
 #ifdef MPI
             ! Somme tous les oeufs relaches dans mat_all_eggs et partage cette matrice a tous les procs
             CALL MPI_ALLREDUCE(mat_eggs, mat_all_eggs, (imax + 2)*(jmax + 2)*nb_species, MPI_DOUBLE_PRECISION, &
@@ -1121,10 +1100,10 @@ CONTAINS
 #else
             mat_all_eggs = mat_eggs
 #endif
-         END IF  ! may_spawn
+         END IF  ! time_to_spawn
 
          DO ind = 1, nb_species
-            spawn(ind) = (may_spawn .AND. SUM(mat_all_eggs(:, :, ind)) > 0.0_rlg) ! Some particles in the patch are spawning...
+            spawn(ind) = (time_to_spawn .AND. SUM(mat_all_eggs(:, :, ind)) > 0.0_rlg) ! Some eggs were spawn by the given species
             first_spawn(ind) = spawn(ind) .AND. new_cohort(ind)                        ! ... and this is the first time .
 
             ! --- Create new patch and new file to store new patch (at each first spawn of each year for each species)
@@ -1137,14 +1116,11 @@ CONTAINS
                child_patch%t_beg = time
                child_patch%t_end = child_patch%t_beg + duration(ind)*24.0_rlg*3600.0_rlg
                child_patch%t_save = time
-               child_patch%t_spawn = time
-               child_patch%dt_spawn = dt_spawn*3600._rsh
                child_patch%parent_id = patches%nb + 1                ! keep track of the childs parent
-               ! Warning : could be a problem if spawning occurs in january:
-               ! At the first time step of a new year, current_year still contains the
-               ! previous year until it is updated at the end of ibm_3d. If spawning occurs
-               ! during this time step, yearref will not match aaaa in the patch search below.
                child_patch%yearref = current_year
+               ! At the first time step of a new year, current_year still contains the
+               ! previous year until it is updated at the end of ibm_3d. 
+               IF (current_year /= aaaa) child_patch%yearref = current_year + 1
                call read_run_info(child_patch%run_id)  ! read file FOIL.info
 
                ! Inherit default values for new particles
@@ -1435,6 +1411,9 @@ CONTAINS
       CALL ex_traj(down_give, up_give, right_give, left_give)
 #endif
 
+   ! Save particle properties
+   CALL ibm_save
+
    END SUBROUTINE ibm_3d
 
    !!======================================================================
@@ -1654,7 +1633,6 @@ CONTAINS
 
          ! Save the patch-level spawning schedule needed for an exact restart.
          CALL ionc4_gatt(file_out, 'yearref', patch%yearref)
-         CALL ionc4_gatt(file_out, 't_spawn', REAL(patch%t_spawn, kind=8))
 
          nb_part = patch%nb_part_alloc
          ALLOCATE (lat_out(nb_part), lon_out(nb_part))

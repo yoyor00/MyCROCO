@@ -155,7 +155,6 @@ MODULE lagr_comtraj
       REAL(KIND=rlg)                                  :: t_beg, t_end
       REAL(KIND=rlg)                                  :: t_save
 #ifdef FOIL
-      REAL(KIND=rlg)                                  :: t_spawn, dt_spawn    !
       INTEGER                                         :: yearref              !
 #endif
       CHARACTER(LEN=lchain)                           :: file_inp             ! Input data file name
