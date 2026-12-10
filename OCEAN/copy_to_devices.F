@@ -22,7 +22,7 @@
 
        subroutine copy_to_devices_tile(Istr,Iend,Jstr,Jend)
 !
-!  The device regions of 'ana_grid' dispatch on 'testcase_name'; import it first.
+!  The device regions dispatch on 'testcase_name'; import it first.
 !
        USE croco_namelist, ONLY: testcase_name
        implicit none
@@ -45,8 +45,7 @@
 #  include "nbq.h"
 # endif
 !
-!  'bbl.h' declares the bed variables named in the 'enter data' clause below
-!  (Abed, Hripple, w_set, ...); without it they are undeclared (S-0038).
+!  'bbl.h' declares the bed variables of the clause below (S-0038).
 # if defined BBL || defined SEDIMENT
 #  include "bbl.h"
 # endif
@@ -216,7 +215,7 @@
 
        subroutine copy_to_devices_2_tile(Istr,Iend,Jstr,Jend)
 !
-!  'copy_to_devices.h' names module variables in an '-acc' clause, so import them.
+!  The clause below names module variables, so import them.
 !
        USE croco_namelist, ONLY: testcase_name
 # if defined SOLVE3D && defined TRACERS
@@ -276,8 +275,8 @@
 
        subroutine ana_initial_to_devices_tile(Istr,Iend,Jstr,Jend)
 !
-!  'ana_initial' fills the state on the host; 'update device' (not 'enter data',
-!  a no-op for present arrays) pushes it.
+!  'ana_initial' fills the state on the host; push it with
+!  'update device' ('enter data' is a no-op for present arrays).
 !
        implicit none
 # include "param.h"

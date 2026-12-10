@@ -56,8 +56,8 @@
 
 !$acc kernels if(compute_on_device) default(present) async(1)
 !
-!  Scalars assigned per grid point must be private: with 'default(present)'
-!  they would otherwise be looked up in the device present table.
+!  Per-point scalars must be private, else 'default(present)' resolves
+!  them in the device present table.
 !
       if (FIRST_RST_TIME_STEP) then
 !$acc loop collapse(2)

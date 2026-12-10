@@ -115,8 +115,7 @@
 #  endif
 # endif
 
-!  'trim' cannot be inlined on the device; comparing the blank-padded
-!  name is equivalent and is what the device compiler can emit.
+!  Device code cannot call 'trim'; compare the padded name instead.
           if (testcase_name == 'IGW') then
             if (ibnd .ge. isp) then
               wrk(i,j)=0.

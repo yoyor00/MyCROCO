@@ -752,9 +752,7 @@
 
 
 !
-!  The region opened above must be closed before the ABL1D branch: its
-!  'end kernels' lives inside '#ifndef ABL1D', so an ABL1D build (KILPATRICK)
-!  otherwise keeps the region open.
+!  The 'end kernels' sits inside '#ifndef ABL1D': close the region here.
 !
 !$acc end kernels
 # ifndef ABL1D

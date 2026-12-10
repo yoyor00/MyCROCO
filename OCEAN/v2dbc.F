@@ -73,7 +73,7 @@ C$    integer omp_get_thread_num
 #endif
 #ifdef WET_DRY
       real wetdry_mask_clamp
-!  See u2dbc.F: the device annotation must be visible at the call site.
+!  See u2dbc.F: the annotation must be visible at the call site.
 !$acc routine(wetdry_mask_clamp) seq
 #endif
 #include "boundary.h"

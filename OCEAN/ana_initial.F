@@ -101,8 +101,7 @@
           cff1=0.395
           cff2=0.771*(cff1*cff1)
 !
-!  'copy_from_devices' removed the grid; the 2D state is still present, and the
-!  following halo exchanges run on the host.
+!  'copy_from_devices' dropped the grid; the 2D state is still on it.
 #if defined OPENACC && !defined MPI && !defined OPENMP
 !$acc data copyin(xr,yr) if(compute_on_device)
 !$acc update device(zeta,ubar,vbar) if(compute_on_device)
@@ -239,7 +238,7 @@
           enddo
 
         case default
-!  Preserve untouched time levels before offloading this initialization.
+!  Keep the untouched time levels: upload before offloading.
 #if defined OPENACC && !defined MPI && !defined OPENMP
 !$acc update device(zeta,ubar,vbar) if(compute_on_device)
 !$acc kernels default(present) if(compute_on_device)
@@ -332,10 +331,8 @@
 
 #if defined EW_PERIODIC || defined NS_PERIODIC || defined MPI
 !
-!  The initialization above may have run on either side.  Make the host
-!  authoritative before the device exchange, then the device authoritative
-!  afterwards, so the host copy pushed by 'ana_initial_to_devices' does not
-!  undo the exchange.
+!  The exchanges below run on the device: push the host state first,
+!  then bring the halos back so 'ana_initial_to_devices' keeps them.
 !
 #if defined OPENACC
       if (compute_on_device) then
@@ -1699,9 +1696,7 @@
 
 #if defined EW_PERIODIC || defined NS_PERIODIC || defined MPI
 !
-!  Initialization above ran on the host; the exchanges use device data.
-!  Synchronize before exchange and copy the exchanged halos back before
-!  the final host-to-device initialization update.
+!  As the 2D block: exchanges use device data, so sync both ways.
 !
 #if defined OPENACC
 !$acc update device(u,v) if(compute_on_device)
@@ -2103,9 +2098,7 @@ C$OMP BARRIER
       mssh=mssh/area
 # ifdef MPI
 #  ifdef OPENACC
-!  This routine runs on the host, so the mean sea level reduced above is
-!  a valid host value for the MPI_ALLGATHER below.  The device path is
-!  not implemented (the code was marked 'NOTREADY' in 2024).
+!  Host-only reduction: no device path (was 'NOTREADY').
 #   warning "ana_initial: mean sea level reduction runs on the host"
       MPI_master_only write(stdout,'(1x,A)')
      &  'WARNING: mean sea level reduction runs on the host'

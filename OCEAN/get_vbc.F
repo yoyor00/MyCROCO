@@ -596,8 +596,7 @@
 !
         do j=Jstr,Jend
           do i=Istr,Iend
-!  'trim' cannot be inlined on the device; the blank-padded comparison is
-!  equivalent and is what the device compiler can emit.
+!  Device code cannot call 'trim'; compare the padded name instead.
             if (testcase_name == 'DUNE' .or.
      &          testcase_name == 'DUNE3D' .or.
      &          testcase_name == 'ANA_DUNE') then
