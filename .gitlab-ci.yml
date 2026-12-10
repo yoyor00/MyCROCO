@@ -138,7 +138,6 @@ nvfortran_openacc_gpu:
       - { CASE: "BASIN",        TITLE: "gpu_basin" }
       - { CASE: "SOLITON",      TITLE: "gpu_soliton" }
       - { CASE: "VORTEX",       TITLE: "gpu_vortex" }
-      - { CASE: "THACKER_2DV",  TITLE: "gpu_thacker_2dv" }
       - { CASE: "EQUATOR",      TITLE: "gpu_equator" }
       - { CASE: "OVERFLOW",     TITLE: "gpu_overflow" }
   script:
@@ -163,7 +162,9 @@ nvfortran_openacc_gpu:
 #          SEAGRASS (same), DUNE_MUSTANG and TIDAL_FLAT_MUSTANG (loop
 #          structure lost in t3dmix_tridiagonal_substance.h);
 #   run    IGW, SHOREFACE, KILPATRICK, DUNE_SEDIMENT, SANDBAR_OFFSHORE, RIP;
-#   check  GRAV_ADJ, ISOLITON, UPWELLING, GRAV_ADJ_NBQ (strict comparison);
+#   check  GRAV_ADJ, ISOLITON, UPWELLING, GRAV_ADJ_NBQ (strict comparison),
+#          THACKER_2DV (host-dependent: passes on the fishbone Xeon, fails on
+#          the squid Ultra 9 with zeta off by up to 1.6e-4 at the wet front);
 #   agrif  VORTEX_AGRIF_1WAY/2WAY (undefined sub_loop_* with nvfortran).
 nvfortran_openacc_gpu_allow_failure:
   <<: *nvfortran_gpu
@@ -173,7 +174,7 @@ nvfortran_openacc_gpu_allow_failure:
       - { CASES: "@base,-BASIN,-SOLITON,-EQUATOR,-OVERFLOW", TITLE: "gpu_base" }
       - { CASES: "@nbq",                  TITLE: "gpu_nbq" }
       - { CASES: "@sediment_mustang",     TITLE: "gpu_sediment_mustang" }
-      - { CASES: "@other,-THACKER_2DV",   TITLE: "gpu_other" }
+      - { CASES: "@other",                TITLE: "gpu_other" }
       - { CASES: "VORTEX_AGRIF*",         TITLE: "gpu_vortex_agrif" }
   script:
     - cd $CI_PROJECT_DIR/BENCH
