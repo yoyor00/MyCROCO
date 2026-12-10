@@ -349,7 +349,7 @@ CONTAINS
       !! ** Called by : lateral_erosion_apply
       !-------------------------------------------------------------------------
 
-      USE substance_hydro_interface ! for dimensions
+      USE substance_hydro_interface, ONLY: Lm, Mm, padd_X, padd_E ! for dimensions
 
       !! * Arguments
       INTEGER, INTENT(IN) :: ifirst, ilast, jfirst, jlast
