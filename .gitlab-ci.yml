@@ -8,11 +8,54 @@ stages:
 variables:
   DATAROOTPATH: "/data"
 
-# ─── Templates ────────────────────────────────────────────────────────────
+# ─── Compiler selection ───────────────────────────────────────────────────
+#
+# CROCO_CI_COMPILERS selects which compiler families run:
+#   unset   -> gfortran on MR/push pipelines, all compilers on schedules
+#   all     -> every compiler
+#   <list>  -> exactly the listed ones (lowercase, comma separated):
+#              gfortran, ifx, nvfortran_openacc_gpu
+# Example: CROCO_CI_COMPILERS=nvfortran_openacc_gpu,ifx,gfortran
+#
+# The *_scheduled_rules variants additionally keep the slow jobs
+# schedule-only.
 
-.schedule: &schedule
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "schedule"
+.gfortran_rules: &gfortran_rules
+  - if: '$CROCO_CI_COMPILERS =~ /(^|,)\s*(all|gfortran)\s*(,|$)/'
+  - if: '$CROCO_CI_COMPILERS == null && $CI_PIPELINE_SOURCE == "schedule"'
+  - if: '$CROCO_CI_COMPILERS == null'
+  - when: never
+
+.ifx_rules: &ifx_rules
+  - if: '$CROCO_CI_COMPILERS =~ /(^|,)\s*(all|ifx)\s*(,|$)/'
+  - if: '$CROCO_CI_COMPILERS == null && $CI_PIPELINE_SOURCE == "schedule"'
+  - when: never
+
+.nvfortran_rules: &nvfortran_rules
+  - if: '$CROCO_CI_COMPILERS =~ /(^|,)\s*(all|nvfortran_openacc_gpu)\s*(,|$)/'
+  - if: '$CROCO_CI_COMPILERS == null && $CI_PIPELINE_SOURCE == "schedule"'
+  - when: never
+
+.gfortran_scheduled_rules: &gfortran_scheduled_rules
+  - if: '$CI_PIPELINE_SOURCE != "schedule"'
+    when: never
+  - if: '$CROCO_CI_COMPILERS =~ /(^|,)\s*(all|gfortran)\s*(,|$)/'
+  - if: '$CROCO_CI_COMPILERS == null'
+  - when: never
+
+.ifx_scheduled_rules: &ifx_scheduled_rules
+  - if: '$CI_PIPELINE_SOURCE != "schedule"'
+    when: never
+  - if: '$CROCO_CI_COMPILERS =~ /(^|,)\s*(all|ifx)\s*(,|$)/'
+  - if: '$CROCO_CI_COMPILERS == null'
+  - when: never
+
+.nvfortran_scheduled_rules: &nvfortran_scheduled_rules
+  - if: '$CI_PIPELINE_SOURCE != "schedule"'
+    when: never
+  - if: '$CROCO_CI_COMPILERS =~ /(^|,)\s*(all|nvfortran_openacc_gpu)\s*(,|$)/'
+  - if: '$CROCO_CI_COMPILERS == null'
+  - when: never
 
 .artifacts: &artifacts
   paths: [BENCH/results]
@@ -23,16 +66,19 @@ variables:
   stage: bench
   tags: [ci.inria.fr, large]
   image: registry.gitlab.inria.fr/croco-ocean/croco_docker/debian_gfortran:dev
+  rules: *gfortran_rules
 
 .gfortran_parallel_io: &gfortran_parallel_io
   stage: bench
   tags: [ci.inria.fr, large]
   image: registry.gitlab.inria.fr/croco-ocean/croco_docker/ubuntu_gfortran_parallel:dev
+  rules: *gfortran_rules
 
 .ifx: &ifx
   stage: bench
   tags: [ci.inria.fr, large_more_disk]
   image: registry.gitlab.inria.fr/croco-ocean/croco_docker/ubuntu_intel_parallel:dev
+  rules: *ifx_rules
 
 # nvfortran + OpenACC, on a runner whose containers get the NVIDIA devices.
 #
@@ -42,6 +88,7 @@ variables:
   stage: bench
   tags: [nvidia-gpu]
   image: registry.gitlab.inria.fr/croco-ocean/croco_docker/ubuntu_nvfortran_parallel:dev
+  rules: *nvfortran_rules
   variables:
     CROCO_REQUIRE_GPU: "1"
   before_script:
@@ -82,6 +129,30 @@ bench_tests:
     - cd "$CI_PROJECT_DIR" && source /venv/bin/activate
     - python3 -m pip install --disable-pip-version-check --target /tmp/bench-pytest 'pytest>=8,<10'
     - PYTHONPATH="/tmp/bench-pytest:$CI_PROJECT_DIR/BENCH" python3 -m pytest -q BENCH/tests
+
+# ─── compiler selection guard ────────────────────────────────────────────
+#
+# Fails fast on typos in CROCO_CI_COMPILERS instead of silently running
+# no compiler at all.
+check_compiler_selection:
+  stage: test
+  tags: [ci.inria.fr, large]
+  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/debian_gfortran:dev
+  rules:
+    - if: '$CROCO_CI_COMPILERS'
+  script:
+    - |
+      for c in $(echo "$CROCO_CI_COMPILERS" | tr ',' ' '); do
+        case "$c" in
+          all|gfortran|ifx|nvfortran_openacc_gpu) ;;
+          *)
+            echo "ERROR: unknown compiler '$c' in CROCO_CI_COMPILERS='$CROCO_CI_COMPILERS'"
+            echo "allowed values: all, gfortran, ifx, nvfortran_openacc_gpu"
+            exit 1
+            ;;
+        esac
+      done
+      echo "CROCO_CI_COMPILERS='$CROCO_CI_COMPILERS' is valid"
 
 # ─── gfortran (always-on) ─────────────────────────────────────────────────
 
@@ -280,10 +351,66 @@ nvfortran_openacc_gpu_parallel_io_allow_failure:
     reports:
       junit: BENCH/results/$TITLE-host_ci/junit_report.xml
 
+# ─── nvfortran (schedule) ────────────────────────────────────────────────
+#
+# Same case split as gfortran_schedule.  The CPU bit-identical variants are
+# used for the plotphy runs; the GPU variants are already covered by the
+# always-on nvfortran_openacc_gpu* jobs.  allow_failure until the GPU checks
+# are stable.
+nvfortran_schedule:
+  <<: *nvfortran_gpu
+  rules: *nvfortran_scheduled_rules
+  allow_failure: true
+  parallel:
+    matrix:
+      - { CASES: "@complement",                 VARIANTS: "sequential-nvfortran-bitident,openacc-native-gpu-bitident", TITLE: "gpu_debug-complement",              OPTIONS: "--debug --compare-to sequential-nvfortran-bitident" }
+      - { CASES: "@base",                       VARIANTS: "mpi-nvfortran-bitident-2", TITLE: "gpu_plotphy_base",                  OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "@nbq",                        VARIANTS: "mpi-nvfortran-bitident-2", TITLE: "gpu_plotphy_nbq",                   OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "@sediment_mustang",           VARIANTS: "mpi-nvfortran-bitident-2", TITLE: "gpu_plotphy_sediment_mustang",      OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "@other",                      VARIANTS: "mpi-nvfortran-bitident-2", TITLE: "gpu_plotphy_other",                 OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "VORTEX*",                     VARIANTS: "mpi-nvfortran-bitident-4", TITLE: "gpu_plotphy_vortex",                OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "@complement",                 VARIANTS: "mpi-nvfortran-bitident-2", TITLE: "gpu_plotphy-complement",            OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "@complement_sequential_only", VARIANTS: "sequential-nvfortran-bitident", TITLE: "gpu_plotphy-complement-sequential", OPTIONS: "-s build,run,plotphy" }
+  script:
+    - cd $CI_PROJECT_DIR/BENCH
+    - |
+      ./bench-croco.py --case "$CASES" --variants "$VARIANTS" --title "$TITLE" $OPTIONS \
+      --rebuild --host host_ci --data-root-path $DATAROOTPATH --html -N --report --no_date_in_result_dir
+  artifacts:
+    <<: *artifacts
+    reports:
+      junit: BENCH/results/$TITLE-host_ci/junit_report.xml
+
+# ─── nvfortran_parallel_io (schedule) ────────────────────────────────────
+#
+# Same case split as gfortran_parallel_io_schedule, CPU bit-identical
+# variants; allow_failure until the GPU checks are stable.
+nvfortran_parallel_io_schedule:
+  <<: *nvfortran_gpu
+  rules: *nvfortran_scheduled_rules
+  allow_failure: true
+  parallel:
+    matrix:
+      - { CASES: "@realist",                       VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-4", TITLE: "gpu_debug_realist",                  OPTIONS: "--debug --compare-to sequential-nvfortran-bitident" }
+      - { CASES: "@agrif_realist_complement",      VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-4", TITLE: "gpu_debug_agrif_realist_complement", OPTIONS: "--debug --compare-to sequential-nvfortran-bitident" }
+      - { CASES: "@realist",                       VARIANTS: "mpi-nvfortran-bitident-4", TITLE: "gpu_restart_realist",                OPTIONS: "--restart --compare-to mpi-nvfortran-bitident-4" }
+      - { CASES: "THACKER",                        VARIANTS: "sequential-nvfortran-bitident", TITLE: "gpu_restart_wetdry",                 OPTIONS: "--debug --restart --compare-to sequential-nvfortran-bitident" }
+      - { CASES: "BENGUELA_LR_TIDES_BULK,VILAINE", VARIANTS: "mpi-nvfortran-bitident-4", TITLE: "gpu_plotphy_realist",                OPTIONS: "-s build,run,plotphy" }
+  script:
+    - cd $CI_PROJECT_DIR/BENCH
+    - |
+      ./bench-croco.py --case "$CASES" --variants "$VARIANTS" --title "$TITLE" $OPTIONS \
+      --rebuild --host host_ci --data-root-path $DATAROOTPATH --html -N --report --no_date_in_result_dir
+  artifacts:
+    <<: *artifacts
+    reports:
+      junit: BENCH/results/$TITLE-host_ci/junit_report.xml
+
 # ─── gfortran (schedule) ──────────────────────────────────────────────────
 
 gfortran_schedule:
-  <<: [*gfortran, *schedule]
+  <<: *gfortran
+  rules: *gfortran_scheduled_rules
   parallel:
     matrix:
       - { CASES: "@complement",                 VARIANTS: "@debug",     TITLE: "debug-complement",              OPTIONS: "--debug" }
@@ -307,7 +434,8 @@ gfortran_schedule:
 # ─── gfortran_parallel_io (schedule) ──────────────────────────────────────
 
 gfortran_parallel_io_schedule:
-  <<: [*gfortran_parallel_io, *schedule]
+  <<: *gfortran_parallel_io
+  rules: *gfortran_scheduled_rules
   parallel:
     matrix:
       - { CASES: "@realist",                       VARIANTS: "sequential,mpi-4", TITLE: "debug_realist",                  OPTIONS: "--debug" }
@@ -331,7 +459,8 @@ gfortran_parallel_io_schedule:
 # already cover the base and realist matrices, these add the slow cases and
 # the plotphy validation modes.
 ifx_schedule:
-  <<: [*ifx, *schedule]
+  <<: *ifx
+  rules: *ifx_scheduled_rules
   parallel:
     matrix:
       - { CASES: "@complement",                 VARIANTS: "@debug-ifx",     TITLE: "debug_ifx-complement",              OPTIONS: "--debug --compare-to sequential-ifx" }
@@ -359,7 +488,8 @@ ifx_schedule:
 # complement, restartability checks and realist plotphy, with the ifx
 # variants as both the tested builds and the check reference.
 ifx_parallel_io_schedule:
-  <<: [*ifx, *schedule]
+  <<: *ifx
+  rules: *ifx_scheduled_rules
   parallel:
     matrix:
       - { CASES: "@realist",                       VARIANTS: "@debug-ifx",     TITLE: "debug_ifx-realist",                  OPTIONS: "--debug --compare-to sequential-ifx" }
