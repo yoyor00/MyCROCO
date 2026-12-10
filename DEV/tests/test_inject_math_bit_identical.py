@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-INJECTOR = Path(__file__).resolve().parents[2] / "DEV" / "inject_math_bit_identical.py"
+INJECTOR = Path(__file__).resolve().parents[1] / "inject_math_bit_identical.py"
 
 spec = importlib.util.spec_from_file_location("inject_math_bit_identical", INJECTOR)
 inject = importlib.util.module_from_spec(spec)
@@ -399,7 +399,7 @@ class TestPowerRewrite(unittest.TestCase):
 class TestRealCrocoSource(unittest.TestCase):
     def test_fixed_form_source_is_handled(self):
         """The injector must place the statement outside a continued signature."""
-        sample = Path(__file__).resolve().parents[1] / "rhs3d.F"
+        sample = Path(__file__).resolve().parents[2] / "OCEAN" / "rhs3d.F"
         if not sample.is_file():
             self.skipTest("rhs3d.F not available")
         text = sample.read_text(encoding="utf-8", errors="surrogateescape")
