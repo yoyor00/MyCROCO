@@ -1766,6 +1766,18 @@ C$OMP END MASTER
 !-----------------------------------------------------------------------
 !
 !$acc end kernels
+# if defined BD_EXCHANGE && defined OPENACC
+!  The kernels above run on queue 1; wait before the host halo exchange.
+!  TODO: This requires further investigation in case direct GPU-to-GPU
+!  communication can be used. In this case, no `wait(1)` is required.
+#  if defined MPI
+      if (compute_on_device) then
+!$acc wait(1)
+      endif
+#  else
+!$acc wait(1)
+#  endif
+# endif
 # ifndef SOLVE3D
       call diag_tile (Istr,Iend,Jstr,Jend, UFx,UFe)
 # endif

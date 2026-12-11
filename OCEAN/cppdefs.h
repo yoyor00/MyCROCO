@@ -124,18 +124,14 @@
 */
 # define BULK_FLUX
 # ifdef BULK_FLUX
+#  define BULK_LW
 #  undef  BULK_ECUMEV0
 #  undef  BULK_ECUMEV6
 #  undef  BULK_WASP
 #  define BULK_GUSTINESS
-#  define BULK_LW
 #  undef  SST_SKIN
 #  undef  ANA_DIURNAL_SW
 #  undef  ONLINE
-#  ifdef ONLINE
-#   undef  AROME
-#   undef  ERA_ECMWF
-#  endif
 #  undef READ_PATM
 #  ifdef READ_PATM
 #   define OBC_PATM
@@ -349,7 +345,6 @@
 # endif
                       /*   MUSTANG Sediment model     */
 # ifdef MUSTANG
-#  undef  key_MUSTANG_V2
 #  undef  MORPHODYN
 #  undef  WAVE_OFFLINE
 # endif
