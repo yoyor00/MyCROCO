@@ -13,9 +13,10 @@ variables:
   # job time from the croco-ci-data image (see DEV/fetch_ci_data.sh).
   CI_DATA_TAG: "ci-2024-12"
   CROCO_DATA_DIR: "$CI_PROJECT_DIR/.ci_data"
-  # Compiler images are mirrored in the project registry; the upstream
-  # project can override this to registry.gitlab.inria.fr/croco-ocean/croco_docker.
-  CROCO_CI_IMAGE_PREFIX: "$CI_REGISTRY_IMAGE"
+  # Compiler images and the CI datasets live in the croco_docker registry,
+  # as on master.  Set CROCO_CI_IMAGE_PREFIX (CI/CD variables) to a project
+  # mirror, e.g. "$CI_REGISTRY_IMAGE", to use locally pushed images instead.
+  CROCO_CI_IMAGE_PREFIX: "registry.gitlab.inria.fr/croco-ocean/croco_docker"
 
 # ─── Pipeline creation ────────────────────────────────────────────────────
 #

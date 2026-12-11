@@ -15,12 +15,15 @@
 # Environment:
 #   CI_REGISTRY_IMAGE, CI_REGISTRY, CI_SERVER_URL, CI_REGISTRY_USER,
 #   CI_REGISTRY_PASSWORD   provided by GitLab CI
+#   CROCO_CI_IMAGE_PREFIX  registry holding croco-ci-data
+#                          (default: registry.gitlab.inria.fr/croco-ocean/croco_docker)
 #   CI_DATA_TAG            data image tag        (default: ci-2024-12)
 #   CROCO_DATA_DIR         extraction directory  (default: $CI_PROJECT_DIR/.ci_data)
 set -e
 
 CASES="${1:-${CI_DATA_CASES:-${CASES:-}}}"
 : "${CI_DATA_TAG:=ci-2024-12}"
+: "${CROCO_CI_IMAGE_PREFIX:=registry.gitlab.inria.fr/croco-ocean/croco_docker}"
 : "${CROCO_DATA_DIR:=$CI_PROJECT_DIR/.ci_data}"
 DATA_ROOT="$CROCO_DATA_DIR/data"
 
@@ -74,7 +77,7 @@ if [ "$needs_data" -eq 1 ]; then
     if [ -f "$CROCO_DATA_DIR/.complete" ]; then
         echo "ci-data: cache hit ($CROCO_DATA_DIR)" >&2
     else
-        repo="$CI_REGISTRY_IMAGE/croco-ci-data"
+        repo="$CROCO_CI_IMAGE_PREFIX/croco-ci-data"
         echo "ci-data: cache miss, fetching $repo:$CI_DATA_TAG" >&2
 
         token=$(curl -fsSL -u "$CI_REGISTRY_USER:$CI_REGISTRY_PASSWORD" \
