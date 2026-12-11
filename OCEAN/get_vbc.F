@@ -596,9 +596,10 @@
 !
         do j=Jstr,Jend
           do i=Istr,Iend
-            if (trim(testcase_name) == 'DUNE' .or.
-     &          trim(testcase_name) == 'DUNE3D' .or.
-     &          trim(testcase_name) == 'ANA_DUNE') then
+!  Device code cannot call 'trim'; compare the padded name instead.
+            if (testcase_name == 'DUNE' .or.
+     &          testcase_name == 'DUNE3D' .or.
+     &          testcase_name == 'ANA_DUNE') then
               znots=Zobt
             else
               znots=Ssize(i,j)/12.

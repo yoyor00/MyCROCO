@@ -196,16 +196,14 @@ class Croco:
 
         # Add cppkeys
         configure_cppkeys_options = ""
-        if "cppkeys" in self.case:
-            reshape = []
-            for key, value in self.case["cppkeys"].items():
-                if value:
-                    reshape.append(f"+{key}")
-                else:
-                    reshape.append(f"-{key}")
-            if len(reshape) > 0:
-                reshape_str = ",".join(reshape)
-                configure_cppkeys_options = f"--with-keys={reshape_str}"
+        # A variant can require a key (e.g. OPENACC for the MPI GPU build) even
+        # if the case does not; jobcomp keeps only the last --with-keys, so
+        # case and variant keys must be merged into one option.
+        cppkeys = dict(self.case.get("cppkeys", {}))
+        cppkeys.update(self.variant.get("cppkeys", {}))
+        if cppkeys:
+            reshape = [f"{'+' if value else '-'}{key}" for key, value in cppkeys.items()]
+            configure_cppkeys_options = f"--with-keys={','.join(reshape)}"
 
         # build command
         command = "%s/configure %s %s %s %s" % (

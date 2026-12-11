@@ -1,0 +1,30 @@
+# SUBSTANCE module
+
+## Description
+SUBSTANCE is a generic tracer framework shared by sediment and
+future biogeochemical modules (work in progree) in CROCO. 
+It declares and manages tracer "substances" that can be 
+conservative or non-conservative, dissolved
+or particulate, with or without sorption and fixation, independently
+of any specific process model. 
+
+## Features
+- Generic tracer declaration and allocation, driven by namelist
+  (`parasubstance_full_example.nml`)
+- Mass balance accounting: budgets and fluxes through one or several
+  zones/borders (`substance_massbalance.F90`)
+
+## Files
+| File                                 | Purpose                                     |
+|--------------------------------------|---------------------------------------------|
+| `substance.F90`                      | Main entry points: read/alloc, surface cell |
+| `substance_com.F90`                  | Common variables and parameters             |
+| `substance_hydro_interface.F`        | Access to hydro model grid/scalars/forces   |
+| `substance_massbalance.F90`          | Mass budget and flux computations           |
+| `t3dmix_tridiagonal_substance.h`     | Tridiagonal solver block for tracer mixing  |
+| `parasubstance_full_example.nml`     | Example/template namelist                   |
+
+## License
+Copyright (C) 2022-2026 IFREMER
+License: CeCILL-C
+See `LICENSES/LICENSE_SUBSTANCE_MUSTANG.txt` for the full text.
