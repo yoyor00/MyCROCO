@@ -6,23 +6,15 @@ stages:
   - docs
 
 variables:
-  # Fallback for the core jobs (their cases never use external data); the
-  # .ci_data_base template exports the real path for the realist jobs.
   DATAROOTPATH: "/data"
-  # CI datasets are no longer baked into the images: they are fetched at
-  # job time from the croco-ci-data image (see DEV/fetch_ci_data.sh).
+  # CI datasets are fetched at job time from the croco-ci-data image
+  # (see DEV/fetch_ci_data.sh).
   CI_DATA_TAG: "ci-2026-12"
   CROCO_DATA_DIR: "$CI_PROJECT_DIR/.ci_data"
-  # Compiler images and the CI datasets live in the croco_docker registry,
-  # as on master.  Set CROCO_CI_IMAGE_PREFIX (CI/CD variables) to a project
-  # mirror, e.g. "$CI_REGISTRY_IMAGE", to use locally pushed images instead.
   CROCO_CI_IMAGE_PREFIX: "registry.gitlab.inria.fr/croco-ocean/croco_docker"
 
-# ─── Pipeline creation ────────────────────────────────────────────────────
-#
-# Avoid creating both a branch pipeline and a merge request pipeline for the
-# same push (which would run the same jobs twice):
-#   schedules, merge requests, manual runs and the default branch only.
+# Avoid creating both a branch and a merge request pipeline for the same
+# push (which would run the same jobs twice).
 workflow:
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
@@ -32,18 +24,11 @@ workflow:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - when: never
 
-# ─── Compiler selection ───────────────────────────────────────────────────
-#
-# CROCO_CI_COMPILERS selects which compiler families run:
-#   unset   -> gfortran on MR/push pipelines, all compilers on schedules
-#   all     -> every compiler
-#   <list>  -> exactly the listed ones (lowercase, comma separated):
-#              gfortran, ifx, nvfortran_openacc_gpu
-# Example: CROCO_CI_COMPILERS=nvfortran_openacc_gpu,ifx,gfortran
-#
-# The *_scheduled_rules variants additionally keep the slow jobs
-# schedule-only.
+# ─── Templates ────────────────────────────────────────────────────────────
 
+# CROCO_CI_COMPILERS selects the compiler families: unset -> gfortran on
+# push/MR, everything on schedules; 'all' -> everything; otherwise a comma
+# separated list of gfortran, ifx, nvfortran_openacc_gpu.
 .gfortran_rules: &gfortran_rules
   - if: '$CROCO_CI_COMPILERS =~ /(^|,)\s*(all|gfortran)\s*(,|$)/'
   - if: '$CROCO_CI_COMPILERS == null && $CI_PIPELINE_SOURCE == "schedule"'
@@ -60,6 +45,7 @@ workflow:
   - if: '$CROCO_CI_COMPILERS == null && $CI_PIPELINE_SOURCE == "schedule"'
   - when: never
 
+# Same, but the slow jobs only run on schedules.
 .gfortran_scheduled_rules: &gfortran_scheduled_rules
   - if: '$CI_PIPELINE_SOURCE != "schedule"'
     when: never
@@ -86,11 +72,9 @@ workflow:
   when: always
   expire_in: 1 week
 
-# CI datasets (Option C): the images no longer contain /data, so the jobs
-# that need it download the croco-ci-data image layer and extract it into
-# .ci_data/ (cached per CI_DATA_TAG).  DEV/fetch_ci_data.sh skips the
-# download for jobs whose cases do not use external data.
-.ci_data_base: &ci_data_base
+# The images no longer bake /data: the jobs that need it download the
+# croco-ci-data image layer into .ci_data/ (cached per CI_DATA_TAG).
+.ci_data: &ci_data
   cache:
     key: "ci-data-${CI_DATA_TAG}"
     paths: [.ci_data/]
@@ -216,7 +200,7 @@ gfortran:
 # ─── gfortran_parallel_io (always-on) ─────────────────────────────────────
 
 gfortran_parallel_io:
-  <<: [*gfortran_parallel_io, *ci_data_base]
+  <<: [*gfortran_parallel_io, *ci_data]
   parallel:
     matrix:
       - { CASES: "@realist_base",  VARIANTS: "sequential,mpi-4", TITLE: "debug_realist_base",  OPTIONS: "--debug" }
@@ -262,7 +246,7 @@ ifx:
 # Intel counterpart of gfortran_parallel_io.  There is a single Intel image
 # (ubuntu_intel_parallel), so this job reuses the .ifx anchor.
 ifx_parallel_io:
-  <<: [*ifx, *ci_data_base]
+  <<: [*ifx, *ci_data]
   # The @realist_base matrix currently fails on ifx (job 8595027); keep the
   # regression visible without blocking the pipeline, as for nvfortran gaps.
   allow_failure: true
@@ -374,10 +358,10 @@ nvfortran_openacc_gpu_parallel_io:
 
 # Same matrix as gfortran_parallel_io.
 nvfortran_openacc_gpu_parallel_io_allow_failure:
-  <<: [*nvfortran_gpu, *ci_data_base]
+  <<: [*nvfortran_gpu, *ci_data]
   before_script:
     - !reference [.nvfortran_gpu, before_script]
-    - !reference [.ci_data_base, before_script]
+    - !reference [.ci_data, before_script]
   allow_failure: true
   parallel:
     matrix:
@@ -430,11 +414,11 @@ nvfortran_schedule:
 # Same case split as gfortran_parallel_io_schedule, CPU bit-identical
 # variants; allow_failure until the GPU checks are stable.
 nvfortran_parallel_io_schedule:
-  <<: [*nvfortran_gpu, *ci_data_base]
+  <<: [*nvfortran_gpu, *ci_data]
   rules: *nvfortran_scheduled_rules
   before_script:
     - !reference [.nvfortran_gpu, before_script]
-    - !reference [.ci_data_base, before_script]
+    - !reference [.ci_data, before_script]
   allow_failure: true
   parallel:
     matrix:
@@ -481,7 +465,7 @@ gfortran_schedule:
 # ─── gfortran_parallel_io (schedule) ──────────────────────────────────────
 
 gfortran_parallel_io_schedule:
-  <<: [*gfortran_parallel_io, *ci_data_base]
+  <<: [*gfortran_parallel_io, *ci_data]
   rules: *gfortran_scheduled_rules
   parallel:
     matrix:
@@ -535,7 +519,7 @@ ifx_schedule:
 # complement, restartability checks and realist plotphy, with the ifx
 # variants as both the tested builds and the check reference.
 ifx_parallel_io_schedule:
-  <<: [*ifx, *ci_data_base]
+  <<: [*ifx, *ci_data]
   rules: *ifx_scheduled_rules
   parallel:
     matrix:
@@ -558,7 +542,7 @@ ifx_parallel_io_schedule:
 # ─── Performance tracking ─────────────────────────────────────────────────
 
 track_perf:
-  <<: [*gfortran_parallel_io, *ci_data_base]
+  <<: [*gfortran_parallel_io, *ci_data]
   variables:
     CI_DATA_CASES: "BASIN,BENGUELA_LR_TIDES_BULK"
   script:
