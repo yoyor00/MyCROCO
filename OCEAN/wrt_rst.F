@@ -16,9 +16,9 @@
 
       USE croco_namelist, ONLY: rstname, nrpfrst
 #if defined MUSTANG
-      USE comMUSTANG, only: rstMust, vname_rstMust, ksmi, ksma, cv_sed, dzs,
+      USE mustang_com, only: rstMust, vname_rstMust, ksmi, ksma, cv_sed, dzs,
      &                      t_dyninsed, rstT_dyninsed
-      USE dredging, ONLY : l_dredging, dredg_hsed_init
+      USE mustang_dredging, ONLY : l_dredging, dredg_hsed_init
 #endif
 # if defined MPI & !defined PARALLEL_FILES
       use mpi

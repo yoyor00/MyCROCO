@@ -37,6 +37,9 @@
       common/comm_my_device/my_acc_device,compute_on_device
 #endif
 #elif defined OPENMP
+# ifdef OPENACC
+#  error "OPENACC with OPENMP and without MPI does not declare compute_on_device"
+# endif
 #else
 #ifdef OPENACC
       integer, parameter :: my_acc_device = 0

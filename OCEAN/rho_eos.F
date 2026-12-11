@@ -115,7 +115,7 @@
       use debug
 #endif
 #  ifdef MUSTANG
-      USE comsubstance, ONLY : ros, nvpc, l_subs2D
+      USE substance_com, ONLY : ros, nvpc, l_subs2D
 #  endif
 #  if !defined NONLIN_EOS
       USE croco_namelist, ONLY: R0, T0, S0, Tcoef, Scoef
@@ -660,7 +660,17 @@ c #  endif
       dr00=r00-1000.
 #  endif
 
-!$acc kernels if(compute_on_device) default(present)
+!
+!  Serial on device on purpose: these sums become 'rho0' for the whole run,
+!  so host-order summation makes it independent of the reduction tree, the
+!  compiler and the thread count.  It is not bit-identical to the CPU value:
+!  'Hz', 'om_r', 'on_r' are device-computed and differ by a few ULP.
+!
+!  'copy(mrho,vol)' is required: scalars are firstprivate in a serial or
+!  parallel construct, so without it the sums never come back and 'rho0'
+!  becomes NaN.
+!
+!$acc serial if(compute_on_device) default(present) copy(mrho,vol)
       do k=1,N
         do j=Jstr,Jend
           do i=Istr,Iend
@@ -707,7 +717,7 @@ c #  endif
           enddo
         enddo
       enddo
-!$acc end kernels
+!$acc end serial
 
       mrho=mrho/vol
 !
