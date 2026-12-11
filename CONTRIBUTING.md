@@ -57,7 +57,10 @@ place.
       BGC model PISCES
 
     MUSTANG/
-      Sediment model MUSTANG and SUBSTANCE module to add tracers 
+      Sediment model MUSTANG
+
+    SUBSTANCE/
+      Generic tracer framework to add tracers
       (dissoved, particulate, sorbed, fixed)
 
     OBSTRUCTION/

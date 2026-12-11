@@ -1,10 +1,10 @@
 ! Copyright (C) 2022-2026 IFREMER
 ! License: CeCILL-C
-! See LICENSES/LICENSE_MUSTANG.txt
+! See LICENSES/LICENSE_SUBSTANCE_MUSTANG.txt
 
-MODULE lateral_erosion
+MODULE mustang_erolat
    !============================================================================
-   !!                   ***  MODULE  lateral_erosion  ***
+   !!                   ***  MODULE  mustang_erolat  ***
    !!
    !! This module manage lateral erosion effect
    !============================================================================
@@ -13,14 +13,14 @@ MODULE lateral_erosion
 
 #if defined MUSTANG
 
-   USE comMUSTANG, ONLY: coef_erolat, htncrit_eros, coef_tauskin_lat, &
+   USE mustang_com, ONLY: coef_erolat, htncrit_eros, coef_tauskin_lat, &
                          l_erolat_wet_cell, flx_s2w, l_fluxwat_IWS, &
                          flx_s2w_corip1, flx_s2w_corim1, &
                          flx_s2w_corjp1, flx_s2w_corjm1, &
                          phieau_s2w, phieau_s2w_corip1, phieau_s2w_corim1, &
                          phieau_s2w_corjp1, phieau_s2w_corjm1, &
                          h0fond
-   USE comsubstance, ONLY: nv_adv, rsh
+   USE substance_com, ONLY: nv_adv, rsh
 
    IMPLICIT NONE
    PRIVATE
@@ -68,7 +68,7 @@ CONTAINS
       !!
       !! ** Purpose : Reset LATERAL EROSION arrays to zero at begining of
       !!              time step
-      !! ** Called by : MUSTANG_update
+      !! ** Called by : mustang_update
       !!
       !!------------------------------------------------------------------------
 
@@ -80,11 +80,11 @@ CONTAINS
          flx_s2w_corjp1(:, :, :) = 0.0_rsh
          flx_s2w_corjm1(:, :, :) = 0.0_rsh
          IF (l_fluxwat_IWS) THEN
-         phieau_s2w_corip1(:, :) = 0.0_rsh
-         phieau_s2w_corim1(:, :) = 0.0_rsh
-         phieau_s2w_corjp1(:, :) = 0.0_rsh
-         phieau_s2w_corjm1(:, :) = 0.0_rsh
-         ENDIF
+            phieau_s2w_corip1(:, :) = 0.0_rsh
+            phieau_s2w_corim1(:, :) = 0.0_rsh
+            phieau_s2w_corjp1(:, :) = 0.0_rsh
+            phieau_s2w_corjm1(:, :) = 0.0_rsh
+         END IF
       END IF  ! end if coef_erolat
    END SUBROUTINE lateral_erosion_reset
 
@@ -99,7 +99,7 @@ CONTAINS
       !! ** Purpose : prepare variable from htot and current values at
       !!              the begining of erosion computation to avoid to redo it
       !!              at each sub time step
-      !! ** Called by : MUSTANG_erosion
+      !! ** Called by : mustang_erosion
       !!
       !!------------------------------------------------------------------------
 
@@ -157,7 +157,7 @@ CONTAINS
       !!       *** SUBROUTINE lateral_erosion_compute ***
       !!
       !! ** Purpose : compute erolat fluxes
-      !! ** Called by : MUSTANG_erosion
+      !! ** Called by : mustang_erosion
       !!
       !!------------------------------------------------------------------------
 
@@ -225,7 +225,7 @@ CONTAINS
       !!                ***  ROUTINE lateral_erosion_saveflx ***
       !!
       !! ** Purpose : memorisation of lateral erosion fluxes from dry cell
-      !! ** Called by : MUSTANG_erosion
+      !! ** Called by : mustang_erosion
       !!------------------------------------------------------------------------
 
       implicit none
@@ -258,17 +258,17 @@ CONTAINS
 
    !============================================================================
    SUBROUTINE lateral_erosion_saveflx_IWS(erolat_res, phieau_ero_ij &
-                                      , phieau_s2w_corip1_ij &
-                                      , phieau_s2w_corim1_ij &
-                                      , phieau_s2w_corjm1_ij &
-                                      , phieau_s2w_corjp1_ij &
-                                      )
+                                          , phieau_s2w_corip1_ij &
+                                          , phieau_s2w_corim1_ij &
+                                          , phieau_s2w_corjm1_ij &
+                                          , phieau_s2w_corjp1_ij &
+                                          )
       !!------------------------------------------------------------------------
       !!                ***  ROUTINE lateral_erosion_saveflx_IWS ***
       !!
       !! ** Purpose : memorisation of lateral erosion porewater (IWS) fluxes
       !!              from dry cell. Only to be called when l_fluxwat_IWS.
-      !! ** Called by : MUSTANG_erosion
+      !! ** Called by : mustang_erosion
       !!------------------------------------------------------------------------
 
       implicit none
@@ -301,7 +301,7 @@ CONTAINS
       !!                ***  ROUTINE lateral_erosion_apply ***
       !!
       !! ** Purpose : Apply fluxes correction if LATERAL EROSION
-      !! ** Called by : MUSTANG_update
+      !! ** Called by : mustang_update
       !!------------------------------------------------------------------------
 
       implicit none
@@ -327,12 +327,12 @@ CONTAINS
                                              flx_s2w_corjm1(iv, i, j + 1))
                END DO
                IF (l_fluxwat_IWS) THEN
-               phieau_s2w(i, j) = phieau_s2w(i, j) + &
-                                  phieau_s2w_corip1(i - 1, j) + &
-                                  phieau_s2w_corim1(i + 1, j) + &
-                                  phieau_s2w_corjp1(i, j - 1) + &
-                                  phieau_s2w_corjm1(i, j + 1)
-               ENDIF
+                  phieau_s2w(i, j) = phieau_s2w(i, j) + &
+                                     phieau_s2w_corip1(i - 1, j) + &
+                                     phieau_s2w_corim1(i + 1, j) + &
+                                     phieau_s2w_corjp1(i, j - 1) + &
+                                     phieau_s2w_corjm1(i, j + 1)
+               END IF
             END DO
          END DO
 
@@ -349,7 +349,7 @@ CONTAINS
       !! ** Called by : lateral_erosion_apply
       !-------------------------------------------------------------------------
 
-      USE module_substance ! for dimensions
+      USE substance_hydro_interface, ONLY: Lm, Mm, padd_X, padd_E ! for dimensions
 
       !! * Arguments
       INTEGER, INTENT(IN) :: ifirst, ilast, jfirst, jlast
@@ -386,4 +386,4 @@ CONTAINS
 
 #endif /* ifdef MUSTANG */
    !============================================================================
-END MODULE lateral_erosion
+END MODULE mustang_erolat

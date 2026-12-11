@@ -67,7 +67,8 @@
 # endif
 # if defined ABL_NUDGING && defined ABL_DYN_RESTORE_EQ
       real    fmax
-      parameter( fmax = 2.*7.292116e-05*SIN(0.5*pi) )
+!     parameter( fmax = 2.*7.292116e-05*SIN(0.5*pi) )
+      parameter( fmax = 1.4584232e-04 )
 # endif
 # ifdef MPI
       integer err

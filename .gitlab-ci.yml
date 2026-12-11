@@ -34,6 +34,32 @@ variables:
   tags: [ci.inria.fr, large_more_disk]
   image: registry.gitlab.inria.fr/croco-ocean/croco_docker/ubuntu_intel_parallel:dev
 
+# nvfortran + OpenACC, on a runner whose containers get the NVIDIA devices.
+#
+# The build uses '-acc=gpu' and CROCO_REQUIRE_GPU=1 aborts if no device is
+# visible, so a container without a GPU fails instead of running on the host.
+.nvfortran_gpu: &nvfortran_gpu
+  stage: bench
+  tags: [nvidia-gpu]
+  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/ubuntu_nvfortran_parallel:dev
+  variables:
+    CROCO_REQUIRE_GPU: "1"
+  before_script:
+    - |
+      # 'nvidia-smi' is injected by the container toolkit together with the
+      # devices, so it is the probe for "this container has a GPU": it has to
+      # exist, it has to run, and it has to list at least one device.
+      echo "GPUs visible in this container:"
+      nvidia-smi -L || {
+        echo "ERROR: 'nvidia-smi' failed: this container has no NVIDIA devices."
+        echo "ERROR: the 'nvidia-gpu' tag must select a runner which passes them through."
+        exit 1
+      }
+      nvidia-smi -L | grep -q '^GPU ' || {
+        echo "ERROR: 'nvidia-smi' runs but lists no GPU."
+        exit 1
+      }
+
 # ─── dependency generator (always-on, fast gate) ──────────────────────────
 #
 # regressions of OCEAN/make_depend.py, Make.depend generation.
@@ -44,7 +70,18 @@ make_depend:
   script:
     # make_depend.py tests
     - cd $CI_PROJECT_DIR
-    - python3 -m unittest discover -s OCEAN/tests -v
+    - python3 -m unittest discover -s DEV/tests -v
+
+# BENCH comparison and coverage-gate regressions (the image's venv already
+# contains the BENCH dependencies but not pytest).
+bench_tests:
+  stage: test
+  tags: [ci.inria.fr, large]
+  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/debian_gfortran:dev
+  script:
+    - cd "$CI_PROJECT_DIR" && source /venv/bin/activate
+    - python3 -m pip install --disable-pip-version-check --target /tmp/bench-pytest 'pytest>=8,<10'
+    - PYTHONPATH="/tmp/bench-pytest:$CI_PROJECT_DIR/BENCH" python3 -m pytest -q BENCH/tests
 
 # ─── gfortran (always-on) ─────────────────────────────────────────────────
 
@@ -80,6 +117,115 @@ gfortran_parallel:
     - cd $CI_PROJECT_DIR/BENCH
     - |
       ./bench-croco.py --case "$CASES" --variants "$VARIANTS" --title "$TITLE" $OPTIONS \
+      --rebuild --host host_ci --data-root-path $DATAROOTPATH --html -N --report --no_date_in_result_dir
+  artifacts:
+    <<: *artifacts
+    reports:
+      junit: BENCH/results/$TITLE-host_ci/junit_report.xml
+
+# ─── nvfortran + OpenACC: bit-identical CPU/GPU ───────────────────────────
+#
+# Every case is built twice (nvfortran CPU and OpenACC GPU, both with the
+# deterministic math module) and compared strictly.  The blocking jobs hold
+# the cases that pass; the *_allow_failure jobs hold the rest so the remaining
+# gaps stay visible without turning the pipeline red.
+#
+# A case moves here only when the pipeline reported Build, Run and Check all
+# True for it; the *_allow_failure job below keeps the rest.
+nvfortran_openacc_gpu:
+  <<: *nvfortran_gpu
+  parallel:
+    matrix:
+      - { CASE: "BASIN",        TITLE: "gpu_basin" }
+      - { CASE: "SOLITON",      TITLE: "gpu_soliton" }
+      - { CASE: "VORTEX",       TITLE: "gpu_vortex" }
+      - { CASE: "EQUATOR",      TITLE: "gpu_equator" }
+      - { CASE: "OVERFLOW",     TITLE: "gpu_overflow" }
+  script:
+    - cd $CI_PROJECT_DIR/BENCH
+    - |
+      ./bench-croco.py --case "$CASE" \
+        --variants "sequential-nvfortran-bitident,openacc-native-gpu-bitident" \
+        --title "$TITLE" --debug \
+        --compare-to sequential-nvfortran-bitident \
+        --rebuild --host host_ci --data-root-path $DATAROOTPATH \
+        --html -N --report --no_date_in_result_dir
+  artifacts:
+    <<: *artifacts
+    reports:
+      junit: BENCH/results/$TITLE-host_ci/junit_report.xml
+
+# Same matrix as gfortran, minus the cases promoted above.
+#
+# Remaining blockers, by the step that fails:
+#   build  BASIN_STOGEN (sto_stress has no acc routine), RIVER and
+#          RIVER_PSOURCE_MASS (get_qshape_exp has no device body),
+#          SEAGRASS (same), DUNE_MUSTANG and TIDAL_FLAT_MUSTANG (loop
+#          structure lost in t3dmix_tridiagonal_substance.h);
+#   run    IGW, SHOREFACE, KILPATRICK, DUNE_SEDIMENT, SANDBAR_OFFSHORE, RIP;
+#   check  GRAV_ADJ, ISOLITON, UPWELLING, GRAV_ADJ_NBQ (strict comparison),
+#          THACKER_2DV (host-dependent: passes on the fishbone Xeon, fails on
+#          the squid Ultra 9 with zeta off by up to 1.6e-4 at the wet front);
+#   agrif  VORTEX_AGRIF_1WAY/2WAY (undefined sub_loop_* with nvfortran).
+nvfortran_openacc_gpu_allow_failure:
+  <<: *nvfortran_gpu
+  allow_failure: true
+  parallel:
+    matrix:
+      - { CASES: "@base,-BASIN,-SOLITON,-EQUATOR,-OVERFLOW", TITLE: "gpu_base" }
+      - { CASES: "@nbq",                  TITLE: "gpu_nbq" }
+      - { CASES: "@sediment_mustang",     TITLE: "gpu_sediment_mustang" }
+      - { CASES: "@other",                TITLE: "gpu_other" }
+      - { CASES: "VORTEX_AGRIF*",         TITLE: "gpu_vortex_agrif" }
+  script:
+    - cd $CI_PROJECT_DIR/BENCH
+    - |
+      ./bench-croco.py --case "$CASES" \
+        --variants "sequential-nvfortran-bitident,openacc-native-gpu-bitident" \
+        --title "$TITLE" --debug \
+        --compare-to sequential-nvfortran-bitident \
+        --rebuild --host host_ci --data-root-path $DATAROOTPATH \
+        --html -N --report --no_date_in_result_dir
+  artifacts:
+    <<: *artifacts
+    reports:
+      junit: BENCH/results/$TITLE-host_ci/junit_report.xml
+
+# MPI CPU vs MPI GPU, on the cases that pass.
+nvfortran_openacc_gpu_parallel:
+  <<: *nvfortran_gpu
+  parallel:
+    matrix:
+      - { CASE: "BASIN",   TITLE: "gpu_mpi_basin" }
+      - { CASE: "SOLITON", TITLE: "gpu_mpi_soliton" }
+  script:
+    - cd $CI_PROJECT_DIR/BENCH
+    - |
+      ./bench-croco.py --case "$CASE" \
+        --variants "mpi-nvfortran-bitident-2,mpi-nvfortran-gpu-bitident-2" \
+        --title "$TITLE" --debug \
+        --compare-to mpi-nvfortran-bitident-2 \
+        --rebuild --host host_ci --data-root-path $DATAROOTPATH \
+        --html -N --report --no_date_in_result_dir
+  artifacts:
+    <<: *artifacts
+    reports:
+      junit: BENCH/results/$TITLE-host_ci/junit_report.xml
+
+# Same matrix as gfortran_parallel.
+nvfortran_openacc_gpu_parallel_allow_failure:
+  <<: *nvfortran_gpu
+  allow_failure: true
+  parallel:
+    matrix:
+      - { CASES: "@realist_base",  VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-4,mpi-nvfortran-gpu-bitident-4", TITLE: "gpu_realist_base" }
+      - { CASES: "@agrif_realist", VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-4,mpi-nvfortran-gpu-bitident-4", TITLE: "gpu_agrif_realist" }
+      - { CASES: "@xios",          VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-2,mpi-nvfortran-gpu-bitident-2", TITLE: "gpu_xios" }
+  script:
+    - cd $CI_PROJECT_DIR/BENCH
+    - |
+      ./bench-croco.py --case "$CASES" --variants "$VARIANTS" --title "$TITLE" --debug \
+      --compare-to sequential-nvfortran-bitident \
       --rebuild --host host_ci --data-root-path $DATAROOTPATH --html -N --report --no_date_in_result_dir
   artifacts:
     <<: *artifacts

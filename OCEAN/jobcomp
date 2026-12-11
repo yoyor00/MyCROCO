@@ -103,6 +103,10 @@ function show_help() {
    echo "                              (default: if fc=nvfortran or pgfortran: '-g -fast -r8 -i4 -mcmodel=medium -Mbackslash' )."
    echo "  --jobs <flags>              Number of processes for compilation (default: 1)"
    echo "  --timings                   Enable wall-clock timing regions (Experimental feature)."
+   echo "  --bit-identical-run         Use the deterministic pure-Fortran math module and"
+   echo "                              strict IEEE flags, so a CPU build and a GPU build of"
+   echo "                              the same model are bit-identical."
+   echo "                              (alias: --bit-identical-math)"
    echo "  --no-strict-implicit        Allow implicit typing (IMPLICIT NONE is assumed by default)."
    echo "  --netcdf-inc <path>         Specify the NetCDF include directory. (default: nf-config --includedir)"
    echo "  --netcdf-lib <path>         Specify the NetCDF library directory. (default: nf-config --flibs)"
@@ -157,6 +161,10 @@ while [[ $# -gt 0 ]]; do
             CROCO_TIMINGS=1
             shift
             ;;
+        --bit-identical-run|--bit-identical-math)
+            CROCO_BIT_IDENTICAL_RUN=1
+            shift
+            ;;
         --strict-implicit|--implicit-none)
             CROCO_STRICT_IMPLICIT=1
             shift
@@ -177,6 +185,7 @@ done
 NPROCS="${NPROCS:-1}"
 CROCO_TIMINGS="${CROCO_TIMINGS:-0}"
 CROCO_STRICT_IMPLICIT="${CROCO_STRICT_IMPLICIT:-1}"
+CROCO_BIT_IDENTICAL_RUN="${CROCO_BIT_IDENTICAL_RUN:-0}"
 SOURCE="${CROCO_SRC-$SOURCE1}"
 SCRDIR="./Compile"
 RUNDIR="`pwd`"
@@ -218,11 +227,24 @@ ls "${ROOT_DIR}/"PISCES/LIB/*    > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"PISCE
 ls "${ROOT_DIR}/"PISCES/SED/*    > /dev/null  2>&1 && \cp "${ROOT_DIR}/"PISCES/SED/* "$SCRDIR"
 ls "${ROOT_DIR}/"PISCES/kRGB61*  > /dev/null  2>&1 && \cp "${ROOT_DIR}/"PISCES/kRGB61* $RUNDIR
 ls "${ROOT_DIR}/"MUSTANG/*       > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"MUSTANG/* "$SCRDIR"
+ls "${ROOT_DIR}/"SUBSTANCE/*     > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"SUBSTANCE/* "$SCRDIR"
 ls "${ROOT_DIR}/"OBSTRUCTION/*   > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"OBSTRUCTION/* "$SCRDIR"
 ls "${ROOT_DIR}/"LAGRANGIAN/*    > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"LAGRANGIAN/* "$SCRDIR"
 ls "${ROOT_DIR}/"FOIL/*          > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"FOIL/* "$SCRDIR"
 ls "${SOURCE}/"croco_ascii.txt   > /dev/null  2>&1 && \cp "${SOURCE}/"croco_ascii.txt "$SCRDIR"
 ls "${ROOT_DIR}/"STOGEN/*        > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"STOGEN/* "$SCRDIR"
+
+# The deterministic math implementation and injector are developer tools;
+# copy them into the build directory only for an explicitly enabled run.
+if [[ "$CROCO_BIT_IDENTICAL_RUN" == "1" ]] ; then
+   for f in math_bit_identical.F90 inject_math_bit_identical.py; do
+      if [[ ! -f "${ROOT_DIR}/DEV/$f" ]] ; then
+         echo "ERROR: missing ${ROOT_DIR}/DEV/$f" >&2
+         exit 1
+      fi
+      \cp -f "${ROOT_DIR}/DEV/$f" "$SCRDIR" || exit 1
+   done
+fi
 
 if [[ -e "namelist_sto" ]] ; then
         echo "  file namelist_sto exist in Run directory"
@@ -521,8 +543,54 @@ echo "Checking COMPILEOPENACC..."
 if $($CPP1 testkeys.F | grep -i -q openaccisdefined) ; then
    COMPILEOPENACC=TRUE
    if [[ $FC == pgfortran || $FC == nvfortran ]] ; then
-        FFLAGS1="$FFLAGS1 -acc -Minfo=accel"
+        # '-acc=gpu' is explicit so a later --fflags cannot override it; rdc is added below only with --bit-identical-run.
+        FFLAGS1="$FFLAGS1 -Minfo=accel"
+        if [[ $FFLAGS1 == *-acc=host* || $FFLAGS1 == *-acc=multicore* ]] ; then
+           echo "OpenACC: host target requested in FFLAGS, not adding -acc=gpu"
+        else
+           FFLAGS1="$FFLAGS1 -acc=gpu"
+        fi
    fi
+fi
+
+#
+# bit-identical run (--bit-identical-run): strict IEEE flags, no FMA, no
+# flush-to-zero; rdc only here because the math module is a separate TU.
+#
+if [[ "$CROCO_BIT_IDENTICAL_RUN" == "1" ]] ; then
+   case "$FC" in
+      gfortran|gfortran-*)
+         FFLAGS1="$FFLAGS1 -ffp-contract=off -fno-fast-math"
+         ;;
+      ifort|ifc)
+         FFLAGS1="$FFLAGS1 -fp-model precise"
+         ;;
+      ifx)
+         FFLAGS1="$FFLAGS1 -fp-model precise -ffp-contract=off"
+         ;;
+      nvfortran|pgfortran)
+         FFLAGS1="$FFLAGS1 -Kieee -Mnofma"
+         ;;
+      *)
+         echo "Bit-identical run: no strict-IEEE flags known for compiler '$FC'"
+         ;;
+   esac
+   if [[ -n "$COMPILEOPENACC" ]] ; then
+      case "$FC" in
+         nvfortran|pgfortran)
+            # rdc: pow()/the module are in another TU; default on in HPC SDK >= 26.3, needed on older SDKs that default to nordc.
+            FFLAGS1="$FFLAGS1 -gpu=nofma,noflushz,rdc"
+            ;;
+         *)
+            # Host-only compiler: the strict host flags above suffice; the variant decides whether OpenACC is active.
+            ;;
+      esac
+   fi
+   # Selects the deterministic module and enables instrumentation in Makedefs.
+   CPPFLAGS1="$CPPFLAGS1 -DCROCO_BIT_IDENTICAL_RUN"
+   echo "Bit-identical run: enabled (math_bit_identical${COMPILEOPENACC:+, OpenACC nofma/noflushz/rdc})"
+else
+   echo "Bit-identical run: disabled"
 fi
 
 #

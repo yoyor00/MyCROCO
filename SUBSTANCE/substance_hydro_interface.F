@@ -1,6 +1,6 @@
 ! Copyright (C) 2022-2026 IFREMER
 ! License: CeCILL-C
-! See LICENSES/LICENSE_MUSTANG.txt
+! See LICENSES/LICENSE_SUBSTANCE_MUSTANG.txt
 
 #include "cppdefs.h"
 
@@ -8,7 +8,7 @@
 
 #if defined SUBSTANCE
 
-      module module_substance
+      module substance_hydro_interface
 
    ! pass from fix (F) to free format (F90)
 
@@ -22,9 +22,9 @@
 #include "ocean3d.h"  
       ! ocean3d needed for Hz
 
-      end module module_substance
+      end module substance_hydro_interface
 #else
-      module module_substance
-      end module module_substance
+      module substance_hydro_interface
+      end module substance_hydro_interface
       
 #endif /* SUBSTANCE */
