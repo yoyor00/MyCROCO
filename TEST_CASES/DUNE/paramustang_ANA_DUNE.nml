@@ -10,9 +10,9 @@
 : namsedim_deposition      : relative to sediment deposition
 : namsedim_erosion         : relative to sediment erosion
 : namsedim_poro            : relative to porosity
-:                            (only if key_MUSTANG_V2)
 : namsedim_bedload         : relative to sediment bedload
-:                            (only if key_MUSTANG_V2)
+:                            (only used if l_erosion_by_class=.TRUE. in
+:                            namsedim_erosion)
 : namsedim_lateral_erosion : relative to lateral sediment erosion
 : namsedim_consolidation   : relative to sediment consolidation
 : namsedim_morpho          : relative to morphodynamic
@@ -32,82 +32,62 @@
 : namdredging              : parameters to activate dredging effect
 
 &namsedim_init
-   date_start_dyninsed='2000/01/30 00:00:00'  
-   date_start_morpho='1990/01/08 00:00:00' 
-   l_unised = .false.   
-   filrepsed='sed_init.nc'
-/ 
+   date_start_morpho='2019/01/01 00:00:00'
+   l_unised = .true. 
+   hseduni = 3. 
+   cseduni= 1590.0
+   ksmiuni = 1  
+   ksmauni = 11  
+/
 &namsedim_diss
-   l_diss_insed=.true.
 /
 &namsedim_layer
-   dzsmin=1.0e-5       
-   dzsmax_bottom=0.1   
-   l_dzsmaxuni=.TRUE.  
-   dzsmaxuni=10.     
-   nlayer_surf_sed=5 
+   dzsmin=1.0e-3
+   dzsmax_bottom=0.1
+   l_dzsmaxuni=.TRUE. 
+   dzsmaxuni= 0.1
+   nlayer_surf_sed=5
 /
 &namsedim_bottomstress
-   l_z0seduni=.false.
+   l_z0seduni=.TRUE.
    z0seduni = 0.0001
-   z0sedmin = 0.0001
-   z0sedbedrock = 0.005
-   l_fricwave=.false.
-/  
+   l_tauskin_upwind = .TRUE.
+/
 &namsedim_deposition
-   cfreshmud=400.0
-   csedmin=30.
-   cmudcr=600.
-   cvolmaxsort=0.58
-   cvolmaxmel=0.67
 /
 &namsedim_erosion
-   activlayer=0.02  
-   frmudcr2=0.7 
-   coef_frmudcr1=1000.
-   x1toce_mud=0.3   
-   x2toce_mud=0.
+   l_erosion_by_class=.TRUE.
    E0_sand_option=0
-   E0_sand_Cst=0.0002  
-   E0_sand_para=1. 
-   n_eros_sand=1.6
-   E0_mud=0.0002  
-   n_eros_mud=1.  
-   ero_option = 1   
-   xexp_ero = 2.0     
- /  
+   E0_sand_Cst=0.0000
+/
+&namsedim_poro
+   poro_option=3
+   poro_min = 0.4    
+   Awooster = 0.4
+   Bwooster = 0. 
+/
+&namsedim_bedload
+   l_peph_bedload=.FALSE. 
+   l_slope_effect_bedload=.FALSE.
+/ 
 &namsedim_lateral_erosion
 /
 &namsedim_consolidation
 /
 &namsedim_diffusion
-   l_diffused=.true.  
-   dt_diffused=500.0 
-   choice_flxdiss_diffsed=3 
-   xdifs1 = 1.e-8  
-   xdifsi1 = 1.e-6 
-   epdifi = 0.01 
-   fexcs=0.5 /  
+/
 &namsedim_bioturb
 /
 &namsedim_morpho
+  l_morphocoupl=.true.  
+  dt_morpho = 0.1 
 /
 &namtempsed
 /
 &namsedoutput
 /
 &namflocmod
-/   
+/ 
 &namdredging
 /
-: Only read if key_MUSTANG_V2 is defined (VILAINE_VANDERA case in BENCH);
-: ignored otherwise (VILAINE case).
-&namsedim_bedload
-   l_vandera = .TRUE.
-/
-&namsedim_poro
-/
-
-
-
-
+   

@@ -21,6 +21,10 @@
        end
 
        subroutine copy_to_devices_tile(Istr,Iend,Jstr,Jend)
+!
+!  The device regions dispatch on 'testcase_name'; import it first.
+!
+       USE croco_namelist, ONLY: testcase_name
        implicit none
 
 # include "param.h"
@@ -40,8 +44,14 @@
 # if defined NBQ
 #  include "nbq.h"
 # endif
+!
+!  'bbl.h' declares the bed variables of the clause below (S-0038).
+# if defined BBL || defined SEDIMENT
+#  include "bbl.h"
+# endif
 
-!$acc enter data if(compute_on_device) copyin(h
+!$acc enter data if(compute_on_device) copyin(testcase_name
+!$acc& ,h
 !$acc$ ,hinv,zeta
 !$acc& ,pm_u,pn_u,pm,pn,pn_v,pm_v
 !$acc& ,om_v,on_u,on_r,om_r,fomn,pnom_p,pmon_p,om_p,on_p
@@ -204,6 +214,16 @@
        end
 
        subroutine copy_to_devices_2_tile(Istr,Iend,Jstr,Jend)
+!
+!  The clause below names module variables, so import them.
+!
+       USE croco_namelist, ONLY: testcase_name
+# if defined SOLVE3D && defined TRACERS
+       USE croco_namelist, ONLY: tnu2, tnu4
+# endif
+# if defined SOLVE3D && !defined LMD_MIXING && defined TRACERS
+       USE croco_namelist, ONLY: Akt_bak
+# endif
        implicit none
 # include "param.h"
        integer Istr,Iend,Jstr,Jend
@@ -228,7 +248,7 @@
 # if defined WKB_WWAVE
 #  include "wkb_wwave.h"
 # endif
-# if defined BBL
+# if defined BBL || defined SEDIMENT
 #  include "bbl.h"
 # endif
 # if defined NBQ
@@ -244,3 +264,38 @@
        return
        end
 #endif
+
+       subroutine ana_initial_to_devices(tile)
+       integer tile
+# include "param.h"
+# include "compute_tile_bounds.h"
+       call ana_initial_to_devices_tile(Istr,Iend,Jstr,Jend)
+       return
+       end
+
+       subroutine ana_initial_to_devices_tile(Istr,Iend,Jstr,Jend)
+!
+!  'ana_initial' fills the state on the host; push it with
+!  'update device' ('enter data' is a no-op for present arrays).
+!
+       implicit none
+# include "param.h"
+       integer Istr,Iend,Jstr,Jend
+# include "scalars.h"
+# include "ocean2d.h"
+# include "ocean3d.h"
+# include "grid.h"
+# if defined NBQ
+#  include "nbq.h"
+# endif
+!
+!$acc update device(zeta, ubar, vbar
+# ifdef SOLVE3D
+!$acc& , u, v, t
+# endif
+# if defined NBQ
+!$acc& , wz
+# endif
+!$acc& ) if(compute_on_device)
+       return
+       end
