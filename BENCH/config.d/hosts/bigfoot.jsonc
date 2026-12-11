@@ -13,7 +13,10 @@
         "mpi_options": "",
       },
       "intel": {
-        "extra": "",
+        // AGRIF's generated $blk symbols exceed ifx's global-name limit;
+        // without this, the truncation warning (#5462) is promoted to an
+        // error by the strict-implicit '-warn errors' flag.
+        "extra": "-diag-disable 5462",
         "standard": "-O2 -fno-alias -i4 -r8 -fp-model precise",
         "debug": "-O0 -g -i4 -r8 -traceback -check bounds -check uninit -CA -CB -CS -ftrapuv -fpe1",
         "mpi_options": "",
@@ -46,7 +49,10 @@
         "mpi_options": "",
       },
       "intel": {
-        "extra": "",
+        // AGRIF's generated $blk symbols exceed ifx's global-name limit;
+        // without this, the truncation warning (#5462) is promoted to an
+        // error by the strict-implicit '-warn errors' flag.
+        "extra": "-diag-disable 5462",
         "standard": "-O2 -fno-alias -i4 -r8 -fp-model precise",
         "debug": "-O0 -g -i4 -r8 -traceback -check bounds -check uninit -CA -CB -CS -ftrapuv -fpe1",
         "mpi_options": "",
