@@ -124,19 +124,15 @@
 */
 # define BULK_FLUX
 # ifdef BULK_FLUX
+#  undef  BULK_LW
 #  undef  BULK_ECUMEV0
 #  undef  BULK_ECUMEV6
 #  undef  BULK_WASP
 #  define BULK_GUSTINESS
 #  define RAIN_FLUX
-#  undef  BULK_LW
 #  undef  SST_SKIN
 #  undef  ANA_DIURNAL_SW
 #  define ONLINE
-#  ifdef ONLINE
-#   define AROME
-#   undef  ERA_ECMWF
-#  endif
 #  define READ_PATM
 #  ifdef READ_PATM
 #   define OBC_PATM

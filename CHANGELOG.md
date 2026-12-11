@@ -418,6 +418,10 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   dependencies that made incremental (re)builds unreliable and comes with
   unit tests run in CI (Issue #566)
 
+- ONLINE : keep only ONLINE cpp key, remove AROME and ERA_ECMWF. Files for 
+  ONLINE are now all in the same format. A script in croco_pytools is provided
+  to put the files in this format (issue #575) 
+
 ### Deprecated
 
 
