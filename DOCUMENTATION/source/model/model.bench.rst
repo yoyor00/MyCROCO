@@ -369,11 +369,15 @@ Example:
 
 .. tip::
 
-    You can run BENGUELA_LR* and VILAINE configurations using datasets available
-    here : https://data-croco.ifremer.fr/CI/CI_CROCO.tar.gz
+    You can run BENGUELA_LR* and VILAINE configurations using the datasets
+    shipped in the ``croco-ci-data`` image
+    (``registry.gitlab.inria.fr/croco-ocean/croco_docker/croco-ci-data``,
+    see :ref:`CI on GitLab <model_ci>`), or the archive available here :
+    https://data-croco.ifremer.fr/CI/CI_CROCO.tar.gz
 
-    Once you have downloaded the archive, extract it and put in 
-    ``--data-root-path`` the path toward the directory
+    Once you have downloaded or extracted the data, put in
+    ``--data-root-path`` the path toward the directory containing the
+    ``data/`` subdirectory
 
 
 Check options
@@ -920,11 +924,12 @@ How can I run a realistic case ?
 
 The code is provided with realistic configurations defined in files
 regional.jsonc and coastal.jsonc.
-To run them, you will need external datasets available at the url
-https://data-croco.ifremer.fr/CI/CI_CROCO.tar.gz.
+To run them, you will need external datasets, either the ``croco-ci-data``
+image used by the CI (see :ref:`CI on GitLab <model_ci>`) or the archive
+available at https://data-croco.ifremer.fr/CI/CI_CROCO.tar.gz.
 
-Once you have downloaded the archive, extract it and put in 
-``--data-root-path`` the path toward the directory
+Once you have the data, put in ``--data-root-path`` the path toward the
+directory containing the ``data/`` subdirectory
 
 .. code-block:: bash
 

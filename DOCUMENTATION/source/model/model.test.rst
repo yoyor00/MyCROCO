@@ -10,3 +10,4 @@ CROCO comes with dozens of test cases and benchmarking scripts.
 
    model.bench
    model.test_cases
+   model.ci
