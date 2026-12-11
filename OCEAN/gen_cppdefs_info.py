@@ -160,13 +160,13 @@ def get_local_files(listfile):
     'name(md5) ...' for the files copied from the run directory by jobcomp
     that differ from the sources (or do not exist there): jobcomp compares
     each file with the copy it replaces and lists only those.
-    cppdefs.h and param.h always differ (they define the configuration)
-    and are not listed.
+    cppdefs.h and param.h are kept: the CPP keys do not show a change of
+    param.h (grid size, MPI tiling), and their hash does.
     """
     if not listfile or not os.path.isfile(listfile):
         return "unknown"
     with open(listfile) as f:
-        names = [n for n in f.read().split() if n not in ("cppdefs.h", "param.h")]
+        names = f.read().split()
     # Names are relative to the file itself, normally the run directory.
     base = os.path.dirname(listfile) or "."
     items = []

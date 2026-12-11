@@ -458,7 +458,7 @@
     "title": "BENGUELA_LR_FOIL",
     "case": "REGIONAL",
     "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL_foil.nml",
-    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL.h",
+    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL_foil.h",
     "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
     "croco_files_path": "LR_CROCO_FILES_BCK",
     "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
@@ -468,8 +468,6 @@
     // lagrangian_traj.txt (the plain LAGRANGIAN patch file).
     "cppkeys": {
       "USE_CALENDAR": true,
-      "LAGRANGIAN": true,
-      "FOIL": true,
     },
     "patches": {},
     "check_outputs": [

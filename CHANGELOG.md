@@ -15,6 +15,11 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 - STATION : Add TEMPERATURE cppkey for stations (#445)
 
+- TEST_CASES : create_config.bash -c CASE sets up a test case: the files of
+  its TEST_CASES directory are copied, cppdefs.h, param.h and croco.nml (and
+  AGRIF files) are those of the case. NBQ and REGIONAL_foil sub-cases get
+  their own cppdefs (and param) files
+
 - TIDES_MAS : Add online tidal prediction (SHOM Simon method) for currents and
   potential, in addition to elevation; works now with both
   ZCLIMATOLOGY/M2CLIMATOLOGY and Z_FRC_BRY/M2_FRC_BRY (#471)
