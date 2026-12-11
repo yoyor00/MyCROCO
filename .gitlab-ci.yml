@@ -11,7 +11,7 @@ variables:
   DATAROOTPATH: "/data"
   # CI datasets are no longer baked into the images: they are fetched at
   # job time from the croco-ci-data image (see DEV/fetch_ci_data.sh).
-  CI_DATA_TAG: "ci-2024-12"
+  CI_DATA_TAG: "ci-2026-12"
   CROCO_DATA_DIR: "$CI_PROJECT_DIR/.ci_data"
   # Compiler images and the CI datasets live in the croco_docker registry,
   # as on master.  Set CROCO_CI_IMAGE_PREFIX (CI/CD variables) to a project
