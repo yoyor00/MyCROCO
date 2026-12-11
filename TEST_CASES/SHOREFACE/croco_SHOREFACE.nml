@@ -29,7 +29,7 @@
 /
 
 &croco_forcing
-  frcname = "TEST_CASES/SHOREFACE/shoreface_JW_frc.nc"
+  frcname = "shoreface_JW_frc.nc"
 /
 
 &croco_wetdry

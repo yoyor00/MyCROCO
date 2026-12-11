@@ -26,15 +26,15 @@
 
 &croco_initial
   nrrec = 0
-  ininame = "TEST_CASES/VORTEX/vortex_ini.nc"
+  ininame = "vortex_ini.nc"
 /
 
 &croco_grid
-  grdname = "TEST_CASES/VORTEX/vortex_grd.nc"
+  grdname = "vortex_grd.nc"
 /
 
 &croco_climatology
-  clmname = "TEST_CASES/VORTEX/vortex_clm.nc"
+  clmname = "vortex_clm.nc"
 /
 
 &croco_nudging

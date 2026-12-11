@@ -44,7 +44,7 @@
         },
       ],
       // CHange the dt
-      "TEST_CASES/SOLITON/croco_SOLITON.nml": [
+      "croco_SOLITON.nml": [
         {
           "mode": "replace",
           "what": "dt = 0.1",

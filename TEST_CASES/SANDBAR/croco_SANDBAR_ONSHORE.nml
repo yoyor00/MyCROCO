@@ -101,7 +101,7 @@
 /
 
 &croco_sediments
-  sedname = "TEST_CASES/SANDBAR/sediment_sandbar_1C.in"
+  sedname = "sediment_sandbar_1C.in"
 /
 
 &croco_primary_history_fields

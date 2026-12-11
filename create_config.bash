@@ -89,7 +89,6 @@ options=( all-dev )
 
 ## examples for specified options:
 #options=( oce-prod agrif pytools inter )
-#options=( oce-prod test_cases )
 #options=( oce-prod agrif mattools pytools cpl wav atm toy )
 
 # List of known options: 
@@ -110,7 +109,6 @@ LIST_OPTIONS=$(cat << EOF
  pytools    : for getting python scripts for CROCO preprocessing
  inter      : for running interannual runs           ( cpl cannot be defined) 
  forc       : for using forecast scripts
- test_cases : for running test cases
  runcpl     : scripts for running interannual runs compatible with coupling
  cpl        : scripts for coupling with OASIS        ( oce-prod needed )
  toy        : scripts for coupling with a toy model  ( oce-prod needed )
@@ -118,9 +116,9 @@ LIST_OPTIONS=$(cat << EOF
  wav        : scripts for coupling with WW3          ( oce-prod needed )
 
  # -- All options :
- # all-dev      => equivalent to a (oce-dev  xios test_cases agrif inter forc stogen pisces sediment mustang oanalysis mattools pytools)
- # all-prod     => equivalent to a (oce-prod xios test_cases agrif inter forc stogen pisces sediment mustang oanalysis mattools pytools)
- # all-prod-cpl => equivalent to a (oce-prod xios test_cases agrif runcpl stogen pisces sediment mustang oanalysis mattools pytools cpl wav atm toy)
+ # all-dev      => equivalent to a (oce-dev  xios agrif inter forc stogen pisces sediment mustang oanalysis mattools pytools)
+ # all-prod     => equivalent to a (oce-prod xios agrif inter forc stogen pisces sediment mustang oanalysis mattools pytools)
+ # all-prod-cpl => equivalent to a (oce-prod xios agrif runcpl stogen pisces sediment mustang oanalysis mattools pytools cpl wav atm toy)
 
 EOF
 	    )
@@ -128,9 +126,9 @@ EOF
 # END USER MODIFICATIONS
 #==========================================================================================
 
-allmodels_incroco_dev=( oce-dev xios test_cases agrif inter forc stogen pisces sediment mustang oanalysis mattools pytools )
-allmodels_incroco_prod=( oce-prod xios test_cases agrif inter forc stogen pisces sediment mustang oanalysis mattools pytools )
-allmodels_cpl=( oce-prod xios test_cases agrif runcpl stogen pisces sediment mustang oanalysis mattools pytools cpl wav atm toy )
+allmodels_incroco_dev=( oce-dev xios agrif inter forc stogen pisces sediment mustang oanalysis mattools pytools )
+allmodels_incroco_prod=( oce-prod xios agrif inter forc stogen pisces sediment mustang oanalysis mattools pytools )
+allmodels_cpl=( oce-prod xios agrif runcpl stogen pisces sediment mustang oanalysis mattools pytools cpl wav atm toy )
 
 x_f=0
 
@@ -151,9 +149,10 @@ Script to setup your own configuration:
 
   - With -c CASE (e.g. -c TIDAL_FLAT, -c SANDBAR_ONSHORE), the configuration
     is set up for the test case CASE, given by TEST_CASES/*/croco_CASE.nml:
-    all files of its TEST_CASES directory are copied, and cppdefs.h, param.h
-    and croco.nml are copies of cppdefs_CASE.h, param_CASE.h, croco_CASE.nml
-    (or of the parent case files, e.g. param_IGW.h for IGW_NBQ).
+    all files of its TEST_CASES directory are copied (the TEST_CASES
+    directory itself is not), and cppdefs.h, param.h and croco.nml are
+    copies of cppdefs_CASE.h, param_CASE.h, croco_CASE.nml (or of the
+    parent case files, e.g. param_IGW.h for IGW_NBQ).
     To switch to another sub-case of the directory, copy its files by hand
     (e.g. cp croco_SANDBAR_OFFSHORE.nml croco.nml).
     ./create_config.bash -c list : list the test case names that can be given
@@ -200,6 +199,10 @@ if [ "$options" == "all-prod-cpl" ]; then
 fi
 
 # some check
+if [[ ${options[@]} =~ "test_cases" ]] ; then
+    echo "test_cases option removed: TEST_CASES is no longer copied, use -c CASE (-c list)"
+    options=( ${options[@]/test_cases/} )
+fi
 if [[ ${options[@]} =~ "oce-dev" ]] ; then
     echo "oce-dev is defined. all-in architecture and no external codes considered"
 elif [[ ${options[@]} =~ "oce-prod" ]] ; then
@@ -384,17 +387,17 @@ if [[ ${options[@]} =~ "oce-dev" ]] || [[ ${options[@]} =~ "oce-prod" ]] ; then
         cp -r ${CROCO_DIR}/SCRIPTS/SCRIPTS_COUPLING/CROCO_IN/* $MY_CROCO_DIR.
     elif [ -z "$x_c" ]; then
         cp -f ${CROCO_DIR}/TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml $MY_CROCO_DIR/croco.nml
+        # input files of LAGRANGIAN and FOIL, named in croco.nml
+        cp -f ${CROCO_DIR}/TEST_CASES/REALIST_EXAMPLES/lagrangian_* $MY_CROCO_DIR.
+        cp -f ${CROCO_DIR}/TEST_CASES/REALIST_EXAMPLES/foil_* $MY_CROCO_DIR.
     fi
     cp -f ${CROCO_DIR}/OCEAN/croco_stations.in $MY_CROCO_DIR.
-    # TEST_CASES
-    # (also needed with -c: namelists read some files in TEST_CASES/...)
-    if [[ ${options[@]} =~ "test_cases" ]] || [ -n "$x_c" ] ; then
-	cp -Rf ${CROCO_DIR}/TEST_CASES $MY_CROCO_DIR.
-    fi
-    # Test case: files of its directory, then cppdefs.h, param.h, croco.nml...
+    # Test case: files of its directory (namelists name them without path),
+    # croco_utils.py for its plot scripts, then cppdefs.h, param.h, croco.nml...
     # from those of the case, or of its parent case (name without _xxx)
     if [ -n "$x_c" ] ; then
 	cp -f $case_dir/* $MY_CROCO_DIR.
+	cp -f ${CROCO_DIR}/TEST_CASES/croco_utils.py $MY_CROCO_DIR.
 	echo "Test case $x_c (files of $case_dir copied):"
 	for f in cppdefs.h param.h croco.nml croco.nml.1 AGRIF_FixedGrids.in ; do
 	    pre=${f%%.*} ; ext=.${f#*.}      # e.g. croco .nml.1

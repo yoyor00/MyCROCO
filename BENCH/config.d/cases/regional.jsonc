@@ -169,7 +169,7 @@
     },
     "patches": {
       // Change runoff file
-      "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml": {
+      "croco_REGIONAL.nml": {
         "mode": "replace",
         "what": "psource_qbarname = \"CROCO_FILES/croco_runoff.nc\"",
         "by": "psource_qbarname = \"CROCO_FILES/croco_runoff.nc_2rivx1000\"",
@@ -351,7 +351,7 @@
     },
     "patches": {
       // Change the ndtfast
-      "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml": {
+      "croco_REGIONAL.nml": {
         "mode": "replace",
         "what": "  ndtfast = 60",
         "by": "  ndtfast = 80",

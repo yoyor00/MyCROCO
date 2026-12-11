@@ -83,6 +83,6 @@
 :-----------------------------------------------------------------------------
 :
  &namibmfiles
-        fileanchovy = 'TEST_CASES/REALIST_EXAMPLES/foil_parameters_anchovy.txt'
-        filesardine = 'TEST_CASES/REALIST_EXAMPLES/foil_parameters_sardine.txt'/
+        fileanchovy = 'foil_parameters_anchovy.txt'
+        filesardine = 'foil_parameters_sardine.txt'/
 

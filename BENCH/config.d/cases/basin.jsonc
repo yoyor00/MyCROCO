@@ -125,7 +125,7 @@
         },
       ],
       // Change the dt
-      "TEST_CASES/BASIN/croco_BASIN.nml": {
+      "croco_BASIN.nml": {
         "mode": "replace",
         "after": "&croco_time_stepping",
         "what": " dt = 9600",
@@ -174,7 +174,7 @@
         },
       ],
       // CHange the dt
-      "TEST_CASES/BASIN/croco_BASIN.nml": {
+      "croco_BASIN.nml": {
         "mode": "replace",
         "after": "&croco_time_stepping",
         "what": " dt = 9600",

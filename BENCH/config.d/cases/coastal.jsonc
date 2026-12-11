@@ -37,7 +37,7 @@
 
     },
     "patches": {
-      "TEST_CASES/REALIST_EXAMPLES/paramustang_COASTAL.nml": [
+      "paramustang_COASTAL.nml": [
         {
           "mode": "insert-after",
           "what": "&namsedim_erosion",

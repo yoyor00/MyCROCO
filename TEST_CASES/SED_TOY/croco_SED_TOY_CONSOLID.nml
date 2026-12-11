@@ -80,7 +80,7 @@
 /
 
 &croco_sediments
-  sedname = "TEST_CASES/SED_TOY/sediment_sed_toy_consolid.in"
+  sedname = "sediment_sed_toy_consolid.in"
 /
 
 &croco_primary_history_fields

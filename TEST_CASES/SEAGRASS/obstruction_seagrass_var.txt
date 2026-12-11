@@ -41,7 +41,7 @@
   r_l_obst_filetimeserie = .FALSE.
   r_obst_fn_timeserie = ""
   r_l_obst_filedistri   = .TRUE.
-  r_obst_fn_distrib     = 'TEST_CASES/SEAGRASS/obstruction_seagrass_distri.txt'/
+  r_obst_fn_distrib     = 'obstruction_seagrass_distri.txt'/
 :
 :------------------------------------------------------------------------------
 : obst_var_init        : parameters relative with variable initialization

@@ -80,7 +80,7 @@
 /
 
 &croco_obstruction
-  obstname = "TEST_CASES/SEAGRASS/obstruction_seagrass_para.txt"
+  obstname = "obstruction_seagrass_para.txt"
 /
 
 &croco_primary_history_fields

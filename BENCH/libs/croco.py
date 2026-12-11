@@ -58,18 +58,24 @@ class Croco:
         self.case = config.config["cases"][case_name]
         self.variant = config.config["variants"][variant_name]
 
-        # namelist file: must exist, but kept relative (consumed later as a
-        # CLI arg to ./croco run from the builddir, and patched in-place
+        # namelist file: must exist. All the files of its TEST_CASES
+        # directory (namelist, and the input files it names without path)
+        # are copied in the builddir, so it is used there by its name only
+        # (CLI arg to ./croco run from the builddir, and patched in-place
         # there - an absolute source-tree path would point at the wrong copy)
         #
         # Convention: TEST_CASES/<CASE>/croco_<CASE>.nml
         _case = self.case["case"]
-        self.croco_nmlfile = self.resolve_case_file(
+        _nml_relpath = self.resolve_case_file(
             "nml_file",
             "TEST_CASES/%s/croco_%s.nml" % (_case, _case),
             absolute=False,
             must_exist=True,
         )
+        self.croco_case_dir = os.path.join(
+            self.config.croco_source_dir, os.path.dirname(_nml_relpath)
+        )
+        self.croco_nmlfile = os.path.basename(_nml_relpath)
 
         # pre-resolved, single-case cppdefs.h/param.h
         # Convention: TEST_CASES/<CASE>/cppdefs_<CASE>.h  TEST_CASES/<CASE>/param_<CASE>.h
@@ -221,6 +227,9 @@ class Croco:
             cppdefs_file=self.croco_cppdefsfile,
             param_file=self.croco_paramfile,
         )
+
+        # files of the case TEST_CASES directory (namelist and input files)
+        self.copy_case_files()
 
         # AGRIF nesting is only meaningful once cppdefs.h is fully resolved
         # (master file + per-case cppdefs_file + cppkeys toggles), so detect
@@ -782,6 +791,18 @@ class Croco:
             for filename in self.case["check_outputs"]:
                 self.check_one_file(filename)
 
+    def copy_case_files(self):
+        """
+        Copy in the builddir the files of the case TEST_CASES directory:
+        the namelist and the input files it names (without path), as
+        create_config.bash -c does. Symlinks are copied as files.
+        """
+        Messaging.step(f"Copying files of {self.croco_case_dir}")
+        for name in sorted(os.listdir(self.croco_case_dir)):
+            src = os.path.join(self.croco_case_dir, name)
+            if os.path.isfile(src):
+                shutil.copyfile(src, os.path.join(self.dirname, name))
+
     def plotphy(self):
         dirname = self.dirname
         full_name = self.full_name
@@ -789,8 +810,10 @@ class Croco:
 
         if "plotphy" in self.case:
             if "plotphy_script" in self.case["plotphy"]:
+                # path in the CROCO sources (TEST_CASES is not copied)
                 self.plot_diag_script = os.path.join(
-                    dirname, self.case["plotphy"]["plotphy_script"]
+                    self.config.croco_source_dir,
+                    self.case["plotphy"]["plotphy_script"],
                 )
                 Messaging.step(f"Plotting {full_name}")
 

@@ -24,7 +24,7 @@
 :------------------------------------------------------------------------------
 :
  &ibm_external_forcing
-    catch            = 'TEST_CASES/REALIST_EXAMPLES/foil_catch_sar.txt'
+    catch            = 'foil_catch_sar.txt'
     fileprobadistrib = 'CROCO_FILES/foil_probadistrib.nc'
     nbSizeClass      = 36
     sizemin          = 3.5 /
