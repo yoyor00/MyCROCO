@@ -2622,27 +2622,25 @@ CR      write(stdout,'(1x,A,I3)') 'indxRHUM =',indxRHUM
       vname(5,indxRHUM)='specific_humidity                        '
       vname(6,indxRHUM)='lat_rho lon_rho                          '
       vname(7,indxRHUM)='                                         '
-
 #  ifndef BULK_LW
 CR      write(stdout,'(1x,A,I3)') 'indxRADLW =',indxRADLW
       vname(1,indxRADLW)='radlw                                   '
-      vname(2,indxRADLW)='net terrestrial longwave radiation      '
+      vname(2,indxRADLW)='net downward longwave radiation         '
       vname(3,indxRADLW)='Watts meter-2                           '
-      vname(4,indxRADLW)='terrestrial longwave, scalar, series    '
+      vname(4,indxRADLW)='net downward longwave, scalar, series   '
       vname(5,indxRADLW)='surface_net_downward_longwave_flux      '
       vname(6,indxRADLW)='                                        '
       vname(7,indxRADLW)='                                        '
 #  else
 CR      write(stdout,'(1x,A,I3)') 'indxRADLW =',indxRADLW
       vname(1,indxRADLW)='radlw_in                                '
-      vname(2,indxRADLW)='downward longwave radiation             '
+      vname(2,indxRADLW)='incoming downward longwave radiation    '
       vname(3,indxRADLW)='Watts meter-2                           '
-      vname(4,indxRADLW)='downward longwave, scalar, series       '
-      vname(5,indxRADLW)='surface_net_downward_longwave_flux      '
+      vname(4,indxRADLW)='incoming downward lw, scalar, series    '
+      vname(5,indxRADLW)='incoming_downward_longwave_flux         '
       vname(6,indxRADLW)='                                        '
       vname(7,indxRADLW)='                                        '
-#  endif  /* BULK_LW */
-
+#  endif   /* BULK_LW */
 
 CR      write(stdout,'(1x,A,I3)') 'indxPRATE =',indxPRATE
       vname(1,indxPRATE)='prate                                   '
