@@ -6,7 +6,16 @@ stages:
   - docs
 
 variables:
+  # Fallback for the core jobs (their cases never use external data); the
+  # .ci_data_base template exports the real path for the realist jobs.
   DATAROOTPATH: "/data"
+  # CI datasets are no longer baked into the images: they are fetched at
+  # job time from the croco-ci-data image (see DEV/fetch_ci_data.sh).
+  CI_DATA_TAG: "ci-2024-12"
+  CROCO_DATA_DIR: "$CI_PROJECT_DIR/.ci_data"
+  # Compiler images are mirrored in the project registry; the upstream
+  # project can override this to registry.gitlab.inria.fr/croco-ocean/croco_docker.
+  CROCO_CI_IMAGE_PREFIX: "$CI_REGISTRY_IMAGE"
 
 # ─── Pipeline creation ────────────────────────────────────────────────────
 #
@@ -76,22 +85,36 @@ workflow:
   when: always
   expire_in: 1 week
 
+# CI datasets (Option C): the images no longer contain /data, so the jobs
+# that need it download the croco-ci-data image layer and extract it into
+# .ci_data/ (cached per CI_DATA_TAG).  DEV/fetch_ci_data.sh skips the
+# download for jobs whose cases do not use external data.
+.ci_data_base: &ci_data_base
+  cache:
+    key: "ci-data-${CI_DATA_TAG}"
+    paths: [.ci_data/]
+  before_script:
+    - |
+      set -e
+      ci_data_env=$(DEV/fetch_ci_data.sh)
+      eval "$ci_data_env"
+
 .gfortran: &gfortran
   stage: bench
   tags: [ci.inria.fr, large]
-  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/debian_gfortran:dev
+  image: ${CROCO_CI_IMAGE_PREFIX}/debian_gfortran:dev
   rules: *gfortran_rules
 
 .gfortran_parallel_io: &gfortran_parallel_io
   stage: bench
   tags: [ci.inria.fr, large]
-  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/ubuntu_gfortran_parallel:dev
+  image: ${CROCO_CI_IMAGE_PREFIX}/ubuntu_gfortran_parallel_io:dev
   rules: *gfortran_rules
 
 .ifx: &ifx
   stage: bench
   tags: [ci.inria.fr, large_more_disk]
-  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/ubuntu_intel_parallel:dev
+  image: ${CROCO_CI_IMAGE_PREFIX}/ubuntu_intel_parallel_io:dev
   rules: *ifx_rules
 
 # nvfortran + OpenACC, on a runner whose containers get the NVIDIA devices.
@@ -101,7 +124,7 @@ workflow:
 .nvfortran_gpu: &nvfortran_gpu
   stage: bench
   tags: [nvidia-gpu]
-  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/ubuntu_nvfortran_parallel:dev
+  image: ${CROCO_CI_IMAGE_PREFIX}/ubuntu_nvfortran_parallel_io:dev
   rules: *nvfortran_rules
   variables:
     CROCO_REQUIRE_GPU: "1"
@@ -192,7 +215,7 @@ gfortran:
 # ─── gfortran_parallel_io (always-on) ─────────────────────────────────────
 
 gfortran_parallel_io:
-  <<: *gfortran_parallel_io
+  <<: [*gfortran_parallel_io, *ci_data_base]
   parallel:
     matrix:
       - { CASES: "@realist_base",  VARIANTS: "sequential,mpi-4", TITLE: "debug_realist_base",  OPTIONS: "--debug" }
@@ -238,7 +261,7 @@ ifx:
 # Intel counterpart of gfortran_parallel_io.  There is a single Intel image
 # (ubuntu_intel_parallel), so this job reuses the .ifx anchor.
 ifx_parallel_io:
-  <<: *ifx
+  <<: [*ifx, *ci_data_base]
   parallel:
     matrix:
       - { CASES: "@realist_base",  VARIANTS: "sequential-ifx,mpi-ifx-4", TITLE: "debug_ifx-realist_base",  OPTIONS: "--debug --compare-to sequential-ifx" }
@@ -347,7 +370,10 @@ nvfortran_openacc_gpu_parallel_io:
 
 # Same matrix as gfortran_parallel_io.
 nvfortran_openacc_gpu_parallel_io_allow_failure:
-  <<: *nvfortran_gpu
+  <<: [*nvfortran_gpu, *ci_data_base]
+  before_script:
+    - !reference [.nvfortran_gpu, before_script]
+    - !reference [.ci_data_base, before_script]
   allow_failure: true
   parallel:
     matrix:
@@ -400,8 +426,11 @@ nvfortran_schedule:
 # Same case split as gfortran_parallel_io_schedule, CPU bit-identical
 # variants; allow_failure until the GPU checks are stable.
 nvfortran_parallel_io_schedule:
-  <<: *nvfortran_gpu
+  <<: [*nvfortran_gpu, *ci_data_base]
   rules: *nvfortran_scheduled_rules
+  before_script:
+    - !reference [.nvfortran_gpu, before_script]
+    - !reference [.ci_data_base, before_script]
   allow_failure: true
   parallel:
     matrix:
@@ -448,7 +477,7 @@ gfortran_schedule:
 # ─── gfortran_parallel_io (schedule) ──────────────────────────────────────
 
 gfortran_parallel_io_schedule:
-  <<: *gfortran_parallel_io
+  <<: [*gfortran_parallel_io, *ci_data_base]
   rules: *gfortran_scheduled_rules
   parallel:
     matrix:
@@ -502,7 +531,7 @@ ifx_schedule:
 # complement, restartability checks and realist plotphy, with the ifx
 # variants as both the tested builds and the check reference.
 ifx_parallel_io_schedule:
-  <<: *ifx
+  <<: [*ifx, *ci_data_base]
   rules: *ifx_scheduled_rules
   parallel:
     matrix:
@@ -525,7 +554,9 @@ ifx_parallel_io_schedule:
 # ─── Performance tracking ─────────────────────────────────────────────────
 
 track_perf:
-  <<: *gfortran_parallel_io
+  <<: [*gfortran_parallel_io, *ci_data_base]
+  variables:
+    CI_DATA_CASES: "BASIN,BENGUELA_LR_TIDES_BULK"
   script:
     - |
       mkdir -p $CI_PROJECT_DIR/BENCH/previous
