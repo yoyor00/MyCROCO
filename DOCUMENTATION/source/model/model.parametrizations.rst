@@ -8,4 +8,5 @@ Parametrizations
    model.parametrizations.vmix
    model.parametrizations.diffusion
    model.parametrizations.friction
+   model.parametrizations.asbl
 

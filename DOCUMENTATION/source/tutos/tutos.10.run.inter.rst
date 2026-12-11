@@ -231,33 +231,106 @@ interpolation of atmospheric bulk forcing.
 To do so:
 
 #. Your atmospheric files need to be in a format readable by CROCO:
-   The following forcings are currently implemented for online interpolation:
 
-   * In MATLAB croco_tools:
+**ONLINE forcing files: expected NetCDF format**
 
-     * CFSR data pre-formatted using the script ``Process_CFSR_files_for_CROCO.sh`` 
-       available in ``croco_tools``
-     * ERAI data pre-formatted using ``reformat_ECMWF.m`` (used in ``make_ECMWF.m`` 
-       in ``croco_tools``)
-     * AROME data formatted in the Météo-France framework
+*File organisation*
 
-   * In Python croco_pytools:
+One file per variable and per month, all in the same directory:
 
-     * ERAI data pre-formatted using ``download_era5.py``
+::
+
+   <DATA_DIR>/<NAME>_Y<YYYY>M<MM>.nc      e.g.  T2M_Y2005M01.nc, U10M_Y2005M01.nc, ...
+
+``<NAME>`` is one of the names of the table below. The 8 variables are
+required for every month of the simulation (``MSL`` is only read when
+``READ_PATM`` is defined). TODO: confirm.
+
+*File content*
+
+Each file contains a single 2D field on a regular longitude/latitude grid:
+
+* dimensions ``time`` (unlimited), ``lat``, ``lon``;
+* ``lon(lon)``: longitude, in degrees east;
+* ``lat(lat)``: latitude, in degrees north;
+* ``time(time)``: time, in days since the CROCO time origin
+  (TODO: ``Yorig`` / reference date read from which attribute?);
+* ``<NAME>(time, lat, lon)``: the field, in the units of the table below.
+
+Example header (``ncdump -h T2M_Y2005M01.nc``):
+
+::
+
+   netcdf T2M_Y2005M01 {
+   dimensions:
+           time = UNLIMITED ; // (744 currently)
+           lat = 81 ;
+           lon = 101 ;
+   variables:
+           double time(time) ;
+                   time:units = "days since 2000-01-01 00:00:00" ;
+           float lat(lat) ;
+                   lat:units = "degrees_north" ;
+           float lon(lon) ;
+                   lon:units = "degrees_east" ;
+           float T2M(time, lat, lon) ;
+                   T2M:units = "K" ;
+                   T2M:long_name = "2 m air temperature" ;
+   }
+
+*Variables*
+
++-------------------------------------------------+--------------+--------+
+| Long name                                       | Units        | Name   |
++=================================================+==============+========+
+| 2 m air temperature                             | K            | T2M    |
++-------------------------------------------------+--------------+--------+
+| 2 m relative humidity                           | 0-1 fraction | RH2M   |
++-------------------------------------------------+--------------+--------+
+| Total precipitation rate                        | kg m-2 s-1   | TP     |
++-------------------------------------------------+--------------+--------+
+| Surface net shortwave radiation                 | W m-2        | SSR    |
+| (downward positive)                             |              |        |
++-------------------------------------------------+--------------+--------+
+| Surface downward longwave radiation             | W m-2        | STRD   |
++-------------------------------------------------+--------------+--------+
+| 10 m zonal wind component                       | m s-1        | U10M   |
++-------------------------------------------------+--------------+--------+
+| 10 m meridional wind component                  | m s-1        | V10M   |
++-------------------------------------------------+--------------+--------+
+| Mean sea level pressure                         | Pa           | MSL    |
++-------------------------------------------------+--------------+--------+
+
+Fluxes must be **rates** (W m-2, kg m-2 s-1), not accumulated quantities:
+ERA5 delivers ``SSR`` and ``STRD`` in J m-2 and ``TP`` in m accumulated
+over the output period, which must be converted beforehand. Tools are provided
+for such conversion in `croco_pytools` (https://croco-ocean.gitlabpages.inria.fr/croco_pytools).
+
+*Example*
+
+A ready-to-use set of ONLINE forcing files, in this format, is provided
+in https://data-croco.ifremer.fr/CI/CI_CROCO.tar.gz.
+
+.. note ::
+
+    All variables must be **surface fields** (single-level
+    in ERA5 terminology: e.g. 2 m temperature, 10 m wind, precipitation, surface
+    fluxes, mean sea level pressure), not pressure-level fields.
+
+    Relative humidity ``RH2M`` requires particular care: ERA5 does not archive
+    relative humidity as a surface variable, only on pressure levels. Rather than
+    taking humidity from a pressure level (e.g. 1000 hPa), ``RH2M`` must be
+    computed from the 2 m temperature and the 2 m dew point temperature.
+    This conversion, as well as the conversion of accumulated fields into rates
+    and the splitting into monthly files, is done automatically by
+    ``download_era5.py`` from the **croco_pytools** preprocessing toolbox (see the
+    `download_era5 documentation <https://croco-ocean.gitlabpages.inria.fr/croco_pytools/prepro/tuto.download.html>`_).
 
 #. Edit ``cppdefs.h``
    In the ``Surface forcing`` section
    ::
 
         #  define ONLINE
-        #  ifdef ONLINE 
-        #   undef  AROME
-        #   undef  ERA_ECMWF
-        #  endif
-
-   .. note:: 
-          For ``ONLINE`` interpolation, the default is CFSR format. ``AROME`` 
-          and ``ERA_ECMWF`` are also available by defining the appropriate CPP keys. 
 
 #. Recompile the model
    First copy your old executable to keep it, then recompile
@@ -266,19 +339,19 @@ To do so:
         cp croco croco.bck
         ./jobcomp > jobcomp.log.online
 
-#. Link or copy the CFSR files to your ``DATA`` directory
+#. Link or copy the ERA5 files to your ``DATA`` directory
    ::
 
-        mkdir DATA/CFSR_Benguela_LR/ 
-        #ln -s ~/DATA/METEOROLOGICAL_FORCINGS/CFSR/BENGUELA/CROCO_format/*2005*.nc DATA/CFSR_Benguela_LR/.
-        cp ~/DATA/METEOROLOGICAL_FORCINGS/CFSR/BENGUELA/CROCO_format/*2005*.nc DATA/CFSR_Benguela_LR/.
+        mkdir DATA/ERA5_Benguela_LR/ 
+        #ln -s ~/DATA/METEOROLOGICAL_FORCINGS/ERA5/BENGUELA/CROCO_format/*2005*.nc DATA/ERA5_Benguela_LR/.
+        cp ~/DATA/METEOROLOGICAL_FORCINGS/ERA5/BENGUELA/CROCO_format/*2005*.nc DATA/ERA5_Benguela_LR/.
 
 #. Check and, if necessary, edit the last section of ``croco_inter.nml``
    ::
 
         online:    byear  bmonth recordsperday byearend bmonthend / data path
                    NYONLINE   NMONLINE      4             2011     3
-                  ../DATA/CFSR_Benguela_LR/
+                  ../DATA/ERA5_Benguela_LR/
 
 
 #. Re-run the model

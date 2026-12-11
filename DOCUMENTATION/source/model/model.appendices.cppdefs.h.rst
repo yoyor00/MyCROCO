@@ -554,15 +554,6 @@ Without ``BULK_FLUX``, prescribed flux fields and ``QCORRECTION`` are used inste
    * - ``ONLINE``
      - ``BULK_FLUX``
      - Read native atm files and interpolate online to the CROCO grid (default: cubic)
-   * - ``AROME``
-     - ``ONLINE``
-     - AROME high-resolution atmospheric model input
-   * - ``ERA_ECMWF``
-     - ``ONLINE``
-     - ERA / ECMWF reanalysis input
-   * - ``BULK_MONTH_1DIGIT``
-     - ``ONLINE``
-     - Use a single-digit month in online bulk forcing file names
    * - ``READ_PATM``
      - ``BULK_FLUX``
      - Read surface atmospheric pressure
