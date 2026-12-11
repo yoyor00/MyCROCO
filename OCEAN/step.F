@@ -1043,7 +1043,7 @@ C$OMP END MASTER
       use debug
 #endif
 #   ifdef SUBSTANCE
-      USE submassbalance, ONLY :  submassbalance_main
+      USE substance_massbalance, ONLY :  submassbalance_main
 #   endif
 #ifdef LAGRANGIAN
       use lagr_plug_croco, only: lagrangian_update_main
@@ -1052,19 +1052,17 @@ C$OMP END MASTER
       USE foil_plug_croco,     ONLY : ibm_update_main
 #endif
 #ifdef MUSTANG
-      use plug_MUSTANG_CROCO, only: mustang_update_main
-      use plug_MUSTANG_CROCO, only: mustang_deposition_main
+      use mustang_plug_croco, only: mustang_update_main
+      use mustang_plug_croco, only: mustang_deposition_main
 # ifdef MORPHODYN
-      use plug_MUSTANG_CROCO, only: mustang_morpho_main
-      use comMUSTANG, only : l_morphocoupl, t_morpho
+      use mustang_plug_croco, only: mustang_morpho_main
+      use mustang_com, only : l_morphocoupl, t_morpho
 # endif
 # if defined CVTK_DEBUG && defined SOLVE3D
-      use comMUSTANG, only : c_sedtot
-      use comMUSTANG, only : dzs
-#  if defined key_MUSTANG_V2
-      use comMUSTANG , only : flx_bx, flx_by
-      use comsubstance, only : ibedload1, ibedload2
-#  endif /* key_MUSTANG_V2 */
+      use mustang_com, only : c_sedtot
+      use mustang_com, only : dzs
+      use mustang_com , only : flx_bx, flx_by
+      use substance_com, only : ibedload1, ibedload2
 # endif /* CVTK_DEBUG_AVANCED  SOLVE3D */
 #endif /* MUSTANG */
       implicit none
@@ -1164,12 +1162,10 @@ C$OMP MASTER
             call check_tab2d(c_sedtot(ilay, :, :),'c_sedtot step3d_t','rint')
             call check_tab2d(dzs(ilay, :, :),'dzs step3d_t','rint')
         enddo
-#   if defined key_MUSTANG_V2
         do itrc = ibedload1, ibedload2
             call check_tab2d(flx_bx(itrc, :, :),'flx_bx step3d_t','r')
             call check_tab2d(flx_by(itrc, :, :),'flx_by step3d_t','r')
         enddo
-#   endif
 #  endif
 C$OMP END MASTER
 # endif

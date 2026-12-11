@@ -218,7 +218,7 @@
 #ifdef MUSTANG
       subroutine fillvalue3d_must(work3d_tmp,ncid,vid,varname,
      &                       record,typevar3d,typefile)
-      USE comMUSTANG,   ONLY : nk_nivsed_out
+      USE mustang_com,   ONLY : nk_nivsed_out
       implicit none
 
 # include "param.h"

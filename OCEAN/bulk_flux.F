@@ -38,7 +38,7 @@
 # endif
       use croco_namelist, only: rho0
 # ifdef SUBSTANCE
-      USE comsubstance, ONLY: cv_rain, sub_flx_atm
+      USE substance_com, ONLY: cv_rain, sub_flx_atm
 # endif
       implicit none
 # include "param.h"
@@ -111,16 +111,19 @@
       REAL            ::  logus10,logts10
 # if defined BULK_ECUMEV0 || defined BULK_ECUMEV6
 #  ifndef ABL1D
-      PARAMETER ( logus10   = LOG(blk_ZW/10.0) )
-      PARAMETER ( logts10   = LOG(blk_ZT/10.0) )
+!     PARAMETER ( logus10   = LOG(blk_ZW/10.0) )
+!     PARAMETER ( logts10   = LOG(blk_ZT/10.0) )
+      PARAMETER ( logus10   = 0.0 )
+      PARAMETER ( logts10   = -1.6094379124341003746 )
 #  endif
       REAL           :: bulk_psiu_ecume, bulk_psit_ecume
       REAL           :: deltau10n(2), deltat10n, deltaq10n
 # else
       REAL           :: Log10oLogZw
 #  ifndef ABL1D
-      PARAMETER ( Log10oLogZw = LOG(  10.0*10000.)/
-     &                          LOG(blk_ZW*10000.) )
+!     PARAMETER ( Log10oLogZw = LOG(  10.0*10000.)/
+!    &                          LOG(blk_ZW*10000.) )
+      PARAMETER ( Log10oLogZw = 1.0 )
 #  endif
       REAL           :: bulk_psiu_coare, bulk_psit_coare, air_visc
       REAL           :: iZoW , iZoT  , CC, Ch10, Ribcu , charn
@@ -751,7 +754,12 @@
 !----------------------
 
 
+!
+!  The 'end kernels' sits inside '#ifndef ABL1D': close the region here.
+!
+!$acc end kernels
 # ifndef ABL1D
+!$acc kernels if(compute_on_device) default(present)
 !
 !======================================================================
 !  SWITCH OFF shortwave radiation over "sea-ice"

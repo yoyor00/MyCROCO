@@ -10,9 +10,9 @@
 : namsedim_deposition      : relative to sediment deposition
 : namsedim_erosion         : relative to sediment erosion
 : namsedim_poro            : relative to porosity
-:                            (only if key_MUSTANG_V2)
 : namsedim_bedload         : relative to sediment bedload
-:                            (only if key_MUSTANG_V2)
+:                            (only used if l_erosion_by_class=.TRUE. in
+:                            namsedim_erosion)
 : namsedim_lateral_erosion : relative to lateral sediment erosion
 : namsedim_consolidation   : relative to sediment consolidation
 : namsedim_morpho          : relative to morphodynamic
@@ -33,39 +33,36 @@
 
 &namsedim_init
    l_unised = .true. 
-   hseduni = 0.1541 
-   cseduni= 978.3
+   hseduni = 0.1   
+   cseduni= 1508.0
    ksmiuni = 1
-   ksmauni = 2
+   ksmauni = 1
 /
 &namsedim_diss
 /
 &namsedim_layer
-   dzsmin=1.0e-5     
-   dzsmax_bottom=10.   
-   l_dzsmaxuni=.TRUE. 
-   dzsmaxuni=10. 
+   dzsmin=1.0e-5 
+   dzsmax_bottom=10. 
+   l_dzsmaxuni=.TRUE.  
+   dzsmaxuni=10.
    nlayer_surf_sed=1 
-/ 
+/  
 &namsedim_bottomstress
-   l_z0seduni=.true.
-   z0seduni = 0.0001 
+   l_z0seduni=.true. 
+   z0seduni = 0.0001
 /
 &namsedim_deposition
-   cfreshmud=400.0  
-   csedmin=30.     
-   cmudcr=600.    
+   cfreshmud=400.0
+   csedmin=30. 
 /
 &namsedim_erosion
-   x1toce_mud=0.3        
-   x2toce_mud=0. 
-   E0_sand_option=0   
-   E0_sand_Cst=0.0002   
-   E0_sand_para=1.   
-   n_eros_sand=1.6  
-   E0_mud=0.0002  
-   n_eros_mud=1. 
-   ero_option = 1 
+   x1toce_mud=0.3
+   x2toce_mud=0.
+   E0_sand_option=0 
+   E0_sand_Cst=0.     
+   E0_mud=0.000
+/
+&namsedim_bedload
 /
 &namsedim_lateral_erosion
 /
@@ -82,9 +79,9 @@
 &namsedoutput
 /
 &namflocmod
-/   
+/  
 &namdredging
 /
 &namsedim_poro
+   poro_option=1
 /
-
