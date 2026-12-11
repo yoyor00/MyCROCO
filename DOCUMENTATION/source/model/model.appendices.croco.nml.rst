@@ -843,20 +843,35 @@ Diagnostics
      - ``dianame_avg``
      - Averaged tracer diagnostics file path.
      - ``"CROCO_FILES/croco_dia_avg.nc"``
-   * - ``&croco_diag_mld_dens``
-     - ``DIAGNOSTICS_TS && DIAGNOSTICS_TS_MLD && DIAGNOSTICS_TS_MLD_DENS``
-     - ``mld_crit_D``
+   * - ``&croco_diag_mld``
+     - ``DIAGNOSTICS_TS && DIAGNOSTICS_TS_MLD``
+     - ``mld_crit_turb``
+     - Turbulence (AKt) criterion for mixing-layer depth [m2/s].
+     - ``2.e-5``
+   * - 
+     - 
+     - ``mld_crit_dens``
      - Density criterion for mixed-layer depth [kg/m3].
      - ``3.e-2``
    * - 
      - 
-     - ``mld_crit_T``
+     - ``mld_crit_temp``
      - Temperature criterion for mixed-layer depth [Celsius].
      - ``2.e-1``
    * - 
      - 
-     - ``mld_depth_ref``
-     - Reference depth for mixed-layer criteria [m].
+     - ``mld_depth_ref_turb``
+     - Reference depth for turbulence mixing-layer criteria [m].
+     - ``0.5``
+   * - 
+     - 
+     - ``mld_depth_ref_dens``
+     - Reference depth for density mixed-layer criteria [m].
+     - ``10``
+   * - 
+     - 
+     - ``mld_depth_ref_temp``
+     - Reference depth for temperature mixed-layer criteria [m].
      - ``10``
    * - ``&croco_diagnosticsM``
      - ``DIAGNOSTICS_UV``

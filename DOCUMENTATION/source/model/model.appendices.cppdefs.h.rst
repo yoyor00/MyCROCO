@@ -1285,9 +1285,6 @@ Budget diagnostics for tracers, momentum, vorticity, energy, etc.
    * - ``DIAGNOSTICS_TS_MLD``
      - ``DIAGNOSTICS_TS``
      - Integrate budgets over the mixed layer
-   * - ``DIAGNOSTICS_TS_MLD_DENS``
-     - ``DIAGNOSTICS_TS_MLD``
-     - Use density criterion for MLD
    * - ``DIAGNOSTICS_TSVAR``
      - /
      - Tracer variance budget (auto-activates ``DIAGNOSTICS_TS`` and ``DIAGNOSTICS_TS_ADV``)
