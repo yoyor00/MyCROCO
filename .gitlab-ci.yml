@@ -114,20 +114,7 @@ workflow:
   variables:
     CROCO_REQUIRE_GPU: "1"
   before_script:
-    - |
-      # 'nvidia-smi' is injected by the container toolkit together with the
-      # devices, so it is the probe for "this container has a GPU": it has to
-      # exist, it has to run, and it has to list at least one device.
-      echo "GPUs visible in this container:"
-      nvidia-smi -L || {
-        echo "ERROR: 'nvidia-smi' failed: this container has no NVIDIA devices."
-        echo "ERROR: the 'nvidia-gpu' tag must select a runner which passes them through."
-        exit 1
-      }
-      nvidia-smi -L | grep -q '^GPU ' || {
-        echo "ERROR: 'nvidia-smi' runs but lists no GPU."
-        exit 1
-      }
+    - DEV/check_nvidia_gpu.sh
 
 # ─── dependency generator (always-on, fast gate) ──────────────────────────
 #
