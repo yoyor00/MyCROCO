@@ -20,7 +20,7 @@
       subroutine t3dmix_spg (tile)
 
 #  if defined MUSTANG
-      USE comsubstance, ONLY : l_subs2D
+      USE substance_com, ONLY : l_subs2D
 #  endif
       implicit none
       integer tile, itrc, trd, omp_get_thread_num

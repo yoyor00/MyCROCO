@@ -79,7 +79,7 @@
       use substance, only : substance_surfcell
 #endif
 #ifdef MUSTANG
-      use plug_MUSTANG_CROCO, only : mustang_init_main
+      use mustang_plug_croco, only : mustang_init_main
 #endif
 #ifdef LAGRANGIAN
       use lagr_plug_croco, only : lagrangian_init_main

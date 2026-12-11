@@ -960,7 +960,7 @@ C$    integer  trd, omp_get_thread_num
 !----------------------------------------------------------------------
 !
 # ifdef SUBSTANCE
-      USE comsubstance, ONLY: cobc_wat
+      USE substance_com, ONLY: cobc_wat
 # endif
       USE croco_namelist, ONLY: testcase_name, R0, Tcoef
       implicit none
@@ -2625,7 +2625,7 @@ C$    integer  trd, omp_get_thread_num
      &                          wmaker_wa1, wmaker_wa2
 # endif
 # ifdef SUBSTANCE
-      USE comsubstance, ONLY: cobc_wat
+      USE substance_com, ONLY: cobc_wat
 # endif
       implicit none
       integer Istr,Iend,Jstr,Jend, i,j,k, itrc
