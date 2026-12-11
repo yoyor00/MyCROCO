@@ -150,7 +150,7 @@ workflow:
 make_depend:
   stage: test
   tags: [ci.inria.fr, large]
-  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/debian_gfortran:dev
+  image: ${CROCO_CI_IMAGE_PREFIX}/debian_gfortran:dev
   script:
     # make_depend.py tests
     - cd $CI_PROJECT_DIR
@@ -161,7 +161,7 @@ make_depend:
 bench_tests:
   stage: test
   tags: [ci.inria.fr, large]
-  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/debian_gfortran:dev
+  image: ${CROCO_CI_IMAGE_PREFIX}/debian_gfortran:dev
   script:
     - cd "$CI_PROJECT_DIR" && source /venv/bin/activate
     - python3 -m pip install --disable-pip-version-check --target /tmp/bench-pytest 'pytest>=8,<10'
@@ -174,7 +174,7 @@ bench_tests:
 check_compiler_selection:
   stage: test
   tags: [ci.inria.fr, large]
-  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/debian_gfortran:dev
+  image: ${CROCO_CI_IMAGE_PREFIX}/debian_gfortran:dev
   rules:
     - if: '$CROCO_CI_COMPILERS'
   script:
@@ -594,7 +594,7 @@ track_perf:
 bench_report:
   stage: report
   tags: [ci.inria.fr]
-  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/debian_gfortran:dev
+  image: ${CROCO_CI_IMAGE_PREFIX}/debian_gfortran:dev
   script:
     - mkdir -p $CI_PROJECT_DIR/report
     - cd $CI_PROJECT_DIR/BENCH && source /venv/bin/activate
