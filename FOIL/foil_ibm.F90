@@ -454,7 +454,6 @@ CONTAINS
 
          ! Calcul nb particules a creer a chaque evenement de ponte
          target_particles_per_spawn(1) = NINT(max_part*(dt_spawn/(24_rlg*3600_rlg))/(138_rlg))
-         MPI_master_only write(stdout,*) ' Ponte ', target_particles_per_spawn(1), dt_spawn, max_part
          ! 138 = nb de jours de ponte pendant une annee pour l'anchois
          target_particles_per_spawn(2) = NINT(max_part*(dt_spawn/(24_rlg*3600_rlg))/(122_rlg))
          ! 183 = nb de jours de ponte pendant une annee pour la sardine, si 2 saisons, sinon 122
@@ -1880,7 +1879,7 @@ CONTAINS
          DEALLOCATE (f_out)
          DEALLOCATE (deaddeb_out, deadfishing_out, deadnatural_out)
 
-         patch%t_save = time + dtsave_traj*3600.0_rlg
+         patch%t_save = time + dtsave_traj
 
          MPI_master_only write(stdout,*) '      IBM_SAVE -- wrote netcdf file for patch ',n
 

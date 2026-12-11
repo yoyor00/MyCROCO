@@ -371,6 +371,8 @@ CONTAINS
       READ (50, namreproducibility)
       READ (50, namtrajadiff)
 
+      dtsave_traj = dtsave_traj*3600.0_rlg
+
       ! save into simu.log
       !-------------------
       IF_MPI(MASTER) THEN
@@ -511,7 +513,7 @@ CONTAINS
          WRITE (iscreenlog, *) 'PATCH NUMBER : ', npa, new_line(''), &
             '   trajectory from '//trim(tool_sectodat(t_traj_beg)), new_line(''), &
             '                to '//trim(tool_sectodat(t_traj_end)), new_line(''), &
-            '   with a ', dtsave_traj, 'hours time step.'
+            '   with a ', dtsave_traj/3600.0_rlg, 'hours time step.'
          ENDIF_MPI
 
          ! Depending on this patch's type, initialise it with the right method
@@ -965,8 +967,8 @@ CONTAINS
                      ! should not be needed if dates set properly in patch file
                      CALL ionc4_read_time(trim(new_patch%file_inp), idimt, patch%t_beg)
                      ! savetraj is delayed not to have twice same time step in output
-                     ! this is included in the restart file as the last record
-                     patch%t_save = patch%t_beg + dtsave_traj*3600.0_rlg
+                     ! the latter is included in the restart file as the last record
+                     patch%t_save = patch%t_beg + dtsave_traj
                   ENDIF
 
                   nb_part = 0
@@ -1342,7 +1344,7 @@ CONTAINS
                      DEALLOCATE (lat_out, lon_out, tot_depth_out, flag_out, num_out)
 
                      ! Update of the save date
-                     patch%t_save = time + dtsave_traj*3600.0_rlg
+                     patch%t_save = time + dtsave_traj
 
                      MPI_master_only write(stdout,*) '      TRAJ_SAVE3D -- wrote netcdf file for patch ',npa
 
