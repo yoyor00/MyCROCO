@@ -456,10 +456,40 @@
 !  Set initial conditions analytically for ideal cases
 !  or for tracer variables not present in NetCDF file
 !
+!  Initialization has host-only steps: synchronize the device state around it.
+!
+#if defined OPENACC
+      if (lroot) then
+!$OMP PARALLEL DO PRIVATE(tile)
+        do tile=0,NSUB_X*NSUB_E-1
+          call copy_from_devices (tile)
+        enddo
+      endif
+#endif
+!
 !$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call ana_initial (tile)
       enddo
+!
+!  Push the initialized host state: 'enter data' cannot refresh present arrays.
+#if defined OPENACC
+      if (lroot) then
+!$OMP PARALLEL DO PRIVATE(tile)
+        do tile=0,NSUB_X*NSUB_E-1
+          call ana_initial_to_devices (tile)
+        enddo
+      endif
+#endif
+!
+#if defined OPENACC
+      if (lroot) then
+!$OMP PARALLEL DO PRIVATE(tile)
+        do tile=0,NSUB_X*NSUB_E-1
+          call copy_to_devices_2 (tile)
+        enddo
+      endif
+#endif
 !
 !----------------------------------------------------------------------
 !  Initialize specific PISCES variables

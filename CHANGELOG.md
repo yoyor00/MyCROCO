@@ -6,6 +6,14 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 ### Added
 
+- BIT-IDENTICAL RUN : new `jobcomp --bit-identical-run` option (BENCH:
+  `--with-bit-identical-run`) makes a CPU and a GPU build produce bit-identical
+  results, using the deterministic pure-Fortran math module
+  (`DEV/math_bit_identical.F90`), strict IEEE flags and a build-time
+  `**` -> `pow()` rewrite in device code.  BENCH pairs the variants
+  `sequential-nvfortran-bitident` and `openacc-native-gpu-bitident` with the
+  strict (no tolerance) comparison.
+
 - LICENSE : Clarify license (#7)
 
 - STOGEN : add stochastic parametrizations (Issue #301)
@@ -414,6 +422,11 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 
 ### Removed
+- BENCH : the `--compare-atol` and `--no-strict-compare` options have been
+  removed, so every result comparison is exact again.  The GPU CI jobs that
+  relied on a tolerance and their MPI-GPU helpers are removed; the strict
+  bit-identical GPU job remains.
+
 - EXACT_RESTART cpp key has been removed, exact bit-reproducible restart
   is now always active by default (#553)
 
