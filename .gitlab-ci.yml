@@ -3,6 +3,7 @@ stages:
   - test
   - bench
   - report
+  - docs
 
 variables:
   DATAROOTPATH: "/data"
@@ -335,19 +336,118 @@ track_perf:
     reports:
       junit: BENCH/results/track-perf-host_ci/junit_report.xml
 
-# ─── Pages ────────────────────────────────────────────────────────────────
+# ─── Bench report (html artifact only, not deployed to Pages) ────────────
 
-pages:
+bench_report:
   stage: report
   tags: [ci.inria.fr]
   image: registry.gitlab.inria.fr/croco-ocean/croco_docker/debian_gfortran:dev
   script:
-    - mkdir -p $CI_PROJECT_DIR/public
+    - mkdir -p $CI_PROJECT_DIR/report
     - cd $CI_PROJECT_DIR/BENCH && source /venv/bin/activate
     - ./bench-croco.py --globalhtml
-    - cp -R $CI_PROJECT_DIR/BENCH/results $CI_PROJECT_DIR/public
+    - cp -R $CI_PROJECT_DIR/BENCH/results $CI_PROJECT_DIR/report
   artifacts:
-    paths: [public]
+    paths: [report]
     when: always
     expire_in: 1 week
   when: always
+
+# ─── Documentation (Sphinx) ───────────────────────────────────────────────
+#
+# doc_makehtml/doc_makepdf/pages always run, on every branch, so that any
+# push keeps that branch's "dev" preview and (on master/release-vX.Y.x) the
+# master/release tiers available for other pipelines to fetch via the
+# GitLab API. None of them depend on test/bench, so they skip waiting on
+# those stages too.
+
+.doc_rules: &doc_rules
+  needs: []
+
+doc_makehtml:
+  stage: docs
+  tags: [ci.inria.fr]
+  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/sphinx_pdf:2.0.0
+  <<: *doc_rules
+  script:
+    - sphinx-build -b html DOCUMENTATION/source doc_html
+  artifacts:
+    paths: [doc_html]
+    when: always
+    expire_in: 1 week
+
+doc_makepdf:
+  stage: docs
+  tags: [ci.inria.fr]
+  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/sphinx_pdf:2.0.0
+  <<: *doc_rules
+  script:
+    - make -C DOCUMENTATION latexpdf
+    - mv DOCUMENTATION/build/latex/crocodoc.pdf .
+  artifacts:
+    paths: [crocodoc.pdf]
+    when: always
+    expire_in: 1 week
+
+# ─── Pages ────────────────────────────────────────────────────────────────
+#
+# Deploys the documentation as the project's GitLab
+# Pages site, keeping the old croco_doc release/master/dev layout:
+#   public/         -> "release" tier: latest release-vX.Y.x branch
+#   public/master/  -> master branch
+#   public/dev/     -> the branch that triggered this pipeline (preview)
+#
+# "release" is whichever release-vX.Y.x branch has the highest version,
+# detected at run time.
+
+pages:
+  stage: docs
+  tags: [ci.inria.fr]
+  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/sphinx_pdf:2.0.0
+  <<: *doc_rules
+  script:
+    - |
+      fetch_doc() {
+        # $1 = ref whose doc_makehtml artifact to fetch, $2 = destination dir
+        rm -f artifacts.zip
+        rm -rf doc_html
+        curl --fail --location --output artifacts.zip --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+          "https://gitlab.inria.fr/api/v4/projects/$CI_PROJECT_ID/jobs/artifacts/$1/download?job=doc_makehtml" || return 1
+        unzip -q -o artifacts.zip
+        [ -d doc_html ] || return 1
+        rm -rf "$2"
+        mkdir -p "$(dirname "$2")"
+        mv doc_html "$2"
+      }
+
+      # Detect the latest release-vX.Y.x branch, if any. This only checks
+      # that the branch exists, not that it has ever built DOCUMENTATION/.
+      RELEASE_BRANCH=$(curl --fail --silent --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+        "https://gitlab.inria.fr/api/v4/projects/$CI_PROJECT_ID/repository/branches?search=%5Erelease-v&per_page=100" \
+        | grep -o '"name":"release-v[0-9][0-9.]*x"' | sed -E 's/"name":"(.*)"/\1/' \
+        | sort -t v -k2 -V | tail -n1) || RELEASE_BRANCH=""
+      echo "Detected release branch: ${RELEASE_BRANCH:-<none yet>}"
+
+      # Release tier (root): left empty if there is no release branch yet,
+      # or it has no documentation build yet.
+      if [ -n "$RELEASE_BRANCH" ]; then
+        if [ "$CI_COMMIT_REF_NAME" = "$RELEASE_BRANCH" ]; then
+          sphinx-build -b html DOCUMENTATION/source public
+        else
+          fetch_doc "$RELEASE_BRANCH" public || echo "No build available yet for $RELEASE_BRANCH, leaving public/ empty"
+        fi
+      fi
+
+      # master tier.
+      if [ "$CI_COMMIT_REF_NAME" = "master" ]; then
+        sphinx-build -b html DOCUMENTATION/source public/master
+      else
+        fetch_doc master public/master || echo "No build available yet for master, leaving public/master/ empty"
+      fi
+
+      # dev tier: this pipeline's own preview.
+      sphinx-build -b html DOCUMENTATION/source public/dev
+  artifacts:
+    paths: [public]
+    when: always
+    expire_in: 1 day
