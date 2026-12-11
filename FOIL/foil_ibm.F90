@@ -317,8 +317,9 @@ CONTAINS
             ALLOCATE (hmove_nc(nb_part_nc))
             ALLOCATE (death_deb_nc(nb_part_nc), death_fish_nc(nb_part_nc), death_nat_nc(nb_part_nc))
 
-            ! CALL ionc4_openr(trim(file_inp), .false.)
+            ! Here we set the patch%run_id to the id of the previous run for continuity and unique id for the whole simulation
             CALL ionc4_gatt_char_read(file_inp, 'run_id', patch%run_id)
+
             ! Read time dimension in input file to open last time in restart file
             idimt = ionc4_read_dimt(file_inp)
             CALL ionc4_read_trajt(file_inp, "flag", flag_nc, 1, nb_part_nc, idimt)
@@ -406,7 +407,6 @@ CONTAINS
             ! -------------------------
             ! --- If not a restart
          ELSE
-            ! patch%particles(:)%date_orig = time
             nb_part_nc = patch%nb_part_alloc
             patch%run_id = current_run_id
 
@@ -1444,7 +1444,7 @@ CONTAINS
                        ionc4_write_time, ionc4_sync, ionc4_gatt_char, &
                        ionc4_gatt_char_read, ionc4_gatt, ionc4_open, ionc4_close, &
                        ionc4_var_exists
-      USE lagr_comtraj, ONLY: patches, type_patch, type_particle, dtsave_traj
+      USE lagr_comtraj, ONLY: patches, type_patch, type_particle, dtsave_traj, ierrorlog
       USE lagr_trajectools, ONLY: tool_ind2lat, tool_ind2lon
 #ifdef MPI
       USE lagr_trajmpi, ONLY: MPI_gather_sort_counts, MPI_gather_sort_perm, MPI_gather_sort_var
@@ -1541,6 +1541,15 @@ CONTAINS
                   out_ex = .FALSE.
                END IF
 
+               IF (trim(run_id_out) == trim(patch%run_id)) THEN
+                  IF (file_out /= trim(patch%file_inp)) THEN
+                     WRITE (ierrorlog, *) 'You want to write on an existing file in FOIL' 
+                     WRITE (ierrorlog, *) 'which is not the restart file while doing a restart.'
+                     WRITE (ierrorlog, *) 'The simulation is stopped for safety.'
+                     CALL_MPI MPI_FINALIZE(ierr_mpi)
+                     STOP
+                  ENDIF
+               END IF
             END IF
 
             IF (.NOT. out_ex) THEN

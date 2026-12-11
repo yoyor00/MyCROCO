@@ -919,10 +919,8 @@ CONTAINS
                      new_patch%file_inp = rec
                      IF (lagrangian_restart) new_patch%file_inp = trim(dir_pathout)//rec
                   END IF
-
-                  ! Estimate/correct number of particle inside the patch
-
-                  ! Open input file and read number of particles
+                  
+                  ! Open input file
                   CALL ionc4_openr(trim(new_patch%file_inp), .false.)
 
                   IF (lagrangian_restart) THEN
@@ -947,6 +945,7 @@ CONTAINS
                      END DO
                   END IF
 
+                  ! Estimate/correct number of particle inside the patch
                   CALL ionc4_read_dimtraj(trim(new_patch%file_inp), nb_part_nc)
 
                   ALLOCATE (lon_nc(nb_part_nc), lat_nc(nb_part_nc), depth_nc(nb_part_nc))
@@ -955,6 +954,7 @@ CONTAINS
 
                   ! Read time dimension in input file to open last time in restart file
                   idimt = ionc4_read_dimt(trim(new_patch%file_inp))
+
                   ! read lat,lon,depth of particles in file
                   CALL ionc4_read_trajt(trim(new_patch%file_inp), "longitude", lon_nc, 1, nb_part_nc, idimt)
                   CALL ionc4_read_trajt(trim(new_patch%file_inp), "latitude", lat_nc, 1, nb_part_nc, idimt)
@@ -965,10 +965,10 @@ CONTAINS
 
                      ! update the beginning date of patch at restart date, 
                      ! should not be needed if dates set properly in patch file
-                     CALL ionc4_read_time(trim(new_patch%file_inp), idimt, patch%t_beg)
+                     CALL ionc4_read_time(trim(new_patch%file_inp), idimt, new_patch%t_beg)
                      ! savetraj is delayed not to have twice same time step in output
                      ! the latter is included in the restart file as the last record
-                     patch%t_save = patch%t_beg + dtsave_traj
+                     new_patch%t_save = new_patch%t_beg + dtsave_traj
                   ENDIF
 
                   nb_part = 0
