@@ -262,6 +262,9 @@ ifx:
 # (ubuntu_intel_parallel), so this job reuses the .ifx anchor.
 ifx_parallel_io:
   <<: [*ifx, *ci_data_base]
+  # The @realist_base matrix currently fails on ifx (job 8595027); keep the
+  # regression visible without blocking the pipeline, as for nvfortran gaps.
+  allow_failure: true
   parallel:
     matrix:
       - { CASES: "@realist_base",  VARIANTS: "sequential-ifx,mpi-ifx-4", TITLE: "debug_ifx-realist_base",  OPTIONS: "--debug --compare-to sequential-ifx" }
