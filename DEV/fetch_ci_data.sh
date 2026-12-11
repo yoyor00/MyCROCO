@@ -81,20 +81,22 @@ if [ "$needs_data" -eq 1 ]; then
             "$CI_SERVER_URL/jwt/auth?service=container_registry&scope=repository:${repo#*/}:pull" \
             | python3 -c 'import json,sys;print(json.load(sys.stdin)["token"])')
 
-        digest=$(curl -fsSL -H "Authorization: Bearer $token" \
+        layers=$(curl -fsSL -H "Authorization: Bearer $token" \
                 -H "Accept: application/vnd.docker.distribution.manifest.v2+json" \
                 "https://$CI_REGISTRY/v2/${repo#*/}/manifests/$CI_DATA_TAG" \
-            | python3 -c 'import json,sys;print(json.load(sys.stdin)["layers"][0]["digest"])')
+            | python3 -c 'import json,sys;print(" ".join(l["digest"] for l in json.load(sys.stdin).get("layers", [])))')
+        [ -n "$layers" ] || { echo "ci-data: no layers in $repo:$CI_DATA_TAG" >&2; exit 1; }
 
-        curl -fsSL -H "Authorization: Bearer $token" \
-            "https://$CI_REGISTRY/v2/${repo#*/}/blobs/$digest" -o /tmp/ci_data_layer
-
-        if gzip -t /tmp/ci_data_layer 2>/dev/null; then
-            tar -xzf /tmp/ci_data_layer -C "$CROCO_DATA_DIR"
-        else
-            tar -xf /tmp/ci_data_layer -C "$CROCO_DATA_DIR"
-        fi
-        rm -f /tmp/ci_data_layer
+        for digest in $layers; do
+            curl -fsSL -H "Authorization: Bearer $token" \
+                "https://$CI_REGISTRY/v2/${repo#*/}/blobs/$digest" -o /tmp/ci_data_layer
+            if gzip -t /tmp/ci_data_layer 2>/dev/null; then
+                tar -xzf /tmp/ci_data_layer -C "$CROCO_DATA_DIR"
+            else
+                tar -xf /tmp/ci_data_layer -C "$CROCO_DATA_DIR"
+            fi
+            rm -f /tmp/ci_data_layer
+        done
         touch "$CROCO_DATA_DIR/.complete"
     fi
 
