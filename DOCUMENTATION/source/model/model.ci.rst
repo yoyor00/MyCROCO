@@ -107,12 +107,10 @@ All images live in the project registry and their prefix is
    * - ``sphinx_pdf:2.0.0``
      - ``doc_makehtml``, ``doc_makepdf``, ``pages``
 
-The ``sphinx_pdf`` image is still referenced by its full path, so the
-documentation jobs keep using the upstream one.
-
 Set ``CROCO_CI_IMAGE_PREFIX`` to another registry (for instance
-``$CI_REGISTRY_IMAGE``) to run the compiler jobs on a private mirror of the
-images, which is handy in a fork.
+``$CI_REGISTRY_IMAGE``) to run every job on a private mirror of the images,
+which is handy in a fork: the mirror then has to provide the same image
+names, ``sphinx_pdf`` included.
 
 Test datasets
 =============

@@ -595,7 +595,7 @@ bench_report:
 doc_makehtml:
   stage: docs
   tags: [ci.inria.fr]
-  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/sphinx_pdf:2.0.0
+  image: ${CROCO_CI_IMAGE_PREFIX}/sphinx_pdf:2.0.0
   <<: *doc_rules
   script:
     - sphinx-build -b html DOCUMENTATION/source doc_html
@@ -607,7 +607,7 @@ doc_makehtml:
 doc_makepdf:
   stage: docs
   tags: [ci.inria.fr]
-  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/sphinx_pdf:2.0.0
+  image: ${CROCO_CI_IMAGE_PREFIX}/sphinx_pdf:2.0.0
   <<: *doc_rules
   script:
     - make -C DOCUMENTATION latexpdf
@@ -631,7 +631,7 @@ doc_makepdf:
 pages:
   stage: docs
   tags: [ci.inria.fr]
-  image: registry.gitlab.inria.fr/croco-ocean/croco_docker/sphinx_pdf:2.0.0
+  image: ${CROCO_CI_IMAGE_PREFIX}/sphinx_pdf:2.0.0
   <<: *doc_rules
   script:
     - |
