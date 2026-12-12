@@ -52,13 +52,16 @@
 ! partial files.
 !
       implicit none
+! 'size' is a dimension length handed to nf_def_dim (INTEGER(KIND=4) in the
+! netCDF API); 'nbytes' is the accumulated variable size in bytes, which
+! does not fit in 4 bytes for large variables.
       integer stdout, max_buff_size, maxdims, maxvars, maxnodes
       parameter (stdout=6,           max_buff_size=3000*2000*100,
      &           maxdims=40,         maxvars=128,     maxnodes=4000)
 ! 8*max_buff_size is 4.8e9, which does not fit in an INTEGER(KIND=4)
 ! (ifx rejects it with #5478, gfortran silently wraps it): keep the byte
 ! count in INTEGER(KIND=8).
-      integer*8 max_buff_bytes
+      integer*8 max_buff_bytes, nbytes
       parameter (max_buff_bytes=8_8*max_buff_size)
       character*120 ncname0, ncname(0:maxnodes-1), string 
       character*32 dimname(maxdims), varname(maxvars)
@@ -586,7 +589,7 @@ c          ierr=nf_set_fill (ncid(node), nf_nofill, i)
 !
 ! Non-partitionable array.
 !
-                size=1
+                nbytes=1
                 do j=1,vardims(i) 
                   if (dimids(j,i).eq.unlimdimid) then
                     start(j)=rec
@@ -595,26 +598,26 @@ c          ierr=nf_set_fill (ncid(node), nf_nofill, i)
                     start(j)=1
                     count(j)=dimsize(dimids(j,i))
                   endif 
-                  size=size*count(j)
+                  nbytes=nbytes*count(j)
                 enddo
                 if (vartype(i) .eq. nf_char) then
-                  size=size*1
+                  nbytes=nbytes*1
                 elseif (vartype(i) .eq. nf_int) then
-                  size=size*4
+                  nbytes=nbytes*4
                 elseif (vartype(i) .eq. nf_real) then
-                  size=size*4
+                  nbytes=nbytes*4
                 elseif (vartype(i) .eq. nf_double) then
-                  size=size*8
+                  nbytes=nbytes*8
                 else
                   lvar=lenstr(varname(i))
                   write(stdout,'(/8x,3A/)') 'ERROR: variable ''',
      &                 varname(i)(1:lvar), ''' has unknown type.'
                   goto 97
                 endif
-                if (size .gt. max_buff_bytes) then
-                  write(stdout,'(/8x,A,3(/15x,A,I10,1x,A)/)')
+                if (nbytes .gt. max_buff_bytes) then
+                  write(stdout,'(/8x,A,3(/15x,A,I20,1x,A)/)')
      &              'ERROR: unsufficient buffer size in "partit.F":',
-     &              'requested:',         size,      'Bytes,',
+     &              'requested:',       nbytes,      'Bytes,',
      &              'available:',   max_buff_bytes, 'Bytes.',
      &              'Increase parameter max_buff_size and recompile.'
                   goto 97
@@ -689,7 +692,7 @@ c          ierr=nf_set_fill (ncid(node), nf_nofill, i)
       Lmmpi=iendmpi-istrmpi+1
       Mmmpi=jendmpi-jstrmpi+1
       
-                  size=1
+                  nbytes=1
                   do j=1,vardims(i)
                     if (dimids(j,i).eq.id_xi_rho) then
                       start(j)=istrmpi
@@ -736,7 +739,7 @@ c          ierr=nf_set_fill (ncid(node), nf_nofill, i)
                       count(j)=dimsize(dimids(j,i))
                       start1(j)=1
                     endif
-                    size=size*count(j)
+                    nbytes=nbytes*count(j)
                   enddo
 c**               write(*,*) 'dimids:', (dimids(j,i),j=1,vardims(i))
 c**               write(*,*) ' start:',    (start(j),j=1,vardims(i))
@@ -744,23 +747,23 @@ c**               write(*,*) ' count:',    (count(j),j=1,vardims(i))
 
 
                   if (vartype(i) .eq. nf_char) then
-                    size=size*1
+                    nbytes=nbytes*1
                   elseif (vartype(i) .eq. nf_int) then
-                    size=size*4
+                    nbytes=nbytes*4
                   elseif (vartype(i) .eq. nf_real) then
-                    size=size*4
+                    nbytes=nbytes*4
                   elseif (vartype(i) .eq. nf_double) then
-                    size=size*8
+                    nbytes=nbytes*8
                   else
                     lvar=lenstr(varname(i))
                     write(stdout,'(/8x,4A/)') 'ERROR: variable ''',
      &                   varname(i)(1:lvar), ''' has unknown type.'
                     goto 97
                   endif
-                  if (size .gt. max_buff_bytes) then
-                    write(stdout,'(/8x,A,3(/15x,A,I10,1x,A)/)')
+                  if (nbytes .gt. max_buff_bytes) then
+                    write(stdout,'(/8x,A,3(/15x,A,I20,1x,A)/)')
      &              'ERROR: unsufficient buffer size in "partit.F":',
-     &              'requested:',         size,      'Bytes,',
+     &              'requested:',       nbytes,      'Bytes,',
      &              'available:',   max_buff_bytes, 'Bytes.',
      &              'Increase parameter max_buff_size and recompile.'
                     goto 97
