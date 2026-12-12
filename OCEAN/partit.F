@@ -55,6 +55,11 @@
       integer stdout, max_buff_size, maxdims, maxvars, maxnodes
       parameter (stdout=6,           max_buff_size=3000*2000*100,
      &           maxdims=40,         maxvars=128,     maxnodes=4000)
+! 8*max_buff_size is 4.8e9, which does not fit in an INTEGER(KIND=4)
+! (ifx rejects it with #5478, gfortran silently wraps it): keep the byte
+! count in INTEGER(KIND=8).
+      integer*8 max_buff_bytes
+      parameter (max_buff_bytes=8_8*max_buff_size)
       character*120 ncname0, ncname(0:maxnodes-1), string 
       character*32 dimname(maxdims), varname(maxvars)
       logical XiPeriodic, EtaPeriodic, part_switch(maxvars),
@@ -606,11 +611,11 @@ c          ierr=nf_set_fill (ncid(node), nf_nofill, i)
      &                 varname(i)(1:lvar), ''' has unknown type.'
                   goto 97
                 endif
-                if (size .gt. 8*max_buff_size) then
+                if (size .gt. max_buff_bytes) then
                   write(stdout,'(/8x,A,3(/15x,A,I10,1x,A)/)')
      &              'ERROR: unsufficient buffer size in "partit.F":',
      &              'requested:',         size,      'Bytes,',
-     &              'available:',   8*max_buff_size, 'Bytes.',
+     &              'available:',   max_buff_bytes, 'Bytes.',
      &              'Increase parameter max_buff_size and recompile.'
                   goto 97
                 endif
@@ -752,11 +757,11 @@ c**               write(*,*) ' count:',    (count(j),j=1,vardims(i))
      &                   varname(i)(1:lvar), ''' has unknown type.'
                     goto 97
                   endif
-                  if (size .gt. 8*max_buff_size) then
+                  if (size .gt. max_buff_bytes) then
                     write(stdout,'(/8x,A,3(/15x,A,I10,1x,A)/)')
      &              'ERROR: unsufficient buffer size in "partit.F":',
      &              'requested:',         size,      'Bytes,',
-     &              'available:',   8*max_buff_size, 'Bytes.',
+     &              'available:',   max_buff_bytes, 'Bytes.',
      &              'Increase parameter max_buff_size and recompile.'
                     goto 97
                   endif
