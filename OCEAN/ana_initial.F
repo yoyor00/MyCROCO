@@ -1768,7 +1768,7 @@
 #  endif
         endif
       enddo
-# endif /* TRACERS */
+# endif /* !NO_TRACER */
 #if defined OPENACC
 !$acc update self(u,v) if(compute_on_device)
 # ifdef TRACERS
@@ -2046,6 +2046,14 @@ C$OMP BARRIER
 !
 ! Fill tracer array and make exchanges
 !
+! The jet carries its density profile in tracer 1, so this only makes
+! sense when the build has tracers.  With NO_TRACER (e.g. FLASH_RIP) NT is
+! 0 and 't(...,tndx,1)' is a zero-size subscript: ifx rejects it at compile
+! time with #5560 under '-check bounds -warn errors', even though the
+! routine is never called for such a case.  Guard on NO_TRACER rather than
+! on TRACERS, which ends up defined for NO_TRACER builds too because
+! mpi_cpl.h includes cppdefs.h a second time.
+# ifndef NO_TRACER
       do k=1,N
         do j=JstrR,JendR
           do i=IstrR,IendR
@@ -2054,14 +2062,18 @@ C$OMP BARRIER
         enddo
       enddo
 
-# if defined EW_PERIODIC || defined NS_PERIODIC || defined  MPI
-#  ifdef THREE_GHOST_POINTS_TS
+#  if defined EW_PERIODIC || defined NS_PERIODIC || defined  MPI
+#   ifdef THREE_GHOST_POINTS_TS
       call exchange_r3d_3pts_tile (Istr,Iend,Jstr,Jend,
      &                             t(START_2D_ARRAY,1,tndx,1))
-#  else
+#   else
       call exchange_r3d_tile (Istr,Iend,Jstr,Jend,
      &                        t(START_2D_ARRAY,1,tndx,1))
+#   endif
 #  endif
+# endif /* !NO_TRACER */
+
+# if defined EW_PERIODIC || defined NS_PERIODIC || defined  MPI
       call exchange_r3d_tile (Istr,Iend,Jstr,Jend,
      &                        rho(START_2D_ARRAY,1))
 # endif
