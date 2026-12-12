@@ -234,9 +234,6 @@ ifx:
 # (ubuntu_intel_parallel), so this job reuses the .ifx anchor.
 ifx_parallel_io:
   <<: [*ifx, *ci_data]
-  # The @realist_base matrix currently fails on ifx (job 8595027); keep the
-  # regression visible without blocking the pipeline, as for nvfortran gaps.
-  allow_failure: true
   parallel:
     matrix:
       - { CASES: "@realist_base",  VARIANTS: "sequential-ifx,mpi-ifx-4", TITLE: "debug_ifx-realist_base",  OPTIONS: "--debug --compare-to sequential-ifx" }
@@ -505,14 +502,9 @@ ifx_schedule:
 # Mirrors gfortran_parallel_io_schedule: full @realist matrix, AGRIF
 # complement, restartability checks and realist plotphy, with the ifx
 # variants as both the tested builds and the check reference.
-#
-# allow_failure until ifx_parallel_io is blocking again: the @realist and
-# @agrif_realist_complement entries share the @realist_base cases, so this
-# job inherits the same gaps and must not turn a schedule red on its own.
 ifx_parallel_io_schedule:
   <<: [*ifx, *ci_data]
   rules: *ifx_scheduled_rules
-  allow_failure: true
   parallel:
     matrix:
       - { CASES: "@realist",                       VARIANTS: "@debug-ifx",     TITLE: "debug_ifx-realist",                  OPTIONS: "--debug --compare-to sequential-ifx" }
