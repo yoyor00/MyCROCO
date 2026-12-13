@@ -54,6 +54,19 @@
 !
 # include "set_obc_definitions.h"
 !
+! OBC_NBQUVSPECIFIED (optional user key): specified BC for the
+! fast horizontal momentum only. qdmv_nbq at open-boundary faces is set
+! every fast step to vnbqbry_* = Hz*v(slow) (ana_nbq_bry), so the fast
+! boundary flux equals the slow one instead of relaxing toward it on the
+! dtfast*tauM_in time scale. w (wnbq_bc) and rho_nbq (rnbq_bc) keep the
+! OBC_NBQ* choice. Requires ana_nbq_bry to be called (NBQ_FRC_BRY
+! dispatch in step.F), otherwise vnbqbry_* = 0.
+!
+# ifdef OBC_NBQUVSPECIFIED
+#  undef  OBC_COM_NBQORLANSKI
+#  define OBC_COM_NBQSPECIFIED
+# endif
+!
 !
 !
 #ifdef CVTK_DEBUG

@@ -291,7 +291,16 @@ C$OMP BARRIER
 
 # ifdef NBQCLIMATOLOGY
           call ana_nbq_clima (tile)
-# elif defined NBQ_FRC_BRY
+# endif
+# if defined NBQ_FRC_BRY && !defined WAVE_MAKER && !defined WAVE_MAKER_INTERNAL
+!
+! NBQCLIMATOLOGY and NBQ_FRC_BRY are both set by cppdefs_dev.h for
+! NH kernels with open boundaries; [uvwr]nbq_bc then nudge toward
+! [uvwr]nbqbry_*, so these must be filled independently of the clima
+! arrays (otherwise they stay zero and inflow momentum decays to rest).
+! Skip when WAVE_MAKER(_INTERNAL) is active, as ana_bry already sets
+! [uvw]nbqbry_*.
+!
           call ana_nbq_bry (tile)
 # endif
 
