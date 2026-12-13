@@ -373,6 +373,24 @@
 </file_group>
 # endif
 
+# ifdef DIAGNOSTICS_DIAPYCNAL
+<file_group id="DIAPYCNAL" output_freq="5d"  output_level="10" enabled=".TRUE."> <!-- 1 time step files -->
+  <file id="file10" name_suffix="_DIAPYCNAL" split_freq="5d" split_freq_format="%y-%mo-%d">
+
+    <field_group id="diapycnal_fields" operation="average">
+      <field field_ref="b_rhs" name="b_rhs"  />
+      <field field_ref="w_dia" name="w_dia"  />
+      <field field_ref="b_rate" name="b_rate"  />
+      <field field_ref="b_adv" name="b_adv"  />
+      <field field_ref="b_flux_dia" name="b_flux_dia"  />
+      <field field_ref="K_dia" name="K_dia"  />
+      <field field_ref="gradb2_dia" name="gradb2_dia"  />
+    </field_group>
+
+  </file>
+</file_group>
+# endif
+
 
 #ifdef ABL1D
 <file_group id="ABL1D" output_freq="5d"  output_level="10" enabled=".TRUE."> <!-- 1 time step files -->

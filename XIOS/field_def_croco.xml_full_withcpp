@@ -701,6 +701,18 @@
     </field_group>
 #endif
 
+#ifdef DIAGNOSTICS_DIAPYCNAL
+    <field_group id="diapycnal" grid_ref="rho_3D">
+      <field id="b_rhs" long_name="diabatic rhs of buoyancy equation" unit="meter4 second-3"/>
+      <field id="w_dia" long_name="diapycnal velocity" unit="meter second-1"/>
+      <field id="b_rate" long_name="rate of change of buoyancy" unit="meter4 second-3"/>
+      <field id="b_adv" long_name="advection of buoyancy" unit="meter4 second-3"/>
+      <field id="b_flux_dia" long_name="diapycnal buoyancy flux" unit="meter2 second-5"/>
+      <field id="K_dia" long_name="diapycnal diffusivity" unit="meter2 second-1"/>
+      <field id="gradb2_dia" long_name="squared norm of buoyancy gradient" unit="second-4"/>
+    </field_group>
+#endif
+
 
 #ifdef ABL1D
     <field_group id="abl" grid_ref="abl_3D">

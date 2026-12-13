@@ -80,7 +80,8 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   = |grad b|^2 allows to build the gradient-weighted effective diffusivity
   <b\_flux\_dia>/<gradb2\_dia> from averages), written in
   croco\_diags\_diapycnal(\_avg).nc and controlled by the
-  &croco\_diags\_diapycnal(\_avg) namelist blocks. Diffusive fluxes
+  &croco\_diags\_diapycnal(\_avg) namelist blocks, or with XIOS
+  (`_DIAPYCNAL` file group, passive tracer r.h.s. not available). Diffusive fluxes
   include lateral and vertical mixing and the diffusive part of the
   advection schemes. Can be used with or without DIAGNOSTICS\_TS (not
   compatible with DIAGNOSTICS\_TSVAR). Replaces DIAGNOSTICS\_PV and

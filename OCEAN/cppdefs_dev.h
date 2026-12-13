@@ -989,8 +989,8 @@
 #endif
 
 #if defined DIAGNOSTICS_DIAPYCNAL && \
-      ( defined OPENACC || defined XIOS || ! defined SOLVE3D )
-# error "DIAGNOSTICS_DIAPYCNAL requires SOLVE3D, and is not yet implemented with OPENACC or XIOS"
+      ( defined OPENACC || ! defined SOLVE3D )
+# error "DIAGNOSTICS_DIAPYCNAL requires SOLVE3D, and is not yet implemented with OPENACC"
 #endif
 #if defined DIAGNOSTICS_DIAPYCNAL && defined DIAGNOSTICS_TSVAR
 # error "DIAGNOSTICS_DIAPYCNAL is not compatible with DIAGNOSTICS_TSVAR"

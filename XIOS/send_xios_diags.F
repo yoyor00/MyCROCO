@@ -2351,6 +2351,9 @@ C 				  endif
 # ifdef DIAGNOSTICS_KE
 #  include "diags_ek.h"
 # endif
+# ifdef DIAGNOSTICS_DIAPYCNAL
+#  include "diags_diapycnal.h"
+# endif
 # ifdef MASKING
 #  define SWITCH *
 # else
@@ -3594,6 +3597,35 @@ c !$acc wait
           call xios_send_field("ekfast",ekfast(:,:,:))
       endif
 #  endif
+#  endif
+
+#  ifdef DIAGNOSTICS_DIAPYCNAL
+!
+! Diapycnal diagnostics (see set_diags_diapycnal.F): buoyancy
+! budget terms are volume integrated, other fields are local.
+! Passive tracer r.h.s. (Trhs(:,:,:,4+itrc)) are not sent.
+!
+      if (xios_field_is_active("b_rhs")) then
+          call xios_send_field("b_rhs", Trhs(:,:,:,1))
+      endif
+      if (xios_field_is_active("w_dia")) then
+          call xios_send_field("w_dia", Trhs(:,:,:,2))
+      endif
+      if (xios_field_is_active("b_rate")) then
+          call xios_send_field("b_rate", Trhs(:,:,:,3))
+      endif
+      if (xios_field_is_active("b_adv")) then
+          call xios_send_field("b_adv", Trhs(:,:,:,4))
+      endif
+      if (xios_field_is_active("b_flux_dia")) then
+          call xios_send_field("b_flux_dia", bflux(:,:,:))
+      endif
+      if (xios_field_is_active("K_dia")) then
+          call xios_send_field("K_dia", diffusivity(:,:,:))
+      endif
+      if (xios_field_is_active("gradb2_dia")) then
+          call xios_send_field("gradb2_dia", gradb2(:,:,:))
+      endif
 #  endif
 
 
