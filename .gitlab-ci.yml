@@ -381,7 +381,8 @@ nvfortran_schedule:
       - { CASES: "@sediment_mustang",           VARIANTS: "mpi-nvfortran-bitident-2", TITLE: "gpu_plotphy_sediment_mustang",      OPTIONS: "-s build,run,plotphy" }
       - { CASES: "@other",                      VARIANTS: "mpi-nvfortran-bitident-2", TITLE: "gpu_plotphy_other",                 OPTIONS: "-s build,run,plotphy" }
       - { CASES: "VORTEX*",                     VARIANTS: "mpi-nvfortran-bitident-4", TITLE: "gpu_plotphy_vortex",                OPTIONS: "-s build,run,plotphy" }
-      - { CASES: "@complement",                 VARIANTS: "mpi-nvfortran-bitident-2", TITLE: "gpu_plotphy-complement",            OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "@complement,-FLASH_RIP",      VARIANTS: "mpi-nvfortran-bitident-2", TITLE: "gpu_plotphy-complement",            OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "FLASH_RIP",                   VARIANTS: "mpi-nvfortran-bitident-2", TITLE: "gpu_plotphy-flash_rip",             OPTIONS: "-s build,run,plotphy" }
       - { CASES: "@complement_sequential_only", VARIANTS: "sequential-nvfortran-bitident", TITLE: "gpu_plotphy-complement-sequential", OPTIONS: "-s build,run,plotphy" }
   script:
     - cd $CI_PROJECT_DIR/BENCH
@@ -434,7 +435,8 @@ gfortran_schedule:
       - { CASES: "@sediment_mustang",           VARIANTS: "mpi-2",      TITLE: "plotphy_sediment_mustang",      OPTIONS: "-s build,run,plotphy" }
       - { CASES: "@other",                      VARIANTS: "mpi-2",      TITLE: "plotphy_other",                 OPTIONS: "-s build,run,plotphy" }
       - { CASES: "VORTEX*",                     VARIANTS: "mpi-4",      TITLE: "plotphy_vortex",                OPTIONS: "-s build,run,plotphy" }
-      - { CASES: "@complement",                 VARIANTS: "mpi-2",      TITLE: "plotphy-complement",            OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "@complement,-FLASH_RIP",      VARIANTS: "mpi-2",      TITLE: "plotphy-complement",            OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "FLASH_RIP",                   VARIANTS: "mpi-2",      TITLE: "plotphy-flash_rip",             OPTIONS: "-s build,run,plotphy" }
       - { CASES: "@complement_sequential_only", VARIANTS: "sequential", TITLE: "plotphy-complement-sequential", OPTIONS: "-s build,run,plotphy" }
   script:
     - cd $CI_PROJECT_DIR/BENCH && source /venv/bin/activate
@@ -473,6 +475,11 @@ gfortran_parallel_io_schedule:
 # Mirrors gfortran_schedule: the always-on 'ifx' / 'ifx_parallel_io' jobs
 # already cover the base and realist matrices, these add the slow cases and
 # the plotphy validation modes.
+#
+# FLASH_RIP runs full length in the plotphy mode and needs ~93% of the
+# @complement wall time on its own (6681 s of 7165 s in job 8607896), so it
+# gets its own matrix entry: the other 18 cases then finish in ~8 min
+# instead of waiting for it.
 ifx_schedule:
   <<: *ifx
   rules: *ifx_scheduled_rules
@@ -484,7 +491,8 @@ ifx_schedule:
       - { CASES: "@sediment_mustang",           VARIANTS: "mpi-ifx-2",      TITLE: "plotphy_ifx_sediment_mustang",      OPTIONS: "-s build,run,plotphy" }
       - { CASES: "@other",                      VARIANTS: "mpi-ifx-2",      TITLE: "plotphy_ifx_other",                 OPTIONS: "-s build,run,plotphy" }
       - { CASES: "VORTEX*",                     VARIANTS: "mpi-ifx-4",      TITLE: "plotphy_ifx_vortex",                OPTIONS: "-s build,run,plotphy" }
-      - { CASES: "@complement",                 VARIANTS: "mpi-ifx-2",      TITLE: "plotphy_ifx-complement",            OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "@complement,-FLASH_RIP",      VARIANTS: "mpi-ifx-2",      TITLE: "plotphy_ifx-complement",            OPTIONS: "-s build,run,plotphy" }
+      - { CASES: "FLASH_RIP",                   VARIANTS: "mpi-ifx-2",      TITLE: "plotphy_ifx-flash_rip",             OPTIONS: "-s build,run,plotphy" }
       - { CASES: "@complement_sequential_only", VARIANTS: "sequential-ifx", TITLE: "plotphy_ifx-complement-sequential", OPTIONS: "-s build,run,plotphy" }
   script:
     - ulimit -s unlimited
