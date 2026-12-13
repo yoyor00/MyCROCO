@@ -259,6 +259,9 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 - NH : Fix rhs typo (#538)
 
+- BUILD : gen_cppdefs_info.py and make_depend.py, run by `make`, work on
+  Python 3.4
+
 ### Changed
 - BUILD : CPP-switches are resolved by the preprocessor at build time
   (`OCEAN/gen_cppdefs_info.py`, run by `make`) instead of the Fortran

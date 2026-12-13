@@ -40,6 +40,9 @@ Pipeline:
      The file is rewritten only when its content changes: make runs the
      generator on every build (git state and local files are not make
      prerequisites), and an unchanged module must keep its timestamp.
+
+Runs on Python 3.4 and later; DEV/tests/test_build_scripts_python34.py
+checks it.
 """
 
 import argparse
@@ -76,7 +79,7 @@ def read_whitelist(headers):
                 text = f.read()
         except FileNotFoundError:
             print(
-                f"[gen_cppdefs_info] warning: {path} not found, skipped",
+                "[gen_cppdefs_info] warning: {0} not found, skipped".format(path),
                 file=sys.stderr,
             )
             continue
@@ -103,12 +106,25 @@ def active_flags(cpp, cppflags, includes, cppdefs_h):
     cmd.extend("-I" + d for d in includes)
     cmd.append(cppdefs_h)
     try:
-        out = subprocess.check_output(cmd, text=True, stderr=subprocess.PIPE)
-    except subprocess.CalledProcessError as e:
-        print(f"[gen_cppdefs_info] cpp -dM failed:\n{e.stderr}", file=sys.stderr)
-        sys.exit(1)
+        # Popen, not check_output: CalledProcessError.stderr needs 3.5
+        proc = subprocess.Popen(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+        )
     except OSError as e:
-        print(f"[gen_cppdefs_info] cannot run cpp ({cpp}): {e}", file=sys.stderr)
+        print(
+            "[gen_cppdefs_info] cannot run cpp ({0}): {1}".format(cpp, e),
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    out, err = proc.communicate()
+    if proc.returncode != 0:
+        print(
+            "[gen_cppdefs_info] cpp -dM failed:\n{0}".format(err),
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     flags = {}
@@ -132,7 +148,7 @@ def format_key(name, value):
         return name
     if RE_ALIAS.match(value):
         return None
-    return f"{name}={value}"
+    return "{0}={1}".format(name, value)
 
 
 def get_code_version(srcdir):
@@ -142,7 +158,7 @@ def get_code_version(srcdir):
     try:
         out = subprocess.check_output(
             ["git", "-C", srcdir, "describe", "--tags", "--always", "--dirty"],
-            text=True,
+            universal_newlines=True,
             stderr=subprocess.DEVNULL,
         ).strip()
     except (OSError, subprocess.CalledProcessError):
@@ -172,9 +188,9 @@ def get_local_files(listfile):
     items = []
     for name in sorted(set(names)):
         try:
-            items.append(f"{name}({_md5(os.path.join(base, name))[:8]})")
+            items.append("{0}({1})".format(name, _md5(os.path.join(base, name))[:8]))
         except OSError:
-            items.append(f"{name}(?)")
+            items.append("{0}(?)".format(name))
     return " ".join(items) if items else "none"
 
 
@@ -262,14 +278,16 @@ END MODULE cppdefs_info
 def format_string_fill(var, text, width=50):
     """Assign text to var by short substrings (keeps statements short)."""
     return "\n".join(
-        f"      {var}({i + 1}:{i + len(text[i:i + width])}) = " f"'{text[i:i + width]}'"
+        "      {0}({1}:{2}) = '{3}'".format(
+            var, i + 1, i + len(text[i:i + width]), text[i:i + width]
+        )
         for i in range(0, len(text), width)
     )
 
 
 def format_keys_list(keys):
     return "\n".join(
-        f"      active_keys({i}) = '{k.replace(chr(39), chr(39) * 2)}'"
+        "      active_keys({0}) = '{1}'".format(i, k.replace(chr(39), chr(39) * 2))
         for i, k in enumerate(keys, start=1)
     )
 
@@ -340,8 +358,9 @@ def main():
     changed = write_if_changed(args.out, text)
 
     print(
-        f"[gen_cppdefs_info] {len(keys)} active CPP keys, "
-        f"version={version} -> {args.out}"
+        "[gen_cppdefs_info] {0} active CPP keys, version={1} -> {2}".format(
+            len(keys), version, args.out
+        )
         + ("" if changed else " (unchanged)")
     )
 
