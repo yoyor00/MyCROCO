@@ -66,6 +66,11 @@
      &        imin,imax,jmin,jmax,tile
       real cff, cff1, eps
       parameter (eps=1.D-20)
+      real gradb2_min
+!     Lower bound of |grad b|^2 [s-4] used in K_dia = bflux/|grad b|^2.
+!     1.D-18 corresponds to N2 ~ 1.e-9 s-2 for a vertical gradient only.
+!     sqrt(gradb2_min) is used as lower bound of |grad b| for w_dia.
+      parameter (gradb2_min=1.D-18)
       real alfa(PRIVATE_2D_SCRATCH_ARRAY),
      &     beta(PRIVATE_2D_SCRATCH_ARRAY),
      &     rx(PRIVATE_2D_SCRATCH_ARRAY),
@@ -154,8 +159,9 @@
 
                   ! divide by the buoyancy gradient amplitude
                   ! to get the diapycnal velocity
+                  ! (same lower bound as for the diffusivity)
                   Trhs(i,j,k,2)=  Trhs(i,j,k,1) * cff1
-     &                         / max(eps, gradbuoy(i,j,k) )
+     &                         / max(sqrt(gradb2_min), gradbuoy(i,j,k))
 
                   ! rate in buoyancy equation
                   Trhs(i,j,k,3)=  (  alfa(i,j)*Trate(i,j,k,1)
@@ -189,9 +195,12 @@
 #  endif
      &                              )
 
-                  ! diapycnal diffusivity
+                  ! diapycnal diffusivity; the denominator is bounded
+                  ! below by gradb2_min to avoid unbounded values where
+                  ! the buoyancy gradient vanishes (e.g. weak or
+                  ! unstable stratification)
                   diffusivity(i,j,k)  = bflux(i,j,k)
-     &                          / max(eps, gradbuoy(i,j,k)**2 )
+     &                          / max(gradb2_min, gradbuoy(i,j,k)**2 )
 
 #  if defined PASSIVE_TRACER
                   ! r.h.s. for passive tracers
