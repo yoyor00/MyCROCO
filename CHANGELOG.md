@@ -75,7 +75,8 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 - DIAGNOSTICS_DIAPYCNAL : online diagnostics of diapycnal diffusivity,
   diapycnal velocity and buoyancy budget (`K_dia`, `b_flux_dia`, `w_dia`,
-  `b_rhs`, `b_rate`, `b_adv` and r.h.s. of passive tracers), written in
+  `b_rhs`, `b_rate`, `b_adv` and r.h.s. of passive tracers; budget terms
+  are volume integrated as in DIAGNOSTICS\_TS), written in
   croco\_diags\_diapycnal(\_avg).nc and controlled by the
   &croco\_diags\_diapycnal(\_avg) namelist blocks. Diffusive fluxes
   include lateral and vertical mixing and the diffusive part of the

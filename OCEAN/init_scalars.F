@@ -3585,7 +3585,7 @@ CR       write(stdout,'(20x,A)') vname(1,indxekfast)
 !
        vname(1,indxdiapycnalTrhs)='b_rhs'
        vname(2,indxdiapycnalTrhs)='diabatic rhs of buoyancy equation'
-       vname(3,indxdiapycnalTrhs)='meter second-3'
+       vname(3,indxdiapycnalTrhs)='meter4 second-3'
        vname(4,indxdiapycnalTrhs)='                                        '
        vname(5,indxdiapycnalTrhs)='                                        '
        vname(7,indxdiapycnalTrhs)='                                        '
@@ -3601,7 +3601,7 @@ CR       write(stdout,'(1x,A,I3,1x,A)') 'indxdiapycnalTrhs+1 = ',indxdiapycnalTr
 CR     &                               vname(1,indxdiapycnalTrhs+1)
        vname(1,indxdiapycnalTrhs+2)='b_rate'
        vname(2,indxdiapycnalTrhs+2)='rate of change of buoyancy'
-       vname(3,indxdiapycnalTrhs+2)='meter second-3'
+       vname(3,indxdiapycnalTrhs+2)='meter4 second-3'
        vname(4,indxdiapycnalTrhs+2)='                                        '
        vname(5,indxdiapycnalTrhs+2)='                                        '
        vname(7,indxdiapycnalTrhs+2)='                                        '
@@ -3609,7 +3609,7 @@ CR       write(stdout,'(1x,A,I3,1x,A)') 'indxdiapycnalTrhs+2 = ',indxdiapycnalTr
 CR     &                               vname(1,indxdiapycnalTrhs+2)
        vname(1,indxdiapycnalTrhs+3)='b_adv'
        vname(2,indxdiapycnalTrhs+3)='advection of buoyancy'
-       vname(3,indxdiapycnalTrhs+3)='meter second-3'
+       vname(3,indxdiapycnalTrhs+3)='meter4 second-3'
        vname(4,indxdiapycnalTrhs+3)='                                        '
        vname(5,indxdiapycnalTrhs+3)='                                        '
        vname(7,indxdiapycnalTrhs+3)='                                        '
@@ -3639,7 +3639,7 @@ CR     &                               vname(1,indxdiapycnaldiffusivity)
        write(vname1,*) trim(nametrc),'_rhs                        '
        vname(1,indxdiapycnalTrhs+3+itrc)=vname1
        vname(2,indxdiapycnalTrhs+3+itrc)='right hand side                '
-       write(vname3,*) trim(unitt),' second-1                     '
+       write(vname3,*) trim(unitt),' meter3 second-1              '
        vname(3,indxdiapycnalTrhs+3+itrc)=vname3
        vname(4,indxdiapycnalTrhs+3+itrc)='                               '
        vname(5,indxdiapycnalTrhs+3+itrc)='                               '

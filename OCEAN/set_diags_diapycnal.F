@@ -103,11 +103,17 @@
 !   diffusivity : diapycnal diffusivity
 !                 - F_b . grad(b) / |grad(b)|^2       [m2 s-1]
 !   Trhs(1)     : r.h.s. of buoyancy equation (diabatic terms)
-!                                                     [m s-3]
-!   Trhs(2)     : diapycnal velocity Trhs(1)/|grad(b)| [m s-1]
-!   Trhs(3)     : rate of change of buoyancy          [m s-3]
-!   Trhs(4)     : advection of buoyancy               [m s-3]
-!   Trhs(4+i)   : r.h.s. of passive tracer i          [unit s-1]
+!                 integrated over the cell volume     [m4 s-3]
+!   Trhs(2)     : diapycnal velocity (local value)
+!                 Trhs(1)/(cell volume)/|grad(b)|     [m s-1]
+!   Trhs(3)     : rate of change of buoyancy (volume
+!                 integrated)                         [m4 s-3]
+!   Trhs(4)     : advection of buoyancy (volume
+!                 integrated)                         [m4 s-3]
+!   Trhs(4+i)   : r.h.s. of passive tracer i (volume
+!                 integrated)                         [unit m3 s-1]
+!
+!   Volume integrated terms follow the DIAGNOSTICS_TS convention.
 !======================================================================
 !
 !
@@ -128,8 +134,10 @@
           do j=Jstr,Jend
               do i=Istr,Iend
 !
-! Tracer diagnostic terms are cell-volume integrals:
-! divide by the cell volume to get them in (unit of tracers) s-1
+! Tracer diagnostic terms are cell-volume integrals: the
+! buoyancy budget terms are kept volume integrated (as in
+! DIAGNOSTICS_TS); cff1 = 1/(cell volume) is only used for
+! the local diapycnal velocity.
 !
                   cff1 = pm(i,j)*pn(i,j)/Hz(i,j,k)
 
@@ -142,11 +150,11 @@
      &                             - beta(i,j)*TForc(i,j,k,2)
      &                             - beta(i,j)*THmix(i,j,k,2)
 #  endif
-     &                             ) * g * cff1
+     &                             ) * g
 
                   ! divide by the buoyancy gradient amplitude
                   ! to get the diapycnal velocity
-                  Trhs(i,j,k,2)=  Trhs(i,j,k,1)
+                  Trhs(i,j,k,2)=  Trhs(i,j,k,1) * cff1
      &                         / max(eps, gradbuoy(i,j,k) )
 
                   ! rate in buoyancy equation
@@ -154,7 +162,7 @@
 #  ifdef SALINITY
      &                             - beta(i,j)*Trate(i,j,k,2)
 #  endif
-     &                             ) * g * cff1
+     &                             ) * g
 
                   ! advection in buoyancy equation
                   Trhs(i,j,k,4)=  (  alfa(i,j)*TXadv(i,j,k,1)
@@ -165,7 +173,7 @@
      &                             - beta(i,j)*TYadv(i,j,k,2)
      &                             - beta(i,j)*TVadv(i,j,k,2)
 #  endif
-     &                             ) * g * cff1
+     &                             ) * g
 
                   ! diapycnal buoyancy flux
                   bflux(i,j,k) = - g * (
@@ -191,7 +199,7 @@
                     Trhs(i,j,k,4+itrc)=( TVmix(i,j,k,itpas+itrc-1)
      &                                 + TForc(i,j,k,itpas+itrc-1)
      &                                 + THmix(i,j,k,itpas+itrc-1)
-     &                                 ) * cff1
+     &                                 )
                   enddo
 #  endif
 
