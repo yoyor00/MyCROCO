@@ -82,8 +82,9 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   croco\_diags\_diapycnal(\_avg).nc and controlled by the
   &croco\_diags\_diapycnal(\_avg) namelist blocks. Diffusive fluxes
   include lateral and vertical mixing and the diffusive part of the
-  advection schemes. Requires DIAGNOSTICS\_TS (not compatible with
-  DIAGNOSTICS\_TSVAR). Replaces DIAGNOSTICS\_PV and DIAGNOSTICS\_DISS (#635)
+  advection schemes. Can be used with or without DIAGNOSTICS\_TS (not
+  compatible with DIAGNOSTICS\_TSVAR). Replaces DIAGNOSTICS\_PV and
+  DIAGNOSTICS\_DISS (#635)
 
 ### Fixed
 - RAIN_FLUX : fix history and average outputs of freshwater flux when RAIN_FLUX is activated.
