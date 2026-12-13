@@ -118,6 +118,9 @@
                 diffusivity_avg(i,j,k) = cff *
      &                     ( cff1*diffusivity_avg(i,j,k) +
      &                            diffusivity(i,j,k) )
+                gradb2_avg(i,j,k) = cff *
+     &                     ( cff1*gradb2_avg(i,j,k) +
+     &                            gradb2(i,j,k) )
               enddo
             enddo
           enddo

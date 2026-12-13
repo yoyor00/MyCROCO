@@ -195,6 +195,11 @@
 #  endif
      &                              )
 
+                  ! squared norm of the buoyancy gradient (output to
+                  ! build the gradient-weighted effective diffusivity
+                  ! <bflux>/<gradb2> from time/space averages)
+                  gradb2(i,j,k) = gradbuoy(i,j,k)**2
+
                   ! diapycnal diffusivity; the denominator is bounded
                   ! below by gradb2_min to avoid unbounded values where
                   ! the buoyancy gradient vanishes (e.g. weak or

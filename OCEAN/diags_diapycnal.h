@@ -9,6 +9,9 @@
 ! Output fields:
 !   bflux       : diapycnal buoyancy flux
 !   diffusivity : diapycnal diffusivity
+!   gradb2      : squared norm of the 3D buoyancy gradient |grad b|^2
+!                 (use <bflux>/<gradb2> for a gradient-weighted
+!                  effective diffusivity)
 !   Trhs        : buoyancy budget terms + r.h.s. of passive tracers
 !                 (see set_diags_diapycnal.F)
 !
@@ -16,11 +19,14 @@
 !CSDISTRIBUTE_RESHAPE bflux(BLOCK_PATTERN,*) BLOCK_CLAUSE
       real diffusivity(GLOBAL_2D_ARRAY,N)
 !CSDISTRIBUTE_RESHAPE diffusivity(BLOCK_PATTERN,*) BLOCK_CLAUSE
+      real gradb2(GLOBAL_2D_ARRAY,N)
+!CSDISTRIBUTE_RESHAPE gradb2(BLOCK_PATTERN,*) BLOCK_CLAUSE
       real Trhs(GLOBAL_2D_ARRAY,N,ntrc_diapycnal_trhs)
 !CSDISTRIBUTE_RESHAPE Trhs(BLOCK_PATTERN,*) BLOCK_CLAUSE
 
       common /diag_bflux/bflux
      &       /diag_diffusivity/diffusivity
+     &       /diag_gradb2/gradb2
      &       /diag_Trhs/Trhs
 
 # ifdef AVERAGES
@@ -29,12 +35,15 @@
 !CSDISTRIBUTE_RESHAPE bflux_avg(BLOCK_PATTERN,*) BLOCK_CLAUSE
       real diffusivity_avg(GLOBAL_2D_ARRAY,N)
 !CSDISTRIBUTE_RESHAPE diffusivity_avg(BLOCK_PATTERN,*) BLOCK_CLAUSE
+      real gradb2_avg(GLOBAL_2D_ARRAY,N)
+!CSDISTRIBUTE_RESHAPE gradb2_avg(BLOCK_PATTERN,*) BLOCK_CLAUSE
       real Trhs_avg(GLOBAL_2D_ARRAY,N,ntrc_diapycnal_trhs)
 !CSDISTRIBUTE_RESHAPE Trhs_avg(BLOCK_PATTERN,*) BLOCK_CLAUSE
 
       common /diag_timediags_diapycnal_avg/timediags_diapycnal_avg
      &       /diag_bflux_avg/bflux_avg
      &       /diag_diffusivity_avg/diffusivity_avg
+     &       /diag_gradb2_avg/gradb2_avg
      &       /diag_Trhs_avg/Trhs_avg
 # endif
 !

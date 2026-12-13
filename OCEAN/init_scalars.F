@@ -3631,6 +3631,14 @@ CR     &                               vname(1,indxdiapycnalbflux)
        vname(7,indxdiapycnaldiffusivity)='                                        '
 CR       write(stdout,'(1x,A,I3,1x,A)') 'indxdiapycnaldiffusivity = ',indxdiapycnaldiffusivity,
 CR     &                               vname(1,indxdiapycnaldiffusivity)
+       vname(1,indxdiapycnalgradb2)='gradb2_dia'
+       vname(2,indxdiapycnalgradb2)='squared norm of buoyancy gradient'
+       vname(3,indxdiapycnalgradb2)='second-4'
+       vname(4,indxdiapycnalgradb2)='                                        '
+       vname(5,indxdiapycnalgradb2)='                                        '
+       vname(7,indxdiapycnalgradb2)='                                        '
+CR       write(stdout,'(1x,A,I3,1x,A)') 'indxdiapycnalgradb2 = ',indxdiapycnalgradb2,
+CR     &                               vname(1,indxdiapycnalgradb2)
 #  ifdef PASSIVE_TRACER
       do itrc=1,ntrc_pas
        lvar=lenstr(vname(1,indxT+itpas+itrc-2))

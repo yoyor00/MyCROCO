@@ -684,11 +684,13 @@ C$    integer omp_get_thread_num
           do i=istrR,iendR
             bflux(i,j,k)=init
             diffusivity(i,j,k)=init
+            gradb2(i,j,k)=init
             dbdx(i,j,k)=0.
             dbdy(i,j,k)=0.
 #   ifdef AVERAGES
             bflux_avg(i,j,k)=init
             diffusivity_avg(i,j,k)=init
+            gradb2_avg(i,j,k)=init
 #   endif /* AVERAGES */
           enddo
         enddo

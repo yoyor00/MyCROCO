@@ -131,6 +131,11 @@
      &                      vname(1,indxdiapycnaldiffusivity),
      &                      record,r3dvar,type)
 
+         call fillvalue3d(gradb2,nciddiags_diapycnal,
+     &                      diags_diapycnalgradb2,
+     &                      vname(1,indxdiapycnalgradb2),
+     &                      record,r3dvar,type)
+
       endif
 
 !---------------------------------------------------------------

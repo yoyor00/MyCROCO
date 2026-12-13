@@ -150,6 +150,7 @@
 !                                  passive tracers rhs
 !  indxdiapycnalbflux            : diapycnal buoyancy flux
 !  indxdiapycnaldiffusivity      : diapycnal diffusivity
+!  indxdiapycnalgradb2           : squared norm of the buoyancy gradient
 !
 !
 ! ** DIAGNOSTICS_EDDY **
@@ -467,8 +468,10 @@
       parameter (indxdiapycnalTrhs=indxStoLast+ntrc_diats+ntrc_diauv+
      &                ntrc_diavrt+ntrc_diaek+1)
       integer indxdiapycnalbflux,indxdiapycnaldiffusivity
+     &       ,indxdiapycnalgradb2
       parameter (indxdiapycnalbflux=indxdiapycnalTrhs+ntrc_diapycnal_trhs,
-     &           indxdiapycnaldiffusivity=indxdiapycnalbflux+1)
+     &           indxdiapycnaldiffusivity=indxdiapycnalbflux+1,
+     &           indxdiapycnalgradb2=indxdiapycnaldiffusivity+1)
 # endif
 # if defined DIAGNOSTICS_EDDY && ! defined XIOS
       integer indxeddyzz,
@@ -1310,6 +1313,7 @@
       integer nciddiags_diapycnal, nrecdiags_diapycnal
      &      , diags_diapycnalTime, diags_diapycnalTstep
      &      , diags_diapycnalbflux, diags_diapycnaldiff
+     &      , diags_diapycnalgradb2
      &      , diags_diapycnalTrhs(ntrc_diapycnal_trhs)
 # endif
 
@@ -1508,6 +1512,7 @@
        integer nciddiags_diapycnal_avg, nrecdiags_diapycnal_avg
      &      , diags_diapycnalTime_avg, diags_diapycnalTstep_avg
      &      , diags_diapycnalbflux_avg, diags_diapycnaldiff_avg
+     &      , diags_diapycnalgradb2_avg
      &      , diags_diapycnalTrhs_avg(ntrc_diapycnal_trhs)
 #  endif
 #  if defined DIAGNOSTICS_EDDY && ! defined XIOS
@@ -1895,11 +1900,13 @@
      &      , nciddiags_diapycnal, nrecdiags_diapycnal
      &      , diags_diapycnalTime, diags_diapycnalTstep
      &      , diags_diapycnalbflux, diags_diapycnaldiff
+     &      , diags_diapycnalgradb2
      &      , diags_diapycnalTrhs
 # ifdef AVERAGES
      &      , nciddiags_diapycnal_avg, nrecdiags_diapycnal_avg
      &      , diags_diapycnalTime_avg, diags_diapycnalTstep_avg
      &      , diags_diapycnalbflux_avg, diags_diapycnaldiff_avg
+     &      , diags_diapycnalgradb2_avg
      &      , diags_diapycnalTrhs_avg
 # endif
 #endif

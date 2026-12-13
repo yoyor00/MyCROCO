@@ -70,6 +70,7 @@
 
 #   define viddiags_bflux diags_diapycnalbflux
 #   define viddiags_diff diags_diapycnaldiff
+#   define viddiags_gradb2 diags_diapycnalgradb2
 #  define viddiags_Trhs diags_diapycnalTrhs
 
 # else
@@ -83,6 +84,7 @@
 
 #   define viddiags_bflux diags_diapycnalbflux_avg
 #   define viddiags_diff diags_diapycnaldiff_avg
+#   define viddiags_gradb2 diags_diapycnalgradb2_avg
 #  define viddiags_Trhs diags_diapycnalTrhs_avg
 
 # endif
@@ -365,6 +367,34 @@
      &                          vname(:,indxdiapycnaldiffusivity), 5,
      &                          NF_FOUT, ierr)
 
+!------------------------------
+!
+! indxdiapycnalgradb2
+!
+          lvar=lenstr(vname(1,indxdiapycnalgradb2))
+          ierr=nf_def_var (ncid, vname(1,indxdiapycnalgradb2)(1:lvar),
+     &                     NF_FOUT, 4, r3dgrd, viddiags_gradb2)
+#  ifdef NC4PAR
+          ierr=nf_var_par_access(ncid,viddiags_gradb2,nf_collective)
+#  endif
+#  ifdef AVRH
+          text='averaged '/ /vname(2,indxdiapycnalgradb2)
+#  else
+          text=vname(2,indxdiapycnalgradb2)
+#  endif
+          lvar=lenstr(text)
+          ierr=nf_put_att_text (ncid, viddiags_gradb2, 'long_name',
+     &                          lvar, text(1:lvar))
+          lvar=lenstr(vname(3,indxdiapycnalgradb2))
+          ierr=nf_put_att_text (ncid, viddiags_gradb2, 'units', lvar,
+     &                          vname(3,indxdiapycnalgradb2)(1:lvar))
+          lvar=lenstr(vname(4,indxdiapycnalgradb2))
+          ierr=nf_put_att_text (ncid, viddiags_gradb2, 'field',
+     &                          lvar, vname(4,indxdiapycnalgradb2)(1:lvar))
+          call nf_add_attribute(ncid, viddiags_gradb2,
+     &                          vname(:,indxdiapycnalgradb2), 5,
+     &                          NF_FOUT, ierr)
+
 
         endif
 
@@ -508,6 +538,20 @@
 #  ifdef NC4PAR
          ierr=nf_var_par_access(ncid,viddiags_diff,nf_collective)
 #  endif
+!
+! indxdiapycnalgradb2
+!
+         lvar=lenstr(vname(1,indxdiapycnalgradb2))
+         ierr=nf_inq_varid (ncid, vname(1,indxdiapycnalgradb2)(1:lvar),
+     &                      viddiags_gradb2)
+         if (ierr .ne. nf_noerr) then
+           write(stdout,1) vname(1,indxdiapycnalgradb2)(1:lvar),
+     &                     ncname(1:lstr)
+           goto 99                                       !--> ERROR
+         endif
+#  ifdef NC4PAR
+         ierr=nf_var_par_access(ncid,viddiags_gradb2,nf_collective)
+#  endif
       endif
 
 ! ---------------------------------
@@ -582,6 +626,7 @@
 
 #  undef viddiags_bflux
 #  undef viddiags_diff
+#  undef viddiags_gradb2
 # undef viddiags_Trhs
 !
 # ifdef AVERAGES

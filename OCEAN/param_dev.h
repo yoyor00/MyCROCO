@@ -659,10 +659,11 @@
 !   diapycnal velocity, buoyancy rate, buoyancy advection
 !   + r.h.s. of each passive tracer)
 ! ntrc_diapycnal: Trhs + buoyancy flux + diffusivity
+!   + squared norm of the buoyancy gradient
 !
       integer ntrc_diapycnal_trhs
       parameter (ntrc_diapycnal_trhs=4+ntrc_pas)
-      parameter (ntrc_diapycnal=ntrc_diapycnal_trhs+2)
+      parameter (ntrc_diapycnal=ntrc_diapycnal_trhs+3)
 # else
       parameter (ntrc_diapycnal=0)
 # endif
