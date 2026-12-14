@@ -25,6 +25,14 @@
       real TForc(GLOBAL_2D_ARRAY,N,NT)
       real Trate(GLOBAL_2D_ARRAY,N,NT)
 !
+! TF_zVmix: diffusive part of the vertical advection scheme (flux at
+! w-points, (unit of tracer) m3 s-1), stored in step3d_t and moved
+! from TVadv to TVmix after the implicit vertical mixing step (see
+! finalize_diagnostics_vmix.h). With DIAGNOSTICS_DIAPYCNAL it then
+! becomes the total diffusive vertical flux of active tracers.
+!
+      real TF_zVmix(GLOBAL_2D_ARRAY,0:N,ntrc_diavadv)
+!
 # ifdef DIAGNOSTICS_TS_MLD
       real TXadv_mld(GLOBAL_2D_ARRAY,NT)
       real TYadv_mld(GLOBAL_2D_ARRAY,NT)
@@ -80,6 +88,7 @@
 # endif
       common /diag_TForc/TForc
       common /diag_Trate/Trate
+      common /diag_TF_zVmix/TF_zVmix
 !
 # ifdef DIAGNOSTICS_TS_MLD
       common /diag_TXadv_mld/TXadv_mld

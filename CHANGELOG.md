@@ -235,6 +235,12 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   now defaults to -1 (restart file written once, at the end of the run,
   instead of every 720 time steps) and `nrpfrst` now defaults to 0 (#553)
 
+- DIAGNOSTICS_TS : for non-spline vertical tracer advection schemes, the
+  diffusive part of the scheme is now counted in `<trc>_vmix` instead of
+  `<trc>_vadv`, for all tracers, with or without DIAGNOSTICS_DIAPYCNAL (as
+  already done for horizontal advection). `vadv + vmix` is unchanged. Also
+  fixes the DIAGNOSTICS_DIAPYCNAL budgets and fluxes with MUSTANG (#635)
+
 - OUTPUTS : output variable indices in ncscrum.h no longer differ between
   2D and 3D configurations (#500)
 

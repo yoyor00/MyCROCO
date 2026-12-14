@@ -89,16 +89,22 @@
 !                        lateral mixing
 !   TF_zVmix           : vertical flux at w-points due to vertical
 !                        mixing + diffusive part of the vertical
-!                        advection scheme
+!                        advection scheme (active tracers). For the
+!                        other tracers, only the diffusive part of
+!                        the vertical advection scheme, moved from
+!                        TVadv to TVmix (see diagnostics.h when
+!                        DIAGNOSTICS_TS is defined).
 !
       real TF_xHmix(GLOBAL_2D_ARRAY,N,NTA)
       real TF_yHmix(GLOBAL_2D_ARRAY,N,NTA)
       real TF_zHmix(GLOBAL_2D_ARRAY,0:N,NTA)
-      real TF_zVmix(GLOBAL_2D_ARRAY,0:N,NT)
 
       common /diag_TF_xHmix/TF_xHmix
      &       /diag_TF_yHmix/TF_yHmix
      &       /diag_TF_zHmix/TF_zHmix
-     &       /diag_TF_zVmix/TF_zVmix
+# ifndef DIAGNOSTICS_TS
+      real TF_zVmix(GLOBAL_2D_ARRAY,0:N,ntrc_diavadv)
+      common /diag_TF_zVmix/TF_zVmix
+# endif
 
 #endif /* DIAGNOSTICS_DIAPYCNAL */

@@ -327,6 +327,11 @@
           enddo
 # endif /* DIAGNOSTICS_TS */
 !
+! Move the diffusive part of the vertical advection scheme from TVadv
+! to TVmix; total diffusive vertical flux for DIAGNOSTICS_DIAPYCNAL
+!
+#include "finalize_diagnostics_vmix.h"
+!
 ! CONSTANT TRACERS
 !
 # ifdef CONST_TRACERS

@@ -612,14 +612,17 @@
               enddo
             enddo
 #  endif /* DIAGNOSTICS_TS */
-#  ifdef DIAGNOSTICS_DIAPYCNAL
+#  if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
 !
 ! Diffusive part of the vertical advection scheme:
 ! difference between the fluxes of the advection scheme and
 ! (non-diffusive) parabolic spline fluxes. It is removed from
 ! TVadv, stored in TF_zVmix and added to TVmix after the
-! implicit vertical mixing step (see t3dmix_tridiagonal.h).
+! implicit vertical mixing step (see finalize_diagnostics_vmix.h).
+! For all tracers with DIAGNOSTICS_TS, active and passive tracers
+! with DIAGNOSTICS_DIAPYCNAL only (itrc <= ntrc_diavadv).
 !
+            if (itrc.le.ntrc_diavadv) then
             do k=0,N
               do i=Istr,Iend
                 TF_zVmix(i,j,k,itrc) = 0.
@@ -646,7 +649,8 @@
               enddo
             endif
 #   endif /* !TS_VADV_SPLINES */
-#  endif /* DIAGNOSTICS_DIAPYCNAL */
+            endif  ! itrc <= ntrc_diavadv
+#  endif /* DIAGNOSTICS_TS || DIAGNOSTICS_DIAPYCNAL */
 #  if defined MUSTANG
           endif
 #  endif

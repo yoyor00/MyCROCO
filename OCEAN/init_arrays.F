@@ -469,6 +469,15 @@ C$    integer omp_get_thread_num
           enddo
         enddo
       enddo
+      do itrc=1,ntrc_diavadv
+        do k=0,N
+          do j=JstrR,JendR
+            do i=IstrR,IendR
+              TF_zVmix(i,j,k,itrc)=0.
+            enddo
+          enddo
+        enddo
+      enddo
 # endif /*DIAGNOSTICS_TS || DIAGNOSTICS_DIAPYCNAL*/
 
 # if defined DIAGNOSTICS_DIAPYCNAL && ! defined DIAGNOSTICS_TS
@@ -715,15 +724,6 @@ C$    integer omp_get_thread_num
           do j=jstrR,jendR
             do i=istrR,iendR
               TF_zHmix(i,j,k,itrc)=0.
-            enddo
-          enddo
-        enddo
-      enddo
-      do itrc=1,NT
-        do k=0,N
-          do j=jstrR,jendR
-            do i=istrR,iendR
-              TF_zVmix(i,j,k,itrc)=0.
             enddo
           enddo
         enddo

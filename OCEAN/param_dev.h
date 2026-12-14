@@ -667,6 +667,20 @@
 # else
       parameter (ntrc_diapycnal=0)
 # endif
+# if defined DIAGNOSTICS_TS || defined DIAGNOSTICS_DIAPYCNAL
+!
+! ntrc_diavadv: tracers for which the diffusive part of the vertical
+!   advection scheme is moved from TVadv to TVmix (size of TF_zVmix):
+!   all tracers with DIAGNOSTICS_TS; active + passive tracers
+!   (itpas=NTA+1, ..., NTA+ntrc_pas) with DIAGNOSTICS_DIAPYCNAL only
+!
+      integer ntrc_diavadv
+#  ifdef DIAGNOSTICS_TS
+      parameter (ntrc_diavadv=NT)
+#  else
+      parameter (ntrc_diavadv=NTA+ntrc_pas)
+#  endif
+# endif
 # if defined DIAGNOSTICS_EDDY && ! defined XIOS
       parameter (ntrc_diaeddy=15)
 # else
@@ -687,6 +701,7 @@
       integer, parameter :: ntrc_diavrt = 0
       integer, parameter :: ntrc_diaek = 0
       integer, parameter :: ntrc_diapycnal = 0
+      integer, parameter :: ntrc_diavadv = 0
       integer, parameter :: ntrc_diaeddy = 0
       integer, parameter :: ntrc_surf = 0
       integer, parameter :: NTA = 0
