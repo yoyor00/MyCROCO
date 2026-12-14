@@ -26,9 +26,12 @@
 !
 #ifdef DIAGNOSTICS_VRT
       use croco_namelist, only: ldefdiags_vrt, nwrtdiags_vrt,
-     &     nrpfdiags_vrt, diags_vrtname, ldefdiags_vrt_avg,
-     &     ntsdiags_vrt_avg, nwrtdiags_vrt_avg, nrpfdiags_vrt_avg,
+     &     nrpfdiags_vrt, diags_vrtname
+#ifdef AVERAGES
+      use croco_namelist, only: ldefdiags_vrt_avg, ntsdiags_vrt_avg,
+     &     nwrtdiags_vrt_avg, nrpfdiags_vrt_avg,
      &     diags_vrtname_avg
+#endif
 #endif
       use tools_calendar, only: tool_check_output_origin
 

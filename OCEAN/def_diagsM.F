@@ -25,9 +25,11 @@
 !---------------------------------------------------------------
 !
 #if defined DIAGNOSTICS_UV
-      use croco_namelist, only: ldefdiaM, nwrtdiaM, nrpfdiaM,
-     &     dianameM, ldefdiaM_avg, ntsdiaM_avg, nwrtdiaM_avg,
-     &     nrpfdiaM_avg, dianameM_avg
+      use croco_namelist, only: ldefdiaM, nwrtdiaM, nrpfdiaM, dianameM
+#ifdef AVERAGES
+      use croco_namelist, only: ldefdiaM_avg, ntsdiaM_avg,
+     &     nwrtdiaM_avg, nrpfdiaM_avg, dianameM_avg
+#endif
 #endif
       use tools_calendar, only: tool_check_output_origin
 

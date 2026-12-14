@@ -25,9 +25,11 @@
 !---------------------------------------------------------------
 !
 #if defined DIAGNOSTICS_TS
-      use croco_namelist, only: ldefdia, nwrtdia, nrpfdia, dianame,
-     &     ldefdia_avg, ntsdia_avg, nwrtdia_avg, nrpfdia_avg,
-     &     dianame_avg
+      use croco_namelist, only: ldefdia, nwrtdia, nrpfdia, dianame
+#ifdef AVERAGES
+      use croco_namelist, only: ldefdia_avg, ntsdia_avg, nwrtdia_avg,
+     &     nrpfdia_avg, dianame_avg
+#endif
 #endif
       use tools_calendar, only: tool_check_output_origin
 

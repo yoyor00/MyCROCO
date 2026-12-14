@@ -25,10 +25,14 @@
 ! Define its variables, dimensions, and attributes
 !---------------------------------------------------------------
 !
-      use croco_namelist, only: ldefdiags_diapycnal, nwrtdiags_diapycnal,
-     &     nrpfdiags_diapycnal, diags_diapycnalname, ldefdiags_diapycnal_avg,
-     &     ntsdiags_diapycnal_avg, nwrtdiags_diapycnal_avg, nrpfdiags_diapycnal_avg,
-     &     diags_diapycnalname_avg
+      use croco_namelist, only: ldefdiags_diapycnal,
+     &     nwrtdiags_diapycnal, nrpfdiags_diapycnal,
+     &     diags_diapycnalname
+#ifdef AVERAGES
+      use croco_namelist, only: ldefdiags_diapycnal_avg,
+     &     ntsdiags_diapycnal_avg, nwrtdiags_diapycnal_avg,
+     &     nrpfdiags_diapycnal_avg, diags_diapycnalname_avg
+#endif
       use tools_calendar, only: tool_check_output_origin
 
 # ifdef NC4PAR

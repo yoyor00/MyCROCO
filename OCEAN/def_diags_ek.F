@@ -26,9 +26,11 @@
 !---------------------------------------------------------------
 !
       use croco_namelist, only: ldefdiags_ek, nwrtdiags_ek,
-     &     nrpfdiags_ek, diags_ekname, ldefdiags_ek_avg,
-     &     ntsdiags_ek_avg, nwrtdiags_ek_avg, nrpfdiags_ek_avg,
-     &     diags_ekname_avg
+     &     nrpfdiags_ek, diags_ekname
+#ifdef AVERAGES
+      use croco_namelist, only: ldefdiags_ek_avg, ntsdiags_ek_avg,
+     &     nwrtdiags_ek_avg, nrpfdiags_ek_avg, diags_ekname_avg
+#endif
       
       use tools_calendar, only: tool_check_output_origin
 

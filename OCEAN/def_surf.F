@@ -28,8 +28,11 @@
 # ifdef NC4PAR
       use mpi
 # endif
-      use croco_namelist, only: ldefsurf, nrpfsurf, surfname,
-     &                         ldefsurf_avg, nrpfsurf_avg, surfname_avg
+      use croco_namelist, only: ldefsurf, nrpfsurf, surfname
+#ifdef AVERAGES
+      use croco_namelist, only: ldefsurf_avg, nrpfsurf_avg,
+     &     surfname_avg
+#endif
       use tools_calendar, only: tool_check_output_origin
       implicit none
 # include "param.h"

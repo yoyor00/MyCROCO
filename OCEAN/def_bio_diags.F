@@ -24,8 +24,11 @@
                                  ! and attributes
 #ifdef DIAGNOSTICS_BIO
       use croco_namelist, only: ldefdiabio, nwrtdiabio, nrpfdiabio,
-     &     dianamebio, ldefdiabio_avg, ntsdiabio_avg,
+     &     dianamebio
+#ifdef AVERAGES
+      use croco_namelist, only: ldefdiabio_avg, ntsdiabio_avg,
      &     nwrtdiabio_avg, nrpfdiabio_avg, dianamebio_avg
+#endif
 #endif
       use tools_calendar, only: tool_check_output_origin
 
