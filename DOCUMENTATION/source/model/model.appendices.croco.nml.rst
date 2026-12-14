@@ -134,7 +134,8 @@ to use appropriate parameters for the selected test case.
 It replaces the need to define the test case using CPP keys before. 
 Do not forget that all the test cases are provided in the `TEST_CASES` 
 directory of the CROCO home directory, and have their own 
-`cppdefs.h`, `param.h` and `croco.nml` files ready there 
+`cppdefs.h`, `param.h` and `croco.nml` files ready there:
+``create_config.bash -c <case>`` sets up a configuration with them
 (See :ref:`testcasesreview` for a complete list of the test cases).
 
 .. list-table::
@@ -2588,4 +2589,7 @@ you can specify the path to that file. For example:
 ::
 
     ./croco TEST_CASES/river.nml
+
+The paths of the input files given in the namelist are relative to the
+directory where CROCO is run, not to the namelist file.
 

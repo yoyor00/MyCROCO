@@ -50,7 +50,7 @@ You can check the BASIN settings in ``param.h`` and the cppkeys in ``cppdefs.h``
 #. Copy the namelist input file for the ``BASIN`` case: 
    :: 
 
-      cp ~/croco/croco/TEST_CASES/croco_Basin.nml croco.nml
+      cp ~/croco/croco/TEST_CASES/BASIN/croco_BASIN.nml croco.nml
 
    Eventually edit it.
 

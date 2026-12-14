@@ -33,23 +33,19 @@ CPP options:
     # undef  STOGEN
     # define PGF_FLAT_BOTTOM
 
-To compile the code, copy this ``cppdefs_BASIN.h`` to ``cppdefs.h`` 
-in your running directory and run the ``jobcomp`` command. 
+To compile and run the test case, create its configuration with
+``create_config.bash -c BASIN`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/BASIN`` directory
+are copied into it, with ``cppdefs_BASIN.h``, ``param_BASIN.h`` and
+``croco_BASIN.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/BASIN/cppdefs_BASIN.h cppdefs.h
-    cp TEST_CASES/BASIN/param_BASIN.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n BASIN -c BASIN
+    cd ~/CONFIGS/BASIN
     ./jobcomp
-
-
-The ``croco.nml`` file is provided in the ``TEST_CASES/BASIN`` directory. 
-To run the test case :
-
-::
-     
-    ./croco TEST_CASES/BASIN/croco_BASIN.nml
+    ./croco croco.nml
 
 
 **Results :**

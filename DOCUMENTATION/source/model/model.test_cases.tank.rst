@@ -46,19 +46,19 @@ CPP options:
   # define NOT_NBQ_AM4
   # define PGF_FLAT_BOTTOM
 
-To compile the code, copy ``cppdefs_TANK.h`` to ``cppdefs.h`` and
-``param_TANK.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_TANK.nml`` namelist file is
-provided in the TEST_CASES/TANK directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c TANK`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/TANK`` directory
+are copied into it, with ``cppdefs_TANK.h``, ``param_TANK.h`` and
+``croco_TANK.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/TANK/cppdefs_TANK.h cppdefs.h
-    cp TEST_CASES/TANK/param_TANK.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n TANK -c TANK
+    cd ~/CONFIGS/TANK
     ./jobcomp
-    ./croco TEST_CASES/TANK/croco_TANK.nml
+    ./croco croco.nml
 
 **Results :**    
 

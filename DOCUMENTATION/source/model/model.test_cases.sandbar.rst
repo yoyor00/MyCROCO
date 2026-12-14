@@ -192,19 +192,19 @@ CPP options:
   #  define WAVE_MAKER_JONSWAP
   # endif
 
-To compile the code, copy ``cppdefs_SANDBAR.h`` to ``cppdefs.h`` and
-``param_SANDBAR.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_SANDBAR.nml`` namelist file is
-provided in the TEST_CASES/SANDBAR directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c SANDBAR`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/SANDBAR`` directory
+are copied into it, with ``cppdefs_SANDBAR.h``, ``param_SANDBAR.h`` and
+``croco_SANDBAR.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/SANDBAR/cppdefs_SANDBAR.h cppdefs.h
-    cp TEST_CASES/SANDBAR/param_SANDBAR.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n SANDBAR -c SANDBAR
+    cd ~/CONFIGS/SANDBAR
     ./jobcomp
-    ./croco TEST_CASES/SANDBAR/croco_SANDBAR.nml
+    ./croco croco.nml
     
 
 **Results :**

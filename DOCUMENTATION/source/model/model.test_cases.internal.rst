@@ -51,19 +51,19 @@ CPP options:
 
 
 
-To compile the code, copy ``cppdefs_INTERNAL.h`` to ``cppdefs.h`` and
-``param_INTERNAL.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_INTERNAL.nml`` namelist file is
-provided in the TEST_CASES/INTERNAL directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c INTERNAL`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/INTERNAL`` directory
+are copied into it, with ``cppdefs_INTERNAL.h``, ``param_INTERNAL.h`` and
+``croco_INTERNAL.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/INTERNAL/cppdefs_INTERNAL.h cppdefs.h
-    cp TEST_CASES/INTERNAL/param_INTERNAL.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n INTERNAL -c INTERNAL
+    cd ~/CONFIGS/INTERNAL
     ./jobcomp
-    ./croco TEST_CASES/INTERNAL/croco_INTERNAL.nml
+    ./croco croco.nml
 
 **Results :**
  

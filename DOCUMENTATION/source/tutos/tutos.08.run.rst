@@ -29,7 +29,7 @@ You first need to set all time, I/O, and different parameters in the CROCO namel
 file: ``croco.nml``.
 
 If you want to run your own regional case, you will need to copy the CROCO namelist 
-file ``TEST_CASES/croco_Regional.nml``, set by default for the BENGUELA_LR case, 
+file ``TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml``, set by default for the BENGUELA_LR case, 
 to your own ``croco.nml``. Otherwise, you should have nothing to change. 
 
 The details of all ``croco.nml`` sections can be found here: 
