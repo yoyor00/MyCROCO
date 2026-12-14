@@ -1768,7 +1768,7 @@
 #  endif
         endif
       enddo
-# endif /* !NO_TRACER */
+# endif /* TRACERS */
 #if defined OPENACC
 !$acc update self(u,v) if(compute_on_device)
 # ifdef TRACERS
@@ -2050,10 +2050,10 @@ C$OMP BARRIER
 ! sense when the build has tracers.  With NO_TRACER (e.g. FLASH_RIP) NT is
 ! 0 and 't(...,tndx,1)' is a zero-size subscript: ifx rejects it at compile
 ! time with #5560 under '-check bounds -warn errors', even though the
-! routine is never called for such a case.  Guard on NO_TRACER rather than
-! on TRACERS, which ends up defined for NO_TRACER builds too because
-! mpi_cpl.h includes cppdefs.h a second time.
-# ifndef NO_TRACER
+! routine is never called for such a case.  Guard on TRACERS, which is
+! the actual requirement (at least one tracer) and stays undefined for
+! NO_TRACER builds.
+# ifdef TRACERS
       do k=1,N
         do j=JstrR,JendR
           do i=IstrR,IendR
@@ -2071,7 +2071,7 @@ C$OMP BARRIER
      &                        t(START_2D_ARRAY,1,tndx,1))
 #   endif
 #  endif
-# endif /* !NO_TRACER */
+# endif /* TRACERS */
 
 # if defined EW_PERIODIC || defined NS_PERIODIC || defined  MPI
       call exchange_r3d_tile (Istr,Iend,Jstr,Jend,
