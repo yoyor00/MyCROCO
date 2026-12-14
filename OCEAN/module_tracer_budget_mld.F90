@@ -43,6 +43,7 @@
 #include "diagnostics.h"
 #include "grid.h"
 #include "ocean3d.h"
+#include "mixing.h"
 
       contains
 !==========================================================================
@@ -74,6 +75,10 @@
                    kmld_dens(PRIVATE_2D_SCRATCH_ARRAY), &
                    kmld_temp(PRIVATE_2D_SCRATCH_ARRAY)
 
+        ! compute index of mixing and mixed layer depth
+        ! for turbulence, density and temperature criteria
+        ! (hbl criteria is not recomputed as it is already done
+        ! in mixing scheme)
         call get_mld_idx(Istr,Iend,Jstr,Jend, &
                 kmld_turb,kmld_dens,kmld_temp)
 
@@ -83,6 +88,16 @@
                 kmld_integ = kmld_dens
         else if (mld_crit_type == 'temperature') then
                 kmld_integ = kmld_temp
+        else if (mld_crit_type == 'hbl') then
+# if defined LMD_SKPP || defined GLS_MIXING
+                kmld_integ = kbl
+# else 
+                do j=Jstr,Jend
+                 do i=Istr,Iend
+                  kmld_integ(i,j) = N-5 ! arbitrary ?  
+                 enddo
+                enddo
+# endif
         endif
 
         call integrate_over_mld(Istr,Iend,Jstr,Jend, &

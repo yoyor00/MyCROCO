@@ -565,9 +565,10 @@ MODULE croco_namelist
 #  endif
 #  if defined DIAGNOSTICS_TS_MLD 
    ! &croco_diag_mld
-  character(len=64) :: mld_crit_type = "turbulence"
+  character(len=64) :: mld_crit_type = "density"
   !! mld criterion used for diagnostic TS integration
-  !! ("turbulence" = mixing layer from turbulence scheme)
+  !! ("turbulence" = mixing layer from AKt threshold)
+  !! ("hbl" = mixing layer from turbulence scheme)
   !! ("density" = mixed layer from density threshold)
   !! ("temperature" = mixed layer from temperature threshold)
    real :: mld_crit_turb = 2.e-5

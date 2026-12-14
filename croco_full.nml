@@ -454,10 +454,11 @@
 &croco_diag_mld
   ! CPP: DIAGNOSTICS_TS && DIAGNOSTICS_TS_MLD
   ! mld criterion used for diagnostic TS integration
-  ! ("turbulence" = mixing layer from turbulence scheme)
+  ! ("turbulence" = mixing layer from AKt threshold)
+  ! ("hbl" = mixing layer from turbulence scheme)
   ! ("density" = mixed layer from density threshold)
   ! ("temperature" = mixed layer from temperature threshold)
-  mld_crit_type = "turbulence"
+  mld_crit_type = "hbl"
   ! Turbulence (AKt) criterion for mixed-layer depth [m2/s].
   mld_crit_turb = 2.e-5
   ! Density criterion for mixed-layer depth [kg/m3].

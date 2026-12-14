@@ -476,7 +476,7 @@ contains
 
       ! MLD criteria types
       select case (trim(mld_crit_type))
-      case ('turbulence', 'density','temperature')
+      case ('turbulence', 'density','temperature','hbl')
          found = .true.
       case default
          found = .false.
@@ -485,7 +485,7 @@ contains
       if (.not. found) then
          MPI_master_only write (stdout, '(a,a,a)') &
             'Error - mld_crit_type = ''', trim(mld_crit), &
-            ''' is not in the list of known criteria. Should be turbulence, density or temperature. ' 
+            ''' is not in the list of known criteria. Should be turbulence, hbl, density or temperature. ' 
          ierr = ierr + 1
       end if
 
