@@ -128,7 +128,7 @@
 !
 #  if defined TS_HADV_UP5 || defined TS_HADV_C6 || \
      defined TS_HADV_WENO5 || defined BIO_HADV_WENO5 || \
-     defined TS_VADV_WENO5
+     defined TS_VADV_WENO5 || defined BIO_VADV_WENO5
 !
 !--------------------------------------------------------------------
 ! Definition of flux operators: 1st, 2nd, 3rd, 4th, 5th or 6th order,
@@ -167,7 +167,8 @@
      &      -sign(1.,ua)*(
      &      (q_ip2-q_im3)-5.*(q_ip1-q_im2)+10.*(q_i-q_im1) )/60.0
 #  endif
-#  if defined TS_HADV_WENO5 || defined BIO_HADV_WENO5 || defined TS_VADV_WENO5
+#  if defined TS_HADV_WENO5 || defined BIO_HADV_WENO5 || \
+      defined TS_VADV_WENO5 || defined BIO_VADV_WENO5
       REAL    :: flux3_weno, flux5_weno
 #  endif
 !
@@ -582,7 +583,18 @@
 !----------------------------------------------------------
 !
 #  undef PREDICTOR
+#  ifdef BIO_VADV_WENO5
+          if (itrc.le.NTA) then
+#  endif
 #  include "compute_vert_tracer_fluxes.h"
+#  ifdef BIO_VADV_WENO5
+          else
+!
+! WENO5 vertical advection for passive tracers (biology ...)
+!
+#   include "t3dvadv_order5.h"
+          endif
+#  endif
 
         if (lts_hadv) then
           do i=Istr,Iend
@@ -620,7 +632,9 @@
 ! TVadv, stored in TF_zVmix and added to TVmix after the
 ! implicit vertical mixing step (see finalize_diagnostics_vmix.h).
 ! For all tracers with DIAGNOSTICS_TS, active and passive tracers
-! with DIAGNOSTICS_DIAPYCNAL only (itrc <= ntrc_diavadv).
+! with DIAGNOSTICS_DIAPYCNAL only (itrc <= ntrc_diavadv). With
+! TS_VADV_SPLINES and BIO_VADV_WENO5, only for passive tracers
+! (itrc > NTA), which use the WENO5 scheme.
 !
             if (itrc.le.ntrc_diavadv) then
             do k=0,N
@@ -628,8 +642,12 @@
                 TF_zVmix(i,j,k,itrc) = 0.
               enddo
             enddo
-#   ifndef TS_VADV_SPLINES
+#   if !defined TS_VADV_SPLINES || defined BIO_VADV_WENO5
+#    ifdef TS_VADV_SPLINES
+            if (.not.lts_hadv .and. itrc.gt.NTA) then
+#    else
             if (.not.lts_hadv) then
+#    endif
               do k=0,N
                 do i=Istr,Iend
                   TF_zVmix(i,j,k,itrc) = FC(i,k)
@@ -648,7 +666,7 @@
                 enddo
               enddo
             endif
-#   endif /* !TS_VADV_SPLINES */
+#   endif /* !TS_VADV_SPLINES || BIO_VADV_WENO5 */
             endif  ! itrc <= ntrc_diavadv
 #  endif /* DIAGNOSTICS_TS || DIAGNOSTICS_DIAPYCNAL */
 #  if defined MUSTANG
@@ -1319,7 +1337,7 @@
 !
 !======================================================================
 !
-# if defined BIO_HADV_WENO5 || \
+# if defined BIO_HADV_WENO5 || defined BIO_VADV_WENO5 || \
      defined TS_HADV_WENO5  || defined TS_VADV_WENO5 || \
      defined UV_HADV_WENO5  || defined UV_VADV_WENO5 || \
      defined W_HADV_WENO5   || defined W_VADV_WENO5 || \

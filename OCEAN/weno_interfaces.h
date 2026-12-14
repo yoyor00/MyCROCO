@@ -1,4 +1,4 @@
-# if defined BIO_HADV_WENO5 || \
+# if defined BIO_HADV_WENO5 || defined BIO_VADV_WENO5 || \
      defined TS_HADV_WENO5  || defined TS_VADV_WENO5 || \
      defined UV_HADV_WENO5  || defined UV_VADV_WENO5 || \
      defined W_HADV_WENO5   || defined W_VADV_WENO5 || \

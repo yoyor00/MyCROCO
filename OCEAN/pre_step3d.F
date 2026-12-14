@@ -145,7 +145,7 @@
 !
 # if defined TS_HADV_UP5 || defined TS_HADV_C6 \
       || defined TS_HADV_WENO5 || defined BIO_HADV_WENO5 \
-      || defined TS_VADV_WENO5
+      || defined TS_VADV_WENO5 || defined BIO_VADV_WENO5
 
       REAL    :: q_im3, q_im2, q_im1, q_i, q_ip1, q_ip2
       REAL    :: ua, vel, cdiff, cdif
@@ -538,6 +538,9 @@
 ! Compute vertical fluxes FC
 !----------------------------------------------------------------------
 !
+#  ifdef BIO_VADV_WENO5
+          if (itrc.le.NTA) then
+#  endif
 #  ifdef TS_VADV_WENO5
 #   undef PREDICTOR
 #  else
@@ -545,6 +548,14 @@
 #  endif
 #  include "compute_vert_tracer_fluxes.h"
 #  undef PREDICTOR
+#  ifdef BIO_VADV_WENO5
+          else
+!
+! WENO5 vertical advection for passive tracers (biology ...)
+!
+#   include "t3dvadv_order5.h"
+          endif
+#  endif
 !
       if (lts_hadv) FC(istr:iend,0:N) = 0.d0
 !

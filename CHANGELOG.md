@@ -87,6 +87,11 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   compatible with DIAGNOSTICS\_TSVAR). Replaces DIAGNOSTICS\_PV and
   DIAGNOSTICS\_DISS (#635)
 
+- ADVECTION : new cpp key BIO\_VADV\_WENO5 for WENO5 vertical advection of
+  passive/biology/sediment tracers only, independently from the TS\_VADV
+  scheme of the active tracers (as BIO\_HADV\_WENO5 for horizontal
+  advection). Not defined by default.
+
 ### Fixed
 - RAIN_FLUX : fix history and average outputs of freshwater flux when RAIN_FLUX is activated.
   Before the fix, the outputs were zero everywhere (Issue #549) 

@@ -499,6 +499,15 @@
 # define TS_VADV_SPLINES
 # undef   TS_VADV_WENO5
 # undef   TS_VADV_C2
+# undef   BIO_VADV_WENO5
+#endif
+/*
+   If BIO_VADV_WENO5 is chosen, passive tracers (itrc > NTA) use the
+   WENO5 vertical advection scheme, independently from that selected
+   for the active tracers (TS_VADV). Redundant with TS_VADV_WENO5.
+*/
+#if defined TS_VADV_WENO5 || !defined SOLVE3D
+# undef BIO_VADV_WENO5
 #endif
 
 /*

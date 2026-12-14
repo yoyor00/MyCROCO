@@ -302,6 +302,7 @@
 # if defined PASSIVE_TRACER || defined BIOLOGY || defined SEDIMENT  \
                             || defined SUBSTANCE || defined MUSTANG
 #  define BIO_HADV_WENO5
+#  undef  BIO_VADV_WENO5
 # endif
                       /*   Choice of Biology models   */
 # ifdef BIOLOGY

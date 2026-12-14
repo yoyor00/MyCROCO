@@ -330,6 +330,7 @@ Choose exactly one horizontal advection scheme for tracers.
 - `TS_VADV_SPLINES` — Splines vertical advection for tracers _(default)_
 - `TS_VADV_WENO5` — WENO5 vertical advection for tracers
 - `TS_VADV_C2` — 2nd-order centered vertical advection for tracers
+- `BIO_VADV_WENO5` — WENO5 vertical advection for passive/biology/sediment tracers only (active tracers keep the `TS_VADV` scheme)
 
 ---
 
