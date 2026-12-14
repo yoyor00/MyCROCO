@@ -324,7 +324,7 @@ CONTAINS
       jhh = min(max(jhh, ljmin - 1), ljmax + 1)
 
       ! calcul des positions px et py dans la maille U
-      px = xpos - real(igg) - 0.5_rsh
+      px = xpos - real(igg) + 0.5_rsh
       py = ypos - real(jbb)
 
       DO k = kmax, 2, -1
@@ -438,7 +438,7 @@ CONTAINS
 
       ! calcul des positions px et py dans la maille V
       px = xpos - real(igg, kind=rsh)
-      py = ypos - real(jbb, kind=rsh) - 0.5_rsh
+      py = ypos - real(jbb, kind=rsh) + 0.5_rsh
 
       DO k = kmax, 2, -1
          IF (spos <= sc_r(k) .and. spos >= sc_r(k - 1)) THEN
