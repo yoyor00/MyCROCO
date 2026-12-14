@@ -1,12 +1,9 @@
 {
   // SANDBAR — Roelvink & Reniers (1995) LIP flume experiments
   //
-  // All cases share a single cppdefs_Sandbar.h.
-  // Two axes toggled via cppkeys:
-  //   NBQ     : undef (hydrostatic, default) → define for Boussinesq
-  // Two param files (dimensions):
-  //   param_Sandbar.h     : LLm0=100, N=10  (hydrostatic)
-  //   param_Sandbar_nbq.h : LLm0=720, N=20  (NBQ)
+  // Each case has its own cppdefs_<CASE>.h and param_<CASE>.h:
+  //   hydrostatic cases   : LLm0=100, N=10
+  //   *_NBQ cases         : NBQ defined (Boussinesq), LLm0=720, N=20
   // LIP experiments (wave conditions) distinguished by testcase_name:
   //   SANDBAR         : generic (uses SANDBAR_OFFSHORE conditions by default)
   //   SANDBAR_OFFSHORE: offshore bar (LIP-1B), wkb_amp=0.45, wkb_prd=5
@@ -28,8 +25,8 @@
   "SANDBAR_OFFSHORE": {
     "title": "SANDBAR - LIP-1B offshore bar hydrostatic (100 x 1 x 10)",
     "case": "SANDBAR",
-    "cppdefs_file": "TEST_CASES/SANDBAR/cppdefs_SANDBAR.h",
-    "param_file": "TEST_CASES/SANDBAR/param_SANDBAR.h",
+    "cppdefs_file": "TEST_CASES/SANDBAR/cppdefs_SANDBAR_OFFSHORE.h",
+    "param_file": "TEST_CASES/SANDBAR/param_SANDBAR_OFFSHORE.h",
     "nml_file": "TEST_CASES/SANDBAR/croco_SANDBAR_OFFSHORE.nml",
     "plotphy": {
       "plotphy_script": "./TEST_CASES/SANDBAR/plot_sandbar.py",
@@ -43,8 +40,8 @@
   "SANDBAR_ONSHORE": {
     "title": "SANDBAR - LIP-1C onshore bar hydrostatic (100 x 1 x 10)",
     "case": "SANDBAR",
-    "cppdefs_file": "TEST_CASES/SANDBAR/cppdefs_SANDBAR.h",
-    "param_file": "TEST_CASES/SANDBAR/param_SANDBAR.h",
+    "cppdefs_file": "TEST_CASES/SANDBAR/cppdefs_SANDBAR_ONSHORE.h",
+    "param_file": "TEST_CASES/SANDBAR/param_SANDBAR_ONSHORE.h",
     "nml_file": "TEST_CASES/SANDBAR/croco_SANDBAR_ONSHORE.nml",
     "plotphy": {
       "plotphy_script": "./TEST_CASES/SANDBAR/plot_sandbar.py",
@@ -59,9 +56,8 @@
   "SANDBAR_OFFSHORE_NBQ": {
     "title": "SANDBAR - LIP-1B offshore bar NBQ + sediment (720 x 1 x 20)",
     "case": "SANDBAR",
-    "cppkeys": { "NBQ": true },
-    "cppdefs_file": "TEST_CASES/SANDBAR/cppdefs_SANDBAR.h",
-    "param_file": "TEST_CASES/SANDBAR/param_SANDBAR_NBQ.h",
+    "cppdefs_file": "TEST_CASES/SANDBAR/cppdefs_SANDBAR_OFFSHORE_NBQ.h",
+    "param_file": "TEST_CASES/SANDBAR/param_SANDBAR_OFFSHORE_NBQ.h",
     "nml_file": "TEST_CASES/SANDBAR/croco_SANDBAR_OFFSHORE_NBQ.nml",
     "plotphy": {
       "plotphy_script": "./TEST_CASES/SANDBAR/plot_sandbar.py",
@@ -75,9 +71,8 @@
   "SANDBAR_ONSHORE_NBQ": {
     "title": "SANDBAR - LIP-1C onshore bar NBQ + sediment (720 x 1 x 20)",
     "case": "SANDBAR",
-    "cppkeys": { "NBQ": true },
-    "cppdefs_file": "TEST_CASES/SANDBAR/cppdefs_SANDBAR.h",
-    "param_file": "TEST_CASES/SANDBAR/param_SANDBAR_NBQ.h",
+    "cppdefs_file": "TEST_CASES/SANDBAR/cppdefs_SANDBAR_ONSHORE_NBQ.h",
+    "param_file": "TEST_CASES/SANDBAR/param_SANDBAR_ONSHORE_NBQ.h",
     "nml_file": "TEST_CASES/SANDBAR/croco_SANDBAR_ONSHORE_NBQ.nml",
     "plotphy": {
       "plotphy_script": "./TEST_CASES/SANDBAR/plot_sandbar.py",

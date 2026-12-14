@@ -32,7 +32,7 @@
 ! guarantee that both functions are exactly adjoint.
 !
 #if defined MUSTANG
-      USE comMUSTANG, only: nk_nivsed_out
+      USE mustang_com, only: nk_nivsed_out
 #endif
 #if defined BIOLOGY && defined PISCES && defined key_sediment
       USE par_sed, only: jpksed

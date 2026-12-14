@@ -50,18 +50,18 @@
       use croco_namelist, only: mld_crit_D, mld_crit_T, mld_depth_ref
 #  endif
 #  ifdef SUBSTANCE
-      USE comsubstance, ONLY : nv_grav, nvp, ws_part, nv_sand, cvfix_wat
-      USE comsubstance, ONLY : f90
+      USE substance_com, ONLY : nv_grav, nvp, ws_part, nv_sand, cvfix_wat
+      USE substance_com, ONLY : f90
 #   ifdef MUSTANG
-      USE comMUSTANG,  ONLY : flx_s2w_CROCO, flx_w2s_CROCO
-      USE comMUSTANG,  ONLY : flx_w2s_sum_CROCO
-      USE comMUSTANG,  ONLY : l_corflux, corflux, corfluy
-      USE comsubstance, ONLY : irkm_var_assoc, nvpc, nvp
-      USE comsubstance, ONLY : l_subs2D
+      USE mustang_com,  ONLY : flx_s2w_CROCO, flx_w2s_CROCO
+      USE mustang_com,  ONLY : flx_w2s_sum_CROCO
+      USE mustang_com,  ONLY : l_corflux, corflux, corfluy
+      USE substance_com, ONLY : irkm_var_assoc, nvpc, nvp
+      USE substance_com, ONLY : l_subs2D
 #   endif
-      USE submassbalance, ONLY :  submassbalance_flxcum_kiv
-      USE submassbalance, ONLY :  submassbalance_psource
-      USE submassbalance, ONLY :  submassbalance_flxcum_ws
+      USE substance_massbalance, ONLY :  submassbalance_flxcum_kiv
+      USE substance_massbalance, ONLY :  submassbalance_psource
+      USE substance_massbalance, ONLY :  submassbalance_flxcum_ws
 #  endif /* SUBSTANCE */
       implicit none
 #  include "param.h"
@@ -360,7 +360,7 @@
           endif
 #  endif
 
-!add submassbalance !! in loop k
+!add substance_massbalance !! in loop k
 ! this has to be checked with OPENACC
 ! as well as OPENACC and MUSTANG in general          
 #  if defined SUBSTANCE
@@ -752,7 +752,7 @@
       ENDDOLOOP2D ! <-- j
 
 
-!add submassbalance for river!! 
+!add substance_massbalance for river!! 
 !mustang and openacc not compatible         
 # if defined SUBSTANCE
       call submassbalance_psource(Istr, Iend, Jstr, Jend)

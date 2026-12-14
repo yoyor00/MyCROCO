@@ -41,8 +41,8 @@
 #endif
       USE tools_calendar, ONLY: tool_check_output_origin
 #if defined MUSTANG
-      USE comsubstance, ONLY : nvpc
-      USE comMUSTANG, ONLY : hisMust, avgMust, outMust, outMust_nbvar,
+      USE substance_com, ONLY : nvpc
+      USE mustang_com, ONLY : hisMust, avgMust, outMust, outMust_nbvar,
      &     out2DMust, out3DsedMust, vname_Must, nk_nivsed_out
 #endif
 #if defined OBSTRUCTION

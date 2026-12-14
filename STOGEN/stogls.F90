@@ -32,6 +32,7 @@ MODULE stogls
     INTEGER,  SAVE :: nupdate = 1  ! update frequency of autoregressive process (in time steps)
 
     PUBLIC sto_gls, sto_gls_init
+    PUBLIC :: read_parameters
 
 CONTAINS
 

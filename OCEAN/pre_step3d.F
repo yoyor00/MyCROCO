@@ -491,7 +491,9 @@
       enddo
 # endif
 
+!$acc end kernels
       if (lts_per) then
+!$acc kernels if(compute_on_device) default(present)
         do k=1,N
           do j=JstR,JendR
             do i=IstrR,IendR
@@ -504,6 +506,7 @@
             enddo
           enddo
         enddo
+!$acc end kernels
 #  if defined BD_EXCHANGE
 #   ifdef THREE_GHOST_POINTS_UV
         call exchange_u3d_3pts_tile (Istr,Iend,Jstr,Jend,
@@ -518,6 +521,7 @@
 #   endif
 #  endif
       endif
+!$acc kernels if(compute_on_device) default(present)
 
 # ifdef TRACERS
         DOLOOP2D(Istr,Iend,Jstr,Jend)

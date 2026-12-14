@@ -1,6 +1,6 @@
 {
   // IGW — COMODO Internal Tide (878 x 3 x 40)
-  // Both cases share cppdefs_Igw.h and param_Igw.h; NBQ toggled via cppkeys.
+  // cppdefs_IGW.h / cppdefs_IGW_NBQ.h (NBQ defined); both use param_IGW.h.
 
   "IGW": {
     "title": "IGW - (878 x 3 x 40 : 105360)",
@@ -20,9 +20,7 @@
   "IGW_NBQ": {
     "title": "IGW - NBQ - (878 x 3 x 40 : 105360)",
     "case": "IGW",
-    "cppkeys": {
-      "NBQ": true,
-    },
+    "cppdefs_file": "TEST_CASES/IGW/cppdefs_IGW_NBQ.h",
     "nml_file": "TEST_CASES/IGW/croco_IGW_NBQ.nml",
     "plotphy": {
       "plotphy_script": "./TEST_CASES/IGW/plot_IGW.py",

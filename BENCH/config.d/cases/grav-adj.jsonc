@@ -1,9 +1,7 @@
 {
   // GRAV_ADJ — Gravitational Adjustment
-  // Both cases share cppdefs_Grav_adj.h; NBQ toggled via cppkeys.
-  // param files differ (dimensions):
-  //   param_Grav_adj.h     : 128 x 1 x 40  (hydrostatic)
-  //   param_Grav_adj_nbq.h : 300 x 1 x 30  (NBQ)
+  //   cppdefs/param_GRAV_ADJ.h     : 128 x 1 x 40  (hydrostatic)
+  //   cppdefs/param_GRAV_ADJ_NBQ.h : 300 x 1 x 30  (NBQ)
 
   "GRAV_ADJ": {
     "title": "GRAV_ADJ - (128 x 1 x 40 : 5120)",
@@ -20,7 +18,7 @@
   "GRAV_ADJ_NBQ": {
     "title": "GRAV_ADJ_NBQ - (300 x 1 x 30 : 9000)",
     "case": "GRAV_ADJ",
-    "cppkeys": { "NBQ": true },
+    "cppdefs_file": "TEST_CASES/GRAV_ADJ/cppdefs_GRAV_ADJ_NBQ.h",
     "nml_file": "TEST_CASES/GRAV_ADJ/croco_GRAV_ADJ_NBQ.nml",
     "param_file": "TEST_CASES/GRAV_ADJ/param_GRAV_ADJ_NBQ.h",
     "plotphy": {

@@ -6,6 +6,14 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 ### Added
 
+- BIT-IDENTICAL RUN : new `jobcomp --bit-identical-run` option (BENCH:
+  `--with-bit-identical-run`) makes a CPU and a GPU build produce bit-identical
+  results, using the deterministic pure-Fortran math module
+  (`DEV/math_bit_identical.F90`), strict IEEE flags and a build-time
+  `**` -> `pow()` rewrite in device code.  BENCH pairs the variants
+  `sequential-nvfortran-bitident` and `openacc-native-gpu-bitident` with the
+  strict (no tolerance) comparison.
+
 - LICENSE : Clarify license (#7)
 
 - STOGEN : add stochastic parametrizations (Issue #301)
@@ -14,6 +22,11 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - BENCH : Add missing plot scripts for test cases (#379)
 
 - STATION : Add TEMPERATURE cppkey for stations (#445)
+
+- TEST_CASES : create_config.bash -c CASE sets up a test case: the files of
+  its TEST_CASES directory are copied, cppdefs.h, param.h and croco.nml (and
+  AGRIF files) are those of the case. NBQ and REGIONAL_foil sub-cases get
+  their own cppdefs (and param) files
 
 - TIDES_MAS : Add online tidal prediction (SHOM Simon method) for currents and
   potential, in addition to elevation; works now with both
@@ -67,7 +80,9 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   
 - MUSTANG : add Van der A et al. (2013) wave skewness/asymmetry bedload
   formulation (zero-current case), activated with l\_vandera in
-  namsedim\_bedload (key\_MUSTANG\_V2 only); add VILAINE\_VANDERA test
+  namsedim\_bedload (effective only if l\_bedload ends up TRUE, which
+  itself requires l\_erosion\_by\_class=.TRUE. in namsedim\_erosion - see
+  key\_MUSTANG\_V2 removal below); add VILAINE\_VANDERA test
   case in BENCH (#589)
 
 - TIMINGS : add wall-clock timing regions in OCEAN/timings.F90 (nested regions,
@@ -403,10 +418,19 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   dependencies that made incremental (re)builds unreliable and comes with
   unit tests run in CI (Issue #566)
 
+- ONLINE : keep only ONLINE cpp key, remove AROME and ERA_ECMWF. Files for 
+  ONLINE are now all in the same format. A script in croco_pytools is provided
+  to put the files in this format (issue #575) 
+
 ### Deprecated
 
 
 ### Removed
+- BENCH : the `--compare-atol` and `--no-strict-compare` options have been
+  removed, so every result comparison is exact again.  The GPU CI jobs that
+  relied on a tolerance and their MPI-GPU helpers are removed; the strict
+  bit-identical GPU job remains.
+
 - EXACT_RESTART cpp key has been removed, exact bit-reproducible restart
   is now always active by default (#553)
 
@@ -444,11 +468,19 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   - remove key_MUSTANG_slipdeposit replace by boolean l_slipdeposit in
     namelist (Issue #350)
   - remove key_MUSTANG_bedload, bedload transport (l_bedload_n()) now only
-    conditioned by key_MUSTANG_V2 (Issue #385)
+    conditioned by key_MUSTANG_V2 (Issue #385) [see key_MUSTANG_V2 removal
+    below: this is now conditioned by l_erosion_by_class instead]
   - remove key_MUSTANG_splitlayersurf replace by boolean l_splitlayersurf
     in namelist (Issue #350)
   - remove key_MUSTANG_flocmod replace by boolean l_flocmod in namelist
     (Issue #350)
+  - Merge MUSTANG V1/V2 sediment algorithms into one runtime-switchable codebase
+    Replace the key_MUSTANG_V2 compile-time flag with runtime namelist flags
+    (l_erosion_by_class, poro_option) so V1 and V2 behavior coexist in one
+    binary instead of two separately compiled variants. Unifies erosion
+    (by-class vs mixture), deposition (sequential vs by-mixture), and
+    porosity (V1 constant vs Wu & Li vs ideal packing) dispatch, removing
+    duplicated/dead CPP-gated code throughout MUSTANG. (#355)
 
 - Test cases CPP keys replace by namelist parameter (#497)
   Remove all test-case CPP guards from the solver. Test-case selection is

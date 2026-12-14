@@ -233,6 +233,12 @@ class JobcompCrocoSetup(AbstractCrocoSetup):
                     tmp_opts.append("," + entry.split("=", maxsplit=1)[1])
                 else:
                     tmp_opts += entry.split("=", maxsplit=1)
+            elif entry.startswith("-"):
+                # A bare flag (--with-bit-identical-run) is an option, not a
+                # variable: keeping it in the variable list puts it before the
+                # remaining VARS, and argparse then stops collecting them there
+                # ('unrecognized arguments: FC=nvfortran').
+                tmp_opts.append(entry)
             else:
                 tmp_vars.append(entry)
 
@@ -357,6 +363,16 @@ class JobcompCrocoSetup(AbstractCrocoSetup):
             default="1x4",
         )
         parser.add_argument(
+            "--with-bit-identical-run",
+            "--with-bit-identical-math",
+            dest="with_bit_identical_run",
+            required=False,
+            action="store_true",
+            help="Build with the deterministic pure-Fortran math module "
+            "(jobcomp --bit-identical-run), so that a CPU build and a GPU "
+            "build of the same model give bit-identical results.",
+        )
+        parser.add_argument(
             "--with-keys",
             required=False,
             type=str,
@@ -427,6 +443,9 @@ class JobcompCrocoSetup(AbstractCrocoSetup):
             Messaging.step(f"Use pre-resolved param.h : {param_file}")
             shutil.copyfile(param_file, os.path.join(self.builddir, "param.h"))
 
+        # bit-identical run (deterministic math + strict IEEE flags)
+        self.bit_identical_run = bool(options.with_bit_identical_run)
+
         # configure optimization and set flags
         self.configure_optimisation(options)
 
@@ -490,8 +509,15 @@ class JobcompCrocoSetup(AbstractCrocoSetup):
         # move in dir & call jobcomp
         with move_in_dir(self.builddir):
             run_shell_command(
-                "./jobcomp --fc %s --mpif90 %s --fflags '%s' --xios-dir '%s' --jobs %s"
-                % (self.fc, self.mpif90, self.fflags, self.xios_dir, jobs),
+                "./jobcomp --fc %s --mpif90 %s --fflags '%s' --xios-dir '%s' --jobs %s%s"
+                % (
+                    self.fc,
+                    self.mpif90,
+                    self.fflags,
+                    self.xios_dir,
+                    jobs,
+                    " --bit-identical-run" if self.bit_identical_run else "",
+                ),
                 logfilename="jobcomp.log",
                 capture=self.config.capture,
             )

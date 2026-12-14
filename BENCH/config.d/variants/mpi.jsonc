@@ -48,4 +48,37 @@
       "cpu": "{tasks}",
     },
   },
+  // MPI builds with the deterministic math module; the GPU variant pairs with
+  // the CPU one for a bit-identical comparison.
+  "mpi-nvfortran-bitident-{tasks}": {
+    "configure": "--with-optim=mpi --with-splitting={case.splitting.{tasks}} --with-bit-identical-run FC=nvfortran MPIF90=mpif90",
+    "tuning_familly": "nvfortran",
+    "environ": {
+      "OMP_NUM_THREADS": 1,
+    },
+    "command_prefix": "{tuning.hwloc_bind.mpirun} mpirun --allow-run-as-root --mca osc ^rdma -np {tasks}",
+    "unpack": {
+      "tasks": [1, 2, 4],
+    },
+    "requires": {
+      "cpu": "{tasks}",
+    },
+  },
+
+  "mpi-nvfortran-gpu-bitident-{tasks}": {
+    "configure": "--with-optim=mpi --with-splitting={case.splitting.{tasks}} --with-bit-identical-run FC=nvfortran MPIF90=mpif90 FFLAGS=-acc=gpu",
+    "cppkeys": { "OPENACC": true },
+    "tuning_familly": "nvfortran",
+    "environ": {
+      "OMP_NUM_THREADS": 1,
+    },
+    "command_prefix": "{tuning.hwloc_bind.mpirun} mpirun --allow-run-as-root --mca osc ^rdma -np {tasks}",
+    "unpack": {
+      "tasks": [1, 2, 4],
+    },
+    "requires": {
+      "cpu": "{tasks}",
+      "gpu": 1,
+    },
+  },
 }

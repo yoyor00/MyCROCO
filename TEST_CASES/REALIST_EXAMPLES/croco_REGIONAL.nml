@@ -201,7 +201,7 @@
   recordsperday = 4
   yearend = 2000
   monthend = 3
-  pathbulk = "DATA/CFSR_Benguela_LR/"
+  pathbulk = "DATA/ERA5_Benguela_LR/"
 /
 
 &croco_biology

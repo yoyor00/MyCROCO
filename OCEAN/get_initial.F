@@ -15,7 +15,7 @@
                                                 ! initialization file.
       use croco_namelist
 # ifdef SUBSTANCE
-      use comsubstance, ONLY : init_cv_name, init_cv_name_fix, cvfix_wat
+      use substance_com, ONLY : init_cv_name, init_cv_name_fix, cvfix_wat
 # endif
       use tools_calendar, only: tool_datosec, tool_origindate, tool_sectodat
       implicit none

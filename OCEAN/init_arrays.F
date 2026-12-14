@@ -979,8 +979,6 @@ C$    integer omp_get_thread_num
 #  ifdef ONLINE
           uwndg_norot(i,j,1)=init
           uwndg_norot(i,j,2)=init
-          radswg_down(i,j,1)=init
-          radswg_down(i,j,2)=init
 #  endif
 #  ifdef DIURNAL_INPUT_SRFLX
           radswbiog (i,j,1)=init

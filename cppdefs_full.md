@@ -216,17 +216,14 @@ polynomial fit, Shchepetkin & McWilliams 2003):
 Without `BULK_FLUX`: use prescribed flux fields + `QCORRECTION`.
 
 - `BULK_FLUX` — Bulk air-sea flux formulation
+  - `BULK_LW` — Long-wave radiation feedback from model SST
   - `BULK_ECUMEV0` — ECUME_v0 parameterization _(mutually exclusive with other BULK_ schemes)_
   - `BULK_ECUMEV6` — ECUME_v6 parameterization _(mutually exclusive with other BULK_ schemes)_
   - `BULK_WASP` — WASP parameterization _(mutually exclusive with other BULK_ schemes)_
   - `BULK_GUSTINESS` — Add gustiness correction to wind speed
-  - `BULK_LW` — Long-wave radiation feedback from model SST
   - `SST_SKIN` — Prognostic skin SST (Zeng & Beljaars 2005)
   - `ANA_DIURNAL_SW` — Analytical diurnal cycle of shortwave radiation (use only if forcing has no diurnal cycle)
   - `ONLINE` — Read native atm files and interpolate online to the CROCO grid (default: cubic)
-    - `AROME` — AROME high-resolution atmospheric model input
-    - `ERA_ECMWF` — ERA / ECMWF reanalysis input
-    - `BULK_MONTH_1DIGIT` — Use a single-digit month in online bulk forcing file names
   - `READ_PATM` — Read surface atmospheric pressure
     - `OBC_PATM` — Apply atm pressure gradient at open boundaries
   - `ABL1D` — 1D ABL model (column model coupled to ocean); auto-activates `BULK_FLUX`
@@ -630,7 +627,6 @@ Other:
 - `MUSTANG` — MUSTANG sediment dynamics model _(auto-activates SUBSTANCE,
   TEMPERATURE, SALINITY; 
   force-undefines SEDIMENT —  mutually exclusive with the USGS SEDIMENT model)
-  - `key_MUSTANG_V2` — MUSTANG version 2 (without this key, version 1 is used)
   - `MORPHODYN` — Morphodynamics (bed evolution)
   - `SED_DENS` — Activate the effect of suspended sediment on the density
 

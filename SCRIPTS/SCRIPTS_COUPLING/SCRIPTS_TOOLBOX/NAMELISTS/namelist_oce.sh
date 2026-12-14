@@ -14,7 +14,7 @@ export OCE_EXE_DIR=${CHOME}/CROCO_IN
 #       MPI, OA_COUPLING, OW_COUPLING, MRL_WCI, 
 #       XIOS, LOGFILE, MPI_NOLAND,
 #       AGRIF, AGRIF_2WAY, 
-#       BULK_FLUX, ONLINE, AROME, ARPEGE, ERA_ECMWF
+#       BULK_FLUX, ONLINE
 #       FRC_BRY, CLIMATOLOGY
 #       TIDES, PSOURCE, PSOURCE_NCFILE, PSOURCE_NCFILE_TS
 # Other changes of parameterizations, numerical schemes, etc should be made "by hand" in CROCO_IN/cppdefs.h.base
@@ -48,9 +48,9 @@ fi
 # Atm coupling
 #--------------
 if [[ $RUNtype =~ .*NOpsfc.* ]] ; then
-    export CPL_PATM="FALSE"
+    export PATM="FALSE"
 else
-    export CPL_PATM="TRUE"
+    export PATM="TRUE"
 fi
 
 # Wave coupling
@@ -85,7 +85,8 @@ else
     export surfrc_flag="TRUE"
 fi
 export interponline=0 # switch (1=on, 0=off) for online surface interpolation. Only works with MONTHLY input files!
-export frc_ext='blk_ERA5' # surface forcing extension(blk_ERA5, frc_ERA5,...). If interponline=1 precise the type (ERA_ECMWF or AROME,  [CFSR by default], names as cppkey name in croco)
+export frc_ext='blk_ERA5' # surface forcing extension(blk_ERA5, frc_ERA5,...). 
+export PATM="FALSE" # Set to TRUE to read PATM from input file (otherwise PATM is kept constant)
 
 export tide_flag="FALSE" # the forcing extension must be blk_??? otherwise tide forcing overwrites it 
 export river_flag="FALSE"

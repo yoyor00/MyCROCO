@@ -72,7 +72,7 @@
 /
 
 &croco_sediments_mustang
-  sedname_must = "TEST_CASES/SED_TOY/paraMUSTANG_SED_TOY_FLOC_1D.nml"
+  sedname_must = "TEST_CASES/SED_TOY/paramustang_SED_TOY_FLOC_1D.nml"
 /
 
 &croco_substance

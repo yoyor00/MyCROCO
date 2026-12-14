@@ -28,6 +28,7 @@ MODULE stostress
    INTEGER,  SAVE :: nupdate = 1  ! update frequency of autoregressive process (in time steps)
 
    PUBLIC sto_stress_init, sto_stress
+   PUBLIC :: read_parameters
 
 CONTAINS
 

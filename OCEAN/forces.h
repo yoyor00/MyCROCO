@@ -293,14 +293,14 @@
 !
 !  HEAT FLUX BULK FORMULATION
 !--------------------------------------------------------------------
-!  tair     surface air temperature at 2m [degree Celsius].
-!  wspd     wind speed at 10m [m s-1].
-!  rhum     surface air relative humidity 2m [fraction]
-!  prate    surface precipitation rate [cm day-1]
-!  radlw    net terrestrial longwave radiation [Watts meter-2]
-!  radsw    net solar shortwave radiation [Watts meter-2]
-!  patm2d   atmospheric pressure above mean seal level
-!  paref     reference pressure to compute inverse barometer effect
+!  tair    surface air temperature at 2m [degree Celsius].
+!  wspd    wind speed at 10m [m s-1].
+!  rhum    surface air relative humidity 2m [fraction]
+!  prate   surface precipitation rate [cm day-1]
+!  radlw   net LW radiation (positive warming the ocean) [Watts meter-2]
+!  radsw   net solar SW radiation [Watts meter-2]
+!  patm2d  atmospheric pressure above mean seal level
+!  paref   reference pressure to compute inverse barometer effect
       real tair(GLOBAL_2D_ARRAY)
       real rhum(GLOBAL_2D_ARRAY)
       real prate(GLOBAL_2D_ARRAY)
@@ -344,10 +344,9 @@
       real patmg(GLOBAL_2D_ARRAY,2)
 #  endif
 #  ifdef ONLINE
-      ! these 2 variables are used only in the initialisation stage
+      ! this variable is used only in the initialisation stage
       ! with the ONLINE interpolation to correct a bug [to be improved]
       real uwndg_norot(GLOBAL_2D_ARRAY,2)
-      real radswg_down(GLOBAL_2D_ARRAY,2)
 #  endif
       real uwndg(GLOBAL_2D_ARRAY,2)
       real vwndg(GLOBAL_2D_ARRAY,2)
@@ -366,7 +365,6 @@
 #  endif
 #  ifdef ONLINE
       common /bulk_uwndg_norot/uwndg_norot
-      common /bulk_radswg_down/radswg_down
 #  endif
       common /bulk_uwndg/uwndg
       common /bulk_vwndg/vwndg

@@ -16,12 +16,12 @@
       USE croco_namelist, only: dt, rho0
       USE croco_namelist, ONLY: nrpfhis, hisname
 #ifdef SUBSTANCE
-      USE comsubstance, ONLY : cvfix_wat, nvpc
+      USE substance_com, ONLY : cvfix_wat, nvpc
 #endif
 #ifdef MUSTANG
-      USE sed_MUSTANG,  ONLY : sed_MUSTANG_outres, MUSTANG_reconstruct_rouse2D_profile
-      USE comsubstance, ONLY : ws_part, l_subs2D, nv_grav, nv_sand, l_outsandrouse
-      USE comMUSTANG,   ONLY : vname_Must, hisMust, outMust,
+      USE mustang_core,  ONLY : sed_MUSTANG_outres, MUSTANG_reconstruct_rouse2D_profile
+      USE substance_com, ONLY : ws_part, l_subs2D, nv_grav, nv_sand, l_outsandrouse
+      USE mustang_com,   ONLY : vname_Must, hisMust, outMust,
      &                         nk_nivsed_out, var3D_cvsed, var3D_dzs,
      &                         var3D_TEMP, var3D_SAL, var3D_poro,
      &                         var2D_hsed, ksma, tauskin, tauskin_c, tauskin_w,
@@ -1549,7 +1549,6 @@ CR      write(*,*) 'wrt_his var2D_flx_s2w'  MYID
      &                   vname_Must(1,indx),record,r2dvar,type)
 CR      write(*,*) 'wrt_his var2D_flx_w2s'  MYID
             endif
-#ifdef  key_MUSTANG_V2
             indx=indx+1
             if (outMust(indx)) then
             work2d=var2D_pephm_fcor(itrc,:,:)
@@ -1585,7 +1584,6 @@ CR      write(*,*) 'wrt_his var2D_bil_bedload'  MYID
      &                   vname_Must(1,indx),record,r2dvar,type)
 CR      write(*,*) 'wrt_his var2D_fsusp'  MYID
             endif
-# endif /* key_MUSTANG_V2 */
       enddo
 
       indx=indx+1
@@ -1644,7 +1642,6 @@ CR      write(*,*) 'wrt_his var2D_flx_s2w_ncoh'  MYID
      &                   vname_Must(1,indx),record,r2dvar,type)
 CR      write(*,*) 'wrt_his var2D_flx_w2s_coh'  MYID
       endif
-#ifdef  key_MUSTANG_V2
       indx=indx+1
       if (outMust(indx)) then
       work2d=var2D_theoric_active_layer(:,:)
@@ -1708,8 +1705,6 @@ CR      write(*,*) 'wrt_his var2D_flx_by_int'  MYID
      &                   vname_Must(1,indx),record,r2dvar,type)
 CR      write(*,*) 'wrt_his var2D_bil_bedload_int'  MYID
       endif
-
-# endif /* key_MUSTANG_V2 */
 
       IF (l_dyn_insed) THEN
             indx=indx+1

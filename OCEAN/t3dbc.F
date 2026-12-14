@@ -57,7 +57,7 @@ c        call t3dbc_interp_tile(Istr,Iend,Jstr,Jend,indx,itrc)
       USE croco_namelist, only: tauT_in, tauT_out
 #endif
 # ifdef SUBSTANCE
-      use comsubstance, ONLY : obc_cv_name
+      use substance_com, ONLY : obc_cv_name
 # endif
 # include "set_obc_definitions.h"
 !

@@ -989,10 +989,12 @@
 !
       ENDDOLOOP2D !<-- j loop
 
+!$acc end kernels
 !
 !--------------------------------------------------------------------
 !
       if (lts_hadv) then
+!$acc kernels if(compute_on_device) default(present)
         if (lts_rot_or_diag) then
           do k=1,N
             do j=jstrR,jendR
@@ -1023,6 +1025,7 @@
             enddo
           enddo
         endif
+!$acc end kernels
 #  if defined BD_EXCHANGE
 #   ifdef THREE_GHOST_POINTS_UV
         call exchange_u3d_3pts_tile (Istr,Iend,Jstr,Jend,
@@ -1036,6 +1039,7 @@
      &                          v(START_2D_ARRAY,1,nrhs))
 #   endif
 #  endif
+!$acc kernels if(compute_on_device) default(present)
         do j=Jstr,Jend
           do k=1,N
             do i=Istr,Iend
@@ -1050,7 +1054,9 @@
             enddo
           enddo
         enddo
+!$acc end kernels
       endif
+!$acc kernels if(compute_on_device) default(present)
 !
 !--------------------------------------------------------------------
 ! Apply mass point sources

@@ -488,7 +488,7 @@ C$    integer omp_get_thread_num
 !$acc kernels if(compute_on_device) default(present)
       do j=JstrR,JendR
         do i=IstrR,IendR
-          if (trim(testcase_name) == 'EQUATOR') then
+          if (testcase_name == 'EQUATOR') then
             f(i,j)=f0+beta*yr(i,j)
           else
             f(i,j)=f0+beta*(yr(i,j)-(0.5*el))
@@ -552,7 +552,7 @@ C$    integer omp_get_thread_num
       dy = el/float(MMm)
 !
 !$acc kernels if(compute_on_device) default(present)
-      select case (trim(testcase_name))
+      select case (testcase_name)
       case ('BASIN', 'EQUATOR', 'GRAV_ADJ', 'SOLITON', 'ISOLITON',
      &      'KH_INST', 'KH_INSTY', 'KH_INST3D',
      &      'TS_HADV_TEST', 'TS_HADV_TEST_DIAG', 'TS_HADV_TEST_ROT',
@@ -932,7 +932,7 @@ C$    integer omp_get_thread_num
         enddo
 
       case ('ESTUARY', 'ESTUARY_SQUARE')
-        if (trim(testcase_name) == 'ESTUARY_SQUARE') then
+        if (testcase_name == 'ESTUARY_SQUARE') then
           imouth = 240
         else
           imouth = 40
@@ -1139,7 +1139,7 @@ C$    integer omp_get_thread_num
 
       case default
         write(*,'(/1x,A,A,A/)') 'ERROR in ana_grid: unknown ',
-     &    'testcase_name = ', trim(testcase_name)
+     &    'testcase_name = ', testcase_name
         stop
       end select
 !$acc end kernels
