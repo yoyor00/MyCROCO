@@ -47,11 +47,28 @@ non-cohesive sediment, morphodynamic...
     :align: center
 
 
-There are 2 main options for this module:
+There are 2 main erosion algorithms for this module, selected at runtime
+via the ``l_erosion_by_class`` namelist flag (see :ref:`namsedim_erosion
+<namsedim_erosion>`):
 
-* One equivalent to the previous module “mixsed” :cite:p:`le_hir_dynamics_2011` - **default**
+* One equivalent to the previous module “mixsed” :cite:p:`le_hir_dynamics_2011`
+  (``l_erosion_by_class = .false.``) - **default**
 * One developed by :cite:t:`mengual_numerical_2021`, which includes bedload
-  processes :cite:p:`rivier_2017` -  **activated by CPP key #key_MUSTANG_V2**
+  processes :cite:p:`rivier_2017` (``l_erosion_by_class = .true.``)
+
+Independently of this choice, the porosity formulation is itself
+selected at runtime via the ``poro_option`` namelist flag (see
+:ref:`namsedim_poro <namsedim_poro>` and :ref:`Porosity of a sediment
+mixture <mustang_poro>`): a constant value
+(``poro_option = 1``, incompatible with ``l_erosion_by_class = .true.``),
+or one of two composition-dependent closure laws,
+:cite:t:`wu_porosity_2017` (``poro_option = 2``, incompatible with
+sediment consolidation) or an ideal coarse/fine packing mix
+(``poro_option = 3``, **default**). The three options are not
+interchangeable variants of the same formula: in particular,
+``poro_option = 1`` alone also routes effective deposition through a
+distinct algorithm (see :ref:`Deposition layer management
+<mustang_depositlayer>`).
 
 
 MUSTANG sediment compartment is 1DV in the sediment part, all exchanges between horizontal meshes,
@@ -67,7 +84,7 @@ MUSTANG considers three types of sediment, but not all features are available fo
 
 +------------+--------------------------+----------------+----------------------------+
 | Type       | | Bedload transport      | Suspended load | | Flocculation             |
-|            | | (if #key_MUSTANG_V2    |                | | (if l_flocmod)           |
+|            | | (if l_erosion_by_class |                | | (if l_flocmod)           |
 |            | | and l_bedload_n )      |                | |                          |
 +------------+--------------------------+----------------+----------------------------+
 | **MUD**    | NO                       | YES            | YES                        |
@@ -127,6 +144,8 @@ Then you can compile and run CROCO as any other CROCO run.
     and also through a flag (true or false) in the input files
 
 
+.. _mustang_croconml:
+
 Input file: croco.nml
 *********************
 
@@ -150,8 +169,8 @@ In this example, the files are located in the run directory (where croco
 executable is) but they could be placed in any directory.
 
 All MUSTANG namelist default values are declared directly in the Fortran
-code, as initializers on the corresponding variables in
-**MUSTANG/comMUSTANG.F90**: if the user does not specify a parameter in the
+code, as initializers on the corresponding variables: 
+if the user does not specify a parameter in the
 namelist file, this compiled-in default value is used (see
 :ref:`Default parameter values <mustang_default_values>` below for the
 complete list).
@@ -195,13 +214,15 @@ Input file: Mustang namelist
 .. note ::
 
     If the user does not specify a parameter in the namelist file,
-    the default value declared in **MUSTANG/comMUSTANG.F90** is used (see
+    the default value is used (see
     :ref:`Default parameter values <mustang_default_values>` below for the
     complete list).
 
     These compiled-in defaults cover all the parameters that are needed
-    for both V1 and V2 MUSTANG versions. Therefore, not all parameters are used,
-    depending on the set of CPP keys or booleans included in the MUSTANG input file itself.
+    for both erosion algorithms (``l_erosion_by_class = .true.`` or
+    ``.false.``) and all porosity formulations (``poro_option``).
+    Therefore, not all parameters are used, depending on the namelist
+    flags set in the MUSTANG input file itself.
 
     The whole set of namelist groups is read from the single user-defined
     input file defined in croco.nml (there is no separate default file read
@@ -228,7 +249,8 @@ Mustang input file contains 17 namelists:
 * :ref:`namsedim_erosion <namsedim_erosion>`: relative to sediment erosion
 * :ref:`namsedim_poro <namsedim_poro>`: relative to porosity
 * :ref:`namsedim_bedload <namsedim_bedload>`: relative to sediment bedload
-  (only if key_MUSTANG_V2)
+  (only relevant if bedload is activated by a substance in the SUBSTANCE
+  namelist, and requires ``l_erosion_by_class = .true.``)
 * :ref:`namsedim_lateral_erosion <namsedim_lateral_erosion>`: relative to lateral
   sediment erosion
 * :ref:`namsedim_consolidation <namsedim_consolidation>`: relative to sediment consolidation
@@ -253,9 +275,9 @@ Default parameter values
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 All the default values below are declared directly on the corresponding
-Fortran variables in **MUSTANG/comMUSTANG.F90**, and are also gathered,
+Fortran variables in **MUSTANG/mustang_com.F90**, and are also gathered,
 together with their description, in the full example namelist
-**MUSTANG/paraMUSTANG_full_example.nml**. Each table below gives a quick
+**MUSTANG/paramustang_full_example.nml**. Each table below gives a quick
 reference of the default value used for every parameter of the corresponding
 namelist group; see the detailed parameter descriptions further down this
 page for the meaning of each parameter.
@@ -333,15 +355,11 @@ Default values for ``namsedim_init`` parameters:
 
 &namsedim_layer: 
 
-* **l_dzsminuni**: set to .false. if dzsmin varies with sediment bed 
-  composition, else dzsmin = dzsminuni (used if key_MUSTANG_V2 only)
-* **dzsminuni**: minimum sediment layer thickness (m) 
-  (used if key_MUSTANG_V2 only)
 * **dzsmin**: minimum sediment layer thickness (m)
 * **dzsmax_bottom**: maximum thickness of bottom layers resulting 
   from merging when ksdmax is exceeded (m)
 * **l_dzsmaxuni**: if set to .true. dzsmax = dzsmaxuni , 
-  if set to .false. then linearly computed in MUSTANG_sedinit
+  if set to .false. then linearly computed at initialization
   from dzsmaxuni to dzsmaxuni/100 depending on water depth
 * **dzsmaxuni**: uniform maximum thickness for the superficial sediment 
   layer (m), must be >0 
@@ -352,11 +370,13 @@ Default values for ``namsedim_init`` parameters:
   thick (over nlayer_surf_sed layers below the surface); if .false., the
   excess is simply moved into one new layer above
 * **k1HW97**: ref value k1HW97 = 0.07, parameter to compute active layer
-  thickness :cite:p:`harris_approaches_1997` (key_MUSTANG_V2 only)
-* **k2HW97**: ref value k2HW97 = 6.0, parameter to compute active layer 
-  thickness :cite:p:`harris_approaches_1997` (key_MUSTANG_V2 only)
+  thickness :cite:p:`harris_approaches_1997` (only used if
+  l_erosion_by_class=.TRUE.)
+* **k2HW97**: ref value k2HW97 = 6.0, parameter to compute active layer
+  thickness :cite:p:`harris_approaches_1997` (only used if
+  l_erosion_by_class=.TRUE.)
 * **fusion_para_activlayer**: criterion cohesiveness for fusion in
-  active layer (key_MUSTANG_V2 only):
+  active layer (only used if l_erosion_by_class=.TRUE.):
 
   * 0: no fusion,
   * = 1: frmudcr1,
@@ -371,12 +391,6 @@ Default values for ``namsedim_layer`` parameters:
    * - Parameter
      - Default value
      - Notes
-   * - ``l_dzsminuni``
-     - ``.FALSE.``
-     - key_MUSTANG_V2 only
-   * - ``dzsminuni``
-     - ``1.0e-3``
-     - m, key_MUSTANG_V2 only
    * - ``dzsmin``
      - ``0.5e-2``
      - m
@@ -397,13 +411,13 @@ Default values for ``namsedim_layer`` parameters:
      -
    * - ``k1HW97``
      - ``0.07``
-     - key_MUSTANG_V2 only
+     - l_erosion_by_class=.TRUE. only
    * - ``k2HW97``
      - ``6.0``
-     - key_MUSTANG_V2 only
+     - l_erosion_by_class=.TRUE. only
    * - ``fusion_para_activlayer``
      - ``1.0``
-     - key_MUSTANG_V2 only
+     - l_erosion_by_class=.TRUE. only
 
 .. _namsedim_bottomstress:
 
@@ -560,83 +574,102 @@ Default values for ``namsedim_deposition`` parameters:
 
 .. _namsedim_erosion:
 
-&namsedim_erosion: 
+&namsedim_erosion:
 
-* **activlayer**: active layer thickness (m)
-* **frmudcr2**: critical mud fraction under which the behaviour is purely 
-  sandy
-* **coef_frmudcr1**: such that critical mud fraction under which sandy 
+* **l_erosion_by_class**: choice of erosion algorithm for non-cohesive
+  sediment.
+
+  * .false. (**default**): sediment always eroded as a
+    mixture, same algorithm whatever the composition, no bedload.
+  * .true. : non-cohesive layers (frmudsup<frmudcr1) are
+    eroded class by class (needed for bedload transport, ``l_bedload``);
+    cohesive layers are still eroded as a mixture either way.
+    **Incompatible with** ``poro_option = 1`` 
+
+* **frmudcr2**: critical mud fraction above which the behaviour is purely
+  muddy (between frmudcr1 and frmudcr2, the behaviour is intermediate
+  between sand and mud)
+* **coef_frmudcr1**: such that critical mud fraction under which sandy
   behaviour (frmudcr1=min(coef_frmudcr1*d50 sand,frmudcr2))
-* **x1toce_mud**: mud erosion parameter: 
+  (not used if l_frmudcr1_uni=.TRUE.)
+* **l_frmudcr1_uni**: set to .TRUE. to keep frmudcr1 constant, equal to
+  frmudcr1_uni, instead of depending on the mean grain diameter of
+  sand/gravel
+* **frmudcr1_uni**: uniform (constant) critical mud fraction under which
+  the behaviour is purely sandy (used only if l_frmudcr1_uni=.TRUE.)
+* **diam_sand_max**: maximum grain diameter (m) taken into account as
+  sand when computing E0_sand and taucr_sand; coarser grains declared as
+  sand are excluded (only used if l_erosion_by_class=.FALSE.)
+* **x1toce_mud**: mud erosion parameter:
   toce = x1_toce_mud*(relative mud concentration)**x2_toce_mud
-* **x2toce_mud**: mud erosion parameter: 
-  toce = x1_toce_mud*(relative mud concentration)**x2_toce_mud 
-* **E0_sand_option**: choice of formulation for 
+* **x2toce_mud**: mud erosion parameter:
+  toce = x1_toce_mud*(relative mud concentration)**x2_toce_mud
+* **E0_sand_option**: choice of formulation for
   E0_sand evaluation:
 
-  * 0: E0_sand = E0_sand_Cst read in this namelist 
-  * 1: E0_sand evaluated with :cite:t:`van_rijn_sediment_1984` formulation 
-  * 2: E0_sand evaluated with erodimetry 
+  * 0: E0_sand = E0_sand_Cst read in this namelist
+  * 1: E0_sand evaluated with :cite:t:`van_rijn_sediment_1984` formulation
+  * 2: E0_sand evaluated with erodimetry
     (min(0.27,1000*d50-0.01)*toce**n_eros_sand)
   * 3: E0_sand evaluated with :cite:t:`wu_nonuniform_2014` formulation
 
-* **E0_sand_Cst**: constant erosion flux for sand (used if E0_sand_option= 0) 
-* **E0_sand_para**: coefficient used to modulate erosion flux for sand 
+* **E0_sand_Cst**: constant erosion flux for sand (used if E0_sand_option= 0)
+* **E0_sand_para**: coefficient used to modulate erosion flux for sand
   (=1 if no correction )
-* **n_eros_sand**: parameter for erosion flux for sand 
+* **n_eros_sand**: parameter for erosion flux for sand
   (E0_sand*(tenfo/toce-1.)**n_eros_sand ).
-  WARNING: choose parameters compatible with E0_sand_option 
+  WARNING: choose parameters compatible with E0_sand_option
   (example: n_eros_sand=1.6 for E0_sand_option=1)
-* **E0_mud**: parameters for erosion flux for pure mud 
-* **E0_mud_para_indep**: parameter to correct E0_mud in case of erosion 
-  class by class in non cohesive regime (key_MUSTANG_V2 only)
+* **E0_mud**: parameters for erosion flux for pure mud
+* **E0_mud_para_indep**: parameter to correct E0_mud in case of erosion
+  class by class in non cohesive regime (only used if
+  l_erosion_by_class=.TRUE.)
 * **n_eros_mud**: E0_mud*(tenfo/toce-1.)**n_eros_mud
 * **ero_option**: choice of erosion formulation for mixing sand-mud.
-  **These formulations are debatable and must be considered 
+  **These formulations are debatable and must be considered
   carefully by the user. Other laws are possible and
   could be programmed.**
 
-  * 0: pure mud behavior (for all particles and whatever 
+  * 0: pure mud behavior (for all particles and whatever
     the mixture)
-  * 1: linear interpolation between sand and mud 
+  * 1: linear interpolation between sand and mud
     behavior, depend on proportions of the mixture
   * 2: formulation derived from that of :cite:t:`vareilles_2013`
-  * 3: formulations proposed by :cite:t:`mengual_modelling_2017` with 
+  * 3: formulations proposed by :cite:t:`mengual_modelling_2017` with
     exponential coefficients depend on proportions of the mixture
 
-* **l_xexp_ero_cst**: set to .true. if xexp_ero estimated from 
-  empirical formulation, depending on frmudcr1 (key_MUSTANG_V2 only)
-* **xexp_ero**: used only if ero_option=3: adjustment on exponential 
+* **l_xexp_ero_cst**: set to .true. if xexp_ero estimated from
+  empirical formulation, depending on frmudcr1 (only used if ero_option=3)
+* **xexp_ero**: used only if ero_option=3: adjustment on exponential
   variation  (more brutal when xexp_ero high)
-* **tau_cri_option**: choice of critical stress formulation 
+* **x1xexp_ero**: slope coefficient in the empirical formulation
+  xexp_ero=x1xexp_ero*frmudcr1-x2xexp_ero :cite:p:`mengual_numerical_2021`
+  (only used if ero_option=3 and l_xexp_ero_cst=.FALSE.)
+* **x2xexp_ero**: intercept coefficient in the empirical formulation
+  xexp_ero=x1xexp_ero*frmudcr1-x2xexp_ero :cite:p:`mengual_numerical_2021`
+  (only used if ero_option=3 and l_xexp_ero_cst=.FALSE.)
+* **tau_cri_option**: choice of critical stress formulation
 
   * 0: Shields
   * 1: :cite:t:`wu_nonuniform_2014`
 
-* **tau_cri_mud_option_eroindep**: choice of mud critical stress formulation 
+* **tau_cri_mud_option_eroindep**: choice of mud critical stress formulation
 
   * 0: x1toce_mud*cmudr**x2toce_mud
   * 1: toce_meansan if somsan>eps (else->case0)
   * 2: minval(toce_sand*cvsed/cvsed+eps) if >0 (else->case0)
-  * 3: min( case 0; toce(isand2) ) (key_MUSTANG_V2 only)
+  * 3: min( case 0; toce(isand2) ) (only used if l_erosion_by_class=.TRUE.)
 
-* **l_eroindep_noncoh**: 
+* **l_eroindep_mud**:
 
-  * set to .true. in order to activate independent erosion for the different 
-    sediment classes sands and muds  
-  * set to .false. to have the mixture mud/sand eroded as in version 
-    V1 (key_MUSTANG_V2 only)
-
-* **l_eroindep_mud**: 
-
-  * set to .true. if mud erosion independent for 
+  * set to .true. if mud erosion independent for
     sands erosion
   * set to .false. if mud erosion proportional to total sand
-    erosion (key_MUSTANG_V2 only)
+    erosion (only used if l_erosion_by_class=.TRUE.)
 
 * **l_peph_suspension**: set to .true. if hindering / exposure
   processes in critical shear stress estimate for suspension
-  (key_MUSTANG_V2 only)
+  (only used if l_erosion_by_class=.TRUE.)
 
 Default values for ``namsedim_erosion`` parameters:
 
@@ -647,15 +680,24 @@ Default values for ``namsedim_erosion`` parameters:
    * - Parameter
      - Default value
      - Notes
-   * - ``activlayer``
-     - ``0.02``
-     - m
+   * - ``l_erosion_by_class``
+     - ``.FALSE.``
+     -
    * - ``frmudcr2``
      - ``0.7``
      -
    * - ``coef_frmudcr1``
      - ``1000.0``
      -
+   * - ``l_frmudcr1_uni``
+     - ``.FALSE.``
+     -
+   * - ``frmudcr1_uni``
+     - ``0.3``
+     -
+   * - ``diam_sand_max``
+     - ``0.002``
+     - m
    * - ``x1toce_mud``
      - ``0.1``
      -
@@ -679,7 +721,7 @@ Default values for ``namsedim_erosion`` parameters:
      -
    * - ``E0_mud_para_indep``
      - ``1.0``
-     - key_MUSTANG_V2 only
+     - l_erosion_by_class=.TRUE. only
    * - ``n_eros_mud``
      - ``1.0``
      -
@@ -688,44 +730,55 @@ Default values for ``namsedim_erosion`` parameters:
      -
    * - ``l_xexp_ero_cst``
      - ``.FALSE.``
-     - key_MUSTANG_V2 only
+     - ero_option=3 only
    * - ``xexp_ero``
      - ``40.0``
      -
+   * - ``x1xexp_ero``
+     - ``78.5``
+     - ero_option=3 and l_xexp_ero_cst=.FALSE. only
+   * - ``x2xexp_ero``
+     - ``2.0``
+     - ero_option=3 and l_xexp_ero_cst=.FALSE. only
    * - ``tau_cri_option``
      - ``0``
-     - key_MUSTANG_V2 only
+     -
    * - ``tau_cri_mud_option_eroindep``
      - ``1``
-     - key_MUSTANG_V2 only
-   * - ``l_eroindep_noncoh``
-     - ``.TRUE.``
-     - key_MUSTANG_V2 only
+     - l_erosion_by_class=.TRUE. only
    * - ``l_eroindep_mud``
      - ``.FALSE.``
-     - key_MUSTANG_V2 only
+     - l_erosion_by_class=.TRUE. only
    * - ``l_peph_suspension``
      - ``.FALSE.``
-     - key_MUSTANG_V2 only
+     - l_erosion_by_class=.TRUE. only
 
 .. _namsedim_poro:
 
 &namsedim_poro: 
 
-* **poro_option**: choice of porosity formulation
+* **poro_option**: choice of porosity formulation -- see :ref:`Porosity
+  of a sediment mixture <mustang_poro>` for the formula used by each
+  option and its compatibility with ``l_erosion_by_class`` and
+  ``l_consolid``
 
-  * 1: :cite:t:`wu_porosity_2017` (incompatible with consolidation))
-  * 2: mix ideal coarse/fine packing 
-    
-* **poro_min**: minimum porosity below which consolidation is stopped
+  * 1: constant; also selects a distinct deposition
+    algorithm (incompatible with ``l_erosion_by_class``)
+  * 2: :cite:t:`wu_porosity_2017` (incompatible with ``l_consolid``)
+  * 3: mix ideal coarse/fine packing (**default**)
+* **poro_min**: minimum porosity below which consolidation is stopped;
+  also used, whichever ``poro_option`` is chosen, as the porosity floor
+  applied during consolidation/bioturbation
 * **Awooster**: parameter of the formulation of :cite:t:`wooster_sediment_2008`
   for estimating porosity associated to the non-cohesive sediment
+  (used by ``poro_option = 2`` and ``3``)
   see :cite:t:`cui_numerical_1996` ; ref value = 0.42
 * **Bwooster**: parameter of the formulation of :cite:t:`wooster_sediment_2008`
   for estimating porosity associated to the non-cohesive sediment
+  (used by ``poro_option = 2`` and ``3``)
   see :cite:t:`cui_numerical_1996` ; ref value = -0,458
 * **Bmax_wu**: maximum portion of the coarse sediment
-  class participating in filling; ref value = 0.65
+  class participating in filling (``poro_option = 2`` only); ref value = 0.65
 
 Default values for ``namsedim_poro`` parameters:
 
@@ -737,7 +790,7 @@ Default values for ``namsedim_poro`` parameters:
      - Default value
      - Notes
    * - ``poro_option``
-     - ``2``
+     - ``3``
      -
    * - ``poro_min``
      - ``0.2``
@@ -754,7 +807,8 @@ Default values for ``namsedim_poro`` parameters:
 
 .. _namsedim_bedload:
 
-&namsedim_bedload:  (key_MUSTANG_V2 only)
+&namsedim_bedload: (only relevant if bedload is activated by a substance
+in the SUBSTANCE namelist, and requires ``l_erosion_by_class = .true.``)
 
 * **l_peph_bedload**: set to .true. if hindering / exposure processes
   in critical shear stress estimate for bedload
@@ -1723,6 +1777,8 @@ Header of an example source file:
             double MUD1_src(n_qbar, MUD1_src_time) ;
 
 
+.. _mustang_outputs:
+
 Output options
 **************
 
@@ -1778,7 +1834,7 @@ The id of each field has to be consistent with the given name of the sediment.
       <field id="ksma" long_name="Upper sediment layer index" unit="no unit"/>
 
 Other fields are available depending on :ref:`namsedoutput <namsedoutput>`
-namelist and activation of CPP key #key_MUSTANG_V2 :
+namelist and the ``l_erosion_by_class`` namelist flag:
 
 * settling velocities for sediment of type MUD if l_outsed_ws is set to True :
 
@@ -1818,32 +1874,35 @@ namelist and activation of CPP key #key_MUSTANG_V2 :
 
       <field id="dzs_ksmax" long_name="layer thickness at sediment surface" unit="m"/>
 
-* if #key_MUSTANG_V2: 
+* if l_outsed_ero_details is set to True (populated for both erosion
+  algorithms; ``tero_noncoh``/``pct_iter_noncoh`` only ever get a
+  non-zero value with l_erosion_by_class=.TRUE., since there is no
+  separate non-cohesive regime otherwise) :
+
+  ::
+
+      <field id="tero_noncoh" long_name="time elapsed in the non-cohesive erosion regime" unit="h"/>
+      <field id="tero_coh" long_name="time elapsed in the cohesive erosion regime" unit="h"/>
+      <field id="pct_iter_noncoh" long_name="part of erosion iterations in the non-cohesive regime" unit="percent"/>
+      <field id="pct_iter_coh" long_name="part of erosion iterations in the cohesive regime" unit="percent"/>
+      <field id="niter_ero" long_name="number of iterations in sed_erosion during time step" unit="no unit"/>
+
+* if l_erosion_by_class:
 
   * if l_outsed_pephm_fcor is set to True :
 
     ::
 
         <field id="SAND_pephm_fcor" long_name="Hindering exposure factor on toce" unit="no unit"/>
-      
+
   * if l_outsed_theoric_active_layer is set to True :
 
     ::
 
         <field id="theoric_active_layer" long_name="Theoretical active layer thickness Harris and Wiberg 1997" unit="m"/>
 
-  * if l_outsed_ero_details is set to True :
 
-    ::
-
-        <field id="tero_noncoh" long_name="time elapsed in the non-cohesive erosion regime" unit="h"/>
-        <field id="tero_coh" long_name="time elapsed in the cohesive erosion regime" unit="h"/>
-        <field id="pct_iter_noncoh" long_name="part of erosion iterations in the non-cohesive regime" unit="percent"/>
-        <field id="pct_iter_coh" long_name="part of erosion iterations in the cohesive regime" unit="percent"/>
-        <field id="niter_ero" long_name="number of iterations in sed_erosion during time step" unit="no unit"/>
-
-
-* if #key_MUSTANG_V2 and l_outsed_bedload :
+* if l_erosion_by_class and l_outsed_bedload :
 
   ::
 
@@ -1882,11 +1941,9 @@ The compulsory CPP keys to use MUSTANG in CROCO:
 * **SALINITY**: needed for SUBSTANCE 
 * **TEMPERATURE**: needed for SUBSTANCE 
 
-The optional CPP keys, to choose processes or version:
+The optional CPP keys, to choose processes:
 
-* **key_MUSTANG_V2**: to use MUSTANG in V2, without this key, the version V1 
-  is used 
-* **MORPHODYN**: to activate morphodynamics 
+* **MORPHODYN**: to activate morphodynamics
   (**l_morphocoupl** must also be set to .true., see 
   :ref:`Morphodynamic <mustang_morphodynamic>`)
 * **SED_DENS**: to activate the effect of suspended sediment on the density, 
@@ -2781,7 +2838,7 @@ Bedload transport
 *****************
 
 Bedload transport is only available for non-cohesive sediment classes
-(SAND and GRAVEL) and requires the CPP key **#key_MUSTANG_V2** and the
+(SAND and GRAVEL) and requires **l_erosion_by_class = .true.** and the
 boolean **l_bedload_n()** set to .true. for the sediment class considered
 (see :ref:`SUBSTANCE namelist parasubstance_MUSTANG.txt <substance_nml>`).
 
@@ -2829,8 +2886,9 @@ formulation above only responds to the time-averaged bottom shear stress
 transport caused by the asymmetric shape of the orbital velocity within
 each wave cycle. This intra-wave effect can be added, on top of the
 formulation above, by setting **l_vandera** to .true. in
-:ref:`namsedim_bedload <namsedim_bedload>` (**#key_MUSTANG_V2** only),
-following the half-cycle (SANTOSS-type) formulation of
+:ref:`namsedim_bedload <namsedim_bedload>` (requires
+**l_erosion_by_class = .true.**), following the half-cycle (SANTOSS-type)
+formulation of
 :cite:t:`van_der_a_2013`.
 
 This additional wave bedload flux is computed, for each sand/gravel class
@@ -2871,17 +2929,193 @@ depth and the wave height, period and direction (:math:`H_s`, :math:`T`,
     :cite:t:`rivier_2017` formulation above through **tauskin**.
 
 
+.. _mustang_erosion:
+
 Erosion process
 ***************
 
-.. note:: 
+.. _mustang_erosionlayer:
 
-        Work in progress; meanwhile, 
-        see https://mars3d.ifremer.fr/docs/doc_MUSTANG/doc.MUSTANG.erosion.html
+**Erosion general algorithm**
+
+For each cell, erosion of the surface layer ``ksmax`` runs as a retry loop
+within the timestep: on every pass, if ``l_erosion_by_class = .true.``
+(namelist :ref:`&namsedim_erosion <namsedim_erosion>`), the current
+``ksmax`` composition is re-tested for cohesion (mud fraction compared
+against the critical mud fraction **frmudcr1**, derived from the layer's
+own grain size), and the pass is handed to
+one of two peer algorithms :
+
+- Erosion by class for non-cohesive composition
+- Erosion by mixture for mixed or cohesive, and always when
+  ``l_erosion_by_class = .false.``, **default**. 
+  
+The loop repeats until the time budget of the timestep is spent or 
+all sediment have been eroded.
+
+
+**Cohesive or non-cohesive surface sediment layer**
+
+The ``isitcohesive`` function decides whether the ``ksmax`` surface layer is
+cohesive or not, by comparing its mud fraction :math:`f_{mud}` to a critical
+mud fraction **frmudcr1**:
+
+.. math::
+
+   f_{mud} = \frac{\sum_{mud} C_i}{\sum_{mud} C_i + \sum_{sand} C_i + \sum_{grav} C_i}
+
+where the three sums run over the mud, sand and gravel sediment classes
+respectively, taken in the ``ksmax`` layer. The layer is cohesive
+(``l_isitcohesive = .true.``) if :math:`f_{mud} \geq` **frmudcr1**, and
+non-cohesive otherwise.
+
+**frmudcr1** is not a namelist input: it is recomputed from the layer's own
+mean gravel/sand diameter :math:`d_{gs}` (``diamgravsan``, the
+concentration-weighted mean diameter of the gravel and sand classes present
+in the layer) every time the retry loop re-tests cohesion:
+
+.. math::
+
+   \text{frmudcr1} = \min\left(\text{coef\_frmudcr1} \times d_{gs},\ \text{frmudcr2}\right)
+
+or, if ``l_frmudcr1_uni = .true.``, a user-set constant value is used
+instead of the diameter-based estimate:
+
+.. math::
+
+   \text{frmudcr1} = \min\left(\text{frmudcr1\_uni},\ \text{frmudcr2}\right)
+
+In both cases **frmudcr2** acts as an upper bound on **frmudcr1**: a coarser
+(sandier) layer raises the mud fraction needed to call it cohesive, but
+never above **frmudcr2**, the fraction beyond which behaviour is purely
+muddy (see :ref:`namsedim_erosion <namsedim_erosion>` above).
 
 .. _mustang_erosionfluxes:
 
 **Erosion fluxes**
+
+Erosion of the surface layer ``ksmax`` happens if the skin-friction shear
+stress **tauskin** exceeds a critical shear stress **toce**. 
+
+The layer is then eroded following a Partheniades-type law and 
+bounded by the sediment mass actually available in the eroded layer.
+
+:math:`sed\_eros\_flx = xeros \cdot \left(\dfrac{tauskin}{toce}-1\right)^{excespowr}`
+
+with 
+
+- **sed_eros_flx** in kg.m\ :sup:`-2`.s\ :sup:`-1`
+- **toce** critical shear stress, in N.m\ :sup:`-2`
+- **xeros** erosion constant, in kg.m\ :sup:`-2`.s\ :sup:`-1`
+- **excespowr** exponent, dimensionless
+
+When computing a global erosion flux for all sediment classes (mixed or cohesive regime
+or l_erosion_by_class = .false.), the parameters **toce**, **xeros**
+and **excespowr** are obtained from the layer's mud fraction **frmudsup**
+compared to **frmudcr1**/**frmudcr2** (:ref:`namsedim_erosion
+<namsedim_erosion>`, see above), and from the sand/mud erosion laws selected
+there:
+
+- for a pure-sand layer (frmudsup below **frmudcr1**): **xeros** = E0_sand,
+  **excespowr** = n_eros_sand, with E0_sand computed per
+  **E0_sand_option** (constant **E0_sand_Cst**, or one of the
+  :cite:t:`van_rijn_sediment_1984` / erodimetry / :cite:t:`wu_nonuniform_2014`
+  formulations);
+- for a pure-mud layer (frmudsup above **frmudcr2**): **xeros** = E0_mud,
+  **excespowr** = n_eros_mud, and **toce** = x1toce_mud *
+  (relative mud concentration)\ :sup:`x2toce_mud`;
+- in between (intermediate sand/mud mixture), the sand and mud values above
+  are combined following the law chosen with **ero_option** (linear
+  interpolation, :cite:t:`vareilles_2013`, or the
+  :cite:t:`mengual_modelling_2017` exponential formulation controlled by
+  **l_xexp_ero_cst**/**x1xexp_ero**/**x2xexp_ero**).
+
+The flux is compute globally and then proportionnaly distributed by class.
+
+When computing an erosion by class (non-cohesive sédiment and l_erosion_by_class = .true.),
+the parameters **toce**, **xeros** 
+and **excespowr** are the one of each sediment class (computed from Soulsby formula 
+for gravel and sand and given by namelist for mud)
+
+Soulsby formula for gravel and sand is (:cite:t:`Soulsby1997`, used when
+``tau_cri_option = 0``, **default**) :
+
+Dimensionless grain diameter, with :math:`\nu=10^{-6}` m\ :sup:`2`.s\
+:sup:`-1` the (constant) kinematic viscosity of water:
+
+.. math::
+
+   D_* = d\left(\dfrac{g\,(\rho_s/\rho_0-1)}{\nu^2}\right)^{1/3}
+
+Settling velocity:
+
+.. math::
+
+   w_s = \dfrac{\nu}{d}\left[\left(10.36^2+1.049\,D_*^{\,3}\right)^{1/2}-10.36\right]
+
+Critical Shields parameter and critical shear stress **toce**:
+
+.. math::
+
+   \theta_{cr} = \dfrac{0.3}{1+1.2\,D_*}+0.055\left[1-\exp(-0.02\,D_*)\right]
+
+.. math::
+
+   toce = \theta_{cr}\,g\,(\rho_s-\rho_0)\,d
+
+with **d** and :math:`\rho_s` the diameter and density of the sediment
+class considered. **toce** feeds directly the erosion-by-class flux law
+above. **w_s** is passed to ``mustang_E0sand`` too, but only used there
+when ``E0_sand_option = 3``, where it enters the
+:cite:t:`wu_nonuniform_2014` pick-up-function formula for **E0_sand**; for
+the other **E0_sand_option** values (constant, :cite:t:`van_rijn_sediment_1984`,
+erodimetry) it is computed but ignored. If ``tau_cri_option = 1`` instead,
+**toce** uses the :cite:t:`wu_nonuniform_2014` critical Shields value
+**shield_cri_wu** in place of :math:`\theta_{cr}` above.
+
+**Bedload fluxes**
+
+Bedload transport is evaluated class by class (sand and gravel classes
+only) from the ``ksmax`` surface layer composition, following
+:cite:t:`wu_nonuniform_2014` as implemented by :cite:t:`rivier_2017`:
+
+.. math::
+
+   \phi_{bed} = 0.0053\left[\max\left(\dfrac{tauskin}{toce_{loc}}-1,\ 0\right)\right]^{2.2}
+
+.. math::
+
+   q_b = \phi_{bed}\sqrt{\left(\dfrac{\rho_s}{\rho_0}-1\right) g\, d^3}\;\;\rho_s\;\dfrac{C_{iv}}{C_{tot}}
+
+with **q_b** in kg.m\ :sup:`-1`.s\ :sup:`-1`, **d** and :math:`\rho_s` the
+class' own diameter and density, and :math:`C_{iv}/C_{tot}` its volume
+fraction of the ``ksmax`` layer.
+
+If ``l_peph_bedload = .true.``, **toce_loc** includes a hiding/exposure
+correction on the class' own critical shear stress **toce**:
+
+.. math::
+
+   toce_{loc} = toce \times \left(p_e/p_h\right)^{-m}, \quad m=0.6
+
+with :math:`p_h`, :math:`p_e` the hiding and exposure probabilities summed
+over the sand/gravel classes present in the layer, each weighted by the
+pair's relative diameter and the other class' volume fraction (otherwise
+:math:`toce_{loc}=toce`).
+
+The scalar transport rate **q_b** is then projected along x/y following
+the skin-friction shear stress direction:
+
+.. math::
+
+   flx_{bx} = q_b\,\dfrac{tauskin_x}{tauskin_c}, \qquad
+   flx_{by} = q_b\,\dfrac{tauskin_y}{tauskin_c}
+
+and, if ``l_slope_effect_bedload = .true.``, corrected for along-slope and
+cross-slope bed-slope effects following :cite:t:`lesser_development_2004`
+(parameters **alphabs**, **alphabn**, see :ref:`namsedim_bedload
+<namsedim_bedload>`).
+
 
 .. _mustang_lateralerosion:
 
@@ -2905,20 +3139,12 @@ erosion fluxes are put into the water of the same cell.
     :width: 10cm
     :align: center
 
-.. _mustang_erosionlayer:
 
-**Erosion, layer management**
 
+.. _mustang_deposit:
 
 Deposit process
 ***************
-
-.. note:: 
-
-        Work in progress; meanwhile, 
-        see https://mars3d.ifremer.fr/docs/doc_MUSTANG/doc.MUSTANG.deposit.html
-
-
 
 Deposit processes are treated implicitly in water transport equations.
 First, deposition flux trends are evaluated for each variable before advection 
@@ -2933,7 +3159,44 @@ concentrations in water
 
 **Deposit fluxes**
 
-**TODO: add formulation used for deposit fluxes**
+For each particulate variable, the deposition flux trend is first evaluated,
+before advection, as:
+
+:math:`Fl_{w2s}^{a}=Ws \cdot f_2(tauskin,tocd)` (unit : m/s)
+
+with :math:`Ws` the settling velocity and :math:`tocd` the critical shear
+stress of deposition (**tocd**, read for each variable from the substance
+parameter file).
+
+Gravel is not concerned by deposition (no :math:`Fl_{w2s}^{a}` is computed
+for it). Sand classes always fully settle, with no shear-stress dependency :
+
+:math:`f_2=1`
+
+For mud classes (and for non-constitutive variables carried by mud, e.g.
+sorbed substances), deposition is limited by bed shear stress following a
+Krone-type law :
+
+:math:`f_2=\max(0,\ 1-\frac{tauskin}{tocd}) \cdot \frac{tocd}{tocd+\epsilon}`
+
+(the small :math:`\epsilon` term only avoids a division by zero when
+**tocd** is set to 0). This expresses that mud only deposits where the
+bottom shear stress :math:`tauskin` is below its critical deposition
+stress **tocd**, with the deposition efficiency decreasing linearly to 0 as
+:math:`tauskin` approaches **tocd**. For a non-constitutive variable sorbed
+onto sand, :math:`Fl_{w2s}^{a}` simply follows the sand class it is
+associated with (no shear-stress dependency); if sorbed onto mud, it follows
+the same Krone-type law, and is forced to 0 whenever the associated mud
+class itself does not deposit.
+
+Then, once advection is resolved, the effective deposit flux is computed
+using the new (post-advection/post-settling) bottom concentration in water,
+:math:`Cw_{bottom}`:
+
+:math:`Fl_{w2s}^{b}=Fl_{w2s}^{a} \cdot Cw_{bottom}` (unit : mass/m2/s)
+
+:math:`Fl_{w2s}^{b}` is the flux actually used to update the sediment (see
+:ref:`Deposition layer management <mustang_depositlayer>`).
 
 
 .. _mustang_slipdeposit:
@@ -2968,11 +3231,154 @@ greater than the deposit flux computed in the cell.
 
 .. _mustang_depositlayer:
 
-**Deposit layer management**
 
-.. note :: 
+**Deposit general algorithm**
 
-        Patience, work in progress
+The effective deposit flux is merged into the sediment column by one of
+two genuinely distinct algorithms, chosen -- like everything else
+porosity-related -- on the ``poro_option`` namelist flag (see
+:ref:`Porosity of a sediment mixture <mustang_poro>`):
+
+* ``poro_option = 2`` or ``3`` the composition-dependent porosity
+  closure laws, described in the five steps below.
+* ``poro_option = 1`` constant, V1-equivalent porosity goes instead
+  through a distinct, older algorithm: gravel, then sand, then mud are
+  deposited inline, one class group at a time, with layer thickness and
+  porosity derived directly from the fixed volumetric packing constants
+  **cvolmaxsort**/**cvolmaxmel**, instead of from a composition-dependent
+  closure law, and without the mix-or-create-new-layer decision
+  (``l_createnewlayer``) described in step 3 below.
+
+
+For ``poro_option = 2`` or ``3``, once the effective deposit flux
+:math:`Fl_{w2s}^{b}` is known for every class, it is merged into the
+sediment column in five steps.
+
+
+1. **Characterization of the deposit.** If the total deposited mass is
+   non-zero, the deposit is characterized by its composition (mass fraction
+   of each class), its porosity and its equivalent thickness **dzs_dep**.
+   Mud is always deposited as a weakly consolidated, "fresh" deposit, with
+   a fixed concentration **cfreshmud** (relative concentration
+   **crel_mud_dep** = **cfreshmud**, namelist
+   :ref:`&namsedim_deposition <namsedim_deposition>`); its porosity and that
+   of the whole deposit mixture are then obtained from the
+   composition-dependent closure law selected by **poro_option** (see
+   :ref:`Porosity of a sediment mixture <mustang_poro>` for the formula).
+
+2. **Characterization of the existing surface layer** (``ksmax``), when at
+   least one sediment layer already exists: its relative mud concentration
+   **cmudr**, porosity, thickness **dzsa** and composition are read back
+   from the state arrays.
+
+3. **Decision: mix with the surface layer, or create a new layer.** The
+   deposit is mixed into the existing surface layer (``l_createnewlayer =
+   .false.``) when that layer is not yet consolidated
+   (:math:`cmudr \le` **cmudcr**) and thin enough to absorb the deposit
+   without exceeding :math:`\max(dzsmax,\ 2 \cdot dzsmin)`. Otherwise a new
+   layer is created (``l_createnewlayer = .true.``). When the surface layer
+   is already consolidated, the nature of the deposit also matters: a
+   deposit that is essentially non-cohesive (mud fraction below the
+   critical mud fraction **frmudcr1**, computed from the deposit's mean
+   grain size) is still mixed in, up to **dzsmax**, to avoid artificially
+   inflating the erodible mud stock. If the deposit itself is too thin
+   (:math:`dzs\_dep <` **dzsmin**) to justify creating its own layer, part
+   of the existing surface layer (down to **dzsmin**) is instead peeled off
+   and merged into it to make it thick enough
+   (``l_increase_dep = .true.``).
+
+4. **Finalization of the deposit.**
+
+   * If **mixing**: the relative mud concentration and porosity of the
+     merged layer are computed as a mass-weighted average of the deposit
+     and the pre-existing surface layer (weighted by their respective mud
+     masses), the class masses are summed, and the resulting thickness and
+     concentrations of layer ``ksmax`` are updated from a new porosity
+     calculation on the combined composition.
+   * If a **new layer** is created: its characteristics match the deposit
+     (thickened, if needed, by the part of the old surface layer peeled off
+     in step 3); its relative mud concentration and porosity are likewise
+     obtained from the mass-weighted mixture of the deposit and that peeled
+     off fraction, and its thickness follows from the same porosity
+     calculation.
+
+5. **Merging of bottom layers.** Once the maximum number of sediment layers
+   is reached, layers are periodically merged starting from the bottom so
+   that new layers can keep being created at the surface: when the
+   bottom-most layer's thickness reaches **dzsmax_bottom** (namelist
+   :ref:`&namsedim_layer <namsedim_layer>`), it is merged into the layer
+   above. The **nlayer_surf_sed** uppermost layers are excluded from this
+   merging and keep a maximum thickness of the order of **dzsmax**; when
+   needed, **dzsmax_bottom** is expanded automatically so that this
+   constraint on the surface layers can still be satisfied.
+
+.. _mustang_poro:
+
+Porosity of a sediment mixture
+*******************************
+
+The porosity is computed from the compositionof the layer. 
+Which formula is applied is chosen at runtime by
+**poro_option** (namelist :ref:`&namsedim_poro <namsedim_poro>`). 
+The three options are genuinely different algorithms rather than variants
+of one formula, and each comes with its own compatibility constraints
+on other namelist choices:
+
+1. **poro_option = 1 -- constant, V1-equivalent.**
+   :math:`poro = 1 - cvolmaxsort`: a single, globally-constant packing
+   value, independent of the mixture's composition (grain size, mud
+   content) in every regime; matching the former "V1" code, which
+   never derived porosity from composition at all. Having no
+   composition dependence, it cannot reflect how a mixture's packing
+   changes as its classes are eroded unevenly, so it is **incompatible
+   with** ``l_erosion_by_class = .true.``.
+
+2. **poro_option = 2 -- composition-dependent closure,**
+   :cite:t:`wu_porosity_2017`. The porosity of the non-cohesive
+   (gravel/sand) fraction alone is first estimated from the geometric
+   standard deviation of its grain-size distribution, following
+   :cite:t:`wooster_sediment_2008` (parameters **Awooster**,
+   **Bwooster**; see also :cite:t:`cui_numerical_1996`). The mud
+   fraction is then blended in following :cite:t:`wu_porosity_2017`'s
+   bimodal particle-filling model, which estimates how many layers of
+   fine (mud) particles are needed to fill the voids between coarse
+   particles, bounded by the maximum infilling fraction **Bmax_wu**.
+   Being grain-size based, this formula requires every mud class to
+   have a meaningful (non-zero) diameter **diam_n** set in the
+   substance parameter file (checked at start-up). It is
+   **incompatible with** sediment consolidation, but compatible with
+   ``l_erosion_by_class``.
+
+3. **poro_option = 3 -- ideal coarse/fine packing mix (default).** A
+   simpler, grain-size-independent closure based only on the mixture's
+   relative mud concentration **crel_mud**. Compatible with both
+   ``l_erosion_by_class`` and ``l_consolid``.
+
+
+Compatibility summary:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 15 20 20 35
+
+   * - ``poro_option``
+     - ``l_erosion_by_class``
+     - ``l_consolid``
+     - Deposition algorithm
+   * - ``1`` (constant)
+     - not allowed
+     - allowed
+     - ``sed_mustang_effdep_SEQUENTIAL``
+   * - ``2`` (:cite:t:`wu_porosity_2017`)
+     - allowed
+     - not allowed
+     - ``sed_mustang_effdep_BYMIXTURE``
+   * - ``3`` (ideal coarse/fine packing, default)
+     - allowed
+     - allowed
+     - ``sed_mustang_effdep_BYMIXTURE``
+
+.. _mustang_consolidation:
 
 Consolidation
 *************
@@ -3497,15 +3903,18 @@ FAQ and known issues
 Coarse sediment in MUSTANG
 **************************
 
-In MUSTANG V1 (i.e., when #key_MUSTANG_V2 is not defined), GRAVEL cannot go into suspension, 
-so it will not move. Another way to deal with GRAVEL in V1 is to declare them as 
-SAND. 
-They will not travel far anyway in suspension, but at least they will impact the 
-sediment dynamics. **If their diameter is greater than 2 mm, they will not impact 
-the mean critical bed shear stress** (i.e. common critical bed shear stress for 
-all sediment classes in V1).
+With ``l_erosion_by_class = .false.`` (mixture erosion, the former "V1"),
+GRAVEL cannot go into suspension, so it will not move. Another way to
+deal with GRAVEL in that mode is to declare them as SAND.
+They will not travel far anyway in suspension, but at least they will impact the
+sediment dynamics. **If their diameter is greater than** ``diam_sand_max``
+**(2 mm by default, see** :ref:`namsedim_erosion <namsedim_erosion>` **),
+they will not impact the mean critical bed shear stress** (i.e. common
+critical bed shear stress for all sediment classes when
+``l_erosion_by_class = .false.``).
 
-Nevertheless, MUSTANG V2 is recommended to deal with coarse sediment.
+Nevertheless, ``l_erosion_by_class = .true.`` is recommended to deal with
+coarse sediment.
 
 Not yet implemented features 
 ****************************
@@ -3513,16 +3922,3 @@ Not yet implemented features
 Bioturbation and diffusion within the sediment and at the interface are coded but have 
 not been tested yet.
 
-
-MUSTANG V1 vs MUSTANG V2
-************************
-
-Using the CPP key #key_MUSTANG_V2 is another way of dealing with erosion and 
-deposition processes. A review of its implementation will be done in the next 
-MUSTANG version to clarify it.
-
-The main differences are:
-
-* porosity computation can be parametrized in V2 while in V1 it is constant
-* erosion as a mixture whatever the cohesive fraction in V1 versus erosion by 
-  class under conditions in V2 (which allows adding bedload in the process)
