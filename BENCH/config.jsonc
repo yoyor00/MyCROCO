@@ -174,7 +174,6 @@
       "ANA_DUNE_SEDIMENT",
       "ANA_DUNE_MUSTANG",
       "DUNE3D_SEDIMENT",
-      "FLASH_RIP",
       //"MOVING_BATHY", // repro-mpi issue
     ],
     "@complement_sequential_only": [
