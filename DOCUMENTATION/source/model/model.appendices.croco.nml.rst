@@ -845,6 +845,11 @@ Diagnostics
      - ``"CROCO_FILES/croco_dia_avg.nc"``
    * - ``&croco_diag_mld``
      - ``DIAGNOSTICS_TS && DIAGNOSTICS_TS_MLD``
+     - ``mld_crit_type``
+     - mld criterion used for diagnostic TS integration ("turbulence" = mixing layer from AKt threshold; "hbl" = mixing layer from turbulence scheme; "density" = mixed layer from density threshold; "temperature" = mixed layer from temperature threshold)
+     - ``"density"``
+   * - 
+     -
      - ``mld_crit_turb``
      - Turbulence (AKt) criterion for mixing-layer depth [m2/s].
      - ``2.e-5``
@@ -861,7 +866,7 @@ Diagnostics
    * - 
      - 
      - ``mld_depth_ref_turb``
-     - Reference depth for turbulence mixing-layer criteria [m].
+     - Reference depth for turbulence (AKt) mixing-layer criteria [m].
      - ``0.5``
    * - 
      - 

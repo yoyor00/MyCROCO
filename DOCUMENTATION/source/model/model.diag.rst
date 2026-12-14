@@ -57,7 +57,7 @@ Advanced diagnostics options
 ======================= =======================================================================
 DIAGNOSTICS_TS          Store and output budget terms of the tracer equations
 DIAGNOSTICS_TS_ADV      Choose advection rather than transport formulation for tracer budgets
-DIAGNOSTICS_TS_MLD      Integrate tracer budgets over the mixing or mixed layer depth (from turbulence, density, or temperature criteria)
+DIAGNOSTICS_TS_MLD      Integrate tracer budgets over the mixing or mixed layer depth (from density, turbulence, hbl or temperature criteria)
 DIAGNOSTICS_TSVAR       Store and output budget terms of the tracer variance equations (instead of tracer)
 DIAGNOSTICS_UV          Store and output budget terms of the momentum equations.
 DIAGNOSTICS_BARO        Isolate contribution from barotropic/baroclinic coupling (included in the
@@ -140,9 +140,9 @@ Mixing or mixed layer integrated Tracer budget terms
 
 **DIAGNOSTICS_TS_MLD** computes the tracer budgets in 2D over the mixing or mixed layer depth (MLD) depending on the chosen criterion ``mld_crit_type`` in **croco.nml** :
 
-* over the turbulent mixing layer depth, defined as the layer of strong vertical turbulence (default)
-* over the density mixed layer depth, defined as the homogeneous surface layer in density
+* over the density mixed layer depth, defined as the homogeneous surface layer in density (default)
 * over the temperature mixed layer depth, defined as the homogeneous surface layer in temperature
+* over the turbulent mixing layer depth, defined as the layer of strong vertical turbulence, either computed (i) using a threshold on the temperature vertical diffusion coefficient, or (ii) using the hbl variable computed by the mixing scheme. 
 
 The MLD integrated budget is computed by vertically summing the 3d terms over the MLD (based on the selected definition).
 
@@ -220,11 +220,11 @@ in **croco.nml**).
 Turbulent mixing layer calculation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The turbulent mixing layer is evaluated in CROCO as the slice of the surface ocean where
-the temperature vertical diffusion coefficient (:math:`K_{t}`, provided by the vertical mixing scheme) is above a background threshold. 
-Hence, the mixing layer computed for budget integration might differ from the variable *hbl* computed by the vertical mixing scheme.
+The turbulent mixing layer is evaluated in CROCO using two different methods: 
 
-Starting from the reference depth ``mld_depth_ref_turb``, the mixing layer is computed as the last level that satisfies the following condition:
+- using the *hbl* variable computed by the vertical mixing scheme. (Note: if the mixing scheme is KPP, then the *hbl* really corresponds to a turbulence criterion. If the mixing scheme is GLS, the the *hbl* is computed using a density criterion. This will be corrected in the future)
+
+- using a threshold on the the temperature vertical diffusion coefficient (:math:`K_{t}`, provided by the vertical mixing scheme). The mixing layer is thus the slice of the surface ocean where the temperature vertical diffusion coefficient (:math:`K_{t}`, provided by the vertical mixing scheme) is above a background threshold. Starting from the reference depth ``mld_depth_ref_turb``, the mixing layer is computed as the last level that satisfies the following condition:
 
 .. math::
 
@@ -261,7 +261,7 @@ The thresholds are defined and can be modified in the **croco.nml** file (or **c
 
    &croco_diag_mld
      ! mld criterion used for budget integration
-     mld_crit_type = "turbulence"
+     mld_crit_type = "density"
      ! Turbulence (AKt) criterion for mixed-layer depth [m2/s].
      mld_crit_turb = 2.d-5
      ! Density criterion for mixed-layer depth [kg/m3].
@@ -309,10 +309,11 @@ The temperature and salinity budget terms over the homogeneous-density MLD are c
 The mixing and mixed layer depths from turbulence, density and temperature criteria are computed, and stored in the following variables, 
 and a specific indication is added in the netCDF attributes of the MLD used for the integration of budget terms: 
 
-- ``turb_mld_depth``: MLD from turbulence criterion
+- ``turb_mld_depth``: MLD from turbulence criterion using AKt threshold
 - ``dens_mld_depth``: MLD from density criterion
 - ``temp_mld_depth``: MLD from temperature criterion
 
+Note that if ``crit_mld_type="hbl"``, the *hbl* variable used for diagnostic integration is not stored in the diagnostic outputs, as it is already saved in history outputs.
 
 The user can choose which variables to include in the output files by flagging the tracers with T (True) or F (False).
 
