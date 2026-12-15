@@ -443,7 +443,6 @@
     "croco_files_path": "LR_CROCO_FILES_BCK",
     "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
     "cppkeys": {
-      "USE_CALENDAR": true,
       "LAGRANGIAN": true,
     },
     "patches": {},
@@ -467,9 +466,7 @@
     "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
     "croco_files_path": "LR_CROCO_FILES_BCK",
     "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
-    "cppkeys": {
-      "USE_CALENDAR": true,
-      "LAGRANGIAN": true,
+    "cppkeys": {"LAGRANGIAN": true,
     },
     "patches": {
       // lagrangian_restart only supports NetCDF (type 3) patches, so this
@@ -499,9 +496,7 @@
     // foil_traj.txt (file_trajec = foil_ibm_patch.dat, which also carries
     // the species/stage/size/... FOIL initial conditions) instead of
     // lagrangian_traj.txt (the plain LAGRANGIAN patch file).
-    "cppkeys": {
-      "USE_CALENDAR": true,
-    },
+    "cppkeys": {},
     "patches": {},
     "check_outputs": [
       "CROCO_FILES/croco_his.nc",
@@ -523,9 +518,7 @@
     "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
     "croco_files_path": "LR_CROCO_FILES_BCK",
     "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
-    "cppkeys": {
-      "USE_CALENDAR": true,
-    },
+    "cppkeys": {},
     "patches": {
       // lagrangian_restart only supports NetCDF (type 3) patches, so this
       // case swaps in a NetCDF-only patch file instead of the mixed-type
