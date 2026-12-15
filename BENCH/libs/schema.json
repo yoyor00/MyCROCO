@@ -8,6 +8,20 @@
         "items": { "type": "string" }
       }
     },
+    "compiler_options": {
+      "type": "object",
+      "description": "Catalog of compiler-neutral options enabled by default in debug builds (unless marked default: false, opt-in), mapping each option name to an object of tuning family (gnu, intel, nvfortran) to compiler flag string. Cases can disable a default-on option with a '-'-prefixed name or enable an opt-in option by name in their own compiler_options list.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "default": { "type": "boolean" },
+          "gnu": { "type": "string" },
+          "intel": { "type": "string" },
+          "nvfortran": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
     "hosts": {
       "type": "object",
       "additionalProperties": {
@@ -158,10 +172,10 @@
             "type": "object",
             "additionalProperties": { "type": "boolean" }
           },
-          "debug_fflags": {
-            "type": "object",
-            "additionalProperties": { "type": "string" },
-            "description": "Extra FFLAGS appended to the host debug flags for this case, keyed by tuning family (gnu, intel, nvfortran)."
+          "compiler_options": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Compiler-neutral option names enabled/disabled for this case in debug builds. Prefix with '-' to disable a default-on option (e.g. '-test_signed_overflow'), or use a plain name to enable an opt-in option."
           },
           "patches": {
             "type": "object",

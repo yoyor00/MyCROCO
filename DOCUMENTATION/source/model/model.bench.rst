@@ -730,6 +730,12 @@ Each case can contain the following keys :
   variant (example : ["restart","openmp"]).
 * cppkeys: dict[**optional**], to list CPP keys to activate or deactivate for
   this case.
+* compiler_options: list of strings[**optional**], compiler-neutral option
+  names enabled/disabled for this case in debug builds. Catalog options are
+  enabled by default in debug builds unless marked ``"default": false``;
+  prefix a name with ``-`` to disable a default-on option (e.g.
+  ``["-test_signed_overflow"]``) or use its plain name to enable an opt-in
+  option. See :ref:`Compiler options <compiler_options>`.
 * xios_server_tasks: integer[**optional**], number of ``xios_server.exe``
   ranks to launch alongside croco (MPMD) when the case enables the ``XIOS``
   cppkey. Default: 1. See :ref:`XIOS support <xios_support>`.
@@ -768,6 +774,40 @@ Each host configuration can contain the following keys :
   ``XIOS`` cppkey on this host. See :ref:`XIOS support <xios_support>`.
 
 A default configuration is given in config.jsonc for host @default.
+
+.. _compiler_options:
+
+Compiler options
+----------------
+
+The root ``compiler_options`` object of ``config.jsonc`` defines a catalog of
+compiler-neutral options, each mapped to a compiler flag string per tuning
+family (``gnu``, ``intel``, ``nvfortran``). For example:
+
+.. code-block:: json-object
+
+    "compiler_options": {
+      "test_signed_overflow": {
+        "gnu": "-ftrapv",
+        "intel": "",
+        "nvfortran": ""
+      },
+      "test_out_of_bounds": {
+        "gnu": "-fbounds-check",
+        "intel": "-check bounds",
+        "nvfortran": ""
+      }
+    }
+
+Catalog options are enabled by default in debug builds for the active tuning
+family unless they set ``"default": false`` (opt-in); an empty string means
+the compiler has no equivalent flag and nothing is added. In a case
+configuration, the ``compiler_options`` list can disable a default-on option
+with a ``-``-prefixed name (for example ``"-test_signed_overflow"``) or
+explicitly enable an opt-in option with its plain name. Option names are
+validated against the catalog
+when the configuration is loaded. Standard (non-debug) builds ignore the
+catalog and case ``compiler_options``.
 
 .. _patching_files:
 

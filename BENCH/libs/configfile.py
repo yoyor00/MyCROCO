@@ -149,3 +149,16 @@ class ConfigFile:
         with open(schema_path, "r") as fp:
             schema = json5.load(fp)
         validate(instance=self.config, schema=schema)
+        self._validate_compiler_options(self.config)
+
+    @staticmethod
+    def _validate_compiler_options(config: dict) -> None:
+        """Validate case compiler_options names against the catalog."""
+        catalog = config.get("compiler_options", {})
+        for case_name, case in config.get("cases", {}).items():
+            for option in case.get("compiler_options", []):
+                name = option[1:] if option.startswith("-") else option
+                if name not in catalog:
+                    raise ValueError(
+                        f"Case '{case_name}': unknown compiler option '{name}'"
+                    )

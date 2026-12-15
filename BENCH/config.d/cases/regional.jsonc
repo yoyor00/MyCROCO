@@ -547,11 +547,8 @@
       "CROCO_FILES/croco_lagrangian_patch_rect.nc",
       "CROCO_FILES/croco_lagrangian_patch_netcdf.nc"],
     // lag_hash_unit (SplitMix64 finalizer) intentionally relies on signed
-    // 64-bit wraparound; restore wrapping semantics to avoid the CI debug
-    // -ftrapv trap (GNU only).
-    "debug_fflags": {
-      "gnu": "-fwrapv",
-    },
+    // 64-bit wraparound: disable the signed-overflow trap.
+    "compiler_options": ["-test_signed_overflow"],
     // lagrangian_restart is only supported for NetCDF (type 3) patches
     // (see LAGRANGIAN/lagr_trajinitsave.F90); this case mixes in circle
     // and rectangle patches, so it cannot be restarted as-is. See
@@ -583,6 +580,8 @@
       "CROCO_FILES/croco_his.nc",
       "CROCO_FILES/croco_avg.nc",
       "CROCO_FILES/croco_lagrangian_patch_netcdf.nc"],
+    // SplitMix64 lag_hash_unit relies on signed wraparound: disable the trap.
+    "compiler_options": ["-test_signed_overflow"],
   },
   "BENGUELA_LR_FOIL": {
     "title": "BENGUELA_LR_FOIL",
@@ -605,11 +604,9 @@
       "CROCO_FILES/anchovy_circle.nc",
       "CROCO_FILES/anchovy_rect.nc"],
     // FOIL's gasdev_s calls lag_random_number/lag_hash_unit (SplitMix64
-    // finalizer), which intentionally relies on signed 64-bit wraparound;
-    // restore wrapping semantics to avoid the CI debug -ftrapv trap (GNU only).
-    "debug_fflags": {
-      "gnu": "-fwrapv",
-    },
+    // finalizer), which intentionally relies on signed 64-bit wraparound:
+    // disable the signed-overflow trap.
+    "compiler_options": ["-test_signed_overflow"],
     // lagrangian_restart is only supported for NetCDF (type 3) patches
     // (see LAGRANGIAN/lagr_trajinitsave.F90); this case mixes in circle
     // and rectangle patches, so it cannot be restarted as-is. See
@@ -640,6 +637,8 @@
       "CROCO_FILES/croco_his.nc",
       "CROCO_FILES/croco_avg.nc",
       "CROCO_FILES/anchovy_seapodym.nc"],
+    // FOIL gasdev_s uses lag_hash_unit: disable the overflow trap.
+    "compiler_options": ["-test_signed_overflow"],
   },
   // TODO check runoff position and change croco.in accordingly
   // "BENGUELA_VHR_TIDES_BULK": {

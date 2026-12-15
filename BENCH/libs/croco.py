@@ -176,6 +176,41 @@ class Croco:
                 raise Exception("Folder not found : %s" % self.input_dir)
             copy_tree_with_absolute_symlinks(self.input_dir, dirname)
 
+    def resolve_compiler_options(self, tuning_familly):
+        """
+        Resolve the compiler-neutral options enabled for this case in debug
+        builds. Catalog options are enabled by default unless marked
+        "default": false (opt-in); case entries prefixed with '-' disable a
+        default-on option, positive entries explicitly enable an option.
+        Catalog order is preserved. Unknown option names raise an error.
+        """
+        catalog = self.config.config.get("compiler_options", {})
+        case_options = self.case.get("compiler_options", [])
+
+        disabled = {name[1:] for name in case_options if name.startswith("-")}
+        enabled = {name for name in case_options if not name.startswith("-")}
+
+        unknown = [name for name in disabled | enabled if name not in catalog]
+        if unknown:
+            raise ValueError(
+                "Case '%s': unknown compiler option(s): %s"
+                % (self.case_name, ", ".join(sorted(unknown)))
+            )
+
+        active = []
+        for name, mapping in catalog.items():
+            if name in enabled:
+                active.append(name)
+            elif mapping.get("default", True) and name not in disabled:
+                active.append(name)
+
+        flags = []
+        for name in active:
+            flag = catalog[name].get(tuning_familly, "")
+            if flag:
+                flags.append(flag)
+        return flags
+
     def configure(self):
         # Configure
         Messaging.step("Configure")
@@ -185,13 +220,11 @@ class Croco:
         tuning_familly = self.variant["tuning_familly"]
         if self.config.debug:
             tuning_flags = self.config.host["tuning"][tuning_familly]["debug"]
-            # Optional per-case debug flags, scoped by tuning family so that
-            # compiler-specific flags are only passed to the matching compiler.
-            case_debug_fflags = self.case.get("debug_fflags", {}).get(
-                tuning_familly, ""
-            )
-            if case_debug_fflags:
-                tuning_flags = f"{tuning_flags} {case_debug_fflags}".strip()
+            compiler_option_flags = self.resolve_compiler_options(tuning_familly)
+            if compiler_option_flags:
+                tuning_flags = " ".join(
+                    [tuning_flags, *compiler_option_flags]
+                ).strip()
         else:
             tuning_flags = self.config.host["tuning"][tuning_familly]["standard"]
         tuning_flags_extra = self.config.host["tuning"][tuning_familly]["extra"]

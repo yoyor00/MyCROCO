@@ -5,6 +5,24 @@
     "cases": ["config.d/cases/*"],
     "variants": ["config.d/variants/*"],
   },
+  ///////////////////////////// COMPILER OPTIONS /////////////////////////////
+  // Compiler-neutral options enabled by default in debug builds unless
+  // marked "default": false (opt-in). Each option maps a tuning family to its
+  // compiler flag string; an empty string means no equivalent flag for that
+  // compiler. Cases can disable a default-on option with a "-"-prefixed name
+  // in their own "compiler_options" list, or enable an opt-in one by name.
+  "compiler_options": {
+    "test_signed_overflow": {
+      "gnu": "-ftrapv",
+      "intel": "",
+      "nvfortran": "",
+    },
+    "test_out_of_bounds": {
+      "gnu": "-fbounds-check",
+      "intel": "-check bounds",
+      "nvfortran": "",
+    },
+  },
   ///////////////////////////// TUNING ///////////////////////////////////////
   "hosts": {
     "@default": {
@@ -16,13 +34,13 @@
         "gnu": {
           "extra": "-march=native",
           "standard": "-O2 -mcmodel=medium -fdefault-real-8 -fdefault-double-8 -std=legacy",
-          "debug": "-O0 -g -fdefault-real-8 -fdefault-double-8 -std=legacy -fbacktrace -ffpe-trap=invalid,zero,overflow -fbounds-check -finit-real=nan -finit-integer=8888",
+          "debug": "-O0 -g -fdefault-real-8 -fdefault-double-8 -std=legacy -fbacktrace -ffpe-trap=invalid,zero,overflow -finit-real=nan -finit-integer=8888",
           "mpi_options": "",
         },
         "intel": {
           "extra": "",
           "standard": "-O2 -mcmodel=medium -fno-alias -i4 -r8 -fp-model precise",
-          "debug": "-O0 -g -i4 -r8 -traceback -check bounds -check uninit -CA -CB -CS -ftrapuv -fpe1",
+          "debug": "-O0 -g -i4 -r8 -traceback -check uninit -CA -CB -CS -ftrapuv -fpe1",
           "mpi_options": "",
         },
         "nvfortran": {

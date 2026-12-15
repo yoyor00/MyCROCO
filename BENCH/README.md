@@ -19,6 +19,12 @@ of :
   ressources.
 - `hosts`: You will find some variables to adapt the running to the host you
   are running on.
+- `compiler_options`: A compiler-neutral catalog of debug options (such as
+  `test_signed_overflow` and `test_out_of_bounds`) mapped to per-compiler
+  flags. They are enabled by default in debug builds unless marked
+  `"default": false`, and can be disabled per case by prefixing the option
+  name with `-` in the case's `compiler_options` list (or enabled with its
+  plain name if opt-in).
 
 Note: you can force the host to be selected if needed by using `--host NAME`.
 
