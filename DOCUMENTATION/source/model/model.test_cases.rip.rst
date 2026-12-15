@@ -104,19 +104,19 @@ WAVE_MAKER & NBQ  Wave resolving rather than wave-averaged case (#undef MRL_WCI)
   # define PGF_BASIC_JACOBIAN
 
 
-To compile the code, copy ``cppdefs_RIP.h`` to ``cppdefs.h`` and
-``param_RIP.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_RIP.nml`` namelist file is
-provided in the TEST_CASES/RIP directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c RIP`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/RIP`` directory
+are copied into it, with ``cppdefs_RIP.h``, ``param_RIP.h`` and
+``croco_RIP.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/RIP/cppdefs_RIP.h cppdefs.h
-    cp TEST_CASES/RIP/param_RIP.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n RIP -c RIP
+    cd ~/CONFIGS/RIP
     ./jobcomp
-    ./croco TEST_CASES/RIP/croco_RIP.nml
+    ./croco croco.nml
 
 
 **Results :**

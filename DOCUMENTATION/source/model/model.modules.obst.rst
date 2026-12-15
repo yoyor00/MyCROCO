@@ -141,13 +141,14 @@ To use the OBSTRUCTIONS module in CROCO you will need to :
   cpp key. 
 * define the path to the module main parameter file in the CROCO 
   input file **croco.nml** as follows. In this example, the file is 
-  located in the TEST_CASES/SEAGRASS/ directory but it 
+  in the run directory (it is copied from the TEST_CASES/SEAGRASS/ 
+  directory by ``create_config.bash -c SEAGRASS``) but it 
   could be placed in any directory. 
   
 ::
 
   &croco_obstruction
-    obstname = "TEST_CASES/SEAGRASS/obstruction_seagrass_para.txt"
+    obstname = "obstruction_seagrass_para.txt"
   /
 
 

@@ -39,23 +39,19 @@ CPP options:
   # define PGF_FLAT_BOTTOM
 
 
-To compile the code, copy this ``cppdefs_EQUATOR.h`` to ``cppdefs.h`` in your running 
-directory and run the ``jobcomp`` command. 
+To compile and run the test case, create its configuration with
+``create_config.bash -c EQUATOR`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/EQUATOR`` directory
+are copied into it, with ``cppdefs_EQUATOR.h``, ``param_EQUATOR.h`` and
+``croco_EQUATOR.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/EQUATOR/cppdefs_EQUATOR.h cppdefs.h
-    cp TEST_CASES/EQUATOR/param_EQUATOR.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n EQUATOR -c EQUATOR
+    cd ~/CONFIGS/EQUATOR
     ./jobcomp
-
-
-The ``croco.nml`` file is provided in the ``TEST_CASES/EQUATOR`` directory. 
-To run the test case:
-
-::
-     
-    ./croco croco.nml TEST_CASES/EQUATOR/croco_EQUATOR.nml
+    ./croco croco.nml
 
 
 **Results :**

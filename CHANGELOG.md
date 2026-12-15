@@ -431,6 +431,13 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   relied on a tolerance and their MPI-GPU helpers are removed; the strict
   bit-identical GPU job remains.
 
+- TEST_CASES : the TEST_CASES directory is no longer copied in the
+  configuration by create_config.bash, and the test_cases option is removed:
+  use -c CASE, which copies the files of the case directory. Namelists and
+  input files of the test cases now name their files without the
+  TEST_CASES/<DIR>/ path, and BENCH copies the files of the case directory
+  in its build directory (#649)
+
 - EXACT_RESTART cpp key has been removed, exact bit-reproducible restart
   is now always active by default (#553)
 

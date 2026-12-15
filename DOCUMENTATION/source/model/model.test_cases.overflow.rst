@@ -30,19 +30,19 @@ CPP options:
 
 
 
-To compile the code, copy ``cppdefs_OVERFLOW.h`` to ``cppdefs.h`` and
-``param_OVERFLOW.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_OVERFLOW.nml`` namelist file is
-provided in the TEST_CASES/OVERFLOW directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c OVERFLOW`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/OVERFLOW`` directory
+are copied into it, with ``cppdefs_OVERFLOW.h``, ``param_OVERFLOW.h`` and
+``croco_OVERFLOW.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/OVERFLOW/cppdefs_OVERFLOW.h cppdefs.h
-    cp TEST_CASES/OVERFLOW/param_OVERFLOW.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n OVERFLOW -c OVERFLOW
+    cd ~/CONFIGS/OVERFLOW
     ./jobcomp
-    ./croco TEST_CASES/OVERFLOW/croco_OVERFLOW.nml
+    ./croco croco.nml
 
 
 **Results :**
