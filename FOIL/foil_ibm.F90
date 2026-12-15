@@ -522,7 +522,8 @@ CONTAINS
       USE lagr_trajectools, ONLY: lag_random_number
       USE lagr_comtraj, ONLY: reproducibility
 #ifdef MPI
-      USE lagr_trajmpi, ONLY: ex_traj, ADD_ALL_MPI_INT, ADD_ALL_MPI_REAL, MPI_gather_sort_counts
+      USE lagr_trajmpi, ONLY: ex_traj, ADD_ALL_MPI_INT, ADD_ALL_MPI_REAL, BCAST_MPI_REAL
+      USE lagr_trajmpi, ONLY: MPI_gather_sort_counts, MPI_gather_sort_perm, MPI_gather_sort_var
       USE lagr_comtraj, ONLY: init_mpi_type_particle
       USE lagr_comtraj, ONLY: down_give, up_give, right_give, left_give
 #endif
@@ -627,6 +628,19 @@ CONTAINS
       REAL(KIND=rlg), DIMENSION(nb_species) :: Z1, Z2
       LOGICAL, SAVE :: first_timestep_ibm = .true.
 
+      ! Per-patch buffers of each particle's number_tot/weight_tot/struc_ad
+      ! contribution, summed deterministically (not via MPI_ALLREDUCE) once
+      ! the patch is done ; see the reduction site after "END DO ! particle".
+      REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:) :: contrib_number, contrib_weight, contrib_struc
+      INTEGER, ALLOCATABLE, DIMENSION(:) :: contrib_num
+      INTEGER :: p_contrib, i_contrib
+#ifdef MPI
+      REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:) :: contrib_number_glob, contrib_weight_glob, contrib_struc_glob
+      INTEGER, DIMENSION(0:NNODES - 1) :: counts_contrib, displs_contrib
+      INTEGER :: nb_contrib_total
+      INTEGER, ALLOCATABLE, DIMENSION(:) :: iperm_contrib
+#endif
+
       !!----------------------------------------------------------------------
       !! * Executable part
 
@@ -696,6 +710,10 @@ CONTAINS
          ! ================================
          ! ===     Start loop on particles
          nb_part = patch%nb_part_alloc
+         ALLOCATE (contrib_number(nb_part), contrib_weight(nb_part), contrib_struc(nb_part))
+         ALLOCATE (contrib_num(nb_part))
+         contrib_number = 0._rlg; contrib_weight = 0._rlg; contrib_struc = 0._rlg
+         p_contrib = 0
          DO m = 1, nb_part
 
             particle => patch%particles(m)
@@ -716,6 +734,11 @@ CONTAINS
                particle%flag = -valmanq
                CYCLE
             END IF
+
+            ! This particle will reach the number_tot/weight_tot/struc_ad
+            ! contribution sites below; reserve its contribution slot now.
+            p_contrib = p_contrib + 1
+            contrib_num(p_contrib) = particle%num
 
             IF (yearclass == aaaa .and. particle%age > 101.0_rlg) particle%AgeClass = particle%AgeClass + 1
 
@@ -1050,33 +1073,36 @@ CONTAINS
             ! ===             FISHING MORTALITY            ===
             IF (fish_mort) CALL death_by_fishing(particle, patch%species, aaaa, mm_clock, dtm)
 
-            ! Some variables on whole population to calculate fishing
+            ! Some variables on whole population to calculate fishing.
+            ! Accumulated into this particle's own contrib_number/weight slot
+            ! rather than directly into number_tot/weight_tot (see the
+            ! reduction site after "END DO ! particle" below).
             IF (particle%stage >= 5 .and. particle%AgeClass >= 1) THEN
                IF (patch%species == 'anchovy') THEN
-                  number_tot(ind_species) = number_tot(ind_species) + particle%super* &
+                  contrib_number(p_contrib) = contrib_number(p_contrib) + particle%super* &
                                             selec_dome_or_asymp(particle%size, alpha_sel(ind_species), &
                                                                 beta_sel(ind_species))
-                  weight_tot(ind_species) = weight_tot(ind_species) + (particle%Wdeb*particle%super)* &
+                  contrib_weight(p_contrib) = contrib_weight(p_contrib) + (particle%Wdeb*particle%super)* &
                                             selec_dome_or_asymp(particle%size, alpha_sel(ind_species), &
                                                                 beta_sel(ind_species))
                ELSE IF (patch%species == 'sardine') THEN
-                  number_tot(ind_species) = number_tot(ind_species) + particle%super* &
+                  contrib_number(p_contrib) = contrib_number(p_contrib) + particle%super* &
                                             selec_dome_or_asymp(particle%size, alpha_sel(ind_species), &
                                                                 beta_sel(ind_species))
-                  weight_tot(ind_species) = weight_tot(ind_species) + (particle%Wdeb*particle%super)* &
+                  contrib_weight(p_contrib) = contrib_weight(p_contrib) + (particle%Wdeb*particle%super)* &
                                             selec_dome_or_asymp(particle%size, alpha_sel(ind_species), &
                                                                 beta_sel(ind_species))
                END IF
             END IF
 
             IF (ind_species == 1 .and. jjulien == 135 .and. fishing_strategy == 'HCR' .and. particle%AgeClass >= 1) THEN
-               number_tot(ind_species) = number_tot(ind_species) + particle%super
-               weight_tot(ind_species) = weight_tot(ind_species) + (particle%Wdeb*particle%super)
+               contrib_number(p_contrib) = contrib_number(p_contrib) + particle%super
+               contrib_weight(p_contrib) = contrib_weight(p_contrib) + (particle%Wdeb*particle%super)
             END IF
 
             !---------------------------------------------------------------
             ! Density dependance, name struc_ad misleading, we take everybody (Menu et al. 2023)
-            IF (particle%stage >= 3) struc_ad(ind_species) = struc_ad(ind_species) + (particle%WV*particle%super)
+            IF (particle%stage >= 3) contrib_struc(p_contrib) = contrib_struc(p_contrib) + (particle%WV*particle%super)
 
             !---------------------------------------------------------------
             ! Add all eggs in mat_eggs, matrix for spawn, looking at the species
@@ -1095,6 +1121,36 @@ CONTAINS
             END IF
 
          END DO ! particle
+
+         ! Gather this patch's contributions to MASTER sorted by NUM (like
+         ! the file writer below) and sum them there, deterministically.
+         ! Valid on MASTER only until the broadcast after the patch loop.
+#ifdef MPI
+         CALL MPI_gather_sort_counts(p_contrib, counts_contrib, displs_contrib, nb_contrib_total)
+         CALL MPI_gather_sort_perm(p_contrib, contrib_num(1:p_contrib), counts_contrib, displs_contrib, &
+                                   nb_contrib_total, iperm_contrib)
+         CALL MPI_gather_sort_var(p_contrib, contrib_number(1:p_contrib), counts_contrib, displs_contrib, &
+                                  nb_contrib_total, iperm_contrib, contrib_number_glob)
+         CALL MPI_gather_sort_var(p_contrib, contrib_weight(1:p_contrib), counts_contrib, displs_contrib, &
+                                  nb_contrib_total, iperm_contrib, contrib_weight_glob)
+         CALL MPI_gather_sort_var(p_contrib, contrib_struc(1:p_contrib), counts_contrib, displs_contrib, &
+                                  nb_contrib_total, iperm_contrib, contrib_struc_glob)
+         IF (MASTER) THEN
+            DO i_contrib = 1, nb_contrib_total
+               number_tot(ind_species) = number_tot(ind_species) + contrib_number_glob(i_contrib)
+               weight_tot(ind_species) = weight_tot(ind_species) + contrib_weight_glob(i_contrib)
+               struc_ad(ind_species) = struc_ad(ind_species) + contrib_struc_glob(i_contrib)
+            END DO
+         END IF
+         DEALLOCATE (iperm_contrib, contrib_number_glob, contrib_weight_glob, contrib_struc_glob)
+#else
+         DO i_contrib = 1, p_contrib
+            number_tot(ind_species) = number_tot(ind_species) + contrib_number(i_contrib)
+            weight_tot(ind_species) = weight_tot(ind_species) + contrib_weight(i_contrib)
+            struc_ad(ind_species) = struc_ad(ind_species) + contrib_struc(i_contrib)
+         END DO
+#endif
+         DEALLOCATE (contrib_number, contrib_weight, contrib_struc, contrib_num)
 
          patch => patch%next
 
@@ -1409,15 +1465,13 @@ CONTAINS
       ! For catches
       DO i = 1, nb_species
 
-         ! To get the total biomass for the whole domain, for mpi implementation
-         CALL_MPI ADD_ALL_MPI_REAL(struc_ad(i))
+         CALL_MPI BCAST_MPI_REAL(struc_ad(i))
          ! Parametre pour mortalite et densite-dependance
          struc_ad_dd_DEB(i) = struc_ad(i)
          struc_ad(i) = 0._rlg
 
-         ! To get the total number and weight of fish for the whole domain, for mpi implementation
-         CALL_MPI ADD_ALL_MPI_REAL(number_tot(i))
-         CALL_MPI ADD_ALL_MPI_REAL(weight_tot(i))
+         CALL_MPI BCAST_MPI_REAL(number_tot(i))
+         CALL_MPI BCAST_MPI_REAL(weight_tot(i))
          IF (number_tot(i) > 0._rlg) THEN
             Wdeb_mean(i) = weight_tot(i)/number_tot(i)
             biom_tot(i) = weight_tot(i)
