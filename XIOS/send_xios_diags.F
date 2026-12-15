@@ -3290,10 +3290,8 @@ c !$acc wait
           call xios_send_field("u_Prsgrd",MPrsgrd(:,:,:,itrc))
       endif
       if (xios_field_is_active("u_Hmix")) then
-          call xios_send_field("u_Hmix",MHmix(:,:,:,itrc,nstp))
-      endif
-      if (xios_field_is_active("u_Hdiff")) then
-          call xios_send_field("u_Hdiff",MHdiff(:,:,:,itrc))
+          call xios_send_field("u_Hmix",MHmix(:,:,:,itrc,nstp)
+     &                                 + MHdiff(:,:,:,itrc))
       endif
       if (xios_field_is_active("u_Vmix")) then
           call xios_send_field("u_Vmix",MVmix(:,:,:,itrc))
@@ -3353,10 +3351,8 @@ c !$acc wait
           call xios_send_field("v_Prsgrd",MPrsgrd(:,:,:,itrc))
       endif
       if (xios_field_is_active("v_Hmix")) then
-          call xios_send_field("v_Hmix",MHmix(:,:,:,itrc,nstp))
-      endif
-      if (xios_field_is_active("v_Hdiff")) then
-          call xios_send_field("v_Hdiff",MHdiff(:,:,:,itrc))
+          call xios_send_field("v_Hmix",MHmix(:,:,:,itrc,nstp)
+     &                                 + MHdiff(:,:,:,itrc))
       endif
       if (xios_field_is_active("v_Vmix")) then
           call xios_send_field("v_Vmix",MVmix(:,:,:,itrc))
@@ -3419,10 +3415,8 @@ c !$acc wait
           call xios_send_field("T_Hmix",THmix(:,:,:,itrc))
       endif
       if (xios_field_is_active("T_Vmix")) then
-          call xios_send_field("T_Vmix",TVmix(:,:,:,itrc))
-      endif
-      if (xios_field_is_active("T_Forc")) then
-          call xios_send_field("T_Forc",TForc(:,:,:,itrc))
+          call xios_send_field("T_Vmix",TVmix(:,:,:,itrc)
+     &                                 + TForc(:,:,:,itrc))
       endif
 #   endif          
 #   ifdef SALINITY
@@ -3438,10 +3432,8 @@ c !$acc wait
           call xios_send_field("S_Hmix",THmix(:,:,:,itrc))
       endif
       if (xios_field_is_active("S_Vmix")) then
-          call xios_send_field("S_Vmix",TVmix(:,:,:,itrc))
-      endif
-      if (xios_field_is_active("S_Forc")) then
-          call xios_send_field("S_Forc",TForc(:,:,:,itrc))
+          call xios_send_field("S_Vmix",TVmix(:,:,:,itrc)
+     &                                 + TForc(:,:,:,itrc))
       endif
 #   endif
 #   ifdef DIAGNOSTICS_TS_MLD
@@ -3458,10 +3450,8 @@ c !$acc wait
           call xios_send_field("T_Hmix_mld",THmix_mld(:,:,itrc))
       endif
       if (xios_field_is_active("T_Vmix_mld")) then
-          call xios_send_field("T_Vmix_mld",TVmix_mld(:,:,itrc))
-      endif
-      if (xios_field_is_active("T_Forc_mld")) then
-          call xios_send_field("T_Forc_mld",TForc_mld(:,:,itrc))
+          call xios_send_field("T_Vmix_mld",TVmix_mld(:,:,itrc)
+     &                                 + TForc_mld(:,:,itrc))
       endif
       if (xios_field_is_active("T_entr_mld")) then
           call xios_send_field("T_entr_mld",Tentr_mld(:,:,itrc))
@@ -3488,10 +3478,8 @@ c !$acc wait
           call xios_send_field("S_Hmix_mld",THmix_mld(:,:,itrc))
       endif
       if (xios_field_is_active("S_Vmix_mld")) then
-          call xios_send_field("S_Vmix_mld",TVmix_mld(:,:,itrc))
-      endif
-      if (xios_field_is_active("S_Forc_mld")) then
-          call xios_send_field("S_Forc_mld",TForc_mld(:,:,itrc))
+          call xios_send_field("S_Vmix_mld",TVmix_mld(:,:,itrc)
+     &                                 + TForc_mld(:,:,itrc))
       endif
       if (xios_field_is_active("S_entr_mld")) then
           call xios_send_field("S_entr_mld",Tentr_mld(:,:,itrc))
@@ -3522,10 +3510,8 @@ c !$acc wait
           call xios_send_field("vrtPrsgrd",vrtPrsgrd(:,:))
       endif
       if (xios_field_is_active("vrtHmix")) then
-          call xios_send_field("vrtHmix",vrtHmix(:,:))
-      endif
-      if (xios_field_is_active("vrtHdiff")) then
-          call xios_send_field("vrtHdiff",vrtHdiff(:,:))
+          call xios_send_field("vrtHmix",vrtHmix(:,:)
+     &                                 + vrtHdiff(:,:))
       endif
       if (xios_field_is_active("vrtVmix")) then
 !          call xios_send_field("vrtVmix",vrtVmix(:,:))
@@ -3567,10 +3553,8 @@ c !$acc wait
           call xios_send_field("ekPrsgrd",ekPrsgrd(:,:,:))
       endif
       if (xios_field_is_active("ekHmix")) then
-          call xios_send_field("ekHmix",ekHmix(:,:,:))
-      endif
-      if (xios_field_is_active("ekHdiff")) then
-          call xios_send_field("ekHdiff",ekHdiff(:,:,:))
+          call xios_send_field("ekHmix",ekHmix(:,:,:)
+     &                                 + ekHdiff(:,:,:))
       endif
       if (xios_field_is_active("ekVmix")) then
           call xios_send_field("ekVmix",ekVmix(:,:,:))

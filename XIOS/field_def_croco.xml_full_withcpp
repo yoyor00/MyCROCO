@@ -571,8 +571,7 @@
       <field id="u_adv" long_name="u adv" unit="meter4 second-2" grid_ref="u_3D"/>
       <field id="u_Cor" long_name="u cor" unit="meter4 second-2" grid_ref="u_3D"/>
       <field id="u_Prsgrd" long_name="u Prsgrd" unit="meter4 second-2" grid_ref="u_3D"/>
-      <field id="u_Hmix" long_name="u Hmix" unit="meter4 second-2" grid_ref="u_3D"/>
-      <field id="u_Hdiff" long_name="u Hdiff" unit="meter4 second-2" grid_ref="u_3D"/>
+      <field id="u_Hmix" long_name="u Hmix (incl. Hdiff)" unit="meter4 second-2" grid_ref="u_3D"/>
       <field id="u_Vmix" long_name="u Vmix" unit="meter4 second-2" grid_ref="u_3D"/>
       <field id="u_Vmix2" long_name="u Vmix2" unit="meter4 second-2" grid_ref="u_3D"/>
       <field id="u_Baro" long_name="u Baro" unit="meter4 second-2" grid_ref="u_3D"/>
@@ -585,8 +584,7 @@
       <field id="v_adv" long_name="v adv" unit="meter4 second-2" grid_ref="v_3D"/>
       <field id="v_Cor" long_name="v Cor" unit="meter4 second-2" grid_ref="v_3D"/>
       <field id="v_Prsgrd" long_name="v Prsgrd" unit="meter4 second-2" grid_ref="v_3D"/>
-      <field id="v_Hmix" long_name="v Hmix" unit="meter4 second-2" grid_ref="v_3D"/>
-      <field id="v_Hdiff" long_name="v Hdiff" unit="meter4 second-2" grid_ref="v_3D"/>
+      <field id="v_Hmix" long_name="v Hmix (incl. Hdiff)" unit="meter4 second-2" grid_ref="v_3D"/>
       <field id="v_Vmix" long_name="v Vmix" unit="meter4 second-2" grid_ref="v_3D"/>
       <field id="v_Vmix2" long_name="v Vmix2" unit="meter4 second-2" grid_ref="v_3D"/>
       <field id="v_Baro" long_name="v Baro" unit="meter4 second-2" grid_ref="v_3D"/>
@@ -602,15 +600,13 @@
        <field id="T_rate" long_name="T rate" unit="Celsius meter3 second-1" grid_ref="rho_3D"/>
        <field id="T_adv" long_name="T adv" unit="Celsius meter3 second-1" grid_ref="rho_3D"/>
        <field id="T_Hmix" long_name="T Hmix" unit="Celsius meter3 second-1" grid_ref="rho_3D"/>
-       <field id="T_Vmix" long_name="T Vmix" unit="Celsius meter3 second-1" grid_ref="rho_3D"/>
-       <field id="T_Forc" long_name="T Forc" unit="Celsius meter3 second-1" grid_ref="rho_3D"/>
+       <field id="T_Vmix" long_name="T Vmix (incl. Forc)" unit="Celsius meter3 second-1" grid_ref="rho_3D"/>
 #  endif         
 #  ifdef SALINITY
        <field id="S_rate" long_name="S rate" unit="PSU meter3 second-1" grid_ref="rho_3D"/>
        <field id="S_adv" long_name="S adv" unit="PSU meter3 second-1" grid_ref="rho_3D"/>
        <field id="S_Hmix" long_name="S Hmix" unit="PSU meter3 second-1" grid_ref="rho_3D"/>
-       <field id="S_Vmix" long_name="S Vmix" unit="PSU meter3 second-1" grid_ref="rho_3D"/>
-       <field id="S_Forc" long_name="S Forc" unit="PSU meter3 second-1" grid_ref="rho_3D"/>
+       <field id="S_Vmix" long_name="S Vmix (incl. Forc)" unit="PSU meter3 second-1" grid_ref="rho_3D"/>
 #  endif
     </field_group>
 #  ifdef DIAGNOSTICS_TS_MLD
@@ -619,8 +615,7 @@
        <field id="T_rate_mld" long_name="T rate mld" unit="Celsius meter3 second-1" grid_ref="rho_2D"/>
        <field id="T_adv_mld" long_name="T adv mld" unit="Celsius meter3 second-1" grid_ref="rho_2D"/>
        <field id="T_Hmix_mld" long_name="T Hmix mld" unit="Celsius meter3 second-1" grid_ref="rho_2D"/>
-       <field id="T_Vmix_mld" long_name="T Vmix mld" unit="Celsius meter3 second-1" grid_ref="rho_2D"/>
-       <field id="T_Forc_mld" long_name="T Forc mld" unit="Celsius meter3 second-1" grid_ref="rho_2D"/>
+       <field id="T_Vmix_mld" long_name="T Vmix mld (incl. Forc)" unit="Celsius meter3 second-1" grid_ref="rho_2D"/>
        <field id="T_entr_mld" long_name="T entr mld" unit="Celsius meter3 second-1" grid_ref="rho_2D"/>
        <field id="T_aver_mld" long_name="T aver mld" unit="Celsius" grid_ref="rho_2D"/>
 #   if defined DIAGNOSTICS_TS_MLD_DENS
@@ -631,8 +626,7 @@
        <field id="S_rate_mld" long_name="S rate mld" unit="PSU meter3 second-1" grid_ref="rho_2D"/>
        <field id="S_adv_mld" long_name="S adv mld" unit="PSU meter3 second-1" grid_ref="rho_2D"/>
        <field id="S_Hmix_mld" long_name="S Hmix mld" unit="PSU meter3 second-1" grid_ref="rho_2D"/>
-       <field id="S_Vmix_mld" long_name="S Vmix mld" unit="PSU meter3 second-1" grid_ref="rho_2D"/>
-       <field id="S_Forc_mld" long_name="S Forc mld" unit="PSU meter3 second-1" grid_ref="rho_2D"/>
+       <field id="S_Vmix_mld" long_name="S Vmix mld (incl. Forc)" unit="PSU meter3 second-1" grid_ref="rho_2D"/>
        <field id="S_entr_mld" long_name="S entr mld" unit="PSU meter3 second-1" grid_ref="rho_2D"/>
        <field id="S_aver_mld" long_name="S aver mld" unit="PSU" grid_ref="rho_2D"/>
 #   if defined DIAGNOSTICS_TS_MLD_DENS
@@ -649,8 +643,7 @@
       <field id="ekadv" long_name="ek adv" unit="meter5 second-3"/>
       <field id="ekCor" long_name="ek Cor" unit="meter5 second-3"/>
       <field id="ekPrsgrd" long_name="ek Prsgrd" unit="meter5 second-3"/>
-      <field id="ekHmix" long_name="ek Hmix" unit="meter5 second-3"/>
-      <field id="ekHdiff" long_name="ek Hdiff" unit="meter5 second-3"/>
+      <field id="ekHmix" long_name="ek Hmix (incl. Hdiff)" unit="meter5 second-3"/>
       <field id="ekVmix" long_name="ek Vmix" unit="meter5 second-3"/>
       <field id="ekVmix2" long_name="ek Vmix2" unit="meter5 second-3"/>
       <field id="ekBaro" long_name="ek Baro" unit="meter5 second-3"/>
@@ -669,8 +662,7 @@
       <field id="vrtadv" long_name="vrt adv" unit="meter second-2"/>
       <field id="vrtCor" long_name="vrt Cor" unit="meter second-2"/>
       <field id="vrtPrsgrd" long_name="vrt Prsgrd" unit="meter second-2"/>
-      <field id="vrtHmix" long_name="vrt Hmix" unit="meter second-2"/>
-      <field id="vrtHdiff" long_name="vrt Hdiff" unit="meter second-2"/>
+      <field id="vrtHmix" long_name="vrt Hmix (incl. Hdiff)" unit="meter second-2"/>
       <field id="vrtVmix2" long_name="vrt Vmix2" unit="meter second-2"/>
       <field id="vrtBaro" long_name="vrt Baro" unit="meter second-2"/>
 #  ifdef M3FAST

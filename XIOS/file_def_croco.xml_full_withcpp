@@ -230,7 +230,6 @@
       <field field_ref="u_Cor" name="u_cor"  />
       <field field_ref="u_Prsgrd" name="u_prsgrd"  />
       <field field_ref="u_Hmix" name="u_hmix"  />
-      <field field_ref="u_Hdiff" name="u_hdiff" />
       <field field_ref="u_Vmix" name="u_vmix"  />
       <!--                                                <field field_ref="u_Vmix2" name="u_nudg" /> -->
       <field field_ref="u_Baro" name="u_baro" />
@@ -242,7 +241,6 @@
       <field field_ref="v_Cor" name="v_cor"  />
       <field field_ref="v_Prsgrd" name="v_prsgrd"  />
       <field field_ref="v_Hmix" name="v_hmix"  />
-      <field field_ref="v_Hdiff" name="v_hdiff" />
       <field field_ref="v_Vmix" name="v_vmix"  />
       <!--                        <field field_ref="v_Vmix2" name="v_nudg" /> -->
       <field field_ref="v_Baro" name="v_baro" />
@@ -263,13 +261,11 @@
       <field field_ref="T_adv" name="T_adv"  />
       <field field_ref="T_Hmix" name="T_hmix"  />
       <field field_ref="T_Vmix" name="T_vmix"  />
-      <field field_ref="T_Forc" name="T_forc" />
 #  ifdef SALINITY
       <field field_ref="S_rate" name="S_rate"  />
       <field field_ref="S_adv" name="S_adv"  />
       <field field_ref="S_Hmix" name="S_hmix"  />
       <field field_ref="S_Vmix" name="S_vmix"  />
-      <field field_ref="S_Forc" name="S_forc" />
 #  endif
 #  ifdef DIAGNOSTICS_TS_MLD
 #  if defined TEMPERATURE
@@ -277,7 +273,6 @@
       <field field_ref="T_adv_mld" name="T_adv_mld"  />
       <field field_ref="T_Hmix_mld" name="T_hmix_mld"  />
       <field field_ref="T_Vmix_mld" name="T_vmix_mld"  />
-      <field field_ref="T_Forc_mld" name="T_forc_mld" />
       <field field_ref="T_entr_mld" name="T_entr_mld"  />
       <field field_ref="T_aver_mld" name="T_aver_mld"  />
 #  ifdef DIAGNOSTICS_TS_MLD_DENS
@@ -289,7 +284,6 @@
       <field field_ref="S_adv_mld" name="S_adv_mld"  />
       <field field_ref="S_Hmix_mld" name="S_hmix_mld"  />
       <field field_ref="S_Vmix_mld" name="S_vmix_mld"  />
-      <field field_ref="S_Forc_mld" name="S_forc_mld" />
       <field field_ref="S_entr_mld" name="S_entr_mld"  />
       <field field_ref="S_aver_mld" name="S_aver_mld"  />
 #  ifdef DIAGNOSTICS_TS_MLD_DENS
@@ -312,7 +306,6 @@
       <field field_ref="ekCor" name="ke_cor"  />
       <field field_ref="ekPrsgrd" name="ke_prsgrd"  />
       <field field_ref="ekHmix" name="ke_hmix"  />
-      <field field_ref="ekHdiff" name="ke_hdiff" />
       <field field_ref="ekVmix" name="ke_vmix"  />
       <!--                                                <field field_ref="ekVmix2" name="ke_nudg" /> -->
       <field field_ref="ekvol" name="ke_vol" />
@@ -338,7 +331,6 @@
       <field field_ref="vrtCor" name="vrt_cor"  />
       <field field_ref="vrtPrsgrd" name="vrt_prsgrd"  />
       <field field_ref="vrtHmix" name="vrt_hmix"  />
-      <field field_ref="vrtHdiff" name="vrt_hdiff" />
       <!--                                                <field field_ref="vrtVmix2" name="vrt_nudg" />  -->
       <field field_ref="vrtBaro" name="vrt_baro" />
       <field field_ref="vrtDrag" name="vrt_drag" />
