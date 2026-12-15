@@ -1,0 +1,5 @@
+sphinx
+sphinx-tabs
+sphinxcontrib.bibtex
+sphinx-book-theme
+matplotlib

@@ -73,7 +73,7 @@
 /
 
 &croco_sediments
-  sedname = "TEST_CASES/DUNE/sediment_dune.in"
+  sedname = "sediment_dune.in"
 /
 
 &croco_primary_history_fields

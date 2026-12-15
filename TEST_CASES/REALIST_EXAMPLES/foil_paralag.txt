@@ -20,7 +20,7 @@
 :-----------------------------------------------------------------------------
 :
  &namtraj
- 	file_patch = "TEST_CASES/REALIST_EXAMPLES/foil_patch.dat"
+ 	file_patch = "foil_patch.dat"
 	dir_pathout = "./"
 	dtsave_traj = 1.d0 /
 :
