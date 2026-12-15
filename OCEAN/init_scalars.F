@@ -3059,7 +3059,7 @@ CR       write(stdout,'(1x,A,I3)') 'indxMYadv = ',indxMYadv+itrc-1
        vname(1,indxMYadv+itrc-1)=vname1
 CR       write(stdout,'(20x,A)') vname(1,indxMYadv+itrc-1)
        vname(2,indxMYadv+itrc-1)='Horizontal (eta) advection term '
-       write(vname3,*) 'meter2 second-2                           '
+       write(vname3,*) 'meter4 second-2                           '
        vname(3,indxMYadv+itrc-1)=vname3
        vname(4,indxMYadv+itrc-1)='                                '
        write(vname3,*) 'horizontal_eta_advection_term_',trim(nametrc)

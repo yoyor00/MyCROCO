@@ -567,31 +567,31 @@
 
 #ifdef DIAGNOSTICS_UV
     <field_group id="u_diaM" grid_ref="u_3D">
-      <field id="u_rate" long_name="u rate" unit="meter second-2" grid_ref="u_3D"/>
-      <field id="u_adv" long_name="u adv" unit="meter second-2" grid_ref="u_3D"/>
-      <field id="u_Cor" long_name="u cor" unit="meter second-2" grid_ref="u_3D"/>
-      <field id="u_Prsgrd" long_name="u Prsgrd" unit="meter second-2" grid_ref="u_3D"/>
-      <field id="u_Hmix" long_name="u Hmix" unit="meter second-2" grid_ref="u_3D"/>
-      <field id="u_Hdiff" long_name="u Hdiff" unit="meter second-2" grid_ref="u_3D"/>
-      <field id="u_Vmix" long_name="u Vmix" unit="meter second-2" grid_ref="u_3D"/>
-      <field id="u_Vmix2" long_name="u Vmix2" unit="meter second-2" grid_ref="u_3D"/>
-      <field id="u_Baro" long_name="u Baro" unit="meter second-2" grid_ref="u_3D"/>
+      <field id="u_rate" long_name="u rate" unit="meter4 second-2" grid_ref="u_3D"/>
+      <field id="u_adv" long_name="u adv" unit="meter4 second-2" grid_ref="u_3D"/>
+      <field id="u_Cor" long_name="u cor" unit="meter4 second-2" grid_ref="u_3D"/>
+      <field id="u_Prsgrd" long_name="u Prsgrd" unit="meter4 second-2" grid_ref="u_3D"/>
+      <field id="u_Hmix" long_name="u Hmix" unit="meter4 second-2" grid_ref="u_3D"/>
+      <field id="u_Hdiff" long_name="u Hdiff" unit="meter4 second-2" grid_ref="u_3D"/>
+      <field id="u_Vmix" long_name="u Vmix" unit="meter4 second-2" grid_ref="u_3D"/>
+      <field id="u_Vmix2" long_name="u Vmix2" unit="meter4 second-2" grid_ref="u_3D"/>
+      <field id="u_Baro" long_name="u Baro" unit="meter4 second-2" grid_ref="u_3D"/>
 #  ifdef M3FAST
-      <field id="u_fast" long_name="u fast" unit="meter second-2" grid_ref="u_3D"/>
+      <field id="u_fast" long_name="u fast" unit="meter4 second-2" grid_ref="u_3D"/>
 #  endif
     </field_group>
     <field_group id="v_diaM" grid_ref="v_3D">
-      <field id="v_rate" long_name="v rate" unit="meter second-2" grid_ref="v_3D"/>
-      <field id="v_adv" long_name="v adv" unit="meter second-2" grid_ref="v_3D"/>
-      <field id="v_Cor" long_name="v Cor" unit="meter second-2" grid_ref="v_3D"/>
-      <field id="v_Prsgrd" long_name="v Prsgrd" unit="meter second-2" grid_ref="v_3D"/>
-      <field id="v_Hmix" long_name="v Hmix" unit="meter second-2" grid_ref="v_3D"/>
-      <field id="v_Hdiff" long_name="v Hdiff" unit="meter second-2" grid_ref="v_3D"/>
-      <field id="v_Vmix" long_name="v Vmix" unit="meter second-2" grid_ref="v_3D"/>
-      <field id="v_Vmix2" long_name="v Vmix2" unit="meter second-2" grid_ref="v_3D"/>
-      <field id="v_Baro" long_name="v Baro" unit="meter second-2" grid_ref="v_3D"/>
+      <field id="v_rate" long_name="v rate" unit="meter4 second-2" grid_ref="v_3D"/>
+      <field id="v_adv" long_name="v adv" unit="meter4 second-2" grid_ref="v_3D"/>
+      <field id="v_Cor" long_name="v Cor" unit="meter4 second-2" grid_ref="v_3D"/>
+      <field id="v_Prsgrd" long_name="v Prsgrd" unit="meter4 second-2" grid_ref="v_3D"/>
+      <field id="v_Hmix" long_name="v Hmix" unit="meter4 second-2" grid_ref="v_3D"/>
+      <field id="v_Hdiff" long_name="v Hdiff" unit="meter4 second-2" grid_ref="v_3D"/>
+      <field id="v_Vmix" long_name="v Vmix" unit="meter4 second-2" grid_ref="v_3D"/>
+      <field id="v_Vmix2" long_name="v Vmix2" unit="meter4 second-2" grid_ref="v_3D"/>
+      <field id="v_Baro" long_name="v Baro" unit="meter4 second-2" grid_ref="v_3D"/>
 #  ifdef M3FAST
-      <field id="v_fast" long_name="v fast" unit="meter second-2" grid_ref="v_3D"/>
+      <field id="v_fast" long_name="v fast" unit="meter4 second-2" grid_ref="v_3D"/>
 #  endif
     </field_group>
 #endif
