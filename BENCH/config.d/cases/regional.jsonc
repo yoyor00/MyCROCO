@@ -546,6 +546,12 @@
       "CROCO_FILES/croco_lagrangian_patch_circle.nc",
       "CROCO_FILES/croco_lagrangian_patch_rect.nc",
       "CROCO_FILES/croco_lagrangian_patch_netcdf.nc"],
+    // lag_hash_unit (SplitMix64 finalizer) intentionally relies on signed
+    // 64-bit wraparound; restore wrapping semantics to avoid the CI debug
+    // -ftrapv trap (GNU only).
+    "debug_fflags": {
+      "gnu": "-fwrapv",
+    },
     // lagrangian_restart is only supported for NetCDF (type 3) patches
     // (see LAGRANGIAN/lagr_trajinitsave.F90); this case mixes in circle
     // and rectangle patches, so it cannot be restarted as-is. See
@@ -598,6 +604,12 @@
       "CROCO_FILES/anchovy_seapodym.nc",
       "CROCO_FILES/anchovy_circle.nc",
       "CROCO_FILES/anchovy_rect.nc"],
+    // FOIL's gasdev_s calls lag_random_number/lag_hash_unit (SplitMix64
+    // finalizer), which intentionally relies on signed 64-bit wraparound;
+    // restore wrapping semantics to avoid the CI debug -ftrapv trap (GNU only).
+    "debug_fflags": {
+      "gnu": "-fwrapv",
+    },
     // lagrangian_restart is only supported for NetCDF (type 3) patches
     // (see LAGRANGIAN/lagr_trajinitsave.F90); this case mixes in circle
     // and rectangle patches, so it cannot be restarted as-is. See
