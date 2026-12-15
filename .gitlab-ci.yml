@@ -65,6 +65,9 @@ workflow:
 #   STACK_LIMIT  'ulimit -s' value (the Intel builds need 'unlimited')
 .bench:
   stage: bench
+  # Bench jobs do not wait for the test stage: test and bench jobs run
+  # independently (both start as soon as the pipeline is created).
+  needs: []
   tags: [ci.inria.fr, large]
   variables:
     OPTIONS: ""
@@ -133,6 +136,8 @@ workflow:
 
 .test:
   stage: test
+  # Independent from the bench stage; these fast gates start immediately.
+  needs: []
   tags: [ci.inria.fr, large]
   image: ${CROCO_CI_IMAGE_PREFIX}/debian_gfortran:dev
 
