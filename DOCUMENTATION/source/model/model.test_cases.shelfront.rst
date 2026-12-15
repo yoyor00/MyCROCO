@@ -29,15 +29,19 @@ CPP options:
   # define NO_FRCFILE
 
 
-To compile the code, copy this ``cppdefs_SHELFRONT.h`` to ``cppdefs.h`` in your running 
-directory and run the ``jobcomp`` command.
+To compile and run the test case, create its configuration with
+``create_config.bash -c SHELFRONT`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/SHELFRONT`` directory
+are copied into it, with ``cppdefs_SHELFRONT.h``, ``param_SHELFRONT.h`` and
+``croco_SHELFRONT.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
+
 ::
 
-    cp TEST_CASES/SHELFRONT/cppdefs_SHELFRONT.h cppdefs.h
-    cp TEST_CASES/SHELFRONT/param_SHELFRONT.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n SHELFRONT -c SHELFRONT
+    cd ~/CONFIGS/SHELFRONT
     ./jobcomp
-    ./croco TEST_CASES/SHELFRONT/croco_SHELFRONT.nml
+    ./croco croco.nml
 
 **Results :**    
 

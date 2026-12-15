@@ -146,23 +146,19 @@ UV/W_H/VADV_WENO5           WENO5 advection scheme to treat breaking waves as bo
   # define PGF_BASIC_JACOBIAN
 
 
-To compile the code, copy this ``cppdefs_FLASH_RIP.h`` to ``cppdefs.h`` in your 
-running directory and run the ``jobcomp`` command.
+To compile and run the test case, create its configuration with
+``create_config.bash -c FLASH_RIP`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/FLASH_RIP`` directory
+are copied into it, with ``cppdefs_FLASH_RIP.h``, ``param_FLASH_RIP.h`` and
+``croco_FLASH_RIP.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/FLASH_RIP/cppdefs_FLASH_RIP.h cppdefs.h
-    cp TEST_CASES/FLASH_RIP/param_FLASH_RIP.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n FLASH_RIP -c FLASH_RIP
+    cd ~/CONFIGS/FLASH_RIP
     ./jobcomp
-
-
-The ``croco.nml`` file is provided in the ``TEST_CASES/FLASH_RIP`` directory. 
-To run the test case:
-
-::
-
-    ./croco TEST_CASES/FLASH_RIP/croco_FLASH_RIP.nml
+    ./croco croco.nml
 
 **Results :**
  

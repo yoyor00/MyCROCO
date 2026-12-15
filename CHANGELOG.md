@@ -312,7 +312,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   have been regenerated with Vtransform = 2.
 
 - CALENDAR : Remove `USE_CALENDAR` CPP key.
-  Calendar support is now always active and controlled at runtime via `calendar_type` in the namelist (#452).
+  Calendar support is now always active and controlled at runtime via `calendar_type` in the namelist (#452, #652).
   Supported values (case-insensitive): `gregorian` (default) / `standard` /
   `proleptic_gregorian`, `360_day`, `noleap`/`365_day`/`no_leap`,
   `all_leap`/`366_day`, `julian`.
@@ -430,6 +430,13 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   removed, so every result comparison is exact again.  The GPU CI jobs that
   relied on a tolerance and their MPI-GPU helpers are removed; the strict
   bit-identical GPU job remains.
+
+- TEST_CASES : the TEST_CASES directory is no longer copied in the
+  configuration by create_config.bash, and the test_cases option is removed:
+  use -c CASE, which copies the files of the case directory. Namelists and
+  input files of the test cases now name their files without the
+  TEST_CASES/<DIR>/ path, and BENCH copies the files of the case directory
+  in its build directory (#649)
 
 - EXACT_RESTART cpp key has been removed, exact bit-reproducible restart
   is now always active by default (#553)

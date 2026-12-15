@@ -109,7 +109,8 @@ contains
 #ifdef SOLVE3D
       namelist /croco_s_coord/ theta_s, theta_b, hc
 #endif
-      namelist /croco_calendar/ start_date, end_date, calendar_type
+      namelist /croco_calendar/ start_date, flag_end_date, end_nstep, &
+                                end_date, calendar_type
 #ifndef ANA_GRID
       namelist /croco_grid/ grdname
 #endif

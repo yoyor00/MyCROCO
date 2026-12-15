@@ -1533,9 +1533,6 @@ MUSTANG Sediment Model
      - MUSTANG sediment dynamics model
        (auto-activates ``SUBSTANCE``, ``TEMPERATURE``, ``SALINITY``;
        force-undefines ``SEDIMENT`` — mutually exclusive with the USGS SEDIMENT model)
-   * - ``key_MUSTANG_V2``
-     - ``MUSTANG``
-     - MUSTANG version 2 (without this key, version 1 is used)
    * - ``MORPHODYN``
      - ``MUSTANG``
      - Morphodynamics (bed evolution)

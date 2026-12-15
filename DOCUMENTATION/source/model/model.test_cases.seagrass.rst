@@ -59,19 +59,19 @@ The ``cppdefs_SEAGRASS.h`` contains only the necessary options to compile the mo
   #  define T_FRC_BRY
   # endif
 
-To compile the code, copy ``cppdefs_SEAGRASS.h`` to ``cppdefs.h`` and
-``param_SEAGRASS.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_SEAGRASS.nml`` namelist file is
-provided in the TEST_CASES/SEAGRASS directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c SEAGRASS`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/SEAGRASS`` directory
+are copied into it, with ``cppdefs_SEAGRASS.h``, ``param_SEAGRASS.h`` and
+``croco_SEAGRASS.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/SEAGRASS/cppdefs_SEAGRASS.h cppdefs.h
-    cp TEST_CASES/SEAGRASS/param_SEAGRASS.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n SEAGRASS -c SEAGRASS
+    cd ~/CONFIGS/SEAGRASS
     ./jobcomp
-    ./croco TEST_CASES/SEAGRASS/croco_SEAGRASS.nml
+    ./croco croco.nml
 
 **Settings :**
 

@@ -82,19 +82,19 @@ CPP options:
   # define PGF_FLAT_BOTTOM
 
 
-To compile the code, copy ``cppdefs_KH_INST.h`` to ``cppdefs.h`` and
-``param_KH_INST.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_KH_INST.nml`` namelist file is
-provided in the TEST_CASES/KH_INST directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c KH_INST`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/KH_INST`` directory
+are copied into it, with ``cppdefs_KH_INST.h``, ``param_KH_INST.h`` and
+``croco_KH_INST.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/KH_INST/cppdefs_KH_INST.h cppdefs.h
-    cp TEST_CASES/KH_INST/param_KH_INST.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n KH_INST -c KH_INST
+    cd ~/CONFIGS/KH_INST
     ./jobcomp
-    ./croco TEST_CASES/KH_INST/croco_KH_INST.nml
+    ./croco croco.nml
 
 
 **Results :**

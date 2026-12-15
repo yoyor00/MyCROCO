@@ -74,19 +74,19 @@ CPP options:
   # define GLS_COASTAL_ROUGHNESS
   # define WKB_SHORELIKE_BRY
 
-To compile the code, copy ``cppdefs_SHOREFACE.h`` to ``cppdefs.h`` and
-``param_SHOREFACE.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_SHOREFACE.nml`` namelist file is
-provided in the TEST_CASES/SHOREFACE directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c SHOREFACE`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/SHOREFACE`` directory
+are copied into it, with ``cppdefs_SHOREFACE.h``, ``param_SHOREFACE.h`` and
+``croco_SHOREFACE.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/SHOREFACE/cppdefs_SHOREFACE.h cppdefs.h
-    cp TEST_CASES/SHOREFACE/param_SHOREFACE.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n SHOREFACE -c SHOREFACE
+    cd ~/CONFIGS/SHOREFACE
     ./jobcomp
-    ./croco TEST_CASES/SHOREFACE/croco_SHOREFACE.nml
+    ./croco croco.nml
 
 
 **Results :**    

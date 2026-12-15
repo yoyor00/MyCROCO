@@ -1111,7 +1111,8 @@ contains
    !  and (for ANA_INITIAL) populate ncscrum origin variables.
    !---------------------------------------------------------------------
    subroutine init_calendar(ierr)
-      use croco_namelist, ONLY: start_date, end_date, calendar_type, nrrec
+      use croco_namelist, ONLY: start_date, flag_end_date, end_nstep, &
+                                end_date, calendar_type, nrrec
       use tools_calendar, ONLY: init_tools_calendar
       use scalars, ONLY: start_time
       use ncscrum, ONLY: origin_date, origin_date_in_sec, start_date_in_sec
@@ -1129,10 +1130,20 @@ contains
            'INIT_CALENDAR ERROR: start_date is mandatory in &croco_calendar'
          ierr = ierr + 1
       end if
-      if (TRIM(end_date) == '' .OR. end_date == '                   ') then
-         MPI_master_only write(stdout,'(/1x,A/)') &
-           'INIT_CALENDAR ERROR: end_date is mandatory in &croco_calendar'
-         ierr = ierr + 1
+      if (flag_end_date) then
+         if (TRIM(end_date) == '' .OR. end_date == '                   ') then
+            MPI_master_only write(stdout,'(/1x,A/)') &
+              'INIT_CALENDAR ERROR: end_date is mandatory in &croco_calendar '// &
+              'when flag_end_date is .true.'
+            ierr = ierr + 1
+         end if
+      else
+         if (end_nstep <= 0) then
+            MPI_master_only write(stdout,'(/1x,A/)') &
+              'INIT_CALENDAR ERROR: end_nstep must be > 0 in &croco_calendar '// &
+              'when flag_end_date is .false.'
+            ierr = ierr + 1
+         end if
       end if
       if (ierr /= 0) return
 
