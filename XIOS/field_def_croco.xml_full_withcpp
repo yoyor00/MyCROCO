@@ -66,7 +66,7 @@
     <!-- SALINITY --> 
     <field id="salt" long_name="salinity" unit="PSU" grid_ref="rho_3D" />
     <field id="salt_surf" long_name="surface salinity" unit="PSU" />
-    <field id="rho_surf" standard_name="sea_water_sigma_t" long_name="surface density anomaly" unit="kg m-3" />
+    <field id="rho_surf" standard_name="sea_water_sigma_theta" long_name="surface potential density anomaly (rho1)" unit="kg m-3" />
     <field id="swflx" long_name="surface freshwater flux (E-P)" unit="centimeter day-1"  />
     <field id="prate" long_name="precipitation" unit="centimeter day-1"  />
     <!--  END SALINITY --> 
@@ -92,7 +92,7 @@
     <field id="hmorph" long_name="moving bathymetry" unit="meter" grid_ref="rho_2D_unmasked"/>
     <!-- END MOVING_BATHY -->
 #endif
-    <field id="rho" long_name="density anomaly"  standard_name="sea_water_sigma_t" unit="kg m-3" grid_ref="rho_3D"/>
+    <field id="rho" long_name="potential density anomaly (rho1)"  standard_name="sea_water_sigma_theta" unit="kg m-3" grid_ref="rho_3D"/>
     <field id="bvf" long_name="Brunt Vaisala frequency" unit="second-2" grid_ref="w_3D"/>
 #ifdef VIS_COEF_3D
 <!-- VIS_COEF_3D -->

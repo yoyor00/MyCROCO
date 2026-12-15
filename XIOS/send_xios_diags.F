@@ -2874,11 +2874,24 @@ c !$acc wait
 ! we could easily add them in using all the vname stuff
 ! but I found it quiet ugly
 
+!
+! Potential density anomaly (sigma-theta, kg m-3) from rho1:
+! with NONLIN_EOS, rho1 is the density at surface pressure minus rho0;
+! with the linear EOS, rho1 is already rho - 1000.
+!
       if (xios_field_is_active("rho")) then
-      call xios_send_field("rho",rho+rho0-1000.)
+#  ifdef NONLIN_EOS
+      call xios_send_field("rho",rho1+rho0-1000.)
+#  else
+      call xios_send_field("rho",rho1)
+#  endif
       endif
       if (xios_field_is_active("rho_surf")) then
-      call xios_send_field("rho_surf",rho(:,:,N)+rho0-1000.)
+#  ifdef NONLIN_EOS
+      call xios_send_field("rho_surf",rho1(:,:,N)+rho0-1000.)
+#  else
+      call xios_send_field("rho_surf",rho1(:,:,N))
+#  endif
       endif
 
 # if defined ANA_VMIX || defined LMD_MIXING \
