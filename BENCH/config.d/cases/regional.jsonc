@@ -475,7 +475,7 @@
       // lagrangian_restart only supports NetCDF (type 3) patches, so this
       // case swaps in a NetCDF-only patch file instead of the mixed-type
       // one used by BENGUELA_LR_LAGRANGIAN.
-      "TEST_CASES/REALIST_EXAMPLES/lagrangian_paralag.txt": {
+      "lagrangian_paralag.txt": {
         "mode": "replace",
         "what": "file_patch = \"TEST_CASES/REALIST_EXAMPLES/lagrangian_patch_mixed.dat\"",
         "by": "file_patch = \"TEST_CASES/REALIST_EXAMPLES/lagrangian_patch_netcdf.dat\"",
@@ -530,7 +530,7 @@
       // lagrangian_restart only supports NetCDF (type 3) patches, so this
       // case swaps in a NetCDF-only patch file instead of the mixed-type
       // one used by BENGUELA_LR_FOIL.
-      "TEST_CASES/REALIST_EXAMPLES/foil_paralag.txt": {
+      "foil_paralag.txt": {
         "mode": "replace",
         "what": "file_patch = \"TEST_CASES/REALIST_EXAMPLES/foil_patch.dat\"",
         "by": "file_patch = \"TEST_CASES/REALIST_EXAMPLES/foil_patch_netcdf.dat\"",

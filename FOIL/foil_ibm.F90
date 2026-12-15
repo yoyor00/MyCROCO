@@ -1881,10 +1881,10 @@ CONTAINS
          CALL ionc4_write_trajt(file_out, 'TEMP', temp_glob(1:num2), num1, num2, 0, fillval)
          CALL ionc4_write_trajt(file_out, 'W', w_glob(1:num2), num1, num2, 0, fillval)
          CALL ionc4_write_trajt(file_out, 'STAGE', stage_glob(1:num2), num1, num2, 0, -1)
-         CALL ionc4_write_trajt(file_out, 'SIZE', size_glob(1:num2), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'NUMBER', nb_glob(1:num2), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'SIZE', size_glob(1:num2), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'NUMBER', nb_glob(1:num2), num1, num2, 0, fillval_rsh)
          CALL ionc4_write_trajt(file_out, 'DENSITY', dens_glob(1:num2), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'DRATE', Drate_glob(1:num2), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'DRATE', Drate_glob(1:num2), num1, num2, 0, fillval_rsh)
          CALL ionc4_write_trajt(file_out, 'DAYBIRTH', dateo_glob(1:num2), num1, num2, 0, &
                                 REAL(dg_valmanq_io, kind=out))
          CALL ionc4_write_trajt(file_out, 'AGE', age_glob(1:num2), num1, num2, 0, -1)
