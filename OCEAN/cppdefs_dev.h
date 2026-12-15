@@ -1004,16 +1004,6 @@
 #if defined DIAGNOSTICS_DIAPYCNAL && defined DIAGNOSTICS_TSVAR
 # error "DIAGNOSTICS_DIAPYCNAL is not compatible with DIAGNOSTICS_TSVAR"
 #endif
-/*
-   With BSTRESS_FAST, the bottom drag is applied in the fast mode: it
-   is part of the "fast" term (not of "vmix") of the momentum, KE and
-   vorticity budgets. Its average over the fast steps is diagnosed
-   (bustr_fast) for the "drag" diagnostics.
-*/
-#if defined BSTRESS_FAST && (defined DIAGNOSTICS_UV || \
-    defined DIAGNOSTICS_KE || defined DIAGNOSTICS_VRT)
-# define DIAGNOSTICS_BSTRESS_FAST
-#endif
 
 /*
 ======================================================================

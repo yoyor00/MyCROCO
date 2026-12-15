@@ -34,7 +34,7 @@
 # include "grid.h"
 # include "ocean3d.h"
 # include "scalars.h"
-# if defined MRL_WCI || defined DIAGNOSTICS_BSTRESS_FAST
+# if defined MRL_WCI || defined BSTRESS_FAST
 #  include "forces.h"
 # endif
 # ifdef M3FAST

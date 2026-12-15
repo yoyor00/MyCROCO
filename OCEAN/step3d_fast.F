@@ -1406,7 +1406,7 @@ C$OMP END MASTER
 !  It is used at last fast step for computation of new ru_nbq_avg2
 !-----------------------------------------------------------------------
 !
-# ifdef DIAGNOSTICS_BSTRESS_FAST
+# if defined BSTRESS_FAST && (defined DIAGNOSTICS_UV || defined DIAGNOSTICS_KE || defined DIAGNOSTICS_VRT)
       if (FIRST_FAST_STEP) then
         do j=Jstr,Jend
           do i=IstrU,Iend
@@ -1955,7 +1955,7 @@ C$OMP END MASTER
 #  ifdef BSTRESS_FAST
           if (k.eq.1) dum_s=dum_s-bustr(i,j)
 #  endif
-#  ifdef DIAGNOSTICS_BSTRESS_FAST
+#  if defined BSTRESS_FAST && (defined DIAGNOSTICS_UV || defined DIAGNOSTICS_KE || defined DIAGNOSTICS_VRT)
           if (k.eq.1) bustr_fast(i,j)=bustr_fast(i,j)+dtnbq*bustr(i,j)
 #  endif
           qdmu_nbq(i,j,k)=qdmu_nbq(i,j,k) + dtnbq * (
@@ -2103,7 +2103,7 @@ C$OMP END MASTER
 #  ifdef BSTRESS_FAST
               if (k.eq.1) dum_s=dum_s-bvstr(i,j)
 #  endif
-#  ifdef DIAGNOSTICS_BSTRESS_FAST
+#  if defined BSTRESS_FAST && (defined DIAGNOSTICS_UV || defined DIAGNOSTICS_KE || defined DIAGNOSTICS_VRT)
               if (k.eq.1) bvstr_fast(i,j)=bvstr_fast(i,j)
      &                                    +dtnbq*bvstr(i,j)
 #  endif
@@ -2165,7 +2165,7 @@ C$OMP END MASTER
 #  ifdef BSTRESS_FAST
               if (k.eq.1) dum_s=dum_s-bustr(i,j)
 #  endif
-#  ifdef DIAGNOSTICS_BSTRESS_FAST
+#  if defined BSTRESS_FAST && (defined DIAGNOSTICS_UV || defined DIAGNOSTICS_KE || defined DIAGNOSTICS_VRT)
               if (k.eq.1) bustr_fast(i,j)=bustr_fast(i,j)
      &                              +dtfast*nb_faststep*bustr(i,j)
 #  endif
@@ -2185,7 +2185,7 @@ C$OMP END MASTER
 #  ifdef BSTRESS_FAST
               if (k.eq.1) dum_s=dum_s-bvstr(i,j)
 #  endif
-#  ifdef DIAGNOSTICS_BSTRESS_FAST
+#  if defined BSTRESS_FAST && (defined DIAGNOSTICS_UV || defined DIAGNOSTICS_KE || defined DIAGNOSTICS_VRT)
               if (k.eq.1) bvstr_fast(i,j)=bvstr_fast(i,j)
      &                              +dtfast*nb_faststep*bvstr(i,j)
 #  endif
@@ -3269,7 +3269,7 @@ C$OMP END MASTER
 !  Note: here ru_nbq_avg2, ru_nbq_2d_old ... are working arrays
 !-----------------------------------------------------------------------
 !
-# ifdef DIAGNOSTICS_BSTRESS_FAST
+# if defined BSTRESS_FAST && (defined DIAGNOSTICS_UV || defined DIAGNOSTICS_KE || defined DIAGNOSTICS_VRT)
 !
 ! Bottom drag applied in the fast mode, averaged over the baroclinic
 ! step in the same way as ru_nbq_avg2 (time integral divided by dt):
