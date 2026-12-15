@@ -21,7 +21,6 @@ MODULE foil_ibmmove
 
 #ifdef FOIL
 
-   USE, INTRINSIC :: IEEE_ARITHMETIC, ONLY: IEEE_IS_NAN
    USE foil_hydro_interface         ! time,h,om_r,on_r
    USE lagr_comtraj, ONLY: imin, imax, jmin, jmax, kmax, &
                            rsh, rlg, lchain, valmanq, type_particle
@@ -266,7 +265,11 @@ CONTAINS
       ! Juveniles and adults no longer undergo passive horizontal transport,
       ! so a fish starting in such a cell cannot leave it. Remove every fish
       ! subject to active movement whose current-cell probability is missing.
-      IF (IEEE_IS_NAN(Pi)) THEN
+      !
+      ! The test is the plain 'x /= x' idiom rather than IEEE_IS_NAN from
+      ! IEEE_ARITHMETIC: it needs no intrinsic module (which some ifx builds
+      ! cannot open) and is true only for a NaN operand.
+      IF (Pi /= Pi) THEN
          particle%flag = -valmanq
          particle%super = 0.0_rsh
          RETURN
