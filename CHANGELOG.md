@@ -250,6 +250,12 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - NH : Fix rhs typo (#538)
 
 ### Changed
+- DIAGNOSTICS\_BARO : the barotropic/baroclinic coupling term (`baro`) is
+  now removed from the vertical mixing term (`vmix`) of the momentum, KE
+  and vorticity budgets (netCDF and XIOS), so that it is a separate term
+  of the budget. Before, it was included in both `vmix` and `baro`. The
+  XIOS `baro` fields are only defined with DIAGNOSTICS\_BARO.
+
 - Default namelist values changed following EXACT_RESTART removal: `nrst`
   now defaults to -1 (restart file written once, at the end of the run,
   instead of every 720 time steps) and `nrpfrst` now defaults to 0 (#553)

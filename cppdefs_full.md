@@ -529,7 +529,7 @@ Budget diagnostics for tracers, momentum, vorticity, energy, etc.
 - `DIAGNOSTICS_UV` — Momentum equation budget terms. With `BSTRESS_FAST`, the bottom drag is applied in the fast mode: it is part of the `fast` term (not of `vmix`), and is also output separately as `drag` (`u_drag`, `v_drag`, bottom level only); `ke_drag` and `vrt_drag` are then computed from the same drag averaged over the fast steps
 - `DIAGNOSTICS_VRT` — Depth-mean vorticity budget
 - `DIAGNOSTICS_KE` — Kinetic energy budget
-- `DIAGNOSTICS_BARO` — Isolate barotropic/baroclinic coupling contribution for momentum, vorticity and kinetic energy budgets
+- `DIAGNOSTICS_BARO` — Isolate barotropic/baroclinic coupling contribution for momentum, vorticity and kinetic energy budgets (`baro` term: correction of the depth-mean velocity by the 2D mode; it is a separate term of the budget, removed from `vmix`)
 - `DIAGNOSTICS_DIAPYCNAL` — Online diapycnal diffusivity, diapycnal velocity and buoyancy budget
 - `DIAGNOSTICS_EDDY` — Reynolds-stress eddy terms
 

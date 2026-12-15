@@ -574,7 +574,9 @@
       <field id="u_Hmix" long_name="u Hmix (incl. Hdiff)" unit="meter4 second-2" grid_ref="u_3D"/>
       <field id="u_Vmix" long_name="u Vmix" unit="meter4 second-2" grid_ref="u_3D"/>
       <field id="u_Vmix2" long_name="u Vmix2" unit="meter4 second-2" grid_ref="u_3D"/>
+#  ifdef DIAGNOSTICS_BARO
       <field id="u_Baro" long_name="u Baro" unit="meter4 second-2" grid_ref="u_3D"/>
+#  endif
 #  ifdef M3FAST
       <field id="u_fast" long_name="u fast" unit="meter4 second-2" grid_ref="u_3D"/>
 #  endif
@@ -590,7 +592,9 @@
       <field id="v_Hmix" long_name="v Hmix (incl. Hdiff)" unit="meter4 second-2" grid_ref="v_3D"/>
       <field id="v_Vmix" long_name="v Vmix" unit="meter4 second-2" grid_ref="v_3D"/>
       <field id="v_Vmix2" long_name="v Vmix2" unit="meter4 second-2" grid_ref="v_3D"/>
+#  ifdef DIAGNOSTICS_BARO
       <field id="v_Baro" long_name="v Baro" unit="meter4 second-2" grid_ref="v_3D"/>
+#  endif
 #  ifdef M3FAST
       <field id="v_fast" long_name="v fast" unit="meter4 second-2" grid_ref="v_3D"/>
 #  endif
@@ -652,7 +656,9 @@
       <field id="ekHmix" long_name="ek Hmix (incl. Hdiff)" unit="meter5 second-3"/>
       <field id="ekVmix" long_name="ek Vmix" unit="meter5 second-3"/>
       <field id="ekVmix2" long_name="ek Vmix2" unit="meter5 second-3"/>
+#  ifdef DIAGNOSTICS_BARO
       <field id="ekBaro" long_name="ek Baro" unit="meter5 second-3"/>
+#  endif
       <field id="ekvol" long_name="ek vol" unit="meter5 second-3"/>
       <field id="ekDrag" long_name="ek Drag" unit="meter5 second-3"/>
       <field id="ekWind" long_name="ek Wind" unit="meter5 second-3"/>
@@ -670,7 +676,9 @@
       <field id="vrtPrsgrd" long_name="vrt Prsgrd" unit="meter second-2"/>
       <field id="vrtHmix" long_name="vrt Hmix (incl. Hdiff)" unit="meter second-2"/>
       <field id="vrtVmix2" long_name="vrt Vmix2" unit="meter second-2"/>
+#  ifdef DIAGNOSTICS_BARO
       <field id="vrtBaro" long_name="vrt Baro" unit="meter second-2"/>
+#  endif
 #  ifdef M3FAST
       <field id="vrtfast" long_name="vrt fast" unit="meter second-2"/>
 #  endif

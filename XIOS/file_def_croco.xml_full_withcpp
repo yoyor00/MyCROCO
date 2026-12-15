@@ -232,7 +232,9 @@
       <field field_ref="u_Hmix" name="u_hmix"  />
       <field field_ref="u_Vmix" name="u_vmix"  />
       <!--                                                <field field_ref="u_Vmix2" name="u_nudg" /> -->
+#  ifdef DIAGNOSTICS_BARO
       <field field_ref="u_Baro" name="u_baro" />
+#  endif
 #  ifdef M3FAST
       <field field_ref="u_fast" name="u_fast" />
 #  endif
@@ -246,7 +248,9 @@
       <field field_ref="v_Hmix" name="v_hmix"  />
       <field field_ref="v_Vmix" name="v_vmix"  />
       <!--                        <field field_ref="v_Vmix2" name="v_nudg" /> -->
+#  ifdef DIAGNOSTICS_BARO
       <field field_ref="v_Baro" name="v_baro" />
+#  endif
 #  ifdef M3FAST
       <field field_ref="v_fast" name="v_fast" />
 #  endif
@@ -315,7 +319,9 @@
       <field field_ref="ekVmix" name="ke_vmix"  />
       <!--                                                <field field_ref="ekVmix2" name="ke_nudg" /> -->
       <field field_ref="ekvol" name="ke_vol" />
+#  ifdef DIAGNOSTICS_BARO
       <field field_ref="ekBaro" name="ke_baro" />
+#  endif
       <field field_ref="ekDrag" name="ke_drag" />
       <field field_ref="ekWind" name="ke_wind" />
 #  ifdef M3FAST
@@ -338,7 +344,9 @@
       <field field_ref="vrtPrsgrd" name="vrt_prsgrd"  />
       <field field_ref="vrtHmix" name="vrt_hmix"  />
       <!--                                                <field field_ref="vrtVmix2" name="vrt_nudg" />  -->
+#  ifdef DIAGNOSTICS_BARO
       <field field_ref="vrtBaro" name="vrt_baro" />
+#  endif
       <field field_ref="vrtDrag" name="vrt_drag" />
       <field field_ref="vrtWind" name="vrt_wind" />
 #  ifdef M3FAST

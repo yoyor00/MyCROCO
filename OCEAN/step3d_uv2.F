@@ -314,7 +314,10 @@
 
 # if defined DIAGNOSTICS_BARO
 !
-! Now add only coupling contribution to the pressure gradient diagnostics
+! Barotropic/baroclinic coupling term: correction of the depth mean
+! velocity by the 2D mode, -DC(i,0). It is computed after the implicit
+! vertical mixing and is removed from MVmix, so that MVmix is the
+! vertical mixing only (and MBaro is a separate term of the budget).
 !
         do k=1,N
           do i=IstrU,Iend
@@ -324,6 +327,7 @@
             MBaro(i,j,k,1)= -DC(i,0)
      &              *0.5*(Hz(i,j,k)+Hz(i-1,j,k))
      &              *om_u(i,j)*on_u(i,j)/dt SWITCH umask(i,j)
+            MVmix(i,j,k,1)= MVmix(i,j,k,1) - MBaro(i,j,k,1)
 #  endif
           enddo
         enddo        !--> discard DC,CF(:,0)
@@ -507,7 +511,10 @@
 !###########################
 # if defined DIAGNOSTICS_BARO
 !
-! Now add only coupling contribution to the pressure gradient diagnostics
+! Barotropic/baroclinic coupling term: correction of the depth mean
+! velocity by the 2D mode, -DC(i,0). It is computed after the implicit
+! vertical mixing and is removed from MVmix, so that MVmix is the
+! vertical mixing only (and MBaro is a separate term of the budget).
 !
           do k=1,N
             do i=Istr,Iend
@@ -517,6 +524,7 @@
             MBaro(i,j,k,2)= -DC(i,0)*
      &                           0.5*(Hz(i,j,k)+Hz(i,j-1,k))
      &                    *om_v(i,j)*on_v(i,j)/dt SWITCH vmask(i,j)
+            MVmix(i,j,k,2)= MVmix(i,j,k,2) - MBaro(i,j,k,2)
 #  endif
           enddo
         enddo        !--> discard DC,CF(:,0)
