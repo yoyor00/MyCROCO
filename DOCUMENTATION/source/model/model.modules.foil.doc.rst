@@ -451,8 +451,6 @@ The following CPP keys must be defined before compiling CROCO with FOIL:
 +------------------+----------------------------------------------------------------------+
 | ``SPHERICAL``    | Uses longitude and latitude as horizontal coordinates                |
 +------------------+----------------------------------------------------------------------+
-| ``USE_CALENDAR`` | Enables calendar-based time management                               |
-+------------------+----------------------------------------------------------------------+
 | ``LAGRANGIAN``   | Activates the particle-tracking framework used by FOIL               |
 +------------------+----------------------------------------------------------------------+
 | ``FOIL``         | Activates FOIL biological processes and their coupling with CROCO    |
