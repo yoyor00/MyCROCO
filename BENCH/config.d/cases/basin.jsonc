@@ -69,8 +69,8 @@
     "check_outputs": ["basin_his.nc"],
     "unsupported": ["restart", "openmp"],
     // This case uses the STOGEN KISS PRNG (kiss64/kiss32), which intentionally
-    // relies on signed integer wraparound. Exclude it from the gfortran debug
-    // -ftrapv trap by restoring wrapping semantics with -fwrapv (GNU only).
+    // relies on signed integer wraparound. Exclude it from the CI gfortran
+    // debug -ftrapv trap by restoring wrapping semantics with -fwrapv (GNU only).
     "debug_fflags": {
       "gnu": "-fwrapv",
     },
