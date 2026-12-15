@@ -461,14 +461,26 @@
   dianame_avg = "CROCO_FILES/croco_dia_avg.nc"
 /
 
-&croco_diag_mld_dens
-  ! CPP: DIAGNOSTICS_TS && DIAGNOSTICS_TS_MLD && DIAGNOSTICS_TS_MLD_DENS
+&croco_diag_mld
+  ! CPP: DIAGNOSTICS_TS && DIAGNOSTICS_TS_MLD
+  ! mld criterion used for diagnostic TS integration
+  ! ("turbulence" = mixing layer from AKt threshold)
+  ! ("hbl" = mixing layer from turbulence scheme)
+  ! ("density" = mixed layer from density threshold)
+  ! ("temperature" = mixed layer from temperature threshold)
+  mld_crit_type = "hbl"
+  ! Turbulence (AKt) criterion for mixed-layer depth [m2/s].
+  mld_crit_turb = 2.e-5
   ! Density criterion for mixed-layer depth [kg/m3].
-  mld_crit_D = 3.e-2
+  mld_crit_dens = 3.e-2
   ! Temperature criterion for mixed-layer depth [Celsius].
-  mld_crit_T = 2.e-1
-  ! Reference depth for mixed-layer criteria [m]
-  mld_depth_ref = 10
+  mld_crit_temp = 2.e-1
+  ! Reference depth for turbulence mixing-layer criteria [m]
+  mld_depth_ref_turb = 0.5
+  ! Reference depth for density mixed-layer criteria [m]
+  mld_depth_ref_dens = 10
+  ! Reference depth for temperature mixed-layer criteria [m]
+  mld_depth_ref_temp = 10
 /
 
 ! --- Momentum diagnostics  (CPP: DIAGNOSTICS_UV) ---
@@ -1128,7 +1140,11 @@
   ! CPP: DIAGNOSTICS_TS && TRACERS && DIAGNOSTICS_TS_MLD
   ! Array of size NT.
   out_his_dia2D_tracer = 2*.true.   ! 2-D MLD-integrated tracer tendency terms
+  out_his_dia2D_mld_turb = .true.
+  out_his_dia2D_mld_dens = .true.
+  out_his_dia2D_mld_temp = .true.
 /
+
 
 &croco_diagM_history_fields
   ! CPP: DIAGNOSTICS_UV
@@ -1382,7 +1398,11 @@
   ! CPP: DIAGNOSTICS_TS && AVERAGES && TRACERS && DIAGNOSTICS_TS_MLD
   ! Array of size NT.
   out_avg_dia2D_tracer = 2*.true.
+  out_avg_dia2D_mld_turb = .true.
+  out_avg_dia2D_mld_dens = .true.
+  out_avg_dia2D_mld_temp = .true.
 /
+
 
 &croco_diagM_average_fields
   ! CPP: DIAGNOSTICS_UV && AVERAGES
