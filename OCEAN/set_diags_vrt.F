@@ -76,6 +76,7 @@
 ! the length of the cell edge (om_u, on_v) for the circulation,
 ! i.e. multiply by 1/on_u (1/om_v). The result is consistent with
 ! the wind and drag terms (wrkWind, wrkDrag = stress * om_u).
+! The vorticity terms below are integrated over the cell surface.
 !
             if (itrc.eq.1) then
               cff = 1./on_u(i,j)
@@ -195,8 +196,11 @@
           do i=imin,iend
 
 
-          cff = 0.25*(pm(i,j) + pm(i-1,j) + pm(i,j-1) + pm(i-1,j-1))
-     &        * 0.25*(pn(i,j) + pn(i-1,j) + pn(i,j-1) + pn(i-1,j-1))
+!
+! Circulation around the psi-point cell, i.e. the vorticity terms
+! integrated over the cell surface [m3 s-2] (no division by the area)
+!
+          cff = 1.
 
           vrtXadv(i,j) = ( wrkXadv(i,j,2) - wrkXadv(i-1,j,2)
      &                   - wrkXadv(i,j,1) + wrkXadv(i,j-1,1)

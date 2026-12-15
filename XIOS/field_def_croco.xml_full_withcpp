@@ -669,21 +669,21 @@
 #endif
 
 #ifdef DIAGNOSTICS_VRT
-    <field_group id="vrt" grid_ref="rho_2D">
-      <field id="vrtrate" long_name="vrt rate" unit="meter second-2"/>
-      <field id="vrtadv" long_name="vrt adv (excl. Hdiff)" unit="meter second-2"/>
-      <field id="vrtCor" long_name="vrt Cor" unit="meter second-2"/>
-      <field id="vrtPrsgrd" long_name="vrt Prsgrd" unit="meter second-2"/>
-      <field id="vrtHmix" long_name="vrt Hmix (incl. Hdiff)" unit="meter second-2"/>
-      <field id="vrtVmix2" long_name="vrt Vmix2" unit="meter second-2"/>
+    <field_group id="vrt" grid_ref="psi_2D">
+      <field id="vrtrate" long_name="vrt rate" unit="meter3 second-2"/>
+      <field id="vrtadv" long_name="vrt adv (excl. Hdiff)" unit="meter3 second-2"/>
+      <field id="vrtCor" long_name="vrt Cor" unit="meter3 second-2"/>
+      <field id="vrtPrsgrd" long_name="vrt Prsgrd" unit="meter3 second-2"/>
+      <field id="vrtHmix" long_name="vrt Hmix (incl. Hdiff)" unit="meter3 second-2"/>
+      <field id="vrtVmix2" long_name="vrt Vmix2" unit="meter3 second-2"/>
 #  ifdef DIAGNOSTICS_BARO
-      <field id="vrtBaro" long_name="vrt Baro" unit="meter second-2"/>
+      <field id="vrtBaro" long_name="vrt Baro" unit="meter3 second-2"/>
 #  endif
 #  ifdef M3FAST
-      <field id="vrtfast" long_name="vrt fast" unit="meter second-2"/>
+      <field id="vrtfast" long_name="vrt fast" unit="meter3 second-2"/>
 #  endif
-      <field id="vrtDrag" long_name="vrt Drag" unit="meter second-2"/>
-      <field id="vrtWind" long_name="vrt Wind" unit="meter second-2"/>
+      <field id="vrtDrag" long_name="vrt Drag" unit="meter3 second-2"/>
+      <field id="vrtWind" long_name="vrt Wind" unit="meter3 second-2"/>
     </field_group>
 #endif
 

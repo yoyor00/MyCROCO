@@ -3354,7 +3354,7 @@ CR       write(stdout,'(1x,A,I3)') 'indxvrtXadv = ',indxvrtXadv+itrc-1
        vname(1,indxvrtXadv)=vname1
 CR       write(stdout,'(20x,A)') vname(1,indxvrtxadv)
        vname(2,indxvrtXadv)='Horizontal (xi) advection term       '
-       write(vname3,*) 'meter second-2                            '
+       write(vname3,*) 'meter3 second-2                           '
        vname(3,indxvrtXadv)=vname3
 
 CR       write(stdout,'(1x,A,I3)') 'indxvrtYadv = ',indxvrtYadv+itrc-1
@@ -3363,7 +3363,7 @@ CR       write(stdout,'(1x,A,I3)') 'indxvrtYadv = ',indxvrtYadv+itrc-1
        vname(1,indxvrtYadv)=vname1
 CR       write(stdout,'(20x,A)') vname(1,indxvrtYadv)
        vname(2,indxvrtYadv)='Horizontal (eta) advection term      '
-       write(vname3,*) 'meter second-2                            '
+       write(vname3,*) 'meter3 second-2                           '
        vname(3,indxvrtYadv)=vname3
 
 CR       write(stdout,'(1x,A,I3)') 'indxvrtHdiff = ',indxvrtHdiff+itrc-1
@@ -3372,7 +3372,7 @@ CR       write(stdout,'(1x,A,I3)') 'indxvrtHdiff = ',indxvrtHdiff+itrc-1
        vname(1,indxvrtHdiff)=vname1
 CR       write(stdout,'(20x,A)') vname(1,indxvrtHdiff)
        vname(2,indxvrtHdiff)='Horizontal diffusion term (implicit)'
-       write(vname3,*) 'meter second-2                            '
+       write(vname3,*) 'meter3 second-2                           '
        vname(3,indxvrtHdiff)=vname3
 
 CR       write(stdout,'(1x,A,I3)') 'indxvrtCor = ',indxvrtCor+itrc-1
@@ -3381,7 +3381,7 @@ CR       write(stdout,'(1x,A,I3)') 'indxvrtCor = ',indxvrtCor+itrc-1
        vname(1,indxvrtCor)=vname1
 CR       write(stdout,'(20x,A)') vname(1,indxvrtCor)
        vname(2,indxvrtCor)='Coriolis term                         '
-       write(vname3,*) 'meter second-2                            '
+       write(vname3,*) 'meter3 second-2                           '
        vname(3,indxvrtCor)=vname3
 
 CR       write(stdout,'(1x,A,I3)') 'indxvrtPrsgrd = ',indxvrtPrsgrd+itrc-1
@@ -3390,7 +3390,7 @@ CR       write(stdout,'(1x,A,I3)') 'indxvrtPrsgrd = ',indxvrtPrsgrd+itrc-1
        vname(1,indxvrtPrsgrd)=vname1
 CR       write(stdout,'(20x,A)') vname(1,indxvrtPrsgrd)
        vname(2,indxvrtPrsgrd)='Pressure gradient term             '
-       write(vname3,*) 'meter second-2                            '
+       write(vname3,*) 'meter3 second-2                           '
        vname(3,indxvrtPrsgrd)=vname3
 
 CR       write(stdout,'(1x,A,I3)') 'indxvrtHmix = ',indxvrtHmix+itrc-1
@@ -3399,7 +3399,7 @@ CR       write(stdout,'(1x,A,I3)') 'indxvrtHmix = ',indxvrtHmix+itrc-1
        vname(1,indxvrtHmix)=vname1
 CR       write(stdout,'(20x,A)') vname(1,indxvrtHmix)
        vname(2,indxvrtHmix)='Horizontal mixing term               '
-       write(vname3,*) 'meter second-2                            '
+       write(vname3,*) 'meter3 second-2                           '
        vname(3,indxvrtHmix)=vname3
 
 CR       write(stdout,'(1x,A,I3)') 'indxvrtVmix = ',indxvrtVmix+itrc-1
@@ -3408,7 +3408,7 @@ CR       write(stdout,'(1x,A,I3)') 'indxvrtVmix = ',indxvrtVmix+itrc-1
        vname(1,indxvrtVmix)=vname1
 CR       write(stdout,'(20x,A)') vname(1,indxvrtVmix)
        vname(2,indxvrtVmix)='Vertical mixing term                 '
-       write(vname3,*) 'meter second-2                            '
+       write(vname3,*) 'meter3 second-2                           '
        vname(3,indxvrtVmix)=vname3
 
 CR       write(stdout,'(1x,A,I3)') 'indxvrtrate = ',indxvrtrate+itrc-1
@@ -3417,7 +3417,7 @@ CR       write(stdout,'(1x,A,I3)') 'indxvrtrate = ',indxvrtrate+itrc-1
        vname(1,indxvrtrate)=vname1
 CR       write(stdout,'(20x,A)') vname(1,indxvrtrate)
        vname(2,indxvrtrate)='Time rate of change                  '
-       write(vname3,*) 'meter second-2                            '
+       write(vname3,*) 'meter3 second-2                           '
        vname(3,indxvrtrate)=vname3
 
 CR       write(stdout,'(1x,A,I3)') 'indxvrtVmix2 = ',indxvrtVmix2+itrc-1
@@ -3426,7 +3426,7 @@ CR       write(stdout,'(1x,A,I3)') 'indxvrtVmix2 = ',indxvrtVmix2+itrc-1
        vname(1,indxvrtVmix2)=vname1
 CR       write(stdout,'(20x,A)') vname(1,indxvrtVmix2)
        vname(2,indxvrtVmix2)='Momentum nudging term               '
-       write(vname3,*) 'meter second-2                            '
+       write(vname3,*) 'meter3 second-2                           '
        vname(3,indxvrtVmix2)=vname3
 
 CR       write(stdout,'(1x,A,I3)') 'indxvrtWind = ',indxvrtWind+itrc-1
@@ -3435,7 +3435,7 @@ CR       write(stdout,'(1x,A,I3)') 'indxvrtWind = ',indxvrtWind+itrc-1
        vname(1,indxvrtWind)=vname1
 CR       write(stdout,'(20x,A)') vname(1,indxvrtWind)
        vname(2,indxvrtWind)='Wind stress curl                     '
-       vname(3,indxvrtWind)=' meter second-2                      '
+       vname(3,indxvrtWind)=' meter3 second-2                     '
 
 CR       write(stdout,'(1x,A,I3)') 'indxvrtDrag = ',indxvrtDrag+itrc-1
        nametrc='vrt'
@@ -3443,7 +3443,7 @@ CR       write(stdout,'(1x,A,I3)') 'indxvrtDrag = ',indxvrtDrag+itrc-1
        vname(1,indxvrtDrag)=vname1
 CR       write(stdout,'(20x,A)') vname(1,indxvrtDrag)
        vname(2,indxvrtDrag)='Bottom drag curl                     '
-       vname(3,indxvrtDrag)=' meter second-2                      '
+       vname(3,indxvrtDrag)=' meter3 second-2                     '
 
 # if defined DIAGNOSTICS_BARO
 CR       write(stdout,'(1x,A,I3)') 'indxvrtBaro = ',indxvrtBaro+itrc-1
@@ -3452,7 +3452,7 @@ CR       write(stdout,'(1x,A,I3)') 'indxvrtBaro = ',indxvrtBaro+itrc-1
        vname(1,indxvrtBaro)=vname1
 CR       write(stdout,'(20x,A)') vname(1,indxvrtBaro)
        vname(2,indxvrtBaro)='Barotropic coupling term             '
-       write(vname3,*) 'meter second-2                            '
+       write(vname3,*) 'meter3 second-2                           '
        vname(3,indxvrtBaro)=vname3
 # endif
 
@@ -3463,7 +3463,7 @@ CR       write(stdout,'(1x,A,I3)') 'indxvrtfast = ',indxvrtfast+itrc-1
        vname(1,indxvrtfast)=vname1
 CR       write(stdout,'(20x,A)') vname(1,indxvrtfast)
        vname(2,indxvrtfast)='Fast term                            '
-       write(vname3,*) 'meter second-2                            '
+       write(vname3,*) 'meter3 second-2                           '
        vname(3,indxvrtfast)=vname3
 # endif
 

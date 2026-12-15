@@ -99,8 +99,11 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 ### Fixed
 - DIAGNOSTICS\_VRT : the vorticity terms computed from the (volume
-  integrated) momentum terms were in m3 s-2 instead of m s-2, inconsistent
-  with `vrt_wind` and `vrt_drag`; they are now in m s-2.
+  integrated) momentum terms were not consistent with `vrt_wind` and
+  `vrt_drag`. All vorticity terms are now integrated over the cell
+  surface (circulation tendency, m3 s-2), as the other budgets. With XIOS,
+  the vorticity terms are now on the psi grid (as in netCDF) instead of
+  the rho grid.
 
 - DIAGNOSTICS\_KE, DIAGNOSTICS\_VRT with BSTRESS\_FAST : `ke_drag` and
   `vrt_drag` used the bottom stress of the last fast step only; they now
