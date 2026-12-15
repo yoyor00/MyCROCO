@@ -26,6 +26,7 @@ Tutorials
    tutos/tutos.18.coupling.rst
    tutos/tutos.lagrangian.rst
    tutos/tutos.foil.rst
+   tutos/tutos.mustang.rst
    tutos/tutos.19.littoral.rst
    tutos/tutos.20.coastal.rst
    tutos/tutos.21.xios.rst

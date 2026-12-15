@@ -1,6 +1,6 @@
 
-Tutorial to first steps with FOIL
-=================================
+Tutorial for first steps with FOIL
+==================================
 
 FISH Online IBM with LAGRANGIAN
 
@@ -51,7 +51,9 @@ into the base directory of your config
 
 7. Compile the model : **./jobcomp**
 
-8. Get the input file *croco.nml* from: 
+8. Get the input file *croco.nml*, with the LAGRANGIAN and FOIL input files
+   (``foil_paralag.txt``, ``foil_patch.dat``, ``foil_parafoil.txt``,
+   ``foil_parameters_anchovy.txt`` and ``foil_parameters_sardine.txt``), from: 
 
 ::
 
@@ -62,27 +64,27 @@ into the base directory of your config
 ::
 
     &croco_lagrangian
-        lagrangianname = "TEST_CASES/REALIST_EXAMPLES/foil_paralag.txt"
+        lagrangianname = "foil_paralag.txt"
     /
 
     &croco_foil
-        foilname = "TEST_CASES/REALIST_EXAMPLES/foil_parafoil.txt"
+        foilname = "foil_parafoil.txt"
     /
 
 10. You can check the foil_paralag.txt which should point to: 
 
 ::
 
-     TEST_CASES/REALIST_EXAMPLES/foil_patch.dat
+     foil_patch.dat
      as a patch file with the 3 types of patch included : circle, rectangle and netcdf
 
 11. You can check the foil_parafoil.txt which should point to: 
 
 ::
 
-     TEST_CASES/REALIST_EXAMPLES/foil_parameters_anchovy.txt
+     foil_parameters_anchovy.txt
      and
-     TEST_CASES/REALIST_EXAMPLES/foil_parameters_sardine.txt
+     foil_parameters_sardine.txt
 
 12. Launch the code : 
 

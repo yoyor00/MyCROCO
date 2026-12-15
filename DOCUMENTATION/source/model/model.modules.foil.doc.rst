@@ -496,11 +496,11 @@ follows:
 ::
 
     &croco_lagrangian
-        lagrangianname = "TEST_CASES/REALIST_EXAMPLES/foil_paralag.txt"
+        lagrangianname = "foil_paralag.txt"
     /
 
     &croco_foil
-        foilname = "FOIL_EXAMPLES/foil_parafoil.txt"
+        foilname = "foil_parafoil.txt"
     /
 
 Relative paths are resolved from the directory in which CROCO is run.

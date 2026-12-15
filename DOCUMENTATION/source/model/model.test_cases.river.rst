@@ -47,19 +47,19 @@ CPP options:
 
 
 
-To compile the code, copy ``cppdefs_RIVER.h`` to ``cppdefs.h`` and
-``param_RIVER.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_RIVER.nml`` namelist file is
-provided in the `TEST_CASES/RIVER` directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c RIVER`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/RIVER`` directory
+are copied into it, with ``cppdefs_RIVER.h``, ``param_RIVER.h`` and
+``croco_RIVER.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/RIVER/cppdefs_RIVER.h cppdefs.h
-    cp TEST_CASES/RIVER/param_RIVER.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n RIVER -c RIVER
+    cd ~/CONFIGS/RIVER
     ./jobcomp
-    ./croco TEST_CASES/RIVER/croco_RIVER.nml
+    ./croco croco.nml
     
 
 The ``croco.nml`` file contains the following parameters to set up the two rivers:

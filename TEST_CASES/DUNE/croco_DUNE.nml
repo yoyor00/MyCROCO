@@ -86,15 +86,15 @@
 /
 
 &croco_sediments
-  sedname = "TEST_CASES/DUNE/sediment_dune.in"
+  sedname = "sediment_dune.in"
 /
 
 &croco_sediments_mustang
-  sedname_must = "TEST_CASES/DUNE/paramustang_DUNE.nml"
+  sedname_must = "paramustang_DUNE.nml"
 /
 
 &croco_substance
-  subsfilename = "TEST_CASES/DUNE/parasubstance_DUNE.nml"
+  subsfilename = "parasubstance_DUNE.nml"
 /
 
 &croco_primary_history_fields

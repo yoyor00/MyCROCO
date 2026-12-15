@@ -30,19 +30,19 @@ CPP options:
   # define NO_FRCFILE
   # define PGF_FLAT_BOTTOM
 
-To compile the code, copy ``cppdefs_ACOUSTIC.h`` to ``cppdefs.h`` and
-``param_ACOUSTIC.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_ACOUSTIC.nml`` namelist file is
-provided in the ``TEST_CASES/ACOUSTIC`` directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c ACOUSTIC`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/ACOUSTIC`` directory
+are copied into it, with ``cppdefs_ACOUSTIC.h``, ``param_ACOUSTIC.h`` and
+``croco_ACOUSTIC.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/ACOUSTIC/cppdefs_ACOUSTIC.h cppdefs.h
-    cp TEST_CASES/ACOUSTIC/param_ACOUSTIC.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n ACOUSTIC -c ACOUSTIC
+    cd ~/CONFIGS/ACOUSTIC
     ./jobcomp
-    ./croco TEST_CASES/ACOUSTIC/croco_ACOUSTIC.nml
+    ./croco croco.nml
 
 .. raw:: latex
 

@@ -39,19 +39,19 @@ CPP options:
 
 
 
-To compile the code, copy ``cppdefs_UPWELLING.h`` to ``cppdefs.h`` and
-``param_UPWELLING.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_UPWELLING.nml`` namelist file is
-provided in the TEST_CASES/UPWELLING directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c UPWELLING`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/UPWELLING`` directory
+are copied into it, with ``cppdefs_UPWELLING.h``, ``param_UPWELLING.h`` and
+``croco_UPWELLING.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/UPWELLING/cppdefs_UPWELLING.h cppdefs.h
-    cp TEST_CASES/UPWELLING/param_UPWELLING.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n UPWELLING -c UPWELLING
+    cd ~/CONFIGS/UPWELLING
     ./jobcomp
-    ./croco TEST_CASES/UPWELLING/croco_UPWELLING.nml
+    ./croco croco.nml
 
 **Settings :**
 
