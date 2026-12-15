@@ -3335,8 +3335,8 @@ CR       write(stdout,'(1x,A,I3)') 'indxMrate = ',indxMrate+itrc-1
        vname(1,indxMrate+itrc-1)=vname1
 CR       write(stdout,'(20x,A)') vname(1,indxMrate+itrc-1)
        vname(2,indxMrate+itrc-1)='Time rate of change             '
-       write(vname3,*) trim(unitt),' m second-1                   '
        write(vname3,*) 'meter4 second-2                           '
+       vname(3,indxMrate+itrc-1)=vname3
        vname(4,indxMrate+itrc-1)='                                '
        write(vname3,*) 'time_rate_of_change_term_',trim(nametrc)
      &               //'_component'

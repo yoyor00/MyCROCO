@@ -98,6 +98,10 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   BSTRESS\_FAST the drag is not part of `vmix`).
 
 ### Fixed
+- OUTPUTS : the units attributes of several momentum diagnostics (`cor`,
+  `prsgrd`, `hmix`, `hdiff`, `vmix`, `nudg`, `baro`, MRL\_WCI terms) and the
+  `time_step` long\_name in averages files were written to the variables of
+  the history file; `u_rate`/`v_rate` had no units.
 - DIAGNOSTICS\_VRT : the vorticity terms computed from the (volume
   integrated) momentum terms were not consistent with `vrt_wind` and
   `vrt_drag`. All vorticity terms are now integrated over the cell

@@ -426,7 +426,7 @@
      &                          lvar, text(1:lvar))
 # endif
           lvar=lenstr(vname(3,indxMCor+itrc-1))
-          ierr=nf_put_att_text (ncid, diaMCor(itrc), 'units', lvar,
+          ierr=nf_put_att_text (ncid, vidMCor(itrc), 'units', lvar,
      &                          vname(3,indxMCor+itrc-1)(1:lvar))
           lvar=lenstr(vname(4,indxMCor+itrc-1))
           ierr=nf_put_att_text (ncid,vidMCor(itrc), 'field',
@@ -455,7 +455,7 @@
      &                          lvar, text(1:lvar))
 # endif
           lvar=lenstr(vname(3,indxMPrsgrd+itrc-1))
-          ierr=nf_put_att_text (ncid, diaMPrsgrd(itrc), 'units', lvar,
+          ierr=nf_put_att_text (ncid, vidMPrsgrd(itrc), 'units', lvar,
      &                          vname(3,indxMPrsgrd+itrc-1)(1:lvar))
           lvar=lenstr(vname(4,indxMPrsgrd+itrc-1))
           ierr=nf_put_att_text (ncid,vidMPrsgrd(itrc), 'field',
@@ -484,7 +484,7 @@
      &                          lvar, text(1:lvar))
 # endif
           lvar=lenstr(vname(3,indxMHmix+itrc-1))
-          ierr=nf_put_att_text (ncid, diaMHmix(itrc), 'units', lvar,
+          ierr=nf_put_att_text (ncid, vidMHmix(itrc), 'units', lvar,
      &                          vname(3,indxMHmix+itrc-1)(1:lvar))
           lvar=lenstr(vname(4,indxMHmix+itrc-1))
           ierr=nf_put_att_text (ncid,vidMHmix(itrc), 'field',
@@ -513,7 +513,7 @@
      &                          lvar, text(1:lvar))
 # endif
           lvar=lenstr(vname(3,indxMHdiff+itrc-1))
-          ierr=nf_put_att_text (ncid, diaMHdiff(itrc), 'units', lvar,
+          ierr=nf_put_att_text (ncid, vidMHdiff(itrc), 'units', lvar,
      &                          vname(3,indxMHdiff+itrc-1)(1:lvar))
           lvar=lenstr(vname(4,indxMHdiff+itrc-1))
           ierr=nf_put_att_text (ncid,vidMHdiff(itrc), 'field',
@@ -542,7 +542,7 @@
      &                          lvar, text(1:lvar))
 # endif
           lvar=lenstr(vname(3,indxMVmix+itrc-1))
-          ierr=nf_put_att_text (ncid, diaMVmix(itrc), 'units', lvar,
+          ierr=nf_put_att_text (ncid, vidMVmix(itrc), 'units', lvar,
      &                          vname(3,indxMVmix+itrc-1)(1:lvar))
           lvar=lenstr(vname(4,indxMVmix+itrc-1))
           ierr=nf_put_att_text (ncid,vidMVmix(itrc), 'field',
@@ -571,7 +571,7 @@
      &                          lvar, text(1:lvar))
 # endif
           lvar=lenstr(vname(3,indxMVmix2+itrc-1))
-          ierr=nf_put_att_text (ncid, diaMVmix2(itrc), 'units', lvar,
+          ierr=nf_put_att_text (ncid, vidMVmix2(itrc), 'units', lvar,
      &                          vname(3,indxMVmix2+itrc-1)(1:lvar))
           lvar=lenstr(vname(4,indxMVmix2+itrc-1))
           ierr=nf_put_att_text (ncid,vidMVmix2(itrc), 'field',
@@ -601,7 +601,7 @@
      &                          lvar, text(1:lvar))
 #  endif
           lvar=lenstr(vname(3,indxMBaro+itrc-1))
-          ierr=nf_put_att_text (ncid, diaMBaro(itrc), 'units', lvar,
+          ierr=nf_put_att_text (ncid, vidMBaro(itrc), 'units', lvar,
      &                          vname(3,indxMBaro+itrc-1)(1:lvar))
           lvar=lenstr(vname(4,indxMBaro+itrc-1))
           ierr=nf_put_att_text (ncid,vidMBaro(itrc), 'field',
@@ -695,7 +695,7 @@
      &                          lvar, text(1:lvar))
 #  endif
           lvar=lenstr(vname(3,indxMvf+itrc-1))
-          ierr=nf_put_att_text (ncid, diaMvf(itrc), 'units', lvar,
+          ierr=nf_put_att_text (ncid, vidMvf(itrc), 'units', lvar,
      &                          vname(3,indxMvf+itrc-1)(1:lvar))
           lvar=lenstr(vname(4,indxMvf+itrc-1))
           ierr=nf_put_att_text (ncid,vidMvf(itrc), 'field',
@@ -724,7 +724,7 @@
      &                          lvar, text(1:lvar))
 #  endif
           lvar=lenstr(vname(3,indxMbrk+itrc-1))
-          ierr=nf_put_att_text (ncid, diaMbrk(itrc), 'units', lvar,
+          ierr=nf_put_att_text (ncid, vidMbrk(itrc), 'units', lvar,
      &                          vname(3,indxMbrk+itrc-1)(1:lvar))
           lvar=lenstr(vname(4,indxMbrk+itrc-1))
           ierr=nf_put_att_text (ncid,vidMbrk(itrc), 'field',
@@ -753,7 +753,7 @@
      &                          lvar, text(1:lvar))
 #  endif
           lvar=lenstr(vname(3,indxMStCo+itrc-1))
-          ierr=nf_put_att_text (ncid, diaMStCo(itrc), 'units', lvar,
+          ierr=nf_put_att_text (ncid, vidMStCo(itrc), 'units', lvar,
      &                          vname(3,indxMStCo+itrc-1)(1:lvar))
           lvar=lenstr(vname(4,indxMStCo+itrc-1))
           ierr=nf_put_att_text (ncid,vidMStCo(itrc), 'field',
@@ -782,7 +782,7 @@
      &                          lvar, text(1:lvar))
 #  endif
           lvar=lenstr(vname(3,indxMVvf+itrc-1))
-          ierr=nf_put_att_text (ncid, diaMVvf(itrc), 'units', lvar,
+          ierr=nf_put_att_text (ncid, vidMVvf(itrc), 'units', lvar,
      &                          vname(3,indxMVvf+itrc-1)(1:lvar))
           lvar=lenstr(vname(4,indxMVvf+itrc-1))
           ierr=nf_put_att_text (ncid,vidMVvf(itrc), 'field',
@@ -811,7 +811,7 @@
      &                          lvar, text(1:lvar))
 #  endif
           lvar=lenstr(vname(3,indxMPrscrt+itrc-1))
-          ierr=nf_put_att_text (ncid, diaMPrscrt(itrc), 'units', lvar,
+          ierr=nf_put_att_text (ncid, vidMPrscrt(itrc), 'units', lvar,
      &                          vname(3,indxMPrscrt+itrc-1)(1:lvar))
           lvar=lenstr(vname(4,indxMPrscrt+itrc-1))
           ierr=nf_put_att_text (ncid,vidMPrscrt(itrc), 'field',
@@ -840,7 +840,7 @@
      &                          lvar, text(1:lvar))
 #  endif
           lvar=lenstr(vname(3,indxMsbk+itrc-1))
-          ierr=nf_put_att_text (ncid, diaMsbk(itrc), 'units', lvar,
+          ierr=nf_put_att_text (ncid, vidMsbk(itrc), 'units', lvar,
      &                          vname(3,indxMsbk+itrc-1)(1:lvar))
           lvar=lenstr(vname(4,indxMsbk+itrc-1))
           ierr=nf_put_att_text (ncid,vidMsbk(itrc), 'field',
@@ -869,7 +869,7 @@
      &                          lvar, text(1:lvar))
 #  endif
           lvar=lenstr(vname(3,indxMbwf+itrc-1))
-          ierr=nf_put_att_text (ncid, diaMbwf(itrc), 'units', lvar,
+          ierr=nf_put_att_text (ncid, vidMbwf(itrc), 'units', lvar,
      &                          vname(3,indxMbwf+itrc-1)(1:lvar))
           lvar=lenstr(vname(4,indxMbwf+itrc-1))
           ierr=nf_put_att_text (ncid,vidMbwf(itrc), 'field',
@@ -898,7 +898,7 @@
      &                          lvar, text(1:lvar))
 #  endif
           lvar=lenstr(vname(3,indxMfrc+itrc-1))
-          ierr=nf_put_att_text (ncid, diaMfrc(itrc), 'units', lvar,
+          ierr=nf_put_att_text (ncid, vidMfrc(itrc), 'units', lvar,
      &                          vname(3,indxMfrc+itrc-1)(1:lvar))
           lvar=lenstr(vname(4,indxMfrc+itrc-1))
           ierr=nf_put_att_text (ncid,vidMfrc(itrc), 'field',
