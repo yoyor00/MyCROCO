@@ -115,7 +115,8 @@ CONTAINS
       USE foil_ibmtools, ONLY: gasdev_s, selec_dome_or_asymp
       USE foil_ibmtools, ONLY: alpha_sel, beta_sel
 #ifdef MPI
-      USE lagr_trajmpi, ONLY: ADD_ALL_MPI_REAL
+      USE lagr_trajmpi, ONLY: BCAST_MPI_REAL, MPI_gather_sort_counts, &
+                              MPI_gather_sort_perm, MPI_gather_sort_var
 #endif
       USE lagr_comtraj, ONLY: fileanchovy, filesardine, catch_anc, catch_sar
       USE lagr_comtraj, ONLY: mat_catch, fishing_strategy
@@ -153,6 +154,19 @@ CONTAINS
       CHARACTER(len=lchain) :: file_catch
       INTEGER :: id_species
       INTEGER :: row, col
+
+      ! Per-patch buffers to rebuild struc_ad/number_tot/weight_tot on restart
+      ! deterministically (gather, sort by NUM, sum on MASTER), like
+      ! foil_ibm.F90's per-step update, instead of a rank-order-dependent sum.
+      REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:) :: contrib_struc, contrib_number, contrib_weight
+      INTEGER, ALLOCATABLE, DIMENSION(:) :: contrib_num
+      INTEGER :: p_contrib, i_contrib
+#ifdef MPI
+      REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:) :: contrib_struc_glob, contrib_number_glob, contrib_weight_glob
+      INTEGER, DIMENSION(0:NNODES - 1) :: counts_contrib, displs_contrib
+      INTEGER :: nb_contrib_total
+      INTEGER, ALLOCATABLE, DIMENSION(:) :: iperm_contrib
+#endif
 
       !!----------------------------------------------------------------------
       !! * Executable part
@@ -423,6 +437,12 @@ CONTAINS
          patch%init_particle%NRJ = (NRJ_g/patch%init_particle%Wdeb)/1d3
 
          nb_part_nc = patch%nb_part_alloc
+         IF (restart) THEN
+            ALLOCATE (contrib_struc(nb_part_nc), contrib_number(nb_part_nc), contrib_weight(nb_part_nc))
+            ALLOCATE (contrib_num(nb_part_nc))
+            contrib_struc = 0._rlg; contrib_number = 0._rlg; contrib_weight = 0._rlg
+            p_contrib = 0
+         END IF
          DO m = 1, nb_part_nc
             IF (patch%nb_part_alloc == 0) CYCLE
             IF (.NOT. patch%particles(m)%active) CYCLE
@@ -509,34 +529,25 @@ CONTAINS
             patch%particles(m)%NRJ_V = NRJ_V
             patch%particles(m)%NRJ_g = NRJ_g
 
-            ! Rebuild restart aggregates
+            ! Rebuild restart aggregates: into this particle's own contrib_*
+            ! slot (gathered, sorted by NUM and summed on MASTER below).
             IF (restart .AND. patch%particles(m)%super > 1.0_rsh .AND. &
                 patch%particles(m)%flag /= -valmanq) THEN
+               p_contrib = p_contrib + 1
+               contrib_num(p_contrib) = patch%particles(m)%num
+
                IF (patch%particles(m)%stage >= 3) &
-                  struc_ad(id_species) = struc_ad(id_species) + &
-                                         patch%particles(m)%WV*patch%particles(m)%super
+                  contrib_struc(p_contrib) = patch%particles(m)%WV*patch%particles(m)%super
 
                IF (initialize_catch .AND. patch%particles(m)%stage >= 5 .AND. &
                    patch%particles(m)%AgeClass >= 1) THEN
-                  IF (id_species == 1) THEN
-                     number_tot(id_species) = number_tot(id_species) + patch%particles(m)%super* &
+                  contrib_number(p_contrib) = patch%particles(m)%super* &
                                               selec_dome_or_asymp(patch%particles(m)%size, &
                                                                   alpha_sel(id_species), beta_sel(id_species))
-                     weight_tot(id_species) = weight_tot(id_species) + &
-                                              patch%particles(m)%Wdeb*patch%particles(m)%super* &
+                  contrib_weight(p_contrib) = patch%particles(m)%Wdeb*patch%particles(m)%super* &
                                               selec_dome_or_asymp(patch%particles(m)%size, &
                                                                   alpha_sel(id_species), beta_sel(id_species))
-                  ELSE
-                     number_tot(id_species) = number_tot(id_species) + patch%particles(m)%super* &
-                                              selec_dome_or_asymp(patch%particles(m)%size, &
-                                                                  alpha_sel(id_species), beta_sel(id_species))
-                     weight_tot(id_species) = weight_tot(id_species) + &
-                                              patch%particles(m)%Wdeb*patch%particles(m)%super* &
-                                              selec_dome_or_asymp(patch%particles(m)%size, &
-                                                                  alpha_sel(id_species), beta_sel(id_species))
-                  END IF
                END IF
-
             END IF
 
             ! -- Reproduction
@@ -546,6 +557,37 @@ CONTAINS
                patch%particles(m)%dayjuv = 0
             END IF
          END DO
+
+         IF (restart) THEN
+            ! Gather this patch's contributions to MASTER, sorted by NUM,
+            ! and sum them there deterministically.
+#ifdef MPI
+            CALL MPI_gather_sort_counts(p_contrib, counts_contrib, displs_contrib, nb_contrib_total)
+            CALL MPI_gather_sort_perm(p_contrib, contrib_num(1:p_contrib), counts_contrib, displs_contrib, &
+                                      nb_contrib_total, iperm_contrib)
+            CALL MPI_gather_sort_var(p_contrib, contrib_struc(1:p_contrib), counts_contrib, displs_contrib, &
+                                     nb_contrib_total, iperm_contrib, contrib_struc_glob)
+            CALL MPI_gather_sort_var(p_contrib, contrib_number(1:p_contrib), counts_contrib, displs_contrib, &
+                                     nb_contrib_total, iperm_contrib, contrib_number_glob)
+            CALL MPI_gather_sort_var(p_contrib, contrib_weight(1:p_contrib), counts_contrib, displs_contrib, &
+                                     nb_contrib_total, iperm_contrib, contrib_weight_glob)
+            IF (MASTER) THEN
+               DO i_contrib = 1, nb_contrib_total
+                  struc_ad(id_species) = struc_ad(id_species) + contrib_struc_glob(i_contrib)
+                  number_tot(id_species) = number_tot(id_species) + contrib_number_glob(i_contrib)
+                  weight_tot(id_species) = weight_tot(id_species) + contrib_weight_glob(i_contrib)
+               END DO
+            END IF
+            DEALLOCATE (iperm_contrib, contrib_struc_glob, contrib_number_glob, contrib_weight_glob)
+#else
+            DO i_contrib = 1, p_contrib
+               struc_ad(id_species) = struc_ad(id_species) + contrib_struc(i_contrib)
+               number_tot(id_species) = number_tot(id_species) + contrib_number(i_contrib)
+               weight_tot(id_species) = weight_tot(id_species) + contrib_weight(i_contrib)
+            END DO
+#endif
+            DEALLOCATE (contrib_struc, contrib_number, contrib_weight, contrib_num)
+         END IF
 
          ! IF CATCH as fishing strategy
          IF (fishing_strategy == 'Catch') THEN
@@ -572,13 +614,14 @@ CONTAINS
 
       IF (restart) THEN
          DO is = 1, nb_species
-            CALL_MPI ADD_ALL_MPI_REAL(struc_ad(is))
+            ! Already summed deterministically on MASTER above; just share it.
+            CALL_MPI BCAST_MPI_REAL(struc_ad(is))
             struc_ad_dd_DEB(is) = struc_ad(is)
             struc_ad(is) = 0.0_rsh
 
             IF (initialize_catch) THEN
-               CALL_MPI ADD_ALL_MPI_REAL(number_tot(is))
-               CALL_MPI ADD_ALL_MPI_REAL(weight_tot(is))
+               CALL_MPI BCAST_MPI_REAL(number_tot(is))
+               CALL_MPI BCAST_MPI_REAL(weight_tot(is))
                IF (number_tot(is) > 0.0_rlg) THEN
                   Wdeb_mean(is) = weight_tot(is)/number_tot(is)
                   biom_tot(is) = weight_tot(is)
