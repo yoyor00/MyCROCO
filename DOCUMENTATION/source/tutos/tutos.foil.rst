@@ -1,6 +1,6 @@
 
-Tutorial to first steps with FOIL
-=================================
+Tutorial for first steps with FOIL
+==================================
 
 FISH Online IBM with LAGRANGIAN
 
