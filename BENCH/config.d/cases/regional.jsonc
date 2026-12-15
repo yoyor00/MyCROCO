@@ -477,8 +477,8 @@
       // one used by BENGUELA_LR_LAGRANGIAN.
       "lagrangian_paralag.txt": {
         "mode": "replace",
-        "what": "file_patch = \"TEST_CASES/REALIST_EXAMPLES/lagrangian_patch_mixed.dat\"",
-        "by": "file_patch = \"TEST_CASES/REALIST_EXAMPLES/lagrangian_patch_netcdf.dat\"",
+        "what": "file_patch = \"lagrangian_patch_mixed.dat\"",
+        "by": "file_patch = \"lagrangian_patch_netcdf.dat\"",
         "descr": "Use the NetCDF-only patch file so the case can be restarted",
       },
     },
@@ -532,8 +532,8 @@
       // one used by BENGUELA_LR_FOIL.
       "foil_paralag.txt": {
         "mode": "replace",
-        "what": "file_patch = \"TEST_CASES/REALIST_EXAMPLES/foil_patch.dat\"",
-        "by": "file_patch = \"TEST_CASES/REALIST_EXAMPLES/foil_patch_netcdf.dat\"",
+        "what": "file_patch = \"foil_patch.dat\"",
+        "by": "file_patch = \"foil_patch_netcdf.dat\"",
         "descr": "Use the NetCDF-only patch file so the case can be restarted",
       },
     },
