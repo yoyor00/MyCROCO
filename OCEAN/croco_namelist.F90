@@ -572,14 +572,26 @@ MODULE croco_namelist
    character(len=180) :: dianame_avg = "CROCO_FILES/croco_dia_avg.nc"
    !! Name of averaged tracer diagnostics file
 #  endif
-#  if defined DIAGNOSTICS_TS_MLD && defined DIAGNOSTICS_TS_MLD_DENS
-   ! &croco_diag_mld_dens
-   real :: mld_crit_D = 0.03
+#  if defined DIAGNOSTICS_TS_MLD 
+   ! &croco_diag_mld
+  character(len=64) :: mld_crit_type = "density"
+  !! mld criterion used for diagnostic TS integration
+  !! ("density" = mixed layer from density threshold)
+  !! ("temperature" = mixed layer from temperature threshold)
+  !! ("turbulence" = mixing layer from AKt threshold)
+  !! ("hbl" = mixing layer from turbulence scheme)
+   real :: mld_crit_dens = 0.03
    !! Density criterion to define the mixed layer depth [kg/m3]
-   real :: mld_crit_T = 0.2
+   real :: mld_crit_temp = 0.2
    !! Temperature criterion to define the mixed layer depth [Celsius]
-   real :: mld_depth_ref = 10
-   !! Reference depth to define the mixed layer depth [m]
+   real :: mld_crit_turb = 2.e-5
+   !! Turbulence (AKt) criterion for mixed-layer depth [m2/s].
+   real :: mld_depth_ref_dens = 10
+   !! Reference depth to define the density mixed layer depth [m]
+   real :: mld_depth_ref_temp = 10
+   !! Reference depth to define the temperature mixed layer depth [m]
+   real :: mld_depth_ref_turb = 0.5
+   !! Reference depth to define the turbulence mixing layer depth [m]
 #  endif
 #endif
 
@@ -827,6 +839,9 @@ MODULE croco_namelist
 #  ifdef DIAGNOSTICS_TS_MLD
    ! &croco_diag2D_history_fields
    logical, allocatable :: out_his_dia2D_tracer(:)
+   logical :: out_his_dia2D_mld_turb = .true.
+   logical :: out_his_dia2D_mld_dens = .true.
+   logical :: out_his_dia2D_mld_temp = .true.
 #  endif
 # endif
 # if defined AVERAGES && defined TRACERS
@@ -835,6 +850,9 @@ MODULE croco_namelist
 #  ifdef DIAGNOSTICS_TS_MLD
    ! &croco_diag2D_average_fields
    logical, allocatable :: out_avg_dia2D_tracer(:)
+   logical :: out_avg_dia2D_mld_turb = .true.
+   logical :: out_avg_dia2D_mld_dens = .true.
+   logical :: out_avg_dia2D_mld_temp = .true.
 #  endif
 # endif
 #endif

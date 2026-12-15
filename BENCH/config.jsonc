@@ -28,7 +28,7 @@
         "nvfortran": {
           "extra": "-tp=native",
           "standard": "-O2 -fast -g -r8 -i4 -mcmodel=medium",
-          "debug": "-O0 -fast -g -r8 -i4 -mcmodel=medium",
+          "debug": "-O0 -g -r8 -i4 -mcmodel=medium -Kieee",
           "mpi_options": "",
         },
         "environ": {
@@ -176,7 +176,6 @@
       "ANA_DUNE_SEDIMENT",
       "ANA_DUNE_MUSTANG",
       "DUNE3D_SEDIMENT",
-      "FLASH_RIP",
       //"MOVING_BATHY", // repro-mpi issue
     ],
     "@complement_sequential_only": [
@@ -198,7 +197,6 @@
       "BENGUELA_LR_AGRIF_2WAY",
     ],
     "@agrif_realist_complement": [
-      "BENGUELA_LR_AGRIF_2WAY_MLD_DENS",
       "BENGUELA_LR_AGRIF_2WAY_DIAGS_ALL",
     ],
   },

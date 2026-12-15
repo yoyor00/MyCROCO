@@ -453,6 +453,12 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
     Song & Haidvogel 1994) was chosen , Now Vtransform=2 is used by default (Shchepetkin & McWilliams 2009))
     the key has also been removed from all TEST_CASES cppdefs (#396)
 
+- DIAGNOSTICS_TS_MLD_DENS cpp key has been removed (if activated, integration of tracer 
+  diagnostics was performed over density MLD. If deactivated, integration was 
+  done over hbl from mixing scheme (only valid with SKPP, not with GLS).
+  Now, the MLD criterion is chosen in namelist: density (default), or temperature, or turbulence, or hbl.
+  In addition, the reference depths to consider for computing the MLD based on the 3 new optional criteria are also defined in the namelist
+
 - Remove duplicate `scrum_time` netCDF variable from history, restart, 
   averages, diagnostics, surf and station output files; only `time` is 
   written now (matches the `time` dimension name). get_initial.F still 

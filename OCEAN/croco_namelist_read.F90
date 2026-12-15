@@ -186,8 +186,10 @@ contains
       namelist /croco_diag_avg/ ldefdia_avg, ntsdia_avg, nwrtdia_avg, &
          nrpfdia_avg, dianame_avg
 #  endif
-#  if defined DIAGNOSTICS_TS_MLD && defined DIAGNOSTICS_TS_MLD_DENS
-      namelist /croco_diag_mld_dens/ mld_crit_D, mld_crit_T, mld_depth_ref
+#  if defined DIAGNOSTICS_TS_MLD
+      namelist /croco_diag_mld/ mld_crit_type, mld_crit_turb, mld_crit_dens, &
+              mld_crit_temp, & 
+              mld_depth_ref_turb, mld_depth_ref_dens, mld_depth_ref_temp
 #  endif
 #endif
 #if defined DIAGNOSTICS_UV
@@ -257,13 +259,19 @@ contains
 # ifdef TRACERS
       namelist /croco_diag3D_history_fields/ out_his_dia3D_tracer
 #  ifdef DIAGNOSTICS_TS_MLD
-      namelist /croco_diag2D_history_fields/ out_his_dia2D_tracer
+      namelist /croco_diag2D_history_fields/ &
+              out_his_dia2D_tracer, & 
+              out_his_dia2D_mld_turb,out_his_dia2D_mld_dens, &
+              out_his_dia2D_mld_temp
 #  endif
 # endif
 # if defined AVERAGES && defined TRACERS
       namelist /croco_diag3D_average_fields/ out_avg_dia3D_tracer
 #  ifdef DIAGNOSTICS_TS_MLD
-      namelist /croco_diag2D_average_fields/ out_avg_dia2D_tracer
+      namelist /croco_diag2D_average_fields/ &
+              out_avg_dia2D_tracer, & 
+              out_avg_dia2D_mld_turb,out_avg_dia2D_mld_dens, &
+              out_avg_dia2D_mld_temp
 #  endif
 # endif
 #endif
@@ -1107,14 +1115,14 @@ contains
          end if
       end if
 #  endif
-#  if defined DIAGNOSTICS_TS_MLD && defined DIAGNOSTICS_TS_MLD_DENS
-      ! --- croco_diag_mld_dens (optional) ---
-      call check_nml_presence(nmlunit, "croco_diag_mld_dens", .false., found, ierr)
+#  if defined DIAGNOSTICS_TS_MLD
+      ! --- croco_diag_mld (optional) ---
+      call check_nml_presence(nmlunit, "croco_diag_mld", .false., found, ierr)
       if (found) then
-         read (nmlunit, nml=croco_diag_mld_dens, iostat=ios, iomsg=iomsg); rewind (nmlunit)
+         read (nmlunit, nml=croco_diag_mld, iostat=ios, iomsg=iomsg); rewind (nmlunit)
          if (ios /= 0) then
-            call fatal_nml_error("croco_diag_mld_dens (parse error)", nmlunit, ios, iomsg)
-            MPI_master_only WRITE (stdout, nml=croco_diag_mld_dens)
+            call fatal_nml_error("croco_diag_mld (parse error)", nmlunit, ios, iomsg)
+            MPI_master_only WRITE (stdout, nml=croco_diag_mld)
             ierr = ierr + 1
          end if
       end if
@@ -2493,8 +2501,8 @@ contains
 #  ifdef AVERAGES
       MPI_master_only WRITE (stdout, nml=croco_diag_avg)
 #  endif
-#  if defined DIAGNOSTICS_TS_MLD && defined DIAGNOSTICS_TS_MLD_DENS
-      MPI_master_only WRITE (stdout, nml=croco_diag_mld_dens)
+#  if defined DIAGNOSTICS_TS_MLD
+      MPI_master_only WRITE (stdout, nml=croco_diag_mld)
 #  endif
 #endif
 #if defined DIAGNOSTICS_UV
