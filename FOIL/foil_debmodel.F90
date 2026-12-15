@@ -136,7 +136,7 @@ CONTAINS
       INTEGER :: m, n, num, nb_part_nc, is, ie, il, index_num, ivar, ierr_mpi
       INTEGER :: lstr, lenstr
       LOGICAL :: found_restart_var
-      CHARACTER(LEN=16), DIMENSION(13) :: required_restart_vars
+      CHARACTER(LEN=16), DIMENSION(14) :: required_restart_vars
       TYPE(type_patch), POINTER :: patch
 
       REAL(KIND=rsh) :: WV, WE, WR, WG, NRJ_V, NRJ_g, Wat, Wash, L, Wdeb, NRJ
@@ -148,6 +148,7 @@ CONTAINS
       INTEGER, ALLOCATABLE, DIMENSION(:) :: daysp_nc, yearsp_nc, season_nc, nbatch_nc, num_nc
       REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:) :: edeb_nc, hdeb_nc, rdeb_nc, gam_nc
       REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:) :: neggs_nc, neggs_tot_nc, wdeb_nc, zoom_nc
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:) :: l_nc
 
       CHARACTER(len=lchain) :: file_catch
       INTEGER :: id_species
@@ -234,6 +235,7 @@ CONTAINS
             required_restart_vars(11) = 'SEASON'
             required_restart_vars(12) = 'NBATCH'
             required_restart_vars(13) = 'NEGGS_TOT'
+            required_restart_vars(14) = 'L'
             DO ivar = 1, UBOUND(required_restart_vars, 1)
                CALL ionc4_var_exists(file_inp, trim(required_restart_vars(ivar)), found_restart_var)
                IF (.NOT. found_restart_var) THEN
@@ -259,6 +261,7 @@ CONTAINS
                       season_nc(nb_part_nc), nbatch_nc(nb_part_nc))
             ALLOCATE (num_nc(nb_part_nc), zoom_nc(nb_part_nc))
             ALLOCATE (neggs_tot_nc(nb_part_nc))
+            ALLOCATE (l_nc(nb_part_nc))
 
             ! CALL ionc4_openr(trim(file_inp), .false.)
             ! Read time dimension in input file to open last time in restart file
@@ -278,6 +281,7 @@ CONTAINS
             CALL ionc4_read_trajt(file_inp, "SEASON", season_nc, 1, nb_part_nc, idimt)
             CALL ionc4_read_trajt(file_inp, "NBATCH", nbatch_nc, 1, nb_part_nc, idimt)
             CALL ionc4_read_trajt(file_inp, "NEGGS_TOT", neggs_tot_nc, 1, nb_part_nc, idimt)
+            CALL ionc4_read_trajt(file_inp, "L", l_nc, 1, nb_part_nc, idimt)
             CALL ionc4_close(file_inp)
 
             DO m = 1, patch%nb_part_alloc
@@ -298,7 +302,7 @@ CONTAINS
                patch%particles(m)%E = edeb_nc(index_num)
                patch%particles(m)%H = hdeb_nc(index_num)
                patch%particles(m)%R = rdeb_nc(index_num)
-               patch%particles(m)%L = shape*(patch%particles(m)%size)
+               patch%particles(m)%L = l_nc(index_num)
                patch%particles(m)%Gam = gam_nc(index_num)
                patch%particles(m)%Neggs = neggs_nc(index_num)
                ! lecture Wdeb ne sert à rien, ecrasée après....
@@ -312,7 +316,7 @@ CONTAINS
             END DO
 
             DEALLOCATE (edeb_nc, hdeb_nc, rdeb_nc, gam_nc, wdeb_nc, neggs_nc, daysp_nc, yearsp_nc)
-            DEALLOCATE (season_nc, nbatch_nc, num_nc, zoom_nc, neggs_tot_nc)
+            DEALLOCATE (season_nc, nbatch_nc, num_nc, zoom_nc, neggs_tot_nc, l_nc)
          END IF  ! Restart
 
          ! Les caracteristiques des oeufs d'une meme espece proviennent d'un seul et meme fichier de forcage.

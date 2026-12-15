@@ -101,7 +101,7 @@ CONTAINS
       USE lagr_comtraj, ONLY: down_give, up_give, right_give, left_give
 #endif
       USE lagr_comtraj, ONLY: patches, type_patch, type_particle, type_position, dtz, wz, reproducibility, &
-                              transport_min_depth
+                              transport_min_depth, lagrangian_restart
 
       !! * Arguments
       REAL(KIND=rsh), DIMENSION(GLOBAL_2D_ARRAY), INTENT(in)    :: xe
@@ -182,7 +182,11 @@ CONTAINS
 
          ! We modify spos from zpos because it was first calculated at simulation intial time step with another xe...
          ! to be removed when reading of positions at debtraj time step and not beginning of run
-         IF ((time - patch%t_beg) <= dtm) THEN ! first pass for this patch
+         !
+         ! Skipped entirely for a lagrangian_restart patch: new_patch%t_beg is set (in
+         ! LAGRANGIAN_init) to the restart file's own last-record time, so this block
+         ! would otherwise also fire here
+         IF ((time - patch%t_beg) <= dtm .AND. .NOT. lagrangian_restart) THEN ! first pass for this patch
 
             ! We modify spos from zpos because it was first calculated at simulation intial time step with another xe...
             DO npart = 1, patch%nb_part_alloc

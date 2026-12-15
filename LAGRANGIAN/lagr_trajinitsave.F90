@@ -37,7 +37,7 @@ MODULE lagr_trajinitsave
                     ionc4_write_time, ionc4_sync, ionc4_close, &
                     ionc4_write_trajt, ionc4_read_dimtraj, &
                     ionc4_read_trajt, ionc4_openr, ionc4_init, ionc4_read_dimt, &
-                    ionc4_var_exists, ionc4_read_time
+                    ionc4_var_exists, ionc4_read_time, ionc4_open
 
    IMPLICIT NONE
 
@@ -253,7 +253,7 @@ CONTAINS
       ! Indexes for loops
       CHARACTER(LEN=lchain)                       :: rec
       INTEGER                                     :: eof, i, j, k, nn, npa, m1, m2, kk, l, ivar
-      CHARACTER(LEN=16), DIMENSION(5)             :: required_restart_vars
+      CHARACTER(LEN=16), DIMENSION(10)             :: required_restart_vars
 
       ! For circle patch, center of the circle patch
       REAL(KIND=rsh)                              :: dxc, dyc
@@ -303,7 +303,11 @@ CONTAINS
       REAL(KIND=rlg)                              :: E_deb, H_deb, R_deb, Gam_deb
 #endif
       ! To read data from netcdf patch
-      REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:)   :: lon_nc, lat_nc, depth_nc, num_nc
+      REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:)   :: lon_nc, lat_nc, depth_nc, num_nc, spos_nc
+      REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:)   :: xpos_nc, ypos_nc
+      REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:)   :: flag_nc
+      REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:)   :: tot_depth_nc
+      REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:)   :: xe_nc
 
       !  parameters for interpolation at particle location
       REAL(KIND=rsh)                              :: px, py
@@ -926,7 +930,9 @@ CONTAINS
                   IF (lagrangian_restart) THEN
                      required_restart_vars = (/'longitude       ', 'latitude        ', &
                                                'DEPTH           ', 'NUM             ', &
-                                               'time            '/)
+                                               'time            ', 'XPOS            ', &
+                                               'YPOS            ', 'flag            ', &
+                                               'TOTAL_DEPTH     ', 'XE              '/)
                      DO ivar = 1, UBOUND(required_restart_vars, 1)
                         CALL ionc4_var_exists(trim(new_patch%file_inp), &
                                               trim(required_restart_vars(ivar)), found_restart_var)
@@ -950,7 +956,10 @@ CONTAINS
 
                   ALLOCATE (lon_nc(nb_part_nc), lat_nc(nb_part_nc), depth_nc(nb_part_nc))
 
-                  IF (lagrangian_restart) ALLOCATE (num_nc(nb_part_nc))
+                  IF (lagrangian_restart) ALLOCATE (num_nc(nb_part_nc), spos_nc(nb_part_nc), &
+                                                     xpos_nc(nb_part_nc), ypos_nc(nb_part_nc), &
+                                                     flag_nc(nb_part_nc), tot_depth_nc(nb_part_nc), &
+                                                     xe_nc(nb_part_nc))
 
                   ! Read time dimension in input file to open last time in restart file
                   idimt = ionc4_read_dimt(trim(new_patch%file_inp))
@@ -962,8 +971,14 @@ CONTAINS
 
                   IF (lagrangian_restart) THEN
                      CALL ionc4_read_trajt(trim(new_patch%file_inp), "NUM", num_nc, 1, nb_part_nc, idimt)
+                     CALL ionc4_read_trajt(trim(new_patch%file_inp), "SPOS", spos_nc, 1, nb_part_nc, idimt)
+                     CALL ionc4_read_trajt(trim(new_patch%file_inp), "XPOS", xpos_nc, 1, nb_part_nc, idimt)
+                     CALL ionc4_read_trajt(trim(new_patch%file_inp), "YPOS", ypos_nc, 1, nb_part_nc, idimt)
+                     CALL ionc4_read_trajt(trim(new_patch%file_inp), "flag", flag_nc, 1, nb_part_nc, idimt)
+                     CALL ionc4_read_trajt(trim(new_patch%file_inp), "TOTAL_DEPTH", tot_depth_nc, 1, nb_part_nc, idimt)
+                     CALL ionc4_read_trajt(trim(new_patch%file_inp), "XE", xe_nc, 1, nb_part_nc, idimt)
 
-                     ! update the beginning date of patch at restart date, 
+                     ! update the beginning date of patch at restart date,
                      ! should not be needed if dates set properly in patch file
                      CALL ionc4_read_time(trim(new_patch%file_inp), idimt, new_patch%t_beg)
                      ! savetraj is delayed not to have twice same time step in output
@@ -985,7 +1000,14 @@ CONTAINS
                         STOP
                      END IF
 
-                     CALL tool_latlon2ij(lon_nc(nn), lat_nc(nn), xtemp, ytemp)
+                     IF (lagrangian_restart) THEN
+                        ! Exact grid-index position straight from the restart file,
+                        ! rather than reconstructed from latitude/longitude
+                        xtemp = REAL(xpos_nc(nn), rsh); ytemp = REAL(ypos_nc(nn), rsh)
+                        CALL_MPI MPI_glob2loc(xtemp, ytemp)
+                     ELSE
+                        CALL tool_latlon2ij(lon_nc(nn), lat_nc(nn), xtemp, ytemp)
+                     END IF
 
                      IF (is_local_position(xtemp, ytemp, Istr, Iend, Jstr, Jend)) THEN
                         pos1%xp = xtemp; pos1%yp = ytemp
@@ -1015,7 +1037,12 @@ CONTAINS
                      ! Filtrer les valeurs manquantes NetCDF, Modif Clara 07/10/2025
                      IF (lon_nc(nn) < -1.0e+30_rsh .OR. lat_nc(nn) < -1.0e+30_rsh) CYCLE
 
-                     CALL tool_latlon2ij(lon_nc(nn), lat_nc(nn), xtemp, ytemp)
+                     IF (lagrangian_restart) THEN
+                        xtemp = REAL(xpos_nc(nn), rsh); ytemp = REAL(ypos_nc(nn), rsh)
+                        CALL_MPI MPI_glob2loc(xtemp, ytemp)
+                     ELSE
+                        CALL tool_latlon2ij(lon_nc(nn), lat_nc(nn), xtemp, ytemp)
+                     END IF
                      pos%xp = xtemp; pos%yp = ytemp
                      IF (is_local_position(xtemp, ytemp, Istr, Iend, Jstr, Jend)) THEN
                         CALL define_pos(pos)
@@ -1040,12 +1067,22 @@ CONTAINS
                               new_patch%particles(m1:m2)%zpos = depth_nc(nn)   ! immersion depth
                               kint = -depth_nc(nn) + xe_lag ! switch from immersion to real z
                               hc_sig_lag = hc_sigint(px, py, igg, idd, jbb, jhh, hlb, hrb, hlt, hrt)
-                              CALL ztosiggen(kint, spos, xe_lag, h0_lag, hc_sig_lag)
+                              IF (lagrangian_restart) THEN
+                                 spos = spos_nc(nn)
+                              ELSE
+                                 CALL ztosiggen(kint, spos, xe_lag, h0_lag, hc_sig_lag)
+                              END IF
                               new_patch%particles(m1:m2)%spos = spos
+                              IF (lagrangian_restart) new_patch%particles(m1:m2)%flag = REAL(flag_nc(nn), rsh)
                               new_patch%particles(m1:m2)%hc = hc_sig_lag
-                              new_patch%particles(m1:m2)%d3 = d3
                               new_patch%particles(m1:m2)%h0 = h0_lag
-                              new_patch%particles(m1:m2)%xe = xe_lag
+                              IF (lagrangian_restart) THEN
+                                 new_patch%particles(m1:m2)%d3 = tot_depth_nc(nn)
+                                 new_patch%particles(m1:m2)%xe = xe_nc(nn)
+                              ELSE
+                                 new_patch%particles(m1:m2)%d3 = d3
+                                 new_patch%particles(m1:m2)%xe = xe_lag
+                              END IF
                               DO l = 0, nb_part_intro - 1
                                  ! NUM is derived from (nn, l), the particle's position in the
                                  ! input NetCDF file, rather than from a rank-cumulative offset,
@@ -1064,7 +1101,7 @@ CONTAINS
                      END IF
                   END DO
                   DEALLOCATE (lon_nc, lat_nc, depth_nc)
-                  IF (lagrangian_restart) DEALLOCATE (num_nc)
+                  IF (lagrangian_restart) DEALLOCATE (num_nc, spos_nc, xpos_nc, ypos_nc, flag_nc, tot_depth_nc, xe_nc)
 
                   ! close netcdf file
                   CALL ionc4_close(new_patch%file_inp)
@@ -1187,19 +1224,20 @@ CONTAINS
                   USE lagr_comtraj, ONLY: patches, type_patch, type_particle, ierrorlog, dtsave_traj
                   USE lagr_trajectools, ONLY: tool_ind2lat, tool_ind2lon
 #ifdef MPI
-                  USE lagr_trajmpi, ONLY: MPI_gather_sort_counts, MPI_gather_sort_perm, MPI_gather_sort_var
+                  USE lagr_trajmpi, ONLY: MPI_gather_sort_counts, MPI_gather_sort_perm, MPI_gather_sort_var, &
+                                          MPI_loc2glob
 #endif
       !! * Arguments
 
       !! * Local declarations
                   CHARACTER(LEN=lchain)    :: file_out
-                  LOGICAL                                     :: l_out_nc4par
-                  INTEGER                                     :: npa, npart, num1, num2, nb_part, nb_part_nc, p
+                  LOGICAL                                     :: l_out_nc4par, out_ex
+                  INTEGER                                     :: npa, npart, num1, num2, nb_part, nb_part_nc, p, ierr_mpi
                   REAL(kind=rsh)                              :: fillval
                   INTEGER, ALLOCATABLE, DIMENSION(:)   :: num_out
                   REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:)   :: lat_out, lon_out
                   REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: xpos_out, ypos_out, spos_out, zpos_out
-                  REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: tot_depth_out, flag_out
+                  REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: tot_depth_out, flag_out, xe_out
                   TYPE(type_patch), POINTER                :: patch
                   TYPE(type_particle), POINTER                :: particle
 #ifdef MPI
@@ -1210,7 +1248,8 @@ CONTAINS
                   INTEGER                                     :: nb_part_total
                   INTEGER, ALLOCATABLE, DIMENSION(:)          :: iperm, num_glob
                   REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:)   :: lat_glob, lon_glob
-                  REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: zpos_glob, tot_depth_glob, flag_glob
+                  REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: zpos_glob, tot_depth_glob, flag_glob, spos_glob
+                  REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: xpos_glob, ypos_glob, xe_glob
 #endif
 
       !!----------------------------------------------------------------------
@@ -1239,7 +1278,7 @@ CONTAINS
                      END IF
 
                      file_out = trim(patch%file_out)
-                     ! --- Create output file
+                     ! --- Create (or, on restart, continue) output file
                      IF (.NOT. patch%file_out_init) THEN
                         patch%file_out_init = .TRUE.
                         nb_part_nc = patch%nb_part_total
@@ -1252,17 +1291,44 @@ CONTAINS
                            STOP
                         END IF
 
-                        CALL ionc4_createfile_traj(file_out, nb_part_nc, 0, 0, l_out_nc4par=l_out_nc4par)
-                        CALL ionc4_createvar_traj(file_out, "latitude", "degrees_north", "latitude", &
-                                                  fill_value=dg_valmanq_io, l_out_nc4par=l_out_nc4par)
-                        CALL ionc4_createvar_traj(file_out, "longitude", "degrees_east", "longitude", &
-                                                  fill_value=dg_valmanq_io, l_out_nc4par=l_out_nc4par)
-                        CALL ionc4_createvar_traj(file_out, "DEPTH", "m", "depth", fill_value=-fillval, l_out_nc4par=l_out_nc4par)
-                        CALL ionc4_createvar_traj(file_out, "TOTAL_DEPTH", "m", "Total depth of the water column", &
-                                                  fill_value=-fillval, l_out_nc4par=l_out_nc4par)
-                        CALL ionc4_createvar_traj(file_out, "NUM", "", "number of the particle", &
-                                                  fill_value=0, l_out_nc4par=l_out_nc4par)
-                        CALL ionc4_createvar_traj(file_out, "flag", "nbr", "flag", fill_value=fillval, l_out_nc4par=l_out_nc4par)
+#ifdef MPI
+                        out_ex = .FALSE.
+                        IF (mynode == 0) INQUIRE (file=file_out, exist=out_ex)
+                        CALL MPI_BCAST(out_ex, 1, MPI_LOGICAL, 0, MPI_COMM_WORLD, ierr_mpi)
+#else
+                        INQUIRE (file=file_out, exist=out_ex)
+#endif
+
+                        ! On restart, file_out is repointed at the previous leg's own
+                        ! output file (== file_inp): keep appending to it instead of
+                        ! recreating it, so both legs end up in one continuous file.
+                        IF (out_ex .AND. (file_out == trim(patch%file_inp))) THEN
+                           CALL ionc4_open(file_out, l_out_nc4par)
+                        ELSE
+                           CALL ionc4_createfile_traj(file_out, nb_part_nc, 0, 0, l_out_nc4par=l_out_nc4par)
+                           CALL ionc4_createvar_traj(file_out, "latitude", "degrees_north", "latitude", &
+                                                     fill_value=dg_valmanq_io, l_out_nc4par=l_out_nc4par)
+                           CALL ionc4_createvar_traj(file_out, "longitude", "degrees_east", "longitude", &
+                                                     fill_value=dg_valmanq_io, l_out_nc4par=l_out_nc4par)
+                           CALL ionc4_createvar_traj(file_out, "DEPTH", "m", "depth", &
+                                                     fill_value=-fillval, l_out_nc4par=l_out_nc4par)
+                           CALL ionc4_createvar_traj(file_out, "TOTAL_DEPTH", "m", "Total depth of the water column", &
+                                                     fill_value=-fillval, l_out_nc4par=l_out_nc4par)
+                           CALL ionc4_createvar_traj(file_out, "NUM", "", "number of the particle", &
+                                                     fill_value=0, l_out_nc4par=l_out_nc4par)
+                           CALL ionc4_createvar_traj(file_out, "flag", "nbr", "flag", &
+                                                     fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                           CALL ionc4_createvar_traj(file_out, "SPOS", "", "sigma coordinate position", &
+                                                     fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                           CALL ionc4_createvar_traj(file_out, "XPOS", "", "global i grid-index position", &
+                                                     fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                           CALL ionc4_createvar_traj(file_out, "YPOS", "", "global j grid-index position", &
+                                                     fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                           ! Saved directly: re-deriving it from TOTAL_DEPTH-h0 on restart
+                           ! cancels catastrophically (see xe_nc's declaration above).
+                           CALL ionc4_createvar_traj(file_out, "XE", "m", "free surface height", &
+                                                     fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                        END IF
                      END IF    ! (.NOT. patch%file_out_init)
 
                      nb_part = patch%nb_part_alloc
@@ -1270,11 +1336,11 @@ CONTAINS
                      ALLOCATE (xpos_out(nb_part), ypos_out(nb_part))
                      ALLOCATE (spos_out(nb_part), zpos_out(nb_part))
                      ALLOCATE (num_out(nb_part), tot_depth_out(nb_part))
-                     ALLOCATE (flag_out(nb_part))
+                     ALLOCATE (flag_out(nb_part), xe_out(nb_part))
 
                      lat_out(:) = dg_valmanq_io; lon_out(:) = dg_valmanq_io
                      xpos_out(:) = fillval; ypos_out(:) = fillval; spos_out(:) = fillval; zpos_out(:) = -fillval
-                     tot_depth_out(:) = -fillval; flag_out(:) = fillval; num_out(:) = 0
+                     tot_depth_out(:) = -fillval; flag_out(:) = fillval; num_out(:) = 0; xe_out(:) = fillval
 
                      p = 0
                      DO npart = 1, nb_part
@@ -1285,9 +1351,13 @@ CONTAINS
                         ypos_out(p) = particle%ypos
                         lat_out(p) = tool_ind2lat(particle%xpos, particle%ypos)
                         lon_out(p) = tool_ind2lon(particle%xpos, particle%ypos)
+                        ! Converted to global indices for the file: see the restart-read
+                        ! comment next to xpos_nc/ypos_nc's use for why these are saved.
+                        CALL_MPI MPI_loc2glob(xpos_out(p), ypos_out(p))
                         spos_out(p) = particle%spos
                         zpos_out(p) = particle%zpos ! for output as immersion
                         tot_depth_out(p) = particle%d3
+                        xe_out(p) = particle%xe
                         flag_out(p) = particle%flag
                         num_out(p) = particle%num
                      END DO
@@ -1311,6 +1381,10 @@ CONTAINS
                                               tot_depth_glob)
                      CALL MPI_gather_sort_var(nb_part, num_out(1:nb_part), counts, displs, nb_part_total, iperm, num_glob)
                      CALL MPI_gather_sort_var(nb_part, flag_out(1:nb_part), counts, displs, nb_part_total, iperm, flag_glob)
+                     CALL MPI_gather_sort_var(nb_part, spos_out(1:nb_part), counts, displs, nb_part_total, iperm, spos_glob)
+                     CALL MPI_gather_sort_var(nb_part, xpos_out(1:nb_part), counts, displs, nb_part_total, iperm, xpos_glob)
+                     CALL MPI_gather_sort_var(nb_part, ypos_out(1:nb_part), counts, displs, nb_part_total, iperm, ypos_glob)
+                     CALL MPI_gather_sort_var(nb_part, xe_out(1:nb_part), counts, displs, nb_part_total, iperm, xe_glob)
 
                      num1 = 1
                      IF (MASTER) THEN
@@ -1325,8 +1399,13 @@ CONTAINS
                      CALL ionc4_write_trajt(file_out, 'TOTAL_DEPTH', tot_depth_glob(1:num2), num1, num2, 0, -fillval)
                      CALL ionc4_write_trajt(file_out, 'NUM', num_glob(1:num2), num1, num2, 0, 0)
                      CALL ionc4_write_trajt(file_out, 'flag', flag_glob(1:num2), num1, num2, 0, fillval)
+                     CALL ionc4_write_trajt(file_out, 'SPOS', spos_glob(1:num2), num1, num2, 0, fillval)
+                     CALL ionc4_write_trajt(file_out, 'XPOS', xpos_glob(1:num2), num1, num2, 0, fillval)
+                     CALL ionc4_write_trajt(file_out, 'YPOS', ypos_glob(1:num2), num1, num2, 0, fillval)
+                     CALL ionc4_write_trajt(file_out, 'XE', xe_glob(1:num2), num1, num2, 0, fillval)
 
-                     DEALLOCATE (iperm, num_glob, lat_glob, lon_glob, zpos_glob, tot_depth_glob, flag_glob)
+                     DEALLOCATE (iperm, num_glob, lat_glob, lon_glob, zpos_glob, tot_depth_glob, flag_glob, spos_glob, &
+                                 xpos_glob, ypos_glob, xe_glob)
 #else
                      num1 = 1
                      num2 = nb_part
@@ -1336,12 +1415,16 @@ CONTAINS
                      CALL ionc4_write_trajt(file_out, 'TOTAL_DEPTH', tot_depth_out(1:nb_part), num1, num2, 0, -fillval)
                      CALL ionc4_write_trajt(file_out, 'NUM', num_out(1:nb_part), num1, num2, 0, 0)
                      CALL ionc4_write_trajt(file_out, 'flag', flag_out(1:nb_part), num1, num2, 0, fillval)
+                     CALL ionc4_write_trajt(file_out, 'SPOS', spos_out(1:nb_part), num1, num2, 0, fillval)
+                     CALL ionc4_write_trajt(file_out, 'XPOS', xpos_out(1:nb_part), num1, num2, 0, fillval)
+                     CALL ionc4_write_trajt(file_out, 'YPOS', ypos_out(1:nb_part), num1, num2, 0, fillval)
+                     CALL ionc4_write_trajt(file_out, 'XE', xe_out(1:nb_part), num1, num2, 0, fillval)
 #endif
 
                      ! To write the data on the disk and not loose data in case of run crash
                      CALL ionc4_sync(file_out)
                      DEALLOCATE (xpos_out, ypos_out, zpos_out, spos_out)
-                     DEALLOCATE (lat_out, lon_out, tot_depth_out, flag_out, num_out)
+                     DEALLOCATE (lat_out, lon_out, tot_depth_out, flag_out, num_out, xe_out)
 
                      ! Update of the save date
                      patch%t_save = time + dtsave_traj

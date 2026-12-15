@@ -453,6 +453,39 @@
       "CROCO_FILES/croco_lagrangian_patch_circle.nc",
       "CROCO_FILES/croco_lagrangian_patch_rect.nc",
       "CROCO_FILES/croco_lagrangian_patch_netcdf.nc"],
+    // lagrangian_restart is only supported for NetCDF (type 3) patches
+    // (see LAGRANGIAN/lagr_trajinitsave.F90); this case mixes in circle
+    // and rectangle patches, so it cannot be restarted as-is. See
+    // BENGUELA_LR_LAGRANGIAN_RESTART for a NetCDF-only restart test.
+    "unsupported": ["restart"],
+  },
+  "BENGUELA_LR_LAGRANGIAN_RESTART": {
+    "title": "BENGUELA_LR_LAGRANGIAN_RESTART",
+    "case": "REGIONAL",
+    "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml",
+    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL.h",
+    "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
+    "croco_files_path": "LR_CROCO_FILES_BCK",
+    "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
+    "cppkeys": {
+      "USE_CALENDAR": true,
+      "LAGRANGIAN": true,
+    },
+    "patches": {
+      // lagrangian_restart only supports NetCDF (type 3) patches, so this
+      // case swaps in a NetCDF-only patch file instead of the mixed-type
+      // one used by BENGUELA_LR_LAGRANGIAN.
+      "TEST_CASES/REALIST_EXAMPLES/lagrangian_paralag.txt": {
+        "mode": "replace",
+        "what": "file_patch = \"TEST_CASES/REALIST_EXAMPLES/lagrangian_patch_mixed.dat\"",
+        "by": "file_patch = \"TEST_CASES/REALIST_EXAMPLES/lagrangian_patch_netcdf.dat\"",
+        "descr": "Use the NetCDF-only patch file so the case can be restarted",
+      },
+    },
+    "check_outputs": [
+      "CROCO_FILES/croco_his.nc",
+      "CROCO_FILES/croco_avg.nc",
+      "CROCO_FILES/croco_lagrangian_patch_netcdf.nc"],
   },
   "BENGUELA_LR_FOIL": {
     "title": "BENGUELA_LR_FOIL",
@@ -476,6 +509,38 @@
       "CROCO_FILES/anchovy_seapodym.nc",
       "CROCO_FILES/anchovy_circle.nc",
       "CROCO_FILES/anchovy_rect.nc"],
+    // lagrangian_restart is only supported for NetCDF (type 3) patches
+    // (see LAGRANGIAN/lagr_trajinitsave.F90); this case mixes in circle
+    // and rectangle patches, so it cannot be restarted as-is. See
+    // BENGUELA_LR_FOIL_RESTART for a NetCDF-only restart test.
+    "unsupported": ["restart"],
+  },
+  "BENGUELA_LR_FOIL_RESTART": {
+    "title": "BENGUELA_LR_FOIL_RESTART",
+    "case": "REGIONAL",
+    "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL_foil.nml",
+    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL_foil.h",
+    "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
+    "croco_files_path": "LR_CROCO_FILES_BCK",
+    "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
+    "cppkeys": {
+      "USE_CALENDAR": true,
+    },
+    "patches": {
+      // lagrangian_restart only supports NetCDF (type 3) patches, so this
+      // case swaps in a NetCDF-only patch file instead of the mixed-type
+      // one used by BENGUELA_LR_FOIL.
+      "TEST_CASES/REALIST_EXAMPLES/foil_paralag.txt": {
+        "mode": "replace",
+        "what": "file_patch = \"TEST_CASES/REALIST_EXAMPLES/foil_patch.dat\"",
+        "by": "file_patch = \"TEST_CASES/REALIST_EXAMPLES/foil_patch_netcdf.dat\"",
+        "descr": "Use the NetCDF-only patch file so the case can be restarted",
+      },
+    },
+    "check_outputs": [
+      "CROCO_FILES/croco_his.nc",
+      "CROCO_FILES/croco_avg.nc",
+      "CROCO_FILES/anchovy_seapodym.nc"],
   },
   // TODO check runoff position and change croco.in accordingly
   // "BENGUELA_VHR_TIDES_BULK": {

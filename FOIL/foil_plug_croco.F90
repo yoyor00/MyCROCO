@@ -11,6 +11,7 @@ MODULE foil_plug_croco
 
    USE foil_hydro_interface
    USE foil_ibm, ONLY: ibm_init, ibm_3d
+   USE lagr_comtraj, ONLY: lagrangian_restart
 
    IMPLICIT NONE
 
@@ -39,6 +40,13 @@ CONTAINS
 
       INTEGER :: tile
 # include "compute_tile_bounds.h"
+
+      ! Skip CROCO's exact-restart "redo" of iic=ntstart's transition
+      ! (FIRST_RST_TIME_STEP, set_global_definitions.h): the Eulerian fields
+      ! already hold this transition's result, loaded from the restart file,
+      ! so step.F recomputing it is harmless for them but ibm_3d would advect 
+      ! every particle through this same transition a second time.
+      IF (FIRST_RST_TIME_STEP .AND. lagrangian_restart) RETURN
 
       ! Zt_avg1 (fresh here, see ibm_init_main above) and u/v at nstp
       ! (same instant as `time`, see lagr_plug_croco.F90), sliced once so

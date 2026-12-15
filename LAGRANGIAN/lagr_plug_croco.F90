@@ -12,6 +12,7 @@ MODULE lagr_plug_croco
    USE lagr_hydro_interface
    USE lagr_trajinitsave, ONLY: LAGRANGIAN_init
    USE lagr_traject3d, ONLY: LAGRANGIAN_update
+   USE lagr_comtraj, ONLY: lagrangian_restart
 #ifdef MPI
    USE lagr_trajmpi, ONLY: MPI_SETUP_LAG
 #endif
@@ -33,6 +34,12 @@ contains
 
       INTEGER :: tile
 # include "compute_tile_bounds.h"
+      ! Skip CROCO's exact-restart "redo" of iic=ntstart's transition
+      ! (FIRST_RST_TIME_STEP, set_global_definitions.h): the Eulerian fields
+      ! already hold this transition's result, loaded from the restart file,
+      ! so step.F recomputing it is harmless for them but LAGRANGIAN_update
+      ! would advect every particle through this same transition a second time.
+      IF (FIRST_RST_TIME_STEP .AND. lagrangian_restart) RETURN
       ! Zt_avg1: by this point pre_step3d has set zeta(:,:,knew)=Zt_avg1
       ! nstp for u/v: `time` (used below and by traj_save3d for
       ! the output timestamp) is still t here - iic only increments after

@@ -25,12 +25,16 @@ module ionc4
 
    implicit none
 
-#  ifdef MPI
-#   include "mpi_cpl.h"
-#  endif
-
-#ifdef key_oasis
-   INTEGER, PUBLIC :: MPI_COMM_MARS
+#ifdef MPI
+! cppdefs_dev.h redefines the MPI_COMM_WORLD token to ocean_grid_comm
+! under OA_COUPLING/OW_COUPLING/XIOS/ENSEMBLE, so it must be declared
+! here wherever MPI_COMM_WORLD is used below (see OCEAN/tools_calendar.F90).
+# if defined OA_COUPLING || defined OW_COUPLING || defined XIOS || defined ENSEMBLE
+!$AGRIF_DO_NOT_TREAT
+   INTEGER :: ocean_grid_comm
+   common /cpl_comm/ ocean_grid_comm
+!$AGRIF_END_DO_NOT_TREAT
+# endif
 #endif
 
    interface ionc4_createfile
@@ -285,16 +289,7 @@ contains
 ! * Role : initialisation du module ionc       *
 ! *      *
 ! ***************************************************************
-#ifdef key_oasis
-   subroutine ionc4_init(id_lcomm)
-
-      INTEGER, INTENT(IN) :: id_lcomm     ! local communicator provided by OASIS
-      ! to be used instead of MPI_COMM_WORLD
-      MPI_COMM_MARS = id_lcomm
-
-#else
       subroutine ionc4_init()
-#endif
 
          ionc_nfich = 0
          ionc_nomlat = "latitude"
@@ -355,7 +350,7 @@ contains
                                           lkmi, lkma, pask, kmax, dim_time, &
                                           l_out_nc4par, comm_active, zaxis_var)
 #ifdef MPI
-         include 'mpif.h'
+         use mpi
 #endif
 ! ******** PARAMETRES DE LA SUBROUTINE *******
 
@@ -423,11 +418,7 @@ contains
                if (present(comm_active)) then
                   communicator = comm_active
                else
-#ifdef key_oasis
-                  communicator = MPI_COMM_MARS
-#else
                   communicator = MPI_COMM_WORLD
-#endif
                end if
                if (present(l_out_nc4par)) then
                   if (l_out_nc4par) then
@@ -935,7 +926,7 @@ contains
                                             lkmi, lkma, pask, kmax, dim_time, &
                                             l_out_nc4par, comm_active, zaxis_var)
 #ifdef MPI
-         include 'mpif.h'
+         use mpi
 #endif
 
 ! ******** PARAMETRES DE LA SUBROUTINE *******
@@ -1005,11 +996,7 @@ contains
                if (present(comm_active)) then
                   communicator = comm_active
                else
-#ifdef key_oasis
-                  communicator = MPI_COMM_MARS
-#else
                   communicator = MPI_COMM_WORLD
-#endif
                end if
                if (present(l_out_nc4par)) then
                   if (l_out_nc4par) then
@@ -1516,7 +1503,7 @@ contains
                                           lkmi, lkma, pask, kmax, dim_time, &
                                           l_out_nc4par)
 #ifdef MPI
-         include 'mpif.h'
+         use mpi
 #endif
 ! ******** PARAMETRES DE LA SUBROUTINE *******
 
@@ -1575,12 +1562,8 @@ contains
                      !print*,'Using parallel I/O features !!!'
                      cmode = ior(nf90_netcdf4, nf90_classic_model)
                      cmode = ior(cmode, nf90_mpiio)
-#ifdef key_oasis
-                     nc_err = nf90_create(nom_fichier, cmode, nc_id, cache_size=cache_size, comm=MPI_COMM_MARS, info=MPI_INFO_NULL)
-#else
                      nc_err = nf90_create(nom_fichier, cmode, nc_id, cache_size=cache_size, &
                                           comm=MPI_COMM_WORLD, info=MPI_INFO_NULL)
-#endif
                   else
                      nc_err = nf90_create(nom_fichier, cmode, nc_id)
                   end if
@@ -1858,7 +1841,7 @@ contains
                                             lkmi, lkma, pask, kmax, dim_time, &
                                             l_out_nc4par)
 #ifdef MPI
-         include 'mpif.h'
+         use mpi
 #endif
 
 ! ******** PARAMETRES DE LA SUBROUTINE *******
@@ -1921,12 +1904,8 @@ contains
                      !print*,'Using parallel I/O features !!!'
                      cmode = ior(NF90_NETCDF4, NF90_CLASSIC_MODEL)
                      cmode = ior(cmode, NF90_MPIIO)
-#ifdef key_oasis
-                     nc_err = nf90_create(nom_fichier, cmode, nc_id, cache_size=cache_size, comm=MPI_COMM_MARS, info=MPI_INFO_NULL)
-#else
                      nc_err = nf90_create(nom_fichier, cmode, nc_id, cache_size=cache_size, &
                                           comm=MPI_COMM_WORLD, info=MPI_INFO_NULL)
-#endif
                   else
                      nc_err = nf90_create(nom_fichier, cmode, nc_id)
                   end if
@@ -2220,7 +2199,7 @@ contains
       subroutine ionc4_err(status, croutine, cfonction, cvar)
 
 #ifdef MPI
-         include 'mpif.h'
+         use mpi
 #endif
 
 ! ******** PARAMETRES DE LA SUBROUTINE *******
@@ -4857,7 +4836,7 @@ contains
                                        l_out_nc4par, comm_active)
 
 #ifdef MPI
-         include 'mpif.h'
+         use mpi
 #endif
 
 ! ******** PARAMETRES DE LA SUBROUTINE *******
@@ -4904,11 +4883,7 @@ contains
                if (present(comm_active)) then
                   communicator = comm_active
                else
-#ifdef key_oasis
-                  communicator = MPI_COMM_MARS
-#else
                   communicator = MPI_COMM_WORLD
-#endif
                end if
                if (present(l_out_nc4par) .and. l_out_nc4par) then
                   !print*,'Using parallel I/O features !!!'
@@ -12283,7 +12258,7 @@ contains
 ! ***************************************************************
       subroutine ionc4_openr(nom_fichier, l_in_nc4par)
 #ifdef MPI
-         include 'mpif.h'
+         use mpi
 #endif
 
 ! ******** PARAMETRES DE LA SUBROUTINE *******
@@ -12303,13 +12278,8 @@ contains
 #ifdef MPI
             if (present(l_in_nc4par)) then
                if (l_in_nc4par) then
-#ifdef key_oasis
-                  nc_err = nf90_open(nom_fichier, ior(mode_flag, nf90_mpiio), nc_id, &
-                                     comm=MPI_COMM_MARS, info=MPI_INFO_NULL)
-#else
                   nc_err = nf90_open(nom_fichier, ior(mode_flag, nf90_mpiio), nc_id, &
                                      comm=MPI_COMM_WORLD, info=MPI_INFO_NULL)
-#endif
                else
                   nc_err = nf90_open(nom_fichier, mode_flag, nc_id)
                end if
@@ -12345,7 +12315,7 @@ contains
 ! ***************************************************************
       subroutine ionc4_open(nom_fichier, l_in_nc4par)
 #ifdef MPI
-         include 'mpif.h'
+         use mpi
 #endif
 
 ! ******** PARAMETRES DE LA SUBROUTINE *******
@@ -12365,13 +12335,8 @@ contains
 #ifdef MPI
             if (present(l_in_nc4par)) then
                if (l_in_nc4par) then
-#ifdef key_oasis
-                  nc_err = nf90_open(nom_fichier, ior(mode_flag, nf90_mpiio), nc_id, &
-                                     comm=MPI_COMM_MARS, info=MPI_INFO_NULL)
-#else
                   nc_err = nf90_open(nom_fichier, ior(mode_flag, nf90_mpiio), nc_id, &
                                      comm=MPI_COMM_WORLD, info=MPI_INFO_NULL)
-#endif
                else
                   nc_err = nf90_open(nom_fichier, mode_flag, nc_id)
                end if

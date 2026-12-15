@@ -7,6 +7,7 @@
 ##########################################################
 # python
 import os
+import re
 import glob
 import json
 import shutil
@@ -610,6 +611,14 @@ class Croco:
             if self.croco_build.cppdef_h_is_defined("MUSTANG"):
                 self.apply_mustang_restart_patch(filename_nml_rst, file_nc_rst)
 
+            # LAGRANGIAN/FOIL keep their own particle restart files,
+            # separate from the hydro ininame/nrrec above: patch them too
+            # so the restarted leg reads particle trajectories back from
+            # each NetCDF patch's own output file instead of re-releasing
+            # them from the case's init
+            if self.croco_build.cppdef_h_is_defined("LAGRANGIAN"):
+                self.apply_lagrangian_restart_patch(filename_nml_rst)
+
     def apply_mustang_restart_patch(self, filename_nml_rst, file_nc_rst):
         """Make the restarted leg read the MUSTANG sediment bed from the
         restart file instead of re-applying the case's init.
@@ -636,6 +645,105 @@ class Croco:
         self.change_nml(
             filename_nml_rst, "croco_sediments_mustang", "sedname_must", sedname_must_rst
         )
+
+    def apply_lagrangian_restart_patch(self, filename_nml_rst):
+        """Make the restarted leg read Lagrangian/FOIL particle state back
+        from the output file each NetCDF patch produced in leg 1, instead
+        of re-releasing particles from the case's init file.
+
+        lagrangian_restart is only supported for NetCDF-type (type 3)
+        patches (see LAGRANGIAN/lagr_trajinitsave.F90), so this only
+        applies to cases whose patch-definition file holds NetCDF patches
+        only; each such patch's output file (filetrajout) and input file
+        (filetrajin) are both already declared in that file, so they are
+        read back from it rather than repeated in the case config.
+        """
+        full_filename_nml_rst = os.path.join(self.dirname, filename_nml_rst)
+        nml_rst = f90nml.read(full_filename_nml_rst)
+        lagrangianname = nml_rst.get("croco_lagrangian", {}).get("lagrangianname")
+        if not lagrangianname:
+            return
+        lagrangianname_base, lagrangianname_ext = os.path.splitext(lagrangianname)
+        lagrangianname_rst = f"{lagrangianname_base}_rst{lagrangianname_ext}"
+
+        shutil.copy(
+            os.path.join(self.dirname, lagrangianname),
+            os.path.join(self.dirname, lagrangianname_rst),
+        )
+        patch_lines(
+            os.path.join(self.dirname, lagrangianname_rst),
+            [{
+                "mode": "replace",
+                "what": "lagrangian_restart = .false. /",
+                "by": "lagrangian_restart = .true. /",
+                "descr": "Set lagrangian_restart to .true. for the restarted leg",
+            }],
+        )
+        self.change_nml(
+            filename_nml_rst, "croco_lagrangian", "lagrangianname", lagrangianname_rst
+        )
+
+        file_patch = self.read_namtraj_file_patch(
+            os.path.join(self.dirname, lagrangianname_rst)
+        )
+        file_patch_base, file_patch_ext = os.path.splitext(file_patch)
+        file_patch_rst = f"{file_patch_base}_rst{file_patch_ext}"
+
+        shutil.copy(
+            os.path.join(self.dirname, file_patch),
+            os.path.join(self.dirname, file_patch_rst),
+        )
+        self.swap_netcdf_patch_restart_inputs(os.path.join(self.dirname, file_patch_rst))
+        patch_lines(
+            os.path.join(self.dirname, lagrangianname_rst),
+            [{
+                "mode": "replace",
+                "what": f'file_patch = "{file_patch}"',
+                "by": f'file_patch = "{file_patch_rst}"',
+                "descr": "Point the restarted leg at its own copy of the patch-definition file",
+            }],
+        )
+
+    @staticmethod
+    def read_namtraj_file_patch(paralag_path):
+        """Extract file_patch from a &namtraj Lagrangian param file.
+
+        That file mixes ':'-prefixed free comments with real namelist
+        groups in a way f90nml does not parse (it reads back an empty
+        Namelist), so file_patch is pulled out with a plain regex instead.
+        """
+        with open(paralag_path, "r", encoding="utf-8") as f:
+            content = f.read()
+        match = re.search(r'file_patch\s*=\s*"([^"]+)"', content)
+        if not match:
+            raise Exception(f"Could not find file_patch in {paralag_path}")
+        return match.group(1)
+
+    @staticmethod
+    def swap_netcdf_patch_restart_inputs(patch_dat_path):
+        """Point every NetCDF (type 3) patch's input file at its own output
+        file, in place, so a restarted leg reads particle (and, for FOIL,
+        DEB) state back from what leg 1 itself produced instead of the
+        original release file.
+
+        Both fields are already declared per patch in the file (the output
+        file tagged "(filetrajout)", the input file "(filetrajin)"), in
+        that order, so they are read back from it rather than repeated in
+        the case config.
+        """
+        with open(patch_dat_path, "r", encoding="utf-8") as f:
+            content = f.read()
+        outputs = re.findall(r"^\s*(\S+)\s*,\|.*\(filetrajout\)", content, re.MULTILINE)
+        inputs = re.findall(r"^\s*(\S+)\s*,\|.*\(filetrajin\)", content, re.MULTILINE)
+        if len(outputs) != len(inputs):
+            raise Exception(
+                f"Found {len(outputs)} filetrajout and {len(inputs)} filetrajin "
+                f"fields in {patch_dat_path}: expected one of each per NetCDF patch."
+            )
+        for output_file, input_file in zip(outputs, inputs):
+            content = content.replace(input_file, output_file)
+        with open(patch_dat_path, "w", encoding="utf-8") as f:
+            f.write(content)
 
     def change_nml_end_date(self, filename, ntimes):
         full_filename = os.path.join(self.dirname, filename)
