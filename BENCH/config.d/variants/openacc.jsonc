@@ -30,7 +30,7 @@
   // GPU build with the deterministic math module; pair with
   // 'sequential-nvfortran-bitident' for a bit-identical CPU/GPU comparison.
   "openacc-native-gpu-bitident": {
-    "configure": "--with-optim=openacc-native --with-bit-identical-run FC=nvfortran FFLAGS=-acc=gpu",
+    "configure": "--with-optim=openacc-native --with-bit-identical-run FC=nvfortran",
     "tuning_familly": "nvfortran",
     "environ": {},
     "command_prefix": "",

@@ -83,8 +83,10 @@ class Performance:
             # merge
             if case_variant_data is not None:
                 data["variant"].append(variant_name)
+                # GPU-only variants (e.g. openacc-native) do not require CPUs,
+                # so fall back to 0 instead of raising a KeyError.
                 data["variant_cpu"].append(
-                    int(case_variant_data["run_config"]["variant"]["requires"]["cpu"])
+                    int(case_variant_data["run_config"]["variant"]["requires"].get("cpu", 0))
                 )
                 data["mean"].append(case_variant_data["results"][0]["mean"])
                 data["median"].append(case_variant_data["results"][0]["median"])
