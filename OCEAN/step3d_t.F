@@ -47,7 +47,7 @@
 
       use croco_namelist, only: dt, lts_hadv 
 # if defined DIAGNOSTICS_TS_MLD
-      use module_tracer_budget_mld, only: get_diagTS_over_mld
+      use trc_budget_mld, only: get_diagTS_over_mld
 #  endif
 #  ifdef SUBSTANCE
       USE substance_com, ONLY : nv_grav, nvp, ws_part, nv_sand, cvfix_wat

@@ -8,9 +8,9 @@
 !
 ! CROCO website : https://www.croco-ocean.org
 !======================================================================
-      module module_tracer_budget_mld
+      module trc_budget_mld
 !============================================================================
-!!                   ***  MODULE  module_tracer_budget_mld  ***
+!!                   ***  MODULE  trc_budget_mld  ***
 !!
 !! This module manages tracer budget averaged over MLD
 !============================================================================
@@ -105,11 +105,11 @@
 
         if (mode == mode_t3dmix_S .or. mode == mode_t3dmix_ISO &
                    .or. mode == mode_t3dmix_spg) then 
-          call get_rate_and_entrainement_terms(Istr,Iend,Jstr,Jend,itrc, &
+          call get_entrain_rate(Istr,Iend,Jstr,Jend,itrc, &
                                   T_mld_nnew,T_mld_nstp,kmld_integ)
 #  if (!defined TS_DIF2 && !defined TS_DIF4 && !defined SPONGE_DIF2)
         else if (mode == mode_step3d) then
-          call get_rate_and_entrainement_terms(Istr,Iend,Jstr,Jend,itrc, &
+          call get_entrain_rate(Istr,Iend,Jstr,Jend,itrc, &
                                   T_mld_nnew,T_mld_nstp,kmld_integ)
 #  endif
         endif
@@ -241,7 +241,7 @@
 
 !==========================================================================
 !==========================================================================
-       subroutine get_rate_and_entrainement_terms(Istr,Iend,Jstr,Jend,itrc, &
+       subroutine get_entrain_rate(Istr,Iend,Jstr,Jend,itrc, &
                                       T_mld_nnew,T_mld_nstp,kmld_integ)
 !--------------------------------------------------------------------------
 ! Purposes : - compute the rate and entrainement/detrainement terms for 
@@ -281,7 +281,7 @@
           enddo
         enddo
 
-       end subroutine get_rate_and_entrainement_terms
+       end subroutine get_entrain_rate
 # endif /* DIAGNOSTICS_TS_MLD */
-      end module module_tracer_budget_mld
+      end module trc_budget_mld
 
