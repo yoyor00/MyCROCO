@@ -86,8 +86,8 @@
 &namflocmod
 /  
 &namdredging
-   dredging_location_file = 'TEST_CASES/ESTUARY/estuary_dredging_areas.nc'
-   dredging_settings_file = 'TEST_CASES/ESTUARY/estuary_dredging_settings.txt'
+   dredging_location_file = 'estuary_dredging_areas.nc'
+   dredging_settings_file = 'estuary_dredging_settings.txt'
    dredging_out_file = 'dredging_out.nc'
    dredging_dumping_layer = 1
    dredging_dt = 3600.

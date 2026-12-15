@@ -106,11 +106,11 @@
 /
 
 &croco_sediments_mustang
-  sedname_must = "TEST_CASES/ESTUARY/paramustang_ESTUARY.nml"
+  sedname_must = "paramustang_ESTUARY.nml"
 /
 
 &croco_substance
-  subsfilename = "TEST_CASES/ESTUARY/parasubstance_ESTUARY.nml"
+  subsfilename = "parasubstance_ESTUARY.nml"
 /
 
 &croco_primary_history_fields
