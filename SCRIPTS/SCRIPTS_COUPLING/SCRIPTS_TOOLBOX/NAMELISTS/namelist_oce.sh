@@ -54,10 +54,12 @@ export PATM="FALSE" # Set to TRUE to read PATM from input file (otherwise PATM i
 
 # Atm coupling
 #--------------
-if [[ $RUNtype =~ .*NOpsfc.* ]] ; then
-    export PATM="FALSE"
-else
-    export PATM="TRUE"
+if [[ $RUNtype =~ .*a.* ]] ; then
+    if [[ $RUNtype =~ .*NOpsfc.* ]] ; then
+        export PATM="FALSE"
+    else
+        export PATM="TRUE"
+    fi
 fi
 
 # Wave coupling
