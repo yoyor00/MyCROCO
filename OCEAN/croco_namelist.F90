@@ -567,22 +567,22 @@ MODULE croco_namelist
    ! &croco_diag_mld
   character(len=64) :: mld_crit_type = "density"
   !! mld criterion used for diagnostic TS integration
-  !! ("turbulence" = mixing layer from AKt threshold)
-  !! ("hbl" = mixing layer from turbulence scheme)
   !! ("density" = mixed layer from density threshold)
   !! ("temperature" = mixed layer from temperature threshold)
-   real :: mld_crit_turb = 2.e-5
-   !! Turbulence (AKt) criterion for mixed-layer depth [m2/s].
+  !! ("turbulence" = mixing layer from AKt threshold)
+  !! ("hbl" = mixing layer from turbulence scheme)
    real :: mld_crit_dens = 0.03
    !! Density criterion to define the mixed layer depth [kg/m3]
    real :: mld_crit_temp = 0.2
    !! Temperature criterion to define the mixed layer depth [Celsius]
-   real :: mld_depth_ref_turb = 0.5
-   !! Reference depth to define the turbulence mixing layer depth [m]
+   real :: mld_crit_turb = 2.e-5
+   !! Turbulence (AKt) criterion for mixed-layer depth [m2/s].
    real :: mld_depth_ref_dens = 10
    !! Reference depth to define the density mixed layer depth [m]
    real :: mld_depth_ref_temp = 10
    !! Reference depth to define the temperature mixed layer depth [m]
+   real :: mld_depth_ref_turb = 0.5
+   !! Reference depth to define the turbulence mixing layer depth [m]
 #  endif
 #endif
 
