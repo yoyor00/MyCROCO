@@ -33,24 +33,19 @@ CPP options:
   # define NO_FRCFILE
 
 
-To compile, copy ``cppdefs_CANYON.h`` to ``cppdefs.h`` in your run 
-directory, then run ``jobcomp``:
+To compile and run the test case, create its configuration with
+``create_config.bash -c CANYON`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/CANYON`` directory
+are copied into it, with ``cppdefs_CANYON.h``, ``param_CANYON.h`` and
+``croco_CANYON.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/CANYON/cppdefs_CANYON.h cppdefs.h
-    cp TEST_CASES/CANYON/param_CANYON.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n CANYON -c CANYON
+    cd ~/CONFIGS/CANYON
     ./jobcomp
-
-
-
-The ``croco.nml`` file is provided in the ``TEST_CASES/CANYON`` directory. 
-To run the test case:
-
-::
-     
-    ./croco TEST_CASES/CANYON/croco_CANYON.nml
+    ./croco croco.nml
 
 
 **Results :**

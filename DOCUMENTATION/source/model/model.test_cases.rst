@@ -45,21 +45,33 @@ List of the available test cases :
   ``SC_FORCED_DBLEEK``, ``SC_FORCED_NONROTBBL``, 
   ``SC_FORCED_OSCNONROTBBL`` — Single column test cases, no dedicated page yet
 
-To compile a test case, from the CROCO root directory copy
-``TEST_CASES/<case>/cppdefs_<case>.h`` to ``cppdefs.h`` and
-``TEST_CASES/<case>/param_<case>.h`` to ``param.h`` in your running directory,
-then run the ``jobcomp`` script.
-The compiled ``croco`` executable is placed in that same running directory.
-To run the test case, pass it the ``croco_<case>.nml`` namelist file already
-provided in the ``TEST_CASES/<case>`` directory:
+Each test case ``<case>`` is defined by the ``cppdefs_<case>.h``,
+``param_<case>.h`` and ``croco_<case>.nml`` files of its ``TEST_CASES``
+subdirectory, along with its input files and plot scripts.
+To compile and run a test case, create its configuration from the CROCO
+root directory with the ``-c <case>`` option of ``create_config.bash``.
+All the files of the test case directory are copied into the configuration,
+and ``cppdefs_<case>.h``, ``param_<case>.h`` and ``croco_<case>.nml`` are
+copied as ``cppdefs.h``, ``param.h`` and ``croco.nml``. A sub-case without
+its own file uses the one of its parent case (e.g. ``param_IGW.h`` for
+``IGW_NBQ``). Then compile with ``jobcomp`` and run the test case in the
+configuration directory:
 
 ::
 
-    cp TEST_CASES/<case>/cppdefs_<case>.h cppdefs.h
-    cp TEST_CASES/<case>/param_<case>.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n <case> -c <case>
+    cd ~/CONFIGS/<case>
     ./jobcomp
-    ./croco TEST_CASES/<case>/croco_<case>.nml
+    ./croco croco.nml
+
+``./create_config.bash -c list`` lists the test case names that can be given
+to ``-c``, by ``TEST_CASES`` directory.
+
+.. note::
+
+    The ``TEST_CASES`` directory is not copied into the configuration:
+    the namelists of the test cases name their input files without path,
+    as these files are copied next to them.
 
 .. tip::
 

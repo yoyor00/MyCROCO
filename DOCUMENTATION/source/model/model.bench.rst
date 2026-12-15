@@ -714,7 +714,10 @@ Each case can contain the following keys :
   script argument) and optionally `plotphy_script_options` (string, arguments
   passed to `plotphy_script`)
 * nml_file: string[**optional**], namelist file of the case, default is
-  ``TEST_CASES/<CASE>/croco_<CASE>.nml``
+  ``TEST_CASES/<CASE>/croco_<CASE>.nml``. All the files of its directory
+  (input files, other namelists) are copied into the build directory, where
+  the case runs with ``./croco croco_<CASE>.nml``: the patches name these
+  files without path (e.g. ``croco_BASIN.nml``)
 * cppdefs_file: string[**optional**], pre-resolved single-case cppdefs.h to
   use for the build, default is ``TEST_CASES/<CASE>/cppdefs_<CASE>.h``
 * param_file: string[**optional**], pre-resolved single-case param.h to use
@@ -812,7 +815,7 @@ As an example, the patching to increase the domain size can be done by :
                 "descr":   "Set MMm0 = 200"
             }],
             // Change the time step in the case namelist
-            "TEST_CASES/BASIN/croco_BASIN.nml": {
+            "croco_BASIN.nml": {
                 "mode": "replace",
                 "what":    " dt = 9600",
                 "by":      " dt = 2400",

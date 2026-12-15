@@ -89,18 +89,19 @@ DUNE case (default)
 
 Dune 2m. Sediment composed of two sand fractions. stratigraphy diagnostics
 
-To compile the code, copy ``cppdefs_DUNE.h`` to ``cppdefs.h`` and ``param_DUNE.h`` to
-``param.h`` in your running directory, then run the ``jobcomp`` script. The
-``croco_DUNE.nml`` namelist file is provided in the TEST_CASES/DUNE directory;
-to run the test case, pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c DUNE`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/DUNE`` directory
+are copied into it, with ``cppdefs_DUNE.h``, ``param_DUNE.h`` and
+``croco_DUNE.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-   cp TEST_CASES/DUNE/cppdefs_DUNE.h cppdefs.h
-   cp TEST_CASES/DUNE/param_DUNE.h param.h
-   cp OCEAN/jobcomp .
-   ./jobcomp
-   ./croco TEST_CASES/DUNE/croco_DUNE.nml
+    ./create_config.bash -d ~/CONFIGS -n DUNE -c DUNE
+    cd ~/CONFIGS/DUNE
+    ./jobcomp
+    ./croco croco.nml
 
 
 
@@ -119,18 +120,19 @@ Extension of the DUNE case in 3D. Migration of a Sand bump forced by a barotropi
 The test case is available in the TEST_CASES/DUNE directory (``cppdefs_DUNE3D.h``, ``param_DUNE3D.h``, 
 ``croco_DUNE3D.nml``). 
 
-To compile the code, copy ``cppdefs_DUNE3D.h`` to ``cppdefs.h`` and ``param_DUNE3D.h`` to
-``param.h`` in your running directory, then run the ``jobcomp`` script. The
-``croco_DUNE3D.nml`` namelist file is provided in the TEST_CASES/DUNE directory;
-to run the test case, pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c DUNE3D`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/DUNE`` directory
+are copied into it, with ``cppdefs_DUNE3D.h``, ``param_DUNE3D.h`` and
+``croco_DUNE3D.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-   cp TEST_CASES/DUNE/cppdefs_DUNE3D.h cppdefs.h
-   cp TEST_CASES/DUNE/param_DUNE3D.h param.h
-   cp OCEAN/jobcomp .
-   ./jobcomp
-   ./croco TEST_CASES/DUNE/croco_DUNE3D.nml
+    ./create_config.bash -d ~/CONFIGS -n DUNE3D -c DUNE3D
+    cd ~/CONFIGS/DUNE3D
+    ./jobcomp
+    ./croco croco.nml
 
 
 
@@ -184,19 +186,19 @@ CPP options, available in the ``cppdefs_ANA_DUNE.h`` file:
 
 The file also unconditionally sets ``# undef SLOPE_LESSER`` after including ``cppdefs_dev.h``.
 
-To compile the code, copy ``cppdefs_ANA_DUNE.h`` to ``cppdefs.h`` and
-``param_ANA_DUNE.h`` to ``param.h`` in your running directory, then run the
-``jobcomp`` script. The ``croco_ANA_DUNE.nml`` namelist file is provided in the
-TEST_CASES/DUNE directory; to run the test case, pass it directly to the
-executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c ANA_DUNE`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/DUNE`` directory
+are copied into it, with ``cppdefs_ANA_DUNE.h``, ``param_ANA_DUNE.h`` and
+``croco_ANA_DUNE.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-   cp TEST_CASES/DUNE/cppdefs_ANA_DUNE.h cppdefs.h
-   cp TEST_CASES/DUNE/param_ANA_DUNE.h param.h
-   cp OCEAN/jobcomp .
-   ./jobcomp
-   ./croco TEST_CASES/DUNE/croco_ANA_DUNE.nml
+    ./create_config.bash -d ~/CONFIGS -n ANA_DUNE -c ANA_DUNE
+    cd ~/CONFIGS/ANA_DUNE
+    ./jobcomp
+    ./croco croco.nml
 
 **Results :**
 
@@ -276,19 +278,19 @@ CPP options:
    # undef  BEDLOAD
    # define SED_TAU_CD_CONST
 
-To compile the code, copy ``cppdefs_SED_TOY_ROUSE.h`` to ``cppdefs.h`` and
-``param_SED_TOY_ROUSE.h`` to ``param.h`` in your running directory, then run the
-``jobcomp`` script. The ``croco_SED_TOY_ROUSE.nml`` namelist file is provided in
-the TEST_CASES/SED_TOY directory; to run the test case, pass it directly
-to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c SED_TOY_ROUSE`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/SED_TOY`` directory
+are copied into it, with ``cppdefs_SED_TOY_ROUSE.h``, ``param_SED_TOY_ROUSE.h`` and
+``croco_SED_TOY_ROUSE.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-   cp TEST_CASES/SED_TOY/cppdefs_SED_TOY_ROUSE.h cppdefs.h
-   cp TEST_CASES/SED_TOY/param_SED_TOY_ROUSE.h param.h
-   cp OCEAN/jobcomp .
-   ./jobcomp
-   ./croco TEST_CASES/SED_TOY/croco_SED_TOY_ROUSE.nml
+    ./create_config.bash -d ~/CONFIGS -n SED_TOY_ROUSE -c SED_TOY_ROUSE
+    cd ~/CONFIGS/SED_TOY_ROUSE
+    ./jobcomp
+    ./croco croco.nml
 
 
 **Results :**
@@ -323,19 +325,19 @@ CPP options: ::
    # define MIXED_BED
    # undef  COHESIVE_BED
 
-To compile the code, copy ``cppdefs_SED_TOY_CONSOLID.h`` to ``cppdefs.h`` and
-``param_SED_TOY_CONSOLID.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_SED_TOY_CONSOLID.nml`` namelist file is
-provided in the TEST_CASES/SED_TOY directory; to run the test case, pass
-it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c SED_TOY_CONSOLID`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/SED_TOY`` directory
+are copied into it, with ``cppdefs_SED_TOY_CONSOLID.h``, ``param_SED_TOY_CONSOLID.h`` and
+``croco_SED_TOY_CONSOLID.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-   cp TEST_CASES/SED_TOY/cppdefs_SED_TOY_CONSOLID.h cppdefs.h
-   cp TEST_CASES/SED_TOY/param_SED_TOY_CONSOLID.h param.h
-   cp OCEAN/jobcomp .
-   ./jobcomp
-   ./croco TEST_CASES/SED_TOY/croco_SED_TOY_CONSOLID.nml
+    ./create_config.bash -d ~/CONFIGS -n SED_TOY_CONSOLID -c SED_TOY_CONSOLID
+    cd ~/CONFIGS/SED_TOY_CONSOLID
+    ./jobcomp
+    ./croco croco.nml
 
 
 **Results :**
@@ -374,19 +376,19 @@ CPP options to add: ::
    # undef  COHESIVE_BED
 
 
-To compile the code, copy ``cppdefs_SED_TOY_RESUSP.h`` to ``cppdefs.h`` and
-``param_SED_TOY_RESUSP.h`` to ``param.h`` in your running directory, then run the
-``jobcomp`` script. The ``croco_SED_TOY_RESUSP.nml`` namelist file is provided in
-the TEST_CASES/SED_TOY directory; to run the test case, pass it directly
-to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c SED_TOY_RESUSP`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/SED_TOY`` directory
+are copied into it, with ``cppdefs_SED_TOY_RESUSP.h``, ``param_SED_TOY_RESUSP.h`` and
+``croco_SED_TOY_RESUSP.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-   cp TEST_CASES/SED_TOY/cppdefs_SED_TOY_RESUSP.h cppdefs.h
-   cp TEST_CASES/SED_TOY/param_SED_TOY_RESUSP.h param.h
-   cp OCEAN/jobcomp .
-   ./jobcomp
-   ./croco TEST_CASES/SED_TOY/croco_SED_TOY_RESUSP.nml
+    ./create_config.bash -d ~/CONFIGS -n SED_TOY_RESUSP -c SED_TOY_RESUSP
+    cd ~/CONFIGS/SED_TOY_RESUSP
+    ./jobcomp
+    ./croco croco.nml
 
 **Results :**
 
@@ -430,19 +432,19 @@ is spread over the floc size classes lower than 50 :math:`\mu m`.
 15 floc classes are used, logarithmically distributed from 4 :math:`\mu m` to 1500 :math:`\mu m`. 
 Primary particle size is set to 4 :math:`\mu m` and nf = 1.9. CROCO time step is set to 2 s.
 
-To compile the code, copy ``cppdefs_SED_TOY_FLOC_0D.h`` to ``cppdefs.h`` and
-``param_SED_TOY_FLOC_0D.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_SED_TOY_FLOC_0D.nml`` namelist file is
-provided in the TEST_CASES/SED_TOY directory; to run the test case, pass
-it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c SED_TOY_FLOC_0D`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/SED_TOY`` directory
+are copied into it, with ``cppdefs_SED_TOY_FLOC_0D.h``, ``param_SED_TOY_FLOC_0D.h`` and
+``croco_SED_TOY_FLOC_0D.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-   cp TEST_CASES/SED_TOY/cppdefs_SED_TOY_FLOC_0D.h cppdefs.h
-   cp TEST_CASES/SED_TOY/param_SED_TOY_FLOC_0D.h param.h
-   cp OCEAN/jobcomp .
-   ./jobcomp
-   ./croco TEST_CASES/SED_TOY/croco_SED_TOY_FLOC_0D.nml
+    ./create_config.bash -d ~/CONFIGS -n SED_TOY_FLOC_0D -c SED_TOY_FLOC_0D
+    cd ~/CONFIGS/SED_TOY_FLOC_0D
+    ./jobcomp
+    ./croco croco.nml
 
 
 *Shear aggregation and binary shear fragmentation only*
@@ -519,19 +521,19 @@ Next flocs settle and accumulate close to the bed before settling in the sedimen
             :align: center
 
 
-To compile the code, copy ``cppdefs_SED_TOY_FLOC_1D.h`` to ``cppdefs.h`` and
-``param_SED_TOY_FLOC_1D.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_SED_TOY_FLOC_1D.nml`` namelist file is
-provided in the TEST_CASES/SED_TOY directory; to run the test case, pass
-it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c SED_TOY_FLOC_1D`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/SED_TOY`` directory
+are copied into it, with ``cppdefs_SED_TOY_FLOC_1D.h``, ``param_SED_TOY_FLOC_1D.h`` and
+``croco_SED_TOY_FLOC_1D.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-   cp TEST_CASES/SED_TOY/cppdefs_SED_TOY_FLOC_1D.h cppdefs.h
-   cp TEST_CASES/SED_TOY/param_SED_TOY_FLOC_1D.h param.h
-   cp OCEAN/jobcomp .
-   ./jobcomp
-   ./croco TEST_CASES/SED_TOY/croco_SED_TOY_FLOC_1D.nml
+    ./create_config.bash -d ~/CONFIGS -n SED_TOY_FLOC_1D -c SED_TOY_FLOC_1D
+    cd ~/CONFIGS/SED_TOY_FLOC_1D
+    ./jobcomp
+    ./croco croco.nml
 
 *Adding differential settling aggregation*
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -658,19 +660,19 @@ CPP options: ::
     # define NO_FRCFILE
 
 
-To compile the code, copy ``cppdefs_TIDAL_FLAT.h`` to ``cppdefs.h`` and
-``param_TIDAL_FLAT.h`` to ``param.h`` in your running directory, then run the
-``jobcomp`` script. The ``croco_TIDAL_FLAT.nml`` namelist file is provided in the
-TEST_CASES/TIDAL_FLAT directory; to run the test case, pass it directly to
-the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c TIDAL_FLAT`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/TIDAL_FLAT`` directory
+are copied into it, with ``cppdefs_TIDAL_FLAT.h``, ``param_TIDAL_FLAT.h`` and
+``croco_TIDAL_FLAT.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-   cp TEST_CASES/TIDAL_FLAT/cppdefs_TIDAL_FLAT.h cppdefs.h
-   cp TEST_CASES/TIDAL_FLAT/param_TIDAL_FLAT.h param.h
-   cp OCEAN/jobcomp .
-   ./jobcomp
-   ./croco TEST_CASES/TIDAL_FLAT/croco_TIDAL_FLAT.nml
+    ./create_config.bash -d ~/CONFIGS -n TIDAL_FLAT -c TIDAL_FLAT
+    cd ~/CONFIGS/TIDAL_FLAT
+    ./jobcomp
+    ./croco croco.nml
 
 .. figure:: figures/test_cases/MUSTANG_TFLAT2DV.png
    :align: center
@@ -726,19 +728,19 @@ selected by setting ``testcase_name = 'ESTUARY_SQUARE'`` in a copy of
          Location of dredging and dumping areas (in black) in the ESTUARY test case
 
 
-To compile the code, copy ``cppdefs_ESTUARY.h`` to ``cppdefs.h`` and
-``param_ESTUARY.h`` to ``param.h`` in your running directory, then run the
-``jobcomp`` script. The ``croco_ESTUARY.nml`` namelist file is provided in the
-TEST_CASES/ESTUARY directory; to run the test case, pass it directly to
-the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c ESTUARY`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/ESTUARY`` directory
+are copied into it, with ``cppdefs_ESTUARY.h``, ``param_ESTUARY.h`` and
+``croco_ESTUARY.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-   cp TEST_CASES/ESTUARY/cppdefs_ESTUARY.h cppdefs.h
-   cp TEST_CASES/ESTUARY/param_ESTUARY.h param.h
-   cp OCEAN/jobcomp .
-   ./jobcomp
-   ./croco TEST_CASES/ESTUARY/croco_ESTUARY.nml
+    ./create_config.bash -d ~/CONFIGS -n ESTUARY -c ESTUARY
+    cd ~/CONFIGS/ESTUARY
+    ./jobcomp
+    ./croco croco.nml
 
 
 .. code-block:: fortran

@@ -22,17 +22,19 @@ Run a test case
 
 * Choose a test case (:ref:`sediment`)
 
-* Copy the various configuration files that you need 
+* Create the configuration of the test case with ``create_config.bash``
+  (see :ref:`testcasesreview`)
 
   ::
 
-         cp -r $croco/TEST_CASES/ ./TEST_CASES
-         cp $croco/TEST_CASES/<case>/cppdefs_<case>.h cppdefs.h
-         cp $croco/TEST_CASES/<case>/param_<case>.h param.h
-         cp $croco/OCEAN/jobcomp .
+         cd $croco
+         ./create_config.bash -d ~/CONFIGS -n <case> -c <case>
+         cd ~/CONFIGS/<case>
 
-  The per-test-case MUSTANG and SUBSTANCE namelists (``paraMUSTANG_<case>.nml``
-  and ``parasubstance_<case>.nml``) are already included in ``TEST_CASES/<case>/``.
+  All the files of the test case directory are copied into the configuration,
+  including its MUSTANG and SUBSTANCE namelists (``paramustang_<case>.nml``
+  and ``parasubstance_<case>.nml``), and ``cppdefs.h``, ``param.h`` and
+  ``croco.nml`` are those of the test case.
 
   *  Modify your jobcomp to point to the location of your CROCO source code
   *  Edit the cppdefs.h file to make sure MUSTANG is activated. 

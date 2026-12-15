@@ -25,8 +25,8 @@
 :                            ex for obst_nbvar = 2 : 'file1.txt','file2.txt'
 :------------------------------------------------------------------------------
 &obst_input
-  obst_fn_position        = 'TEST_CASES/SEAGRASS/obstruction_seagrass_position.nc'
-  obst_fn_var             = 'TEST_CASES/SEAGRASS/obstruction_seagrass_var.txt' /
+  obst_fn_position        = 'obstruction_seagrass_position.nc'
+  obst_fn_var             = 'obstruction_seagrass_var.txt' /
 :
 :------------------------------------------------------------------------------
 : obst_output  : OBSTRUCTIONS output parameters

@@ -64,19 +64,19 @@ CPP options:
 
   # define PGF_FLAT_BOTTOM
 
-To compile the code, copy ``cppdefs_TS_HADV_TEST.h`` to ``cppdefs.h`` and
-``param_TS_HADV_TEST.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_TS_HADV_TEST.nml`` namelist file is
-provided in the TEST_CASES/TS_HADV_TEST directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c TS_HADV_TEST`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/TS_HADV_TEST`` directory
+are copied into it, with ``cppdefs_TS_HADV_TEST.h``, ``param_TS_HADV_TEST.h`` and
+``croco_TS_HADV_TEST.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/TS_HADV_TEST/cppdefs_TS_HADV_TEST.h cppdefs.h
-    cp TEST_CASES/TS_HADV_TEST/param_TS_HADV_TEST.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n TS_HADV_TEST -c TS_HADV_TEST
+    cd ~/CONFIGS/TS_HADV_TEST
     ./jobcomp
-    ./croco TEST_CASES/TS_HADV_TEST/croco_TS_HADV_TEST.nml
+    ./croco croco.nml
 
 .. raw:: latex
 
