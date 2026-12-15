@@ -3278,10 +3278,8 @@ c !$acc wait
      &                                 + MHdiff(:,:,:,itrc))
       endif
       if (xios_field_is_active("u_Vmix")) then
-          call xios_send_field("u_Vmix",MVmix(:,:,:,itrc))
-      endif
-      if (xios_field_is_active("u_Vmix2")) then
-          call xios_send_field("u_Vmix2",MVmix2(:,:,:,itrc))
+          call xios_send_field("u_Vmix",MVmix(:,:,:,itrc)
+     &                                 + MForc(:,:,:,itrc))
       endif
 #  ifdef DIAGNOSTICS_BARO
       if (xios_field_is_active("u_Baro")) then
@@ -3345,10 +3343,8 @@ c !$acc wait
      &                                 + MHdiff(:,:,:,itrc))
       endif
       if (xios_field_is_active("v_Vmix")) then
-          call xios_send_field("v_Vmix",MVmix(:,:,:,itrc))
-      endif
-      if (xios_field_is_active("v_Vmix2")) then
-          call xios_send_field("v_Vmix2",MVmix2(:,:,:,itrc))
+          call xios_send_field("v_Vmix",MVmix(:,:,:,itrc)
+     &                                 + MForc(:,:,:,itrc))
       endif
 #  ifdef DIAGNOSTICS_BARO
       if (xios_field_is_active("v_Baro")) then

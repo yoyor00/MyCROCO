@@ -134,11 +134,11 @@
      &         +MVmix(i,j,k,itrc)*cff
            enddo
            ! ------- ------------- ------ ------ - -----
-           wrkVmix2(i,j,itrc)= MVmix2(i,j,1,itrc)*cff
+           wrkVmix2(i,j,itrc)= MForc(i,j,1,itrc)*cff
 
            do k=2,N
              wrkVmix2(i,j,itrc)= wrkVmix2(i,j,itrc)
-     &         +MVmix2(i,j,k,itrc)*cff
+     &         +MForc(i,j,k,itrc)*cff
            enddo
            ! ------- ------------- ------ ------ - -----
            wrkrate(i,j,itrc)= Mrate(i,j,1,itrc)*cff

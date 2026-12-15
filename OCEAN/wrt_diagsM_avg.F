@@ -187,11 +187,11 @@
      &                      vname(1,indxMVmix+itrc-1),
      &                      record,ivar,type)
 !
-! indxMVmix2
+! indxMForc
 !
-           workr=MVmix2_avg(:,:,:,itrc)
-           call fillvalue3d(workr,nciddiaM_avg,diaMVmix2_avg(itrc),
-     &                      vname(1,indxMVmix2+itrc-1),
+           workr=MForc_avg(:,:,:,itrc)
+           call fillvalue3d(workr,nciddiaM_avg,diaMForc_avg(itrc),
+     &                      vname(1,indxMForc+itrc-1),
      &                      record,ivar,type)
 # if defined DIAGNOSTICS_BARO
 !

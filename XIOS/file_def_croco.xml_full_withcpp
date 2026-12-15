@@ -231,7 +231,6 @@
       <field field_ref="u_Prsgrd" name="u_prsgrd"  />
       <field field_ref="u_Hmix" name="u_hmix"  />
       <field field_ref="u_Vmix" name="u_vmix"  />
-      <!--                                                <field field_ref="u_Vmix2" name="u_nudg" /> -->
 #  ifdef DIAGNOSTICS_BARO
       <field field_ref="u_Baro" name="u_baro" />
 #  endif
@@ -247,7 +246,6 @@
       <field field_ref="v_Prsgrd" name="v_prsgrd"  />
       <field field_ref="v_Hmix" name="v_hmix"  />
       <field field_ref="v_Vmix" name="v_vmix"  />
-      <!--                        <field field_ref="v_Vmix2" name="v_nudg" /> -->
 #  ifdef DIAGNOSTICS_BARO
       <field field_ref="v_Baro" name="v_baro" />
 #  endif

@@ -217,10 +217,10 @@
 
 
             ekVmix2(i,j,k) = 0.5 * (
-     &                         MVmix2(i  ,j  ,k,1) * work2d(i  ,j)
-     &                       + MVmix2(i+1,j  ,k,1) * work2d(i+1,j)
-     &                       + MVmix2(i  ,j  ,k,2) * work2d2(i,j  )
-     &                       + MVmix2(i  ,j+1,k,2) * work2d2(i,j+1)
+     &                         MForc(i  ,j  ,k,1) * work2d(i  ,j)
+     &                       + MForc(i+1,j  ,k,1) * work2d(i+1,j)
+     &                       + MForc(i  ,j  ,k,2) * work2d2(i,j  )
+     &                       + MForc(i  ,j+1,k,2) * work2d2(i,j+1)
      &                      )
 
 # if defined DIAGNOSTICS_BARO

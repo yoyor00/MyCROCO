@@ -256,8 +256,8 @@ C$    integer omp_get_thread_num
 # endif
 
 # if defined DIAGNOSTICS_UV
-            MVmix2(i,j,k,1)=init
-            MVmix2(i,j,k,2)=init
+            MForc(i,j,k,1)=init
+            MForc(i,j,k,2)=init
             Mrate(i,j,k,1)=init
             Mrate(i,j,k,2)=init
 # endif
@@ -309,8 +309,8 @@ C$    integer omp_get_thread_num
             MHmix_avg(i,j,k,2)=init
             MVmix_avg(i,j,k,1)=init
             MVmix_avg(i,j,k,2)=init
-            MVmix2_avg(i,j,k,1)=init
-            MVmix2_avg(i,j,k,2)=init
+            MForc_avg(i,j,k,1)=init
+            MForc_avg(i,j,k,2)=init
             MHdiff_avg(i,j,k,1)=init
             MHdiff_avg(i,j,k,2)=init
             Mrate_avg(i,j,k,1)=init

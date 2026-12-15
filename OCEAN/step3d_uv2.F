@@ -1075,21 +1075,21 @@
       do k=1,N
         do j=JU_RANGE
           do i=IU_RANGE
-            MVmix2(i,j,k,1)=( 0.5*(Hz(i,j,k)+Hz(i-1,j,k))*u(i,j,k,nnew)
+            MForc(i,j,k,1)=( 0.5*(Hz(i,j,k)+Hz(i-1,j,k))*u(i,j,k,nnew)
      &               -0.5*(Hz_bak(i,j,k)+Hz_bak(i-1,j,k))*u(i,j,k,nstp) )
      &                                           *om_u(i,j)*on_u(i,j)/dt
      &                                           - Mrate(i,j,k,1)
-            Mrate(i,j,k,1)= MVmix2(i,j,k,1) + Mrate(i,j,k,1)
+            Mrate(i,j,k,1)= MForc(i,j,k,1) + Mrate(i,j,k,1)
           enddo
         enddo
 
         do j=JV_RANGE
           do i=IV_RANGE
-            MVmix2(i,j,k,2)=( 0.5*(Hz(i,j,k)+Hz(i,j-1,k))*v(i,j,k,nnew)
+            MForc(i,j,k,2)=( 0.5*(Hz(i,j,k)+Hz(i,j-1,k))*v(i,j,k,nnew)
      &               -0.5*(Hz_bak(i,j,k)+Hz_bak(i,j-1,k))*v(i,j,k,nstp) )
      &                                           *om_v(i,j)*on_v(i,j)/dt
      &                                           - Mrate(i,j,k,2)
-            Mrate(i,j,k,2)= MVmix2(i,j,k,2) + Mrate(i,j,k,2)
+            Mrate(i,j,k,2)= MForc(i,j,k,2) + Mrate(i,j,k,2)
           enddo
         enddo
       enddo
@@ -1158,7 +1158,7 @@
       call exchange_u3d_tile (istr,iend,jstr,jend,
      &                                 MVmix(START_2D_ARRAY,1,1))
       call exchange_u3d_tile (istr,iend,jstr,jend,
-     &                                 MVmix2(START_2D_ARRAY,1,1))
+     &                                 MForc(START_2D_ARRAY,1,1))
       call exchange_u3d_tile (istr,iend,jstr,jend,
      &                                 Mrate(START_2D_ARRAY,1,1))
 #   if defined DIAGNOSTICS_BARO
@@ -1204,7 +1204,7 @@
       call exchange_v3d_tile (istr,iend,jstr,jend,
      &                                 MVmix(START_2D_ARRAY,1,2))
       call exchange_v3d_tile (istr,iend,jstr,jend,
-     &                                 MVmix2(START_2D_ARRAY,1,2))
+     &                                 MForc(START_2D_ARRAY,1,2))
       call exchange_v3d_tile (istr,iend,jstr,jend,
      &                                 Mrate(START_2D_ARRAY,1,2))
 #   if defined DIAGNOSTICS_BARO

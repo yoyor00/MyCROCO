@@ -184,11 +184,11 @@
      &                      vname(1,indxMVmix+itrc-1),
      &                      record,ivar,type)
 !
-! indxMVmix2
+! indxMForc
 !
-           workr=MVmix2(:,:,:,itrc)
-           call fillvalue3d(workr,nciddiaM,diaMVmix2(itrc),
-     &                      vname(1,indxMVmix2+itrc-1),
+           workr=MForc(:,:,:,itrc)
+           call fillvalue3d(workr,nciddiaM,diaMForc(itrc),
+     &                      vname(1,indxMForc+itrc-1),
      &                      record,ivar,type)
 !
 ! indxMBaro

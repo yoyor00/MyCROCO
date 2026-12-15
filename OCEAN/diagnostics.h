@@ -147,7 +147,7 @@
       real MHmix(GLOBAL_2D_ARRAY,N,2,2)
       real MHdiff(GLOBAL_2D_ARRAY,N,2)
       real MVmix(GLOBAL_2D_ARRAY,N,2)
-      real MVmix2(GLOBAL_2D_ARRAY,N,2)
+      real MForc(GLOBAL_2D_ARRAY,N,2)
       real Mrate(GLOBAL_2D_ARRAY,N,2)
 # if defined BODYFORCE
       real Mbody(GLOBAL_2D_ARRAY,N,2)
@@ -169,7 +169,7 @@
       common /diag_MPrsgrd/MPrsgrd
       common /diag_MHmix/MHmix
       common /diag_MVmix/MVmix
-      common /diag_MVmix2/MVmix2
+      common /diag_MForc/MForc
       common /diag_Mrate/Mrate
 # if defined BODYFORCE
       common /diag_Mbody/Mbody
@@ -207,7 +207,7 @@
       real MHmix_avg(GLOBAL_2D_ARRAY,N,2)
       real MHdiff_avg(GLOBAL_2D_ARRAY,N,2)
       real MVmix_avg(GLOBAL_2D_ARRAY,N,2)
-      real MVmix2_avg(GLOBAL_2D_ARRAY,N,2)
+      real MForc_avg(GLOBAL_2D_ARRAY,N,2)
       real Mrate_avg(GLOBAL_2D_ARRAY,N,2)
 #  if defined DIAGNOSTICS_BARO
       real MBaro_avg(GLOBAL_2D_ARRAY,N,2)
@@ -249,7 +249,7 @@
       common /diag_MHmix_avg/MHmix_avg
       common /diag_MHdiff_avg/MHdiff_avg
       common /diag_MVmix_avg/MVmix_avg
-      common /diag_MVmix2_avg/MVmix2_avg
+      common /diag_MForc_avg/MForc_avg
       common /diag_Mrate_avg/Mrate_avg
 #  if defined DIAGNOSTICS_BARO
       common /diag_MBaro_avg/MBaro_avg

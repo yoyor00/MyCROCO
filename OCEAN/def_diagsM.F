@@ -74,7 +74,7 @@
 #  define vidMHmix diaMHmix
 #  define vidMHdiff diaMHdiff
 #  define vidMVmix diaMVmix
-#  define vidMVmix2 diaMVmix2
+#  define vidMForc diaMForc
 #  define vidMrate diaMrate
 #  if defined DIAGNOSTICS_BARO
 #   define vidMBaro diaMBaro
@@ -113,7 +113,7 @@
 #  define vidMHmix diaMHmix_avg
 #  define vidMHdiff diaMHdiff_avg
 #  define vidMVmix diaMVmix_avg
-#  define vidMVmix2 diaMVmix2_avg
+#  define vidMForc diaMForc_avg
 #  define vidMrate diaMrate_avg
 #  if defined DIAGNOSTICS_BARO
 #   define vidMBaro diaMBaro_avg
@@ -552,33 +552,33 @@
      &                        vname(:,indxMVmix+itrc-1), 5,
      &                        NF_FOUT, ierr)
 !
-!indxMVmix2
+!indxMForc
 !
-          lvar=lenstr(vname(1,indxMVmix2+itrc-1))
-          ierr=nf_def_var (ncid, vname(1,indxMVmix2+itrc-1)(1:lvar),
-     &                     NF_FOUT, 4, r3dgrd, vidMVmix2(itrc))
+          lvar=lenstr(vname(1,indxMForc+itrc-1))
+          ierr=nf_def_var (ncid, vname(1,indxMForc+itrc-1)(1:lvar),
+     &                     NF_FOUT, 4, r3dgrd, vidMForc(itrc))
 # ifdef NC4PAR
-          ierr=nf_var_par_access(ncid,vidMVmix2(itrc),nf_collective)
+          ierr=nf_var_par_access(ncid,vidMForc(itrc),nf_collective)
 # endif
 # ifndef AVRH
-          lvar=lenstr(vname(2,indxMVmix2+itrc-1))
-          ierr=nf_put_att_text (ncid, vidMVmix2(itrc), 'long_name',
-     &                    lvar, vname(2,indxMVmix2+itrc-1)(1:lvar))
+          lvar=lenstr(vname(2,indxMForc+itrc-1))
+          ierr=nf_put_att_text (ncid, vidMForc(itrc), 'long_name',
+     &                    lvar, vname(2,indxMForc+itrc-1)(1:lvar))
 # else
-          text='averaged '/ /vname(2,indxMVmix2+itrc-1)
+          text='averaged '/ /vname(2,indxMForc+itrc-1)
           lvar=lenstr(text)
-          ierr=nf_put_att_text (ncid, vidMVmix2(itrc), 'long_name',
+          ierr=nf_put_att_text (ncid, vidMForc(itrc), 'long_name',
      &                          lvar, text(1:lvar))
 # endif
-          lvar=lenstr(vname(3,indxMVmix2+itrc-1))
-          ierr=nf_put_att_text (ncid, vidMVmix2(itrc), 'units', lvar,
-     &                          vname(3,indxMVmix2+itrc-1)(1:lvar))
-          lvar=lenstr(vname(4,indxMVmix2+itrc-1))
-          ierr=nf_put_att_text (ncid,vidMVmix2(itrc), 'field',
-     &                      lvar, vname(4,indxMVmix2+itrc-1)(1:lvar))
+          lvar=lenstr(vname(3,indxMForc+itrc-1))
+          ierr=nf_put_att_text (ncid, vidMForc(itrc), 'units', lvar,
+     &                          vname(3,indxMForc+itrc-1)(1:lvar))
+          lvar=lenstr(vname(4,indxMForc+itrc-1))
+          ierr=nf_put_att_text (ncid,vidMForc(itrc), 'field',
+     &                      lvar, vname(4,indxMForc+itrc-1)(1:lvar))
 
-        call nf_add_attribute(ncid, vidMVmix2(itrc), 
-     &                        vname(:,indxMVmix2+itrc-1), 5,
+        call nf_add_attribute(ncid, vidMForc(itrc), 
+     &                        vname(:,indxMForc+itrc-1), 5,
      &                        NF_FOUT, ierr)
 # if defined DIAGNOSTICS_BARO
 !
@@ -1163,18 +1163,18 @@
          ierr=nf_var_par_access(ncid,vidMVmix(itrc),nf_collective)
 # endif
 !
-! indxMVmix2
+! indxMForc
 !
-         lvar=lenstr(vname(1,indxMVmix2+itrc-1))
-         ierr=nf_inq_varid (ncid, vname(1,indxMVmix2+itrc-1)(1:lvar),
-     &                      vidMVmix2(itrc))
+         lvar=lenstr(vname(1,indxMForc+itrc-1))
+         ierr=nf_inq_varid (ncid, vname(1,indxMForc+itrc-1)(1:lvar),
+     &                      vidMForc(itrc))
          if (ierr .ne. nf_noerr) then
-           write(stdout,1) vname(1,indxMVmix2+itrc-1)(1:lvar),
+           write(stdout,1) vname(1,indxMForc+itrc-1)(1:lvar),
      &                     ncname(1:lstr)
            goto 99                                       !--> ERROR
          endif
 # ifdef NC4PAR
-         ierr=nf_var_par_access(ncid,vidMVmix2(itrc),nf_collective)
+         ierr=nf_var_par_access(ncid,vidMForc(itrc),nf_collective)
 # endif
 # if defined DIAGNOSTICS_BARO
 !
@@ -1421,7 +1421,7 @@
 # undef vidMHmix
 # undef vidMHdiff
 # undef vidMVmix
-# undef vidMVmix2
+# undef vidMForc
 # undef vidMrate
 # if defined DIAGNOSTICS_BARO
 #  undef vidMBaro

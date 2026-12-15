@@ -822,7 +822,7 @@
 !$acc&, diaMXadv, diaMYadv, diaMVadv
 !$acc&, diaMCor, diaMPrsgrd, diaMHmix
 !$acc&, diaMHdiff
-!$acc&, diaMVmix, diaMVmix2, diaMrate
+!$acc&, diaMVmix, diaMForc, diaMrate
 #  ifdef DIAGNOSTICS_BARO
 !$acc&, diaMBaro
 #  endif
@@ -943,7 +943,7 @@
 !$acc&, diaMXadv_avg, diaMYadv_avg, diaMVadv_avg
 !$acc&, diaMCor_avg, diaMPrsgrd_avg, diaMHmix_avg
 !$acc&, diaMHdiff_avg
-!$acc&, diaMVmix_avg, diaMVmix2_avg, diaMrate_avg
+!$acc&, diaMVmix_avg, diaMForc_avg, diaMrate_avg
 #   ifdef DIAGNOSTICS_BARO
 !$acc&, diaMBaro_avg
 #   endif

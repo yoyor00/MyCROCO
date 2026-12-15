@@ -3158,20 +3158,20 @@ CR       write(stdout,'(20x,A)') vname(1,indxMVmix+itrc-1)
        vname(6,indxMVmix+itrc-1)='                                '
        vname(7,indxMVmix+itrc-1)='                                '
 
-CR       write(stdout,'(1x,A,I3)') 'indxMVmix2 = ',indxMVmix2+itrc-1
+CR       write(stdout,'(1x,A,I3)') 'indxMForc = ',indxMForc+itrc-1
        nametrc=vname(1,indxU+itrc-1)
-       write(vname1,*) trim(nametrc),'_nudg                       '
-       vname(1,indxMVmix2+itrc-1)=vname1
-CR       write(stdout,'(20x,A)') vname(1,indxMVmix2+itrc-1)
-       vname(2,indxMVmix2+itrc-1)='Momentum nudging term          '
+       write(vname1,*) trim(nametrc),'_forc                       '
+       vname(1,indxMForc+itrc-1)=vname1
+CR       write(stdout,'(20x,A)') vname(1,indxMForc+itrc-1)
+       vname(2,indxMForc+itrc-1)='Momentum forcing (nudging) term'
        write(vname3,*) 'meter4 second-2                           '
-       vname(3,indxMVmix2+itrc-1)=vname3
-       vname(4,indxMVmix2+itrc-1)='                               '
-       write(vname3,*) 'momentum_nudging_term_',trim(nametrc)
+       vname(3,indxMForc+itrc-1)=vname3
+       vname(4,indxMForc+itrc-1)='                               '
+       write(vname3,*) 'momentum_forcing_term_',trim(nametrc)
      &               //'_component'
-       vname(5,indxMVmix2+itrc-1)=vname3
-       vname(6,indxMVmix2+itrc-1)='                               '
-       vname(7,indxMVmix2+itrc-1)='                               '
+       vname(5,indxMForc+itrc-1)=vname3
+       vname(6,indxMForc+itrc-1)='                               '
+       vname(7,indxMForc+itrc-1)='                               '
 
 # if defined DIAGNOSTICS_BARO
 CR      write(stdout,'(1x,A,I3)') 'indxMBaro = ',indxMBaro+itrc-1

@@ -133,9 +133,9 @@
                 MVmix_avg(i,j,k,iflux) = cff *
      &                     ( cff1*MVmix_avg(i,j,k,iflux) +
      &                            MVmix(i,j,k,iflux) )
-                MVmix2_avg(i,j,k,iflux) = cff *
-     &                     ( cff1*MVmix2_avg(i,j,k,iflux) +
-     &                            MVmix2(i,j,k,iflux) )
+                MForc_avg(i,j,k,iflux) = cff *
+     &                     ( cff1*MForc_avg(i,j,k,iflux) +
+     &                            MForc(i,j,k,iflux) )
                 Mrate_avg(i,j,k,iflux) = cff *
      &                     ( cff1*Mrate_avg(i,j,k,iflux) +
      &                            Mrate(i,j,k,iflux) )

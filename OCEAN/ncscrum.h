@@ -395,7 +395,7 @@
 # ifdef DIAGNOSTICS_UV
       integer indxMXadv,indxMYadv,indxMVadv,indxMCor,
      &        indxMPrsgrd,indxMHmix,indxMVmix,indxMrate,
-     &        indxMVmix2,indxMHdiff
+     &        indxMForc,indxMHdiff
       parameter (indxMXadv=indxStoLast+ntrc_diats+1,
      &           indxMYadv=indxMXadv+2,
      &           indxMVadv=indxMYadv+2,
@@ -403,8 +403,8 @@
      &           indxMPrsgrd=indxMCor+2,
      &           indxMHmix=indxMPrsgrd+2,
      &           indxMVmix=indxMHmix+2,
-     &           indxMVmix2=indxMVmix+2,
-     &           indxMHdiff=indxMVmix2+2,
+     &           indxMForc=indxMVmix+2,
+     &           indxMHdiff=indxMForc+2,
      &           indxMrate=indxMHdiff+2)
 #  ifdef DIAGNOSTICS_BARO
       integer indxMBaro
@@ -1264,7 +1264,7 @@
      &      , diaMXadv(2), diaMYadv(2), diaMVadv(2)
      &      , diaMCor(2), diaMPrsgrd(2), diaMHmix(2)
      &      , diaMHdiff(2)
-     &      , diaMVmix(2), diaMVmix2(2), diaMrate(2)
+     &      , diaMVmix(2), diaMForc(2), diaMrate(2)
 #  ifdef DIAGNOSTICS_BARO
      &      , diaMBaro(2)
 #  endif
@@ -1474,7 +1474,7 @@
      &      , diaMXadv_avg(2), diaMYadv_avg(2), diaMVadv_avg(2)
      &      , diaMCor_avg(2), diaMPrsgrd_avg(2), diaMHmix_avg(2)
      &      , diaMHdiff_avg(2)
-     &      , diaMVmix_avg(2), diaMVmix2_avg(2), diaMrate_avg(2)
+     &      , diaMVmix_avg(2), diaMForc_avg(2), diaMrate_avg(2)
 #   ifdef DIAGNOSTICS_BARO
      &      , diaMBaro_avg(2)
 #   endif
@@ -1818,7 +1818,7 @@
      &      , nciddiaM, nrecdiaM
      &      , diaTimeM, diaTstepM
      &      , diaMXadv, diaMYadv, diaMVadv, diaMCor
-     &      , diaMPrsgrd, diaMHmix, diaMVmix, diaMVmix2, diaMrate
+     &      , diaMPrsgrd, diaMHmix, diaMVmix, diaMForc, diaMrate
      &      , diaMHdiff
 # ifdef DIAGNOSTICS_BARO
      &      , diaMBaro
@@ -1840,7 +1840,7 @@
      &      , diaMXadv_avg, diaMYadv_avg, diaMVadv_avg
      &      , diaMCor_avg, diaMPrsgrd_avg, diaMHmix_avg
      &      , diaMHdiff_avg
-     &      , diaMVmix_avg, diaMVmix2_avg, diaMrate_avg
+     &      , diaMVmix_avg, diaMForc_avg, diaMrate_avg
 #  ifdef DIAGNOSTICS_BARO
      &      , diaMBaro_avg
 #  endif
