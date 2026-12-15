@@ -674,22 +674,26 @@
 #endif
 
 #ifdef DIAGNOSTICS_EDDY
+    <!-- u, v at rho-points, w absolute vertical velocity, b=-g*rho1/rho0 -->
     <field_group id="eddy" grid_ref="rho_3D">
-      <field id="workru" long_name="workru" unit="meter second-1"/>
-      <field id="workrv" long_name="workrv" unit="meter second-1"/>
-      <field id="buoy" long_name="buoyancy" unit="meter second-2"/>
-      <field id="uu" long_name="uu" unit="meter2 second-2"/>
-      <field id="uv" long_name="uv" unit="meter2 second-2"/>
-      <field id="vv" long_name="vv" unit="meter2 second-2"/>
-      <field id="ub" long_name="ub" unit="meter2 second-3"/>
-      <field id="vb" long_name="vb" unit="meter2 second-3"/>
-      <field id="wb" long_name="wb" unit="meter2 second-3"/>
-      <field id="uT" long_name="uT" unit="deg meter second-1"/>
-      <field id="vT" long_name="vT" unit="deg meter second-1"/>
-      <field id="wT" long_name="wT" unit="deg meter second-1"/>
-      <field id="uS" long_name="uS" unit="PSU meter second-1"/>
-      <field id="vS" long_name="vS" unit="PSU meter second-1"/>
-      <field id="wS" long_name="wS" unit="PSU meter second-1"/>
+      <field id="uu" long_name="u*u" unit="meter2 second-2"/>
+      <field id="uv" long_name="u*v" unit="meter2 second-2"/>
+      <field id="vv" long_name="v*v" unit="meter2 second-2"/>
+      <field id="uw" long_name="u*w" unit="meter2 second-2"/>
+      <field id="vw" long_name="v*w" unit="meter2 second-2"/>
+      <field id="wb" long_name="w*b" unit="meter2 second-3"/>
+      <field id="ub" long_name="u*b" unit="meter2 second-3"/>
+      <field id="vb" long_name="v*b" unit="meter2 second-3"/>
+    </field_group>
+    <!-- wind/bottom stress work: stress (rho-points) times surface or
+         bottom velocity, or times surface geostrophic velocity -->
+    <field_group id="eddy_2D" grid_ref="rho_2D">
+      <field id="usustr" long_name="u_surf*sustr" unit="meter3 second-3"/>
+      <field id="vsvstr" long_name="v_surf*svstr" unit="meter3 second-3"/>
+      <field id="ugsustr" long_name="ug_surf*sustr" unit="meter3 second-3"/>
+      <field id="vgsvstr" long_name="vg_surf*svstr" unit="meter3 second-3"/>
+      <field id="ubustr" long_name="u_bot*bustr" unit="meter3 second-3"/>
+      <field id="vbvstr" long_name="v_bot*bvstr" unit="meter3 second-3"/>
     </field_group>
 #endif
 

@@ -2371,26 +2371,16 @@ C 				  endif
 
 !
 #ifdef DIAGNOSTICS_EDDY
-      real workru(GLOBAL_2D_ARRAY,1:N)
-      common /work3d_r/ workru
-      real workrv(GLOBAL_2D_ARRAY,1:N)
-      common /work3d_r/ workrv
-
-      real workrsu(GLOBAL_2D_ARRAY)
-      common /work2d_r/ workrsu
-      real workrsv(GLOBAL_2D_ARRAY)
-      common /work2d_r/ workrsv
-
-      real workrbu(GLOBAL_2D_ARRAY)
-      common /work2d_r/ workrbu
-      real workrbv(GLOBAL_2D_ARRAY)
-      common /work2d_r/ workrbv
-
-      real workrug(GLOBAL_2D_ARRAY)
-      common /work2d_r/ workrug
-      real workrvg(GLOBAL_2D_ARRAY)
-      common /work3d_r/ workrvg
-      real GRho
+      real workru(GLOBAL_2D_ARRAY,N), workrv(GLOBAL_2D_ARRAY,N),
+     &     workrb(GLOBAL_2D_ARRAY,N)
+      common /xios_eddy_ru/workru /xios_eddy_rv/workrv
+     &       /xios_eddy_rb/workrb
+      real workrsu(GLOBAL_2D_ARRAY), workrsv(GLOBAL_2D_ARRAY),
+     &     workrbu(GLOBAL_2D_ARRAY), workrbv(GLOBAL_2D_ARRAY),
+     &     workrug(GLOBAL_2D_ARRAY), workrvg(GLOBAL_2D_ARRAY)
+      common /xios_eddy_su/workrsu /xios_eddy_sv/workrsv
+     &       /xios_eddy_bu/workrbu /xios_eddy_bv/workrbv
+     &       /xios_eddy_ug/workrug /xios_eddy_vg/workrvg
 #endif
       integer tile
       integer Istr,Iend,Jstr,Jend
@@ -3029,71 +3019,70 @@ c !$acc wait
       endif
 
 #  ifdef DIAGNOSTICS_EDDY
-
-         GRho=-1*g/rho0
-
-          do k=1,N
-            do j=JstrR,JendR
-              do i=IstrR,IendR
-
-                  GRho=-1*g/rho0
-
-                  workru(i,j,k) = 0.5*(u(i+1,j,k,nstp)+u(i,j,k,nstp))
-                  workrv(i,j,k) = 0.5*(v(i,j+1,k,nstp)+v(i,j,k,nstp))
-                if (k.eq.N) then
-                  workrsu(i,j) = 0.5*(sustr(i+1,j)+sustr(i,j))
-                  workrsv(i,j) = 0.5*(svstr(i,j+1)+svstr(i,j))
-                  workrbu(i,j) = 0.5*(bustr(i+1,j)+bustr(i,j))
-                  workrbv(i,j) = 0.5*(bvstr(i,j+1)+bvstr(i,j))
-
-                  workrug(i,j) = 0.5*(
-     &                    -g/f(i+1,j)*(vmask(i+1,j+1)
-     &              *(zeta(i+1,j+1,nstp)-zeta(i+1,j,nstp))
-     &                   *0.5*(pm(i+1,j+1)+pm(i+1,j))
-     &                    ) + 
-     &                    -g/f(i,j)*(vmask(i,j+1)
-     &              *(zeta(i,j+1,nstp)-zeta(i,j,nstp))
-     &                   *0.5*(pm(i,j+1)+pm(i,j))
-     &                    ) 
-     &                    )
-                  workrvg(i,j) = 0.5*(
-     &                     g/f(i,j+1)*(umask(i+1,j+1)
-     &              *(zeta(i+1,j+1,nstp)-zeta(i,j+1,nstp))
-     &                   *0.5*(pn(i+1,j+1)+pn(i,j+1)) ) + 
-     &                     g/f(i,j)*(umask(i+1,j)
-     &              *(zeta(i+1,j,nstp)-zeta(i,j,nstp))
-     &                   *0.5*(pn(i+1,j)+pn(i,j)) )
-     &                    )
-
-                endif
-
-                enddo
-              enddo
-           enddo
-
+!
+! Second-order moments for eddy fluxes (averaged by XIOS): u and v
+! interpolated to rho-points, absolute vertical velocity w (workr)
+! and buoyancy b=-g*rho1/rho0. Wind and bottom stress work:
+! surface/bottom stress (at rho-points) times surface/bottom
+! velocity, and surface stress times surface geostrophic velocity
+! (ug,vg) computed from the sea-surface height.
+!
+      if (xios_field_is_active("uw") .or. xios_field_is_active("vw")
+     &                          .or. xios_field_is_active("wb")) then
+        call Wvlcty (tile, workr)
+      endif
+      do k=1,N
+        do j=JstrR,JendR
+          do i=IstrR,IendR
+            workru(i,j,k)=0.5*(u(i+1,j,k,nstp)+u(i,j,k,nstp))
+            workrv(i,j,k)=0.5*(v(i,j+1,k,nstp)+v(i,j,k,nstp))
+            workrb(i,j,k)=-g*rho1(i,j,k)/rho0
+          enddo
+        enddo
+      enddo
+      do j=JstrR,JendR
+        do i=IstrR,IendR
+          workrsu(i,j)=0.5*(sustr(i+1,j)+sustr(i,j))
+          workrsv(i,j)=0.5*(svstr(i,j+1)+svstr(i,j))
+          workrbu(i,j)=0.5*(bustr(i+1,j)+bustr(i,j))
+          workrbv(i,j)=0.5*(bvstr(i,j+1)+bvstr(i,j))
+          workrug(i,j)=0.5*(
+     &       -g/f(i+1,j)*(zeta(i+1,j+1,nstp)-zeta(i+1,j,nstp))
+     &        *0.5*(pm(i+1,j+1)+pm(i+1,j))  SWITCH vmask(i+1,j+1)
+     &       -g/f(i,j)*(zeta(i,j+1,nstp)-zeta(i,j,nstp))
+     &        *0.5*(pm(i,j+1)+pm(i,j))  SWITCH vmask(i,j+1)
+     &                     )
+          workrvg(i,j)=0.5*(
+     &        g/f(i,j+1)*(zeta(i+1,j+1,nstp)-zeta(i,j+1,nstp))
+     &        *0.5*(pn(i+1,j+1)+pn(i,j+1))  SWITCH umask(i+1,j+1)
+     &       +g/f(i,j)*(zeta(i+1,j,nstp)-zeta(i,j,nstp))
+     &        *0.5*(pn(i+1,j)+pn(i,j))  SWITCH umask(i+1,j)
+     &                     )
+        enddo
+      enddo
       if (xios_field_is_active("uu")) then
-          call xios_send_field("uu", workru**2)
+          call xios_send_field("uu", workru*workru)
       endif
       if (xios_field_is_active("uv")) then
           call xios_send_field("uv", workru*workrv)
       endif
       if (xios_field_is_active("vv")) then
-          call xios_send_field("vv", workrv**2)
-      endif
-      if (xios_field_is_active("ub")) then
-          call xios_send_field("ub", workru*GRho*rho)
-      endif
-      if (xios_field_is_active("vb")) then
-          call xios_send_field("vb", workrv*GRho*rho)
-      endif
-      if (xios_field_is_active("wb")) then
-          call xios_send_field("wb", workr *GRho*rho)
+          call xios_send_field("vv", workrv*workrv)
       endif
       if (xios_field_is_active("uw")) then
           call xios_send_field("uw", workru*workr)
       endif
       if (xios_field_is_active("vw")) then
           call xios_send_field("vw", workrv*workr)
+      endif
+      if (xios_field_is_active("wb")) then
+          call xios_send_field("wb", workr*workrb)
+      endif
+      if (xios_field_is_active("ub")) then
+          call xios_send_field("ub", workru*workrb)
+      endif
+      if (xios_field_is_active("vb")) then
+          call xios_send_field("vb", workrv*workrb)
       endif
       if (xios_field_is_active("usustr")) then
           call xios_send_field("usustr", workru(:,:,N)*workrsu)
@@ -3113,25 +3102,6 @@ c !$acc wait
       if (xios_field_is_active("vbvstr")) then
           call xios_send_field("vbvstr", workrv(:,:,1)*workrbv)
       endif
-      if (xios_field_is_active("uT")) then
-          call xios_send_field("uT", workru*t(:,:,:,nstp,itemp))
-      endif
-      if (xios_field_is_active("vT")) then
-          call xios_send_field("vT", workrv*t(:,:,:,nstp,itemp))
-      endif
-      if (xios_field_is_active("wT")) then
-          call xios_send_field("wT", workr *t(:,:,:,nstp,itemp))
-      endif
-      if (xios_field_is_active("uS")) then
-          call xios_send_field("uS", workru*t(:,:,:,nstp,isalt))
-      endif
-      if (xios_field_is_active("vS")) then
-          call xios_send_field("vS", workrv*t(:,:,:,nstp,isalt))
-      endif
-      if (xios_field_is_active("wS")) then
-          call xios_send_field("wS", workr *t(:,:,:,nstp,isalt))
-      endif
-
 #  endif
 
 

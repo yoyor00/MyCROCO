@@ -345,21 +345,23 @@
 # endif
 
 # ifdef DIAGNOSTICS_EDDY
-<field_definition>
-  <field id="workru" name="workru" />
-  <field id="workrv" name="workrv" />
-</field_definition>
-
 <file_group id="EDDY" output_freq="5d"  output_level="10" enabled=".TRUE."> <!-- 1 time step files -->
   <file id="file9" name_suffix="_EDDY" split_freq="5d" split_freq_format="%y-%mo-%d">
-    
     <field_group id="eddy_fields" operation="average">
-      <field id="uu" field_ref="workru"> workru * workru </field>
-      <field id="uv" field_ref="workru"> workru * workrv </field>
-      <field id="vv" field_ref="workru"> workrv * workrv </field>
-      <field id="uw" field_ref="workru"> workru * w </field>
-      <field id="vw" field_ref="workru"> workrv * w </field>
-      <field id="wb" field_ref="workru"> w * buoy </field>
+      <field field_ref="uu" name="uu" />
+      <field field_ref="uv" name="uv" />
+      <field field_ref="vv" name="vv" />
+      <field field_ref="uw" name="uw" />
+      <field field_ref="vw" name="vw" />
+      <field field_ref="wb" name="wb" />
+      <field field_ref="ub" name="ub" />
+      <field field_ref="vb" name="vb" />
+      <field field_ref="usustr" name="usustr" />
+      <field field_ref="vsvstr" name="vsvstr" />
+      <field field_ref="ugsustr" name="ugsustr" />
+      <field field_ref="vgsvstr" name="vgsvstr" />
+      <field field_ref="ubustr" name="ubustr" />
+      <field field_ref="vbvstr" name="vbvstr" />
     </field_group>
   </file>
 </file_group>
