@@ -91,18 +91,6 @@ do
     echo "date end is : "
     echo  $DATE_END_JOB
 
-    ini_times=$(ncdump -v time "croco_ini.nc${agrif_ext}" | grep '^[[:space:]]*time =' | cut -d '=' -f 2 | tr -d ' ;')
-
-    idx_ini=1
-    idx_rst=-1
-    scrumt=${times%%,*}
-
-    idx_rst=0
-    if [[ ${RESTART_FLAG} == "TRUE" ]]; then
-      idx_ini=2
-      scrumt=${times##*,}
-    fi
-    
     printf "Find vertical streching values from croco_ini.nc\n"
     ts=$(ncdump -h croco_ini.nc${agrif_ext}| grep "theta_s = " | cut -d '=' -f 2 | cut -d ' ' -f 2)
     tb=$(ncdump -h croco_ini.nc${agrif_ext}| grep "theta_b = " | cut -d '=' -f 2 | cut -d ' ' -f 2)
@@ -137,10 +125,10 @@ do
         fi
         rpd=$(( ${recpmth} / ${dayinmth}  ))
 
+    fi
         printf "Fill the $namfile with computed time steps, vertical stretching paramters, output frequencies, dates\n"
 
         sed -e "s/<ocedt>/${DT_OCE_2}/g"   -e "s/<ocendtfast>/${NDTFAST}/g" \
-            -e "s/<idx_ini>/${idx_ini}/g" -e "s/<idx_rst>/${idx_rst}/g" \
             -e "s/<theta_s>/${ts}/g" -e "s/<theta_b>/${tb}/g" -e "s/<hc>/${hc}/g" \
             -e "s/<oce_nrst>/${OCE_NTIMES}/g" \
             -e "s|<oce_nhis>|$(( ${oce_his_sec}/${DT_OCE_2} ))|g" -e "s|<oce_navg>|$(( ${oce_avg_sec}/${DT_OCE_2} ))|g" \

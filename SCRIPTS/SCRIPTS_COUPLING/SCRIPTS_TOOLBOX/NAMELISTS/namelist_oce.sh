@@ -33,17 +33,24 @@ export NDTFAST=60
 #-----------
 export MPI_NOLAND="FALSE"
 
-# Domains
-#--------
-if [[ $RUNtype =~ .*2o.* ]] ; then
-# Simulation with 2 ocean domains
-    export AGRIFZ=1
-    export AGRIF_2WAY="TRUE"
+# Forcings
+#---------
+export ini_ext='ini_SODA' # ini extension file (ini_SODA,...)
+export bdy_ext='bry_SODA' # bry extension file (clm_SODA,bry_SODA,...)
+
+export tide_flag="FALSE" # the forcing extension must be blk_??? otherwise tide forcing overwrites it 
+export river_flag="FALSE"
+
+# flag for surface forcing should be true except in the case of atm coupling
+if [[ $MOD =~ .*a.* ]] ; then
+    export surfrc_flag="FALSE"
 else
-# Simulation with 1 ocean domain
-    export AGRIFZ=0
-    export AGRIF_2WAY="FALSE"
+    export surfrc_flag="TRUE"
 fi
+export interponline=0 # switch (1=on, 0=off) for online surface interpolation. Only works with MONTHLY input files!
+export frc_ext='blk_ERA5' # surface forcing extension(blk_ERA5, frc_ERA5,...). 
+export PATM="FALSE" # Set to TRUE to read PATM from input file (otherwise PATM is kept constant), 
+# note: if OA coupling is activated PATM is set automatically with the namcouple name, see below
 
 # Atm coupling
 #--------------
@@ -73,23 +80,17 @@ else
     export WAVE_SMFLUX="FALSE"
 fi
 
-# Forcings
-#---------
-export ini_ext='ini_SODA' # ini extension file (ini_SODA,...)
-export bdy_ext='bry_SODA' # bry extension file (clm_SODA,bry_SODA,...)
-
-# flag for surface forcing should be true except in the case of atm coupling
-if [[ $MOD =~ .*a.* ]] ; then
-    export surfrc_flag="FALSE"
+# Domains
+#--------
+if [[ $RUNtype =~ .*2o.* ]] ; then
+# Simulation with 2 ocean domains
+    export AGRIFZ=1
+    export AGRIF_2WAY="TRUE"
 else
-    export surfrc_flag="TRUE"
+# Simulation with 1 ocean domain
+    export AGRIFZ=0
+    export AGRIF_2WAY="FALSE"
 fi
-export interponline=0 # switch (1=on, 0=off) for online surface interpolation. Only works with MONTHLY input files!
-export frc_ext='blk_ERA5' # surface forcing extension(blk_ERA5, frc_ERA5,...). 
-export PATM="FALSE" # Set to TRUE to read PATM from input file (otherwise PATM is kept constant)
-
-export tide_flag="FALSE" # the forcing extension must be blk_??? otherwise tide forcing overwrites it 
-export river_flag="FALSE"
 
 # Output settings
 #----------------
