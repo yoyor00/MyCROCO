@@ -1469,8 +1469,7 @@ CONTAINS
       USE lagr_comtraj, ONLY: patches, type_patch, type_particle, dtsave_traj, ierrorlog
       USE lagr_trajectools, ONLY: tool_ind2lat, tool_ind2lon
 #ifdef MPI
-      USE lagr_trajmpi, ONLY: MPI_gather_sort_counts, MPI_gather_sort_perm, MPI_gather_sort_var, &
-                              MPI_loc2glob
+      USE lagr_trajmpi, ONLY: MPI_gather_sort_counts, MPI_gather_sort_perm, MPI_gather_sort_var
 #endif
 
       !! * Arguments
@@ -1481,7 +1480,6 @@ CONTAINS
       INTEGER                                     :: n, m, num1, num2, nb_part, nb_part_nc, p, ierr_mpi
       REAL(kind=out)                              :: fillval
       REAL(kind=rsh)                               :: fillval_rsh
-      REAL(kind=rsh)                               :: xpos_glob_part, ypos_glob_part
       INTEGER, ALLOCATABLE, DIMENSION(:)   :: num_out, stage_out
       REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:)   :: lat_out, lon_out
       REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: dateo_out
@@ -1760,10 +1758,8 @@ CONTAINS
             p = p + 1
             lat_out(p) = tool_ind2lat(particle%xpos, particle%ypos)
             lon_out(p) = tool_ind2lon(particle%xpos, particle%ypos)
-            xpos_glob_part = particle%xpos; ypos_glob_part = particle%ypos
-            CALL_MPI MPI_loc2glob(xpos_glob_part, ypos_glob_part)
-            xpos_out(p) = xpos_glob_part
-            ypos_out(p) = ypos_glob_part
+            xpos_out(p) = particle%xpos
+            ypos_out(p) = particle%ypos
             dateo_out(p) = REAL(particle%date_orig, kind=out)
             spos_out(p) = particle%spos
             zpos_out(p) = particle%zpos ! for output as immersion

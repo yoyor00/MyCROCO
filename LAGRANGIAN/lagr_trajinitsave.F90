@@ -1004,7 +1004,6 @@ CONTAINS
                         ! Exact grid-index position straight from the restart file,
                         ! rather than reconstructed from latitude/longitude
                         xtemp = REAL(xpos_nc(nn), rsh); ytemp = REAL(ypos_nc(nn), rsh)
-                        CALL_MPI MPI_glob2loc(xtemp, ytemp)
                      ELSE
                         CALL tool_latlon2ij(lon_nc(nn), lat_nc(nn), xtemp, ytemp)
                      END IF
@@ -1039,7 +1038,6 @@ CONTAINS
 
                      IF (lagrangian_restart) THEN
                         xtemp = REAL(xpos_nc(nn), rsh); ytemp = REAL(ypos_nc(nn), rsh)
-                        CALL_MPI MPI_glob2loc(xtemp, ytemp)
                      ELSE
                         CALL tool_latlon2ij(lon_nc(nn), lat_nc(nn), xtemp, ytemp)
                      END IF
@@ -1224,8 +1222,7 @@ CONTAINS
                   USE lagr_comtraj, ONLY: patches, type_patch, type_particle, ierrorlog, dtsave_traj
                   USE lagr_trajectools, ONLY: tool_ind2lat, tool_ind2lon
 #ifdef MPI
-                  USE lagr_trajmpi, ONLY: MPI_gather_sort_counts, MPI_gather_sort_perm, MPI_gather_sort_var, &
-                                          MPI_loc2glob
+                  USE lagr_trajmpi, ONLY: MPI_gather_sort_counts, MPI_gather_sort_perm, MPI_gather_sort_var
 #endif
       !! * Arguments
 
@@ -1351,9 +1348,6 @@ CONTAINS
                         ypos_out(p) = particle%ypos
                         lat_out(p) = tool_ind2lat(particle%xpos, particle%ypos)
                         lon_out(p) = tool_ind2lon(particle%xpos, particle%ypos)
-                        ! Converted to global indices for the file: see the restart-read
-                        ! comment next to xpos_nc/ypos_nc's use for why these are saved.
-                        CALL_MPI MPI_loc2glob(xpos_out(p), ypos_out(p))
                         spos_out(p) = particle%spos
                         zpos_out(p) = particle%zpos ! for output as immersion
                         tot_depth_out(p) = particle%d3
