@@ -32,6 +32,7 @@
 
       subroutine croco_finalize_run(ierr)
 !
+      use param, ONLY: stdout
       use scalars
 #ifdef STOGEN
       use stomod, only : sto_mod_finalize
@@ -94,6 +95,8 @@
       if (may_day_flag /= 0) ierr=1
 
 #ifdef MPI
+      MPI_master_only flush (stdout)
+      call MPI_Barrier(MPI_COMM_WORLD, err)
       if (ierr /= 0) call mpi_abort (MPI_COMM_WORLD, ierr, err)
       call MPI_Barrier(MPI_COMM_WORLD, ierr)  ! XIOS
 
