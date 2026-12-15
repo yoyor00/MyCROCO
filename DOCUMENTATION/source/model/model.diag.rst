@@ -57,7 +57,7 @@ Advanced diagnostics options
 ======================= =======================================================================
 DIAGNOSTICS_TS          Store and output budget terms of the tracer equations
 DIAGNOSTICS_TS_ADV      Choose advection rather than transport formulation for tracer budgets
-DIAGNOSTICS_TS_MLD      Integrate tracer budgets over the mixing or mixed layer depth (from density, turbulence, hbl or temperature criteria)
+DIAGNOSTICS_TS_MLD      Integrate tracer budgets over the mixing or mixed layer depth (from density, temperature, turbulence, or hbl criteria)
 DIAGNOSTICS_TSVAR       Store and output budget terms of the tracer variance equations (instead of tracer)
 DIAGNOSTICS_UV          Store and output budget terms of the momentum equations.
 DIAGNOSTICS_BARO        Isolate contribution from barotropic/baroclinic coupling (included in the
@@ -142,7 +142,8 @@ Mixing or mixed layer integrated Tracer budget terms
 
 * over the density mixed layer depth, defined as the homogeneous surface layer in density (default)
 * over the temperature mixed layer depth, defined as the homogeneous surface layer in temperature
-* over the turbulent mixing layer depth, defined as the layer of strong vertical turbulence, either computed (i) using a threshold on the temperature vertical diffusion coefficient, or (ii) using the hbl variable computed by the mixing scheme. 
+* over the turbulent mixing layer depth, defined as the layer of strong vertical turbulence using a threshold on the temperature vertical diffusion coefficient (:math:`K_{t}`, i.e. AKt in the code)
+* over the mixing layer, hbl, defined by the mixing scheme
 
 The MLD integrated budget is computed by vertically summing the 3d terms over the MLD (based on the selected definition).
 
@@ -214,7 +215,7 @@ the density-homogeneous layer and the thermal-homogeneous layer may be different
   in **croco.nml**).
 
 
-From density MLD (``dens_mld_depth``) and temperature MLD (``temp_mld_depth``), the boundary layer thickness (BLT) can be computed:
+From density MLD (``dens_mld_depth``) and temperature MLD (``temp_mld_depth``), the barrier layer thickness (BLT) can be computed:
 
 .. math::
 
@@ -231,9 +232,9 @@ From density MLD (``dens_mld_depth``) and temperature MLD (``temp_mld_depth``), 
 Mixing layer calculation
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The turbulent mixing layer is evaluated in CROCO using two different methods: from *hbl*, or from a :math:`K_{t}` turbulence threshold. 
+The turbulent mixing layer can be evaluated in CROCO using two different methods: from *hbl*, or from a :math:`K_{t}` turbulence threshold. 
 
-- **The** *hbl* **boundary layer** is computed by the vertical mixing scheme. If the mixing scheme is KPP, then the *hbl* really corresponds to a turbulence criterion. If the mixing scheme is GLS, *hbl* is computed using a density criterion for now (Note: this will be corrected in the future). If ANA_VMIX or no mixing scheme are used, the diagnostics are integrated from surface (level N) down to level N-5 (arbitrary).
+- **The** *hbl* **boundary layer** is computed by the vertical mixing scheme. If the mixing scheme is KPP, then *hbl* corresponds to the integral layer where production of turbulence by shear balances dissipation by the stratification and is computed using a Richardson criterion. If the mixing scheme is GLS, *hbl* is computed using a density criterion for now, which is a 0.01 kg/m³ difference compared to the 3rd level under the surface (note: this will be changed in the future). If ANA_VMIX or no mixing scheme are used, the diagnostics are integrated from surface (level N) down to level N-5 (arbitrary).
 
 - **The** :math:`K_{t}` **turbulence mixing layer** is the slice of the surface ocean where the temperature vertical diffusion coefficient (:math:`K_{t}`, provided by the vertical mixing scheme) is above a background threshold. Starting from the reference depth ``mld_depth_ref_turb``, the mixing layer is computed as the last level that satisfies the following condition:
 
@@ -255,20 +256,20 @@ The thresholds are defined and can be modified in the **croco.nml** file (or **c
 
    &croco_diag_mld
      ! mld criterion used for budget integration 
-     ! ("density","temperature","turbulence", or "hbl")
+     ! ("density", "temperature", "turbulence", or "hbl")
      mld_crit_type = "density"
-     ! Turbulence (AKt) criterion for mixed-layer depth [m2/s].
-     mld_crit_turb = 2.d-5
      ! Density criterion for mixed-layer depth [kg/m3].
      mld_crit_dens = 3.d-2
      ! Temperature criterion for mixed-layer depth [Celsius].
      mld_crit_temp = 2.d-1
-     ! Reference depth for turbulence mixing layer criteria [m]
-     mld_depth_ref_turb = 0.5
+     ! Turbulence (AKt) criterion for mixed-layer depth [m2/s].
+     mld_crit_turb = 2.d-5
      ! Reference depth for density mixed layer criteria [m]
      mld_depth_ref_dens = 10
      ! Reference depth for temperature mixed layer criteria [m]
      mld_depth_ref_temp = 10
+     ! Reference depth for turbulence mixing layer criteria [m]
+     mld_depth_ref_turb = 0.5
    /
 
 .. note::
