@@ -652,8 +652,7 @@
       <field id="ekCor" long_name="ek Cor" unit="meter5 second-3"/>
       <field id="ekPrsgrd" long_name="ek Prsgrd" unit="meter5 second-3"/>
       <field id="ekHmix" long_name="ek Hmix (incl. Hdiff)" unit="meter5 second-3"/>
-      <field id="ekVmix" long_name="ek Vmix" unit="meter5 second-3"/>
-      <field id="ekVmix2" long_name="ek Vmix2" unit="meter5 second-3"/>
+      <field id="ekVmix" long_name="ek Vmix (incl. Forc)" unit="meter5 second-3"/>
 #  ifdef DIAGNOSTICS_BARO
       <field id="ekBaro" long_name="ek Baro" unit="meter5 second-3"/>
 #  endif
@@ -673,7 +672,7 @@
       <field id="vrtCor" long_name="vrt Cor" unit="meter3 second-2"/>
       <field id="vrtPrsgrd" long_name="vrt Prsgrd" unit="meter3 second-2"/>
       <field id="vrtHmix" long_name="vrt Hmix (incl. Hdiff)" unit="meter3 second-2"/>
-      <field id="vrtVmix2" long_name="vrt Vmix2" unit="meter3 second-2"/>
+      <field id="vrtVmix" long_name="vrt Vmix (incl. Forc; wind + drag + Forc)" unit="meter3 second-2"/>
 #  ifdef DIAGNOSTICS_BARO
       <field id="vrtBaro" long_name="vrt Baro" unit="meter3 second-2"/>
 #  endif

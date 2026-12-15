@@ -193,11 +193,11 @@
 !
 
 !
-! indxekVmix2
+! indxekForc
 !
-           workr=ekVmix2(:,:,:)
-           call fillvalue3d(workr,nciddiags_ek,diags_ekVmix2(itrc),
-     &                      vname(1,indxekVmix2+itrc-1),
+           workr=ekForc(:,:,:)
+           call fillvalue3d(workr,nciddiags_ek,diags_ekForc(itrc),
+     &                      vname(1,indxekForc+itrc-1),
      &                      record,ivar,type)
 
 !

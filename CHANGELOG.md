@@ -260,6 +260,10 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - DIAGNOSTICS\_UV : the momentum nudging term is renamed `u_forc`/`v_forc`
   (was `u_nudg`/`v_nudg`), as the tracer forcing terms. With XIOS it is
   included in `u_vmix`/`v_vmix`.
+- DIAGNOSTICS\_KE, DIAGNOSTICS\_VRT : the nudging term is renamed `ke_forc` /
+  `vrt_forc` (was `ke_nudg`/`vrt_nudg`). With XIOS it is included in
+  `ke_vmix`/`vrt_vmix` (`vrt_vmix` is now written; `vrt_wind` and `vrt_drag`
+  are parts of it).
 - DIAGNOSTICS\_BARO : the barotropic/baroclinic coupling term (`baro`) is
   now removed from the vertical mixing term (`vmix`) of the momentum, KE
   and vorticity budgets (netCDF and XIOS), so that it is a separate term

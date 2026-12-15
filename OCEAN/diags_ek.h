@@ -21,8 +21,8 @@
 !CSDISTRIBUTE_RESHAPE ekrate(BLOCK_PATTERN,*) BLOCK_CLAUSE
       real ekvol(GLOBAL_2D_ARRAY,N)
 !CSDISTRIBUTE_RESHAPE ekvol(BLOCK_PATTERN,*) BLOCK_CLAUSE
-      real ekVmix2(GLOBAL_2D_ARRAY,N)
-!CSDISTRIBUTE_RESHAPE ekVmix2(BLOCK_PATTERN,*) BLOCK_CLAUSE
+      real ekForc(GLOBAL_2D_ARRAY,N)
+!CSDISTRIBUTE_RESHAPE ekForc(BLOCK_PATTERN,*) BLOCK_CLAUSE
       real ekWind(GLOBAL_2D_ARRAY)
 !CSDISTRIBUTE_RESHAPE ekWind(BLOCK_PATTERN,*) BLOCK_CLAUSE
       real ekDrag(GLOBAL_2D_ARRAY)
@@ -60,8 +60,8 @@
 !CSDISTRIBUTE_RESHAPE ekrate_avg(BLOCK_PATTERN,*) BLOCK_CLAUSE
       real ekvol_avg(GLOBAL_2D_ARRAY,N)
 !CSDISTRIBUTE_RESHAPE ekvol_avg(BLOCK_PATTERN,*) BLOCK_CLAUSE
-      real ekVmix2_avg(GLOBAL_2D_ARRAY,N)
-!CSDISTRIBUTE_RESHAPE ekVmix2_avg(BLOCK_PATTERN,*) BLOCK_CLAUSE
+      real ekForc_avg(GLOBAL_2D_ARRAY,N)
+!CSDISTRIBUTE_RESHAPE ekForc_avg(BLOCK_PATTERN,*) BLOCK_CLAUSE
       real ekWind_avg(GLOBAL_2D_ARRAY)
 !CSDISTRIBUTE_RESHAPE ekWind_avg(BLOCK_PATTERN,*) BLOCK_CLAUSE
       real ekDrag_avg(GLOBAL_2D_ARRAY)
@@ -85,7 +85,7 @@
      &       /diag_ekVmix/ekVmix
      &       /diag_ekrate/ekrate
      &       /diag_ekvol/ekvol
-     &       /diag_ekVmix2/ekVmix2
+     &       /diag_ekForc/ekForc
      &       /diag_ekWind/ekWind
      &       /diag_ekDrag/ekDrag
 # if defined DIAGNOSTICS_BARO
@@ -107,7 +107,7 @@
      &       /diag_ekVmix_avg/ekVmix_avg
      &       /diag_ekrate_avg/ekrate_avg
      &       /diag_ekvol_avg/ekvol_avg
-     &       /diag_ekVmix2_avg/ekVmix2_avg
+     &       /diag_ekForc_avg/ekForc_avg
      &       /diag_ekWind_avg/ekWind_avg
      &       /diag_ekDrag_avg/ekDrag_avg
 #  if defined DIAGNOSTICS_BARO

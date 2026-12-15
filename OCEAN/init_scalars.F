@@ -3420,14 +3420,14 @@ CR       write(stdout,'(20x,A)') vname(1,indxvrtrate)
        write(vname3,*) 'meter3 second-2                           '
        vname(3,indxvrtrate)=vname3
 
-CR       write(stdout,'(1x,A,I3)') 'indxvrtVmix2 = ',indxvrtVmix2+itrc-1
+CR       write(stdout,'(1x,A,I3)') 'indxvrtForc = ',indxvrtForc+itrc-1
        nametrc='vrt'
-       write(vname1,*) trim(nametrc),'_nudg                       '
-       vname(1,indxvrtVmix2)=vname1
-CR       write(stdout,'(20x,A)') vname(1,indxvrtVmix2)
-       vname(2,indxvrtVmix2)='Momentum nudging term               '
+       write(vname1,*) trim(nametrc),'_forc                       '
+       vname(1,indxvrtForc)=vname1
+CR       write(stdout,'(20x,A)') vname(1,indxvrtForc)
+       vname(2,indxvrtForc)='Momentum forcing (nudging) term     '
        write(vname3,*) 'meter3 second-2                           '
-       vname(3,indxvrtVmix2)=vname3
+       vname(3,indxvrtForc)=vname3
 
 CR       write(stdout,'(1x,A,I3)') 'indxvrtWind = ',indxvrtWind+itrc-1
        nametrc='vrt'
@@ -3546,13 +3546,13 @@ CR       write(stdout,'(20x,A)') vname(1,indxekvol)
        write(vname3,*) 'meter5 second-3                           '
        vname(3,indxekvol)=vname3
 
-CR       write(stdout,'(1x,A,I3)') 'indxekVmix2 = ',indxekVmix2+itrc-1
-       write(vname1,*) trim(nametrc),'_nudg                       '
-       vname(1,indxekVmix2)=vname1
-CR       write(stdout,'(20x,A)') vname(1,indxekVmix2)
-       vname(2,indxekVmix2)='Momentum nudging term                '
+CR       write(stdout,'(1x,A,I3)') 'indxekForc = ',indxekForc+itrc-1
+       write(vname1,*) trim(nametrc),'_forc                       '
+       vname(1,indxekForc)=vname1
+CR       write(stdout,'(20x,A)') vname(1,indxekForc)
+       vname(2,indxekForc)='Momentum forcing (nudging) term      '
        write(vname3,*) 'meter5 second-3                           '
-       vname(3,indxekVmix2)=vname3
+       vname(3,indxekForc)=vname3
 
 CR       write(stdout,'(1x,A,I3)') 'indxekWind = ',indxekWind+itrc-1
        unitt=vname(3,indxU)

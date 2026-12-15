@@ -315,7 +315,6 @@
       <field field_ref="ekPrsgrd" name="ke_prsgrd"  />
       <field field_ref="ekHmix" name="ke_hmix"  />
       <field field_ref="ekVmix" name="ke_vmix"  />
-      <!--                                                <field field_ref="ekVmix2" name="ke_nudg" /> -->
       <field field_ref="ekvol" name="ke_vol" />
 #  ifdef DIAGNOSTICS_BARO
       <field field_ref="ekBaro" name="ke_baro" />
@@ -341,7 +340,7 @@
       <field field_ref="vrtCor" name="vrt_cor"  />
       <field field_ref="vrtPrsgrd" name="vrt_prsgrd"  />
       <field field_ref="vrtHmix" name="vrt_hmix"  />
-      <!--                                                <field field_ref="vrtVmix2" name="vrt_nudg" />  -->
+      <field field_ref="vrtVmix" name="vrt_vmix"  />
 #  ifdef DIAGNOSTICS_BARO
       <field field_ref="vrtBaro" name="vrt_baro" />
 #  endif

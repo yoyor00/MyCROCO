@@ -608,7 +608,7 @@ C$    integer omp_get_thread_num
           vrtHmix(i,j)=init
           vrtVmix(i,j)=init
           vrtrate(i,j)=init
-          vrtVmix2(i,j)=init
+          vrtForc(i,j)=init
           vrtWind(i,j)=init
           vrtDrag(i,j)=init
 #  if defined DIAGNOSTICS_BARO
@@ -626,7 +626,7 @@ C$    integer omp_get_thread_num
           vrtHmix_avg(i,j)=init
           vrtVmix_avg(i,j)=init
           vrtrate_avg(i,j)=init
-          vrtVmix2_avg(i,j)=init
+          vrtForc_avg(i,j)=init
           vrtWind_avg(i,j)=init
           vrtDrag_avg(i,j)=init
 #   if defined DIAGNOSTICS_BARO
@@ -665,7 +665,7 @@ C$    integer omp_get_thread_num
             ekVmix(i,j,k)=init
             ekrate(i,j,k)=init
             ekvol(i,j,k)=init
-            ekVmix2(i,j,k)=init
+            ekForc(i,j,k)=init
 #  if defined DIAGNOSTICS_BARO
             ekBaro(i,j,k)=init
 #  endif
@@ -682,7 +682,7 @@ C$    integer omp_get_thread_num
             ekVmix_avg(i,j,k)=init
             ekrate_avg(i,j,k)=init
             ekvol_avg(i,j,k)=init
-            ekVmix2_avg(i,j,k)=init
+            ekForc_avg(i,j,k)=init
 #   ifdef DIAGNOSTICS_BARO
             ekBaro_avg(i,j,k)=init
 #   endif

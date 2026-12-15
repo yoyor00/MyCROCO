@@ -182,11 +182,11 @@
 !
 
 !
-! indxvrtVmix2
+! indxvrtForc
 !
-           work2d=vrtVmix2(:,:)
-           call fillvalue2d(work2d,nciddiags_vrt,diags_vrtVmix2(itrc),
-     &                      vname(1,indxvrtVmix2+itrc-1),
+           work2d=vrtForc(:,:)
+           call fillvalue2d(work2d,nciddiags_vrt,diags_vrtForc(itrc),
+     &                      vname(1,indxvrtForc+itrc-1),
      &                      record,ivar,type)
 
 !

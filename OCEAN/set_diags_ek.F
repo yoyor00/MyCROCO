@@ -216,7 +216,7 @@
      &                      )
 
 
-            ekVmix2(i,j,k) = 0.5 * (
+            ekForc(i,j,k) = 0.5 * (
      &                         MForc(i  ,j  ,k,1) * work2d(i  ,j)
      &                       + MForc(i+1,j  ,k,1) * work2d(i+1,j)
      &                       + MForc(i  ,j  ,k,2) * work2d2(i,j  )

@@ -75,7 +75,7 @@
 #  define viddiags_ekVmix diags_ekVmix
 #  define viddiags_ekrate diags_ekrate
 #  define viddiags_ekvol diags_ekvol
-#  define viddiags_ekVmix2 diags_ekVmix2
+#  define viddiags_ekForc diags_ekForc
 #  define viddiags_ekWind diags_ekWind
 #  define viddiags_ekDrag diags_ekDrag
 #  ifdef DIAGNOSTICS_BARO
@@ -103,7 +103,7 @@
 #  define viddiags_ekVmix diags_ekVmix_avg
 #  define viddiags_ekrate diags_ekrate_avg
 #  define viddiags_ekvol diags_ekvol_avg
-#  define viddiags_ekVmix2 diags_ekVmix2_avg
+#  define viddiags_ekForc diags_ekForc_avg
 #  define viddiags_ekWind diags_ekWind_avg
 #  define viddiags_ekDrag diags_ekDrag_avg
 #  ifdef DIAGNOSTICS_BARO
@@ -577,33 +577,33 @@
 !
 !------------------------------
 !
-! indxekVmix2
+! indxekForc
 !
-          lvar=lenstr(vname(1,indxekVmix2+itrc-1))
-          ierr=nf_def_var (ncid, vname(1,indxekVmix2+itrc-1)(1:lvar),
-     &                     NF_FOUT, 4, r3dgrd, viddiags_ekVmix2(itrc))
+          lvar=lenstr(vname(1,indxekForc+itrc-1))
+          ierr=nf_def_var (ncid, vname(1,indxekForc+itrc-1)(1:lvar),
+     &                     NF_FOUT, 4, r3dgrd, viddiags_ekForc(itrc))
 # ifdef NC4PAR
-          ierr=nf_var_par_access(ncid, viddiags_ekVmix2(itrc),
+          ierr=nf_var_par_access(ncid, viddiags_ekForc(itrc),
      &                                          nf_collective)
 # endif
 # ifdef AVRH
-          text='averaged '/ /vname(2,indxekVmix2+itrc-1)
+          text='averaged '/ /vname(2,indxekForc+itrc-1)
 # else
-          text=vname(2,indxekVmix2+itrc-1)
+          text=vname(2,indxekForc+itrc-1)
 # endif
           lvar=lenstr(text)
-          ierr=nf_put_att_text (ncid, viddiags_ekVmix2(itrc),
+          ierr=nf_put_att_text (ncid, viddiags_ekForc(itrc),
      &                         'long_name', lvar, text(1:lvar))
-          lvar=lenstr(vname(3,indxekVmix2+itrc-1))
-          ierr=nf_put_att_text (ncid, viddiags_ekVmix2(itrc),
+          lvar=lenstr(vname(3,indxekForc+itrc-1))
+          ierr=nf_put_att_text (ncid, viddiags_ekForc(itrc),
      &                         'units', lvar,
-     &                          vname(3,indxekVmix2+itrc-1)(1:lvar))
-          lvar=lenstr(vname(4,indxekVmix2+itrc-1))
-          ierr=nf_put_att_text (ncid, viddiags_ekVmix2(itrc),'field',
-     &                    lvar, vname(4,indxekVmix2+itrc-1)(1:lvar))
+     &                          vname(3,indxekForc+itrc-1)(1:lvar))
+          lvar=lenstr(vname(4,indxekForc+itrc-1))
+          ierr=nf_put_att_text (ncid, viddiags_ekForc(itrc),'field',
+     &                    lvar, vname(4,indxekForc+itrc-1)(1:lvar))
 
-          call nf_add_attribute(ncid, viddiags_ekVmix2(itrc),
-     &                          vname(:,indxekVmix2+itrc-1), 5,
+          call nf_add_attribute(ncid, viddiags_ekForc(itrc),
+     &                          vname(:,indxekForc+itrc-1), 5,
      &                          NF_FOUT, ierr)
 !
 !------------------------------
@@ -982,18 +982,18 @@
 # endif
 
 !
-! indxekVmix2
+! indxekForc
 !
-         lvar=lenstr(vname(1,indxekVmix2+itrc-1))
-         ierr=nf_inq_varid (ncid, vname(1,indxekVmix2+itrc-1)(1:lvar),
-     &                      viddiags_ekVmix2(itrc))
+         lvar=lenstr(vname(1,indxekForc+itrc-1))
+         ierr=nf_inq_varid (ncid, vname(1,indxekForc+itrc-1)(1:lvar),
+     &                      viddiags_ekForc(itrc))
          if (ierr .ne. nf_noerr) then
-           write(stdout,1) vname(1,indxekVmix2+itrc-1)(1:lvar),
+           write(stdout,1) vname(1,indxekForc+itrc-1)(1:lvar),
      &                     ncname(1:lstr)
            goto 99                                       !--> ERROR
          endif
 # ifdef NC4PAR
-         ierr=nf_var_par_access(ncid,viddiags_ekVmix2(itrc),
+         ierr=nf_var_par_access(ncid,viddiags_ekForc(itrc),
      &                        nf_collective)
 # endif
 
@@ -1119,7 +1119,7 @@
 # undef viddiags_ekVmix
 # undef viddiags_ekrate
 # undef viddiags_ekvol
-# undef viddiags_ekVmix2
+# undef viddiags_ekForc
 # undef viddiags_ekWind
 # undef viddiags_ekDrag
 # if defined DIAGNOSTICS_BARO

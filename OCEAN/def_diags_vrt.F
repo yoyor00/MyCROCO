@@ -80,7 +80,7 @@
 #  define viddiags_vrtHmix diags_vrtHmix
 #  define viddiags_vrtVmix diags_vrtVmix
 #  define viddiags_vrtrate diags_vrtrate
-#  define viddiags_vrtVmix2 diags_vrtVmix2
+#  define viddiags_vrtForc diags_vrtForc
 #  define viddiags_vrtWind diags_vrtWind
 #  define viddiags_vrtDrag diags_vrtDrag
 #  if defined DIAGNOSTICS_BARO
@@ -106,7 +106,7 @@
 #  define viddiags_vrtHmix diags_vrtHmix_avg
 #  define viddiags_vrtVmix diags_vrtVmix_avg
 #  define viddiags_vrtrate diags_vrtrate_avg
-#  define viddiags_vrtVmix2 diags_vrtVmix2_avg
+#  define viddiags_vrtForc diags_vrtForc_avg
 #  define viddiags_vrtWind diags_vrtWind_avg
 #  define viddiags_vrtDrag diags_vrtDrag_avg
 #  if defined DIAGNOSTICS_BARO
@@ -526,32 +526,32 @@
 
 !------------------------------
 !
-! indxvrtVmix2
+! indxvrtForc
 !
-          lvar=lenstr(vname(1,indxvrtVmix2+itrc-1))
-          ierr=nf_def_var (ncid, vname(1,indxvrtVmix2+itrc-1)(1:lvar),
-     &                     NF_FOUT, 3, p2dgrd, viddiags_vrtVmix2(itrc))
+          lvar=lenstr(vname(1,indxvrtForc+itrc-1))
+          ierr=nf_def_var (ncid, vname(1,indxvrtForc+itrc-1)(1:lvar),
+     &                     NF_FOUT, 3, p2dgrd, viddiags_vrtForc(itrc))
 # ifdef NC4PAR
-          ierr=nf_var_par_access(ncid,viddiags_vrtVmix2(itrc),nf_collective)
+          ierr=nf_var_par_access(ncid,viddiags_vrtForc(itrc),nf_collective)
 # endif
 # ifdef AVRH
-          text='averaged '/ /vname(2,indxvrtVmix2+itrc-1)
+          text='averaged '/ /vname(2,indxvrtForc+itrc-1)
 # else
-          text=vname(2,indxvrtVmix2+itrc-1)
+          text=vname(2,indxvrtForc+itrc-1)
 # endif
           lvar=lenstr(text)
-          ierr=nf_put_att_text (ncid, viddiags_vrtVmix2(itrc), 'long_name',
+          ierr=nf_put_att_text (ncid, viddiags_vrtForc(itrc), 'long_name',
      &                          lvar, text(1:lvar))
 
-          lvar=lenstr(vname(3,indxvrtVmix2+itrc-1))
-          ierr=nf_put_att_text (ncid, viddiags_vrtVmix2(itrc), 'units', lvar,
-     &                          vname(3,indxvrtVmix2+itrc-1)(1:lvar))
-          lvar=lenstr(vname(4,indxvrtVmix2+itrc-1))
-          ierr=nf_put_att_text (ncid, viddiags_vrtVmix2(itrc),'field',
-     &                    lvar, vname(4,indxvrtVmix2+itrc-1)(1:lvar))
+          lvar=lenstr(vname(3,indxvrtForc+itrc-1))
+          ierr=nf_put_att_text (ncid, viddiags_vrtForc(itrc), 'units', lvar,
+     &                          vname(3,indxvrtForc+itrc-1)(1:lvar))
+          lvar=lenstr(vname(4,indxvrtForc+itrc-1))
+          ierr=nf_put_att_text (ncid, viddiags_vrtForc(itrc),'field',
+     &                    lvar, vname(4,indxvrtForc+itrc-1)(1:lvar))
 
-        call nf_add_attribute(ncid, viddiags_vrtVmix2(itrc),
-     &               vname(:,indxvrtVmix2+itrc-1), 5,NF_FOUT, ierr)
+        call nf_add_attribute(ncid, viddiags_vrtForc(itrc),
+     &               vname(:,indxvrtForc+itrc-1), 5,NF_FOUT, ierr)
 !
 
 
@@ -910,18 +910,18 @@
 # endif
 
 !
-! indxvrtVmix2
+! indxvrtForc
 !
-         lvar=lenstr(vname(1,indxvrtVmix2+itrc-1))
-         ierr=nf_inq_varid (ncid, vname(1,indxvrtVmix2+itrc-1)(1:lvar),
-     &                      viddiags_vrtVmix2(itrc))
+         lvar=lenstr(vname(1,indxvrtForc+itrc-1))
+         ierr=nf_inq_varid (ncid, vname(1,indxvrtForc+itrc-1)(1:lvar),
+     &                      viddiags_vrtForc(itrc))
          if (ierr .ne. nf_noerr) then
-           write(stdout,1) vname(1,indxvrtVmix2+itrc-1)(1:lvar),
+           write(stdout,1) vname(1,indxvrtForc+itrc-1)(1:lvar),
      &                     ncname(1:lstr)
            goto 99                                       !--> ERROR
          endif
 # ifdef NC4PAR
-         ierr=nf_var_par_access(ncid,viddiags_vrtVmix2(itrc),
+         ierr=nf_var_par_access(ncid,viddiags_vrtForc(itrc),
      &                          nf_collective)
 # endif
 
@@ -1052,7 +1052,7 @@
 # undef viddiags_vrtHmix
 # undef viddiags_vrtVmix
 # undef viddiags_vrtrate
-# undef viddiags_vrtVmix2
+# undef viddiags_vrtForc
 # undef viddiags_vrtWind
 # undef viddiags_vrtDrag
 # if defined DIAGNOSTICS_BARO

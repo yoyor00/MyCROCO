@@ -20,8 +20,8 @@
 !CSDISTRIBUTE_RESHAPE vrtVmix(BLOCK_PATTERN,*) BLOCK_CLAUSE
       real vrtrate(GLOBAL_2D_ARRAY)
 !CSDISTRIBUTE_RESHAPE vrtrate(BLOCK_PATTERN,*) BLOCK_CLAUSE
-      real vrtVmix2(GLOBAL_2D_ARRAY)
-!CSDISTRIBUTE_RESHAPE vrtVmix2(BLOCK_PATTERN,*) BLOCK_CLAUSE
+      real vrtForc(GLOBAL_2D_ARRAY)
+!CSDISTRIBUTE_RESHAPE vrtForc(BLOCK_PATTERN,*) BLOCK_CLAUSE
       real vrtWind(GLOBAL_2D_ARRAY)
 !CSDISTRIBUTE_RESHAPE vrtWind(BLOCK_PATTERN,*) BLOCK_CLAUSE
       real vrtDrag(GLOBAL_2D_ARRAY)
@@ -56,8 +56,8 @@
 !CSDISTRIBUTE_RESHAPE vrtVmix_avg(BLOCK_PATTERN,*) BLOCK_CLAUSE
       real vrtrate_avg(GLOBAL_2D_ARRAY)
 !CSDISTRIBUTE_RESHAPE vrtrate_avg(BLOCK_PATTERN,*) BLOCK_CLAUSE
-      real vrtVmix2_avg(GLOBAL_2D_ARRAY)
-!CSDISTRIBUTE_RESHAPE vrtVmix2_avg(BLOCK_PATTERN,*) BLOCK_CLAUSE
+      real vrtForc_avg(GLOBAL_2D_ARRAY)
+!CSDISTRIBUTE_RESHAPE vrtForc_avg(BLOCK_PATTERN,*) BLOCK_CLAUSE
       real vrtWind_avg(GLOBAL_2D_ARRAY)
 !CSDISTRIBUTE_RESHAPE vrtWind_avg(BLOCK_PATTERN,*) BLOCK_CLAUSE
       real vrtDrag_avg(GLOBAL_2D_ARRAY)
@@ -82,7 +82,7 @@
      &       /diag_vrtHmix/vrtHmix
      &       /diag_vrtVmix/vrtVmix
      &       /diag_vrtrate/vrtrate
-     &       /diag_vrtVmix2/vrtVmix2
+     &       /diag_vrtForc/vrtForc
      &       /diag_vrtWind/vrtWind
      &       /diag_vrtDrag/vrtDrag
      &       /diag_wrkWind/wrkWind
@@ -104,7 +104,7 @@
      &       /diag_vrtHmix_avg/vrtHmix_avg
      &       /diag_vrtVmix_avg/vrtVmix_avg
      &       /diag_vrtrate_avg/vrtrate_avg
-     &       /diag_vrtVmix2_avg/vrtVmix2_avg
+     &       /diag_vrtForc_avg/vrtForc_avg
      &       /diag_vrtWind_avg/vrtWind_avg
      &       /diag_vrtDrag_avg/vrtDrag_avg
 #  if defined DIAGNOSTICS_BARO

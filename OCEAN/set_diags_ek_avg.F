@@ -86,7 +86,7 @@
                 ekVmix_avg(i,j,k)=ekVmix(i,j,k)
                 ekvol_avg(i,j,k)=ekvol(i,j,k)
                 ekrate_avg(i,j,k)=ekrate(i,j,k)
-                ekVmix2_avg(i,j,k)=ekVmix2(i,j,k)
+                ekForc_avg(i,j,k)=ekForc(i,j,k)
 # if defined DIAGNOSTICS_BARO
                 ekBaro_avg(i,j,k)=ekBaro(i,j,k)
 # endif
@@ -128,9 +128,9 @@
                   ekVmix_avg(i,j,k) =
      &                       ekVmix_avg(i,j,k) +
      &                       ekVmix(i,j,k)
-                  ekVmix2_avg(i,j,k) =
-     &                       ekVmix2_avg(i,j,k) +
-     &                       ekVmix2(i,j,k)
+                  ekForc_avg(i,j,k) =
+     &                       ekForc_avg(i,j,k) +
+     &                       ekForc(i,j,k)
 # if defined DIAGNOSTICS_BARO
                   ekBaro_avg(i,j,k) =
      &                      ekBaro_avg(i,j,k) +
@@ -193,9 +193,9 @@
                   ekVmix_avg(i,j,k) = cff *
      &                       ( ekVmix_avg(i,j,k) +
      &                         ekVmix(i,j,k) )
-                  ekVmix2_avg(i,j,k) = cff *
-     &                       ( ekVmix2_avg(i,j,k) +
-     &                         ekVmix2(i,j,k) )
+                  ekForc_avg(i,j,k) = cff *
+     &                       ( ekForc_avg(i,j,k) +
+     &                         ekForc(i,j,k) )
                   ekrate_avg(i,j,k) = cff *
      &                       ( ekrate_avg(i,j,k) +
      &                         ekrate(i,j,k) )

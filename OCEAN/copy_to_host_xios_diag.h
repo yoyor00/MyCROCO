@@ -838,8 +838,8 @@ c       endif
       if (xios_field_is_active("vrtVmix")) then
 !$acc update host( vrtVmix ) 
       endif
-      if (xios_field_is_active("vrtVmix2")) then
-!$acc update host( vrtVmix2 ) 
+      if (xios_field_is_active("vrtForc")) then
+!$acc update host( vrtForc ) 
       endif
 #  ifdef DIAGNOSTICS_BARO
       if (xios_field_is_active("vrtBaro")) then
@@ -880,8 +880,8 @@ c       endif
       if (xios_field_is_active("ekVmix")) then
 !$acc update host( ekVmix ) 
       endif
-      if (xios_field_is_active("ekVmix2")) then
-!$acc update host( ekVmix2 ) 
+      if (xios_field_is_active("ekForc")) then
+!$acc update host( ekForc ) 
       endif
 #  ifdef DIAGNOSTICS_BARO
       if (xios_field_is_active("ekBaro")) then

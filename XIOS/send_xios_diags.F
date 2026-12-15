@@ -3506,10 +3506,7 @@ c !$acc wait
      &                                 + vrtHdiff(:,:))
       endif
       if (xios_field_is_active("vrtVmix")) then
-!          call xios_send_field("vrtVmix",vrtVmix(:,:))
-      endif
-      if (xios_field_is_active("vrtVmix2")) then
-          call xios_send_field("vrtVmix2",vrtVmix2(:,:))
+          call xios_send_field("vrtVmix",vrtVmix(:,:)+vrtForc(:,:))
       endif
 #  ifdef DIAGNOSTICS_BARO
       if (xios_field_is_active("vrtBaro")) then
@@ -3550,10 +3547,7 @@ c !$acc wait
      &                                 + ekHdiff(:,:,:))
       endif
       if (xios_field_is_active("ekVmix")) then
-          call xios_send_field("ekVmix",ekVmix(:,:,:))
-      endif
-      if (xios_field_is_active("ekVmix2")) then
-          call xios_send_field("ekVmix2",ekVmix2(:,:,:))
+          call xios_send_field("ekVmix",ekVmix(:,:,:)+ekForc(:,:,:))
       endif
 #  ifdef DIAGNOSTICS_BARO
       if (xios_field_is_active("ekBaro")) then

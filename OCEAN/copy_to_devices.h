@@ -842,7 +842,7 @@
 !$acc&, diags_vrtXadv, diags_vrtYadv, diags_vrtHdiff
 !$acc&, diags_vrtCor, diags_vrtPrsgrd, diags_vrtHmix
 !$acc&, diags_vrtVmix, diags_vrtrate
-!$acc&, diags_vrtVmix2, diags_vrtWind, diags_vrtDrag
+!$acc&, diags_vrtForc, diags_vrtWind, diags_vrtDrag
 #  ifdef DIAGNOSTICS_BARO
 !$acc&, diags_vrtBaro
 #  endif
@@ -854,7 +854,7 @@
 !$acc&, diags_ekHadv, diags_ekHdiff, diags_ekVadv
 !$acc&, diags_ekCor, diags_ekPrsgrd, diags_ekHmix
 !$acc&, diags_ekVmix, diags_ekrate, diags_ekvol
-!$acc&, diags_ekVmix2, diags_ekWind, diags_ekDrag
+!$acc&, diags_ekForc, diags_ekWind, diags_ekDrag
 #  ifdef DIAGNOSTICS_BARO
 !$acc&, diags_ekBaro
 #  endif
@@ -866,7 +866,7 @@
 !$acc&, diags_ekVadv_mld, diags_ekCor_mld
 !$acc&, diags_ekPrsgrd_mld, diags_ekHmix_mld
 !$acc&, diags_ekVmix_mld, diags_ekrate_mld
-!$acc&, diags_ekvol_mld, diags_ekVmix2_mld
+!$acc&, diags_ekvol_mld, diags_ekForc_mld
 #  endif
 #  ifdef DIAGNOSTICS_BARO
 !$acc&, diags_ekBaro_mld
@@ -958,7 +958,7 @@
 !$acc&, diags_vrtXadv_avg, diags_vrtYadv_avg, diags_vrtHdiff_avg
 !$acc&, diags_vrtCor_avg, diags_vrtPrsgrd_avg, diags_vrtHmix_avg
 !$acc&, diags_vrtVmix_avg, diags_vrtrate_avg
-!$acc&, diags_vrtVmix2_avg, diags_vrtWind_avg, diags_vrtDrag_avg
+!$acc&, diags_vrtForc_avg, diags_vrtWind_avg, diags_vrtDrag_avg
 #   ifdef DIAGNOSTICS_BARO
 !$acc&, diags_vrtBaro_avg
 #   endif
@@ -970,7 +970,7 @@
 !$acc&, diags_ekHadv_avg, diags_ekHdiff_avg, diags_ekVadv_avg
 !$acc&, diags_ekCor_avg, diags_ekPrsgrd_avg, diags_ekHmix_avg
 !$acc&, diags_ekVmix_avg, diags_ekrate_avg, diags_ekvol_avg
-!$acc&, diags_ekVmix2_avg, diags_ekWind_avg, diags_ekDrag_avg
+!$acc&, diags_ekForc_avg, diags_ekWind_avg, diags_ekDrag_avg
 #   ifdef DIAGNOSTICS_BARO
 !$acc&, diags_ekBaro_avg
 #   endif
@@ -982,7 +982,7 @@
 !$acc&, diags_ekVadv_mld_avg, diags_ekCor_mld_avg
 !$acc&, diags_ekPrsgrd_mld_avg, diags_ekHmix_mld_avg
 !$acc&, diags_ekVmix_mld_avg, diags_ekrate_mld_avg
-!$acc&, diags_ekvol_mld_avg, diags_ekVmix2_mld_avg
+!$acc&, diags_ekvol_mld_avg, diags_ekForc_mld_avg
 #   endif
 #   ifdef DIAGNOSTICS_BARO
 !$acc&, diags_ekBaro_mld_avg

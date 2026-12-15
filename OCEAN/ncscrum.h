@@ -127,7 +127,7 @@
 !  indxvrtPrsgrd                 : Pressure gradient force term
 !  indxvrtHmix, indxvrtVmix      : horizontal and vertical mixing terms
 !  indxvrtrate                   : tendency term
-!  indxvrtVmix2                  : 2d/3d coupling term
+!  indxvrtForc                  : 2d/3d coupling term
 !  indxvrtWind                   : Wind stress term
 !  indxvrtDrag                   : Bottom drag term
 !  indxvrtBaro                   : Barotropic coupling term
@@ -140,7 +140,7 @@
 !  indxekPrsgrd                  : Pressure gradient force term
 !  indxekHmix, indxekVmix        : horizontal and vertical mixing terms
 !  indxekrate                    : tendency term
-!  indxekVmix2                   : 2d/3d coupling term
+!  indxekForc                   : 2d/3d coupling term
 !  indxekWind                    : Wind stress term
 !  indxekDrag                    : Bottom drag term
 !  indxekBaro                    : Barotropic coupling term
@@ -422,7 +422,7 @@
 # ifdef DIAGNOSTICS_VRT
       integer indxvrtXadv,indxvrtYadv,indxvrtHdiff,indxvrtCor,
      &        indxvrtPrsgrd,indxvrtHmix,indxvrtVmix,indxvrtrate,
-     &        indxvrtVmix2,indxvrtWind,indxvrtDrag
+     &        indxvrtForc,indxvrtWind,indxvrtDrag
       parameter (indxvrtXadv=indxStoLast+ntrc_diats+ntrc_diauv+1,
      &           indxvrtYadv=indxvrtXadv+1,
      &           indxvrtHdiff=indxvrtYadv+1,
@@ -431,8 +431,8 @@
      &           indxvrtHmix=indxvrtPrsgrd+1,
      &           indxvrtVmix=indxvrtHmix+1,
      &           indxvrtrate=indxvrtVmix+1,
-     &           indxvrtVmix2=indxvrtrate+1,
-     &           indxvrtWind=indxvrtVmix2+1,
+     &           indxvrtForc=indxvrtrate+1,
+     &           indxvrtWind=indxvrtForc+1,
      &           indxvrtDrag=indxvrtWind+1)
 #  ifdef DIAGNOSTICS_BARO
       integer indxvrtBaro
@@ -446,7 +446,7 @@
 # ifdef DIAGNOSTICS_KE
       integer indxekHadv,indxekHdiff,indxekVadv,indxekCor,
      &        indxekPrsgrd,indxekHmix,indxekVmix,indxekrate,
-     &        indxekvol,indxekVmix2,indxekWind,indxekDrag
+     &        indxekvol,indxekForc,indxekWind,indxekDrag
       parameter (indxekHadv=indxStoLast+ntrc_diats+ntrc_diauv+
      &           ntrc_diavrt+1,
      &           indxekHdiff=indxekHadv+1,
@@ -457,8 +457,8 @@
      &           indxekVmix=indxekHmix+1,
      &           indxekrate=indxekVmix+1,
      &           indxekvol=indxekrate+1,
-     &           indxekVmix2=indxekvol+1,
-     &           indxekWind=indxekVmix2+1,
+     &           indxekForc=indxekvol+1,
+     &           indxekWind=indxekForc+1,
      &           indxekDrag=indxekWind+1)
 #  ifdef DIAGNOSTICS_BARO
       integer indxekBaro
@@ -1286,7 +1286,7 @@
      &      , diags_vrtXadv(2), diags_vrtYadv(2), diags_vrtHdiff(2)
      &      , diags_vrtCor(2), diags_vrtPrsgrd(2), diags_vrtHmix(2)
      &      , diags_vrtVmix(2), diags_vrtrate(2)
-     &      , diags_vrtVmix2(2), diags_vrtWind(2), diags_vrtDrag(2)
+     &      , diags_vrtForc(2), diags_vrtWind(2), diags_vrtDrag(2)
 #  ifdef DIAGNOSTICS_BARO
      &      , diags_vrtBaro(2)
 #  endif
@@ -1300,7 +1300,7 @@
      &      , diags_ekHadv(2), diags_ekHdiff(2),  diags_ekVadv(2)
      &      , diags_ekCor(2), diags_ekPrsgrd(2), diags_ekHmix(2)
      &      , diags_ekVmix(2), diags_ekrate(2), diags_ekvol(2)
-     &      , diags_ekVmix2(2), diags_ekWind(2), diags_ekDrag(2)
+     &      , diags_ekForc(2), diags_ekWind(2), diags_ekDrag(2)
 #  ifdef DIAGNOSTICS_BARO
      &      , diags_ekBaro(2)
 #  endif
@@ -1312,7 +1312,7 @@
      &      ,  diags_ekVadv_mld(2), diags_ekCor_mld(2)
      &      , diags_ekPrsgrd_mld(2), diags_ekHmix_mld(2)
      &      , diags_ekVmix_mld(2), diags_ekrate_mld(2)
-     &      , diags_ekvol_mld(2), diags_ekVmix2_mld(2)
+     &      , diags_ekvol_mld(2), diags_ekForc_mld(2)
 #  endif
 #  ifdef DIAGNOSTICS_BARO
      &      , diags_ekBaro_mld(2)
@@ -1493,7 +1493,7 @@
      &      , diags_vrtCor_avg(2), diags_vrtPrsgrd_avg(2)
      &      , diags_vrtHmix_avg(2)
      &      , diags_vrtVmix_avg(2), diags_vrtrate_avg(2)
-     &      , diags_vrtVmix2_avg(2), diags_vrtWind_avg(2)
+     &      , diags_vrtForc_avg(2), diags_vrtWind_avg(2)
      &      , diags_vrtDrag_avg(2)
 #   ifdef DIAGNOSTICS_BARO
      &      , diags_vrtBaro_avg(2)
@@ -1511,7 +1511,7 @@
      &      , diags_ekHmix_avg(2)
      &      , diags_ekVmix_avg(2), diags_ekrate_avg(2)
      &      , diags_ekvol_avg(2)
-     &      , diags_ekVmix2_avg(2), diags_ekWind_avg(2)
+     &      , diags_ekForc_avg(2), diags_ekWind_avg(2)
      &      , diags_ekDrag_avg(2)
 #   ifdef DIAGNOSTICS_BARO
      &      , diags_ekBaro_avg(2)
@@ -1864,7 +1864,7 @@
      &      , diags_vrtCor
      &      , diags_vrtPrsgrd, diags_vrtHmix, diags_vrtVmix
      &      , diags_vrtrate
-     &      , diags_vrtVmix2, diags_vrtWind, diags_vrtDrag
+     &      , diags_vrtForc, diags_vrtWind, diags_vrtDrag
 # ifdef DIAGNOSTICS_BARO
      &      , diags_vrtBaro
 # endif
@@ -1877,7 +1877,7 @@
      &      , diags_vrtXadv_avg, diags_vrtYadv_avg, diags_vrtHdiff_avg
      &      , diags_vrtCor_avg, diags_vrtPrsgrd_avg, diags_vrtHmix_avg
      &      , diags_vrtVmix_avg, diags_vrtrate_avg
-     &      , diags_vrtVmix2_avg, diags_vrtWind_avg, diags_vrtDrag_avg
+     &      , diags_vrtForc_avg, diags_vrtWind_avg, diags_vrtDrag_avg
 #  ifdef DIAGNOSTICS_BARO
      &      , diags_vrtBaro_avg
 #  endif
@@ -1892,7 +1892,7 @@
      &      , diags_ekHadv, diags_ekHdiff,  diags_ekVadv
      &      , diags_ekCor, diags_ekPrsgrd, diags_ekHmix
      &      , diags_ekVmix, diags_ekrate, diags_ekvol
-     &      , diags_ekVmix2, diags_ekWind, diags_ekDrag
+     &      , diags_ekForc, diags_ekWind, diags_ekDrag
 # ifdef DIAGNOSTICS_BARO
      &      , diags_ekBaro
 # endif
@@ -1905,7 +1905,7 @@
      &      , diags_ekHadv_avg, diags_ekHdiff_avg, diags_ekVadv_avg
      &      , diags_ekCor_avg, diags_ekPrsgrd_avg, diags_ekHmix_avg
      &      , diags_ekVmix_avg, diags_ekrate_avg, diags_ekvol_avg
-     &      , diags_ekVmix2_avg, diags_ekWind_avg, diags_ekDrag_avg
+     &      , diags_ekForc_avg, diags_ekWind_avg, diags_ekDrag_avg
 #  ifdef DIAGNOSTICS_BARO
      &      , diags_ekBaro_avg
 #  endif

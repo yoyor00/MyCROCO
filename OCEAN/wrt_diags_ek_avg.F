@@ -201,12 +201,12 @@
 !
 
 !
-! indxekVmix2
+! indxekForc
 !
-           workr=ekVmix2_avg(:,:,:)
+           workr=ekForc_avg(:,:,:)
            call fillvalue3d(workr,nciddiags_ek_avg,
-     &                      diags_ekVmix2_avg(itrc),
-     &                      vname(1,indxekVmix2),
+     &                      diags_ekForc_avg(itrc),
+     &                      vname(1,indxekForc),
      &                      record,r3dvar,type)
 
 !

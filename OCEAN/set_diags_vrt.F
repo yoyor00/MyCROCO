@@ -29,7 +29,7 @@
      &     wrkPrsgrd(PRIVATE_2D_SCRATCH_ARRAY,2),
      &     wrkHmix(PRIVATE_2D_SCRATCH_ARRAY,2),
      &     wrkVmix(PRIVATE_2D_SCRATCH_ARRAY,2),
-     &     wrkVmix2(PRIVATE_2D_SCRATCH_ARRAY,2),
+     &     wrkForc(PRIVATE_2D_SCRATCH_ARRAY,2),
      &     wrkrate(PRIVATE_2D_SCRATCH_ARRAY,2),
 #  if defined DIAGNOSTICS_BARO
      &     wrkBaro(PRIVATE_2D_SCRATCH_ARRAY,2),
@@ -134,10 +134,10 @@
      &         +MVmix(i,j,k,itrc)*cff
            enddo
            ! ------- ------------- ------ ------ - -----
-           wrkVmix2(i,j,itrc)= MForc(i,j,1,itrc)*cff
+           wrkForc(i,j,itrc)= MForc(i,j,1,itrc)*cff
 
            do k=2,N
-             wrkVmix2(i,j,itrc)= wrkVmix2(i,j,itrc)
+             wrkForc(i,j,itrc)= wrkForc(i,j,itrc)
      &         +MForc(i,j,k,itrc)*cff
            enddo
            ! ------- ------------- ------ ------ - -----
@@ -233,8 +233,8 @@
      &                   - wrkVmix(i,j,1) + wrkVmix(i,j-1,1)
      &                   ) * cff
 
-          vrtVmix2(i,j) = ( wrkVmix2(i,j,2) - wrkVmix2(i-1,j,2)
-     &                    - wrkVmix2(i,j,1) + wrkVmix2(i,j-1,1)
+          vrtForc(i,j) = ( wrkForc(i,j,2) - wrkForc(i-1,j,2)
+     &                    - wrkForc(i,j,1) + wrkForc(i,j-1,1)
      &                    ) * cff
 
           vrtrate(i,j) = ( wrkrate(i,j,2) - wrkrate(i-1,j,2)

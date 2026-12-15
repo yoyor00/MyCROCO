@@ -109,7 +109,7 @@
           enddo
              do j=JstrR,JendR
                 do i=IstrR,IendR
-                  vrtVmix2_avg(i,j)=vrtVmix2(i,j)
+                  vrtForc_avg(i,j)=vrtForc(i,j)
             enddo
           enddo
 
@@ -203,9 +203,9 @@
           enddo
              do j=JstrR,JendR
                 do i=IstrR,IendR
-                  vrtVmix2_avg(i,j) =
-     &                       vrtVmix2_avg(i,j) +
-     &                       vrtVmix2(i,j)
+                  vrtForc_avg(i,j) =
+     &                       vrtForc_avg(i,j) +
+     &                       vrtForc(i,j)
            enddo
           enddo
 
@@ -313,9 +313,9 @@
           enddo
              do j=JstrR,JendR
                 do i=IstrR,IendR
-                  vrtVmix2_avg(i,j) = cff *
-     &                       ( vrtVmix2_avg(i,j) +
-     &                         vrtVmix2(i,j) )
+                  vrtForc_avg(i,j) = cff *
+     &                       ( vrtForc_avg(i,j) +
+     &                         vrtForc(i,j) )
            enddo
           enddo
 
