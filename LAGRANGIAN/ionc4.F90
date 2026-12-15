@@ -12324,7 +12324,7 @@ contains
 
 ! ******** VARIABLES DE TRAVAIL **************
          logical :: l_useless
-         integer :: nc_id, nc_err, mode_flag
+         integer :: nc_id, nc_err, mode_flag, nvars, varid
 
 ! ******** FIN DES DECLARATIONS **************
          ionc_rout = "ionc4_open"
@@ -12351,6 +12351,23 @@ contains
             ionc_nfich = ionc_nfich + 1
             ionc_nomfich(ionc_nfich) = nom_fichier
             ionc_idfich(ionc_nfich) = nc_id
+
+#ifdef MPI
+            ! Parallel access mode is per-session, not stored in the file: without
+            ! this, a reopened variable defaults to NC_INDEPENDENT and the first
+            ! write that extends the record dimension (e.g. on restart) fails with
+            ! netCDF error -130. Re-arm NC_COLLECTIVE, as done at file creation.
+            if (present(l_in_nc4par)) then
+               if (l_in_nc4par) then
+                  nc_err = nf90_inquire(nc_id, nvariables=nvars)
+                  call ionc4_err(nc_err, ionc_rout, 'nf90_inquire', nom_fichier)
+                  do varid = 1, nvars
+                     nc_err = nf90_var_par_access(nc_id, varid, nf90_collective)
+                     call ionc4_err(nc_err, ionc_rout, 'nf90_var_par_access', nom_fichier)
+                  end do
+               end if
+            end if
+#endif
          end if
 
          return
