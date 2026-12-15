@@ -1,8 +1,8 @@
 .. _model_ci:
 
-*************
-CI on GitLab
-*************
+******************************************************
+CI on GitLab (For developpers with gitlab access only)
+******************************************************
 
 The continuous integration runs on GitLab
 (https://gitlab.inria.fr/croco-ocean/croco) and is entirely described by the
