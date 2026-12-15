@@ -60,19 +60,19 @@ CPP options:
   # define NO_LIMIT_BSTRESS
 
 
-To compile the code, copy ``cppdefs_INNERSHELF.h`` to ``cppdefs.h`` and
-``param_INNERSHELF.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_INNERSHELF.nml`` namelist file is
-provided in the `TEST_CASES/INNERSHELF` directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c INNERSHELF`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/INNERSHELF`` directory
+are copied into it, with ``cppdefs_INNERSHELF.h``, ``param_INNERSHELF.h`` and
+``croco_INNERSHELF.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/INNERSHELF/cppdefs_INNERSHELF.h cppdefs.h
-    cp TEST_CASES/INNERSHELF/param_INNERSHELF.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n INNERSHELF -c INNERSHELF
+    cd ~/CONFIGS/INNERSHELF
     ./jobcomp
-    ./croco TEST_CASES/INNERSHELF/croco_INNERSHELF.nml
+    ./croco croco.nml
 
 
 INNERSHELF_EKMAN case
@@ -108,19 +108,19 @@ CPP options:
   # define NO_RESET_RHO0
   # define NO_LIMIT_BSTRESS
 
-To compile the code, copy ``cppdefs_INNERSHELF_EKMAN.h`` to ``cppdefs.h`` and
-``param_INNERSHELF_EKMAN.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_INNERSHELF_EKMAN.nml`` namelist file is
-provided in the `TEST_CASES/INNERSHELF` directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c INNERSHELF_EKMAN`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/INNERSHELF`` directory
+are copied into it, with ``cppdefs_INNERSHELF_EKMAN.h``, ``param_INNERSHELF_EKMAN.h`` and
+``croco_INNERSHELF_EKMAN.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/INNERSHELF/cppdefs_INNERSHELF_EKMAN.h cppdefs.h
-    cp TEST_CASES/INNERSHELF/param_INNERSHELF_EKMAN.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n INNERSHELF_EKMAN -c INNERSHELF_EKMAN
+    cd ~/CONFIGS/INNERSHELF_EKMAN
     ./jobcomp
-    ./croco TEST_CASES/INNERSHELF/croco_INNERSHELF_EKMAN.nml
+    ./croco croco.nml
 
 
 **Results :**

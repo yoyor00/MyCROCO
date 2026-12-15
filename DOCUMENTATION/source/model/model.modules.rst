@@ -22,6 +22,11 @@ obstructions and biogeochemistry:
 * :ref:`Biogeochemistry <CROCO_BIOGEO>`: a series of BGC models of
   increasing complexity, from simple NPZD-type models to the 24-component
   PISCES model.
+* :ref:`LAGRANGIAN <lagrangian>`: online particle tracking using velocity
+  and diffusivity fields from the hydrodynamic model.
+* :ref:`FOIL <foil>`: a mechanistic, individual-based model
+  designed to investigate fish population dynamics under environmental
+  constraints
 
 .. toctree::
    :maxdepth: 2

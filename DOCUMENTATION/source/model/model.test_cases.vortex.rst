@@ -52,19 +52,19 @@ CPP options:
   # define NO_FRCFILE
   # define PGF_FLAT_BOTTOM
 
-To compile the code, copy ``cppdefs_VORTEX.h`` to ``cppdefs.h`` and
-``param_VORTEX.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_VORTEX.nml`` namelist file is
-provided in the TEST_CASES/VORTEX directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c VORTEX`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/VORTEX`` directory
+are copied into it, with ``cppdefs_VORTEX.h``, ``param_VORTEX.h`` and
+``croco_VORTEX.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/VORTEX/cppdefs_VORTEX.h cppdefs.h
-    cp TEST_CASES/VORTEX/param_VORTEX.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n VORTEX -c VORTEX
+    cd ~/CONFIGS/VORTEX
     ./jobcomp
-    ./croco TEST_CASES/VORTEX/croco_VORTEX.nml
+    ./croco croco.nml
 
 The ``croco_VORTEX.nml`` file indicates the location of forcing and initial
 conditions files. The user can change the location of these files in the
@@ -75,15 +75,15 @@ TEST_CASES/VORTEX directory.
     
   &croco_initial
     nrrec = 0
-    ininame = "TEST_CASES/VORTEX/vortex_ini.nc"
+    ininame = "vortex_ini.nc"
   /
 
   &croco_grid
-    grdname = "TEST_CASES/VORTEX/vortex_grd.nc"
+    grdname = "vortex_grd.nc"
   /
 
   &croco_climatology
-    clmname = "TEST_CASES/VORTEX/vortex_clm.nc"
+    clmname = "vortex_clm.nc"
   /
 
 

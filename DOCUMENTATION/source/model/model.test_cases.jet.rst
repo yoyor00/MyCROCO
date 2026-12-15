@@ -79,19 +79,19 @@ CPP options:
   # define PGF_FLAT_BOTTOM
 
 
-To compile the code, copy ``cppdefs_ANA_JET.h`` to ``cppdefs.h`` and
-``param_ANA_JET.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_ANA_JET.nml`` namelist file is
-provided in the TEST_CASES/ANA_JET directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c ANA_JET`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/ANA_JET`` directory
+are copied into it, with ``cppdefs_ANA_JET.h``, ``param_ANA_JET.h`` and
+``croco_ANA_JET.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/ANA_JET/cppdefs_ANA_JET.h cppdefs.h
-    cp TEST_CASES/ANA_JET/param_ANA_JET.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n ANA_JET -c ANA_JET
+    cd ~/CONFIGS/ANA_JET
     ./jobcomp
-    ./croco TEST_CASES/ANA_JET/croco_ANA_JET.nml
+    ./croco croco.nml
 
 
 **Results :**

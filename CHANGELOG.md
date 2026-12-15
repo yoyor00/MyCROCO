@@ -312,7 +312,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   have been regenerated with Vtransform = 2.
 
 - CALENDAR : Remove `USE_CALENDAR` CPP key.
-  Calendar support is now always active and controlled at runtime via `calendar_type` in the namelist (#452).
+  Calendar support is now always active and controlled at runtime via `calendar_type` in the namelist (#452, #652).
   Supported values (case-insensitive): `gregorian` (default) / `standard` /
   `proleptic_gregorian`, `360_day`, `noleap`/`365_day`/`no_leap`,
   `all_leap`/`366_day`, `julian`.
@@ -431,6 +431,13 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   relied on a tolerance and their MPI-GPU helpers are removed; the strict
   bit-identical GPU job remains.
 
+- TEST_CASES : the TEST_CASES directory is no longer copied in the
+  configuration by create_config.bash, and the test_cases option is removed:
+  use -c CASE, which copies the files of the case directory. Namelists and
+  input files of the test cases now name their files without the
+  TEST_CASES/<DIR>/ path, and BENCH copies the files of the case directory
+  in its build directory (#649)
+
 - EXACT_RESTART cpp key has been removed, exact bit-reproducible restart
   is now always active by default (#553)
 
@@ -445,6 +452,12 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - NEW_S_COORD, cpp key has been removed (if deactivated, old s-coordinate (Vtransform = 1, 
     Song & Haidvogel 1994) was chosen , Now Vtransform=2 is used by default (Shchepetkin & McWilliams 2009))
     the key has also been removed from all TEST_CASES cppdefs (#396)
+
+- DIAGNOSTICS_TS_MLD_DENS cpp key has been removed (if activated, integration of tracer 
+  diagnostics was performed over density MLD. If deactivated, integration was 
+  done over hbl from mixing scheme (only valid with SKPP, not with GLS).
+  Now, the MLD criterion is chosen in namelist: density (default), or temperature, or turbulence, or hbl.
+  In addition, the reference depths to consider for computing the MLD based on the 3 new optional criteria are also defined in the namelist
 
 - Remove duplicate `scrum_time` netCDF variable from history, restart, 
   averages, diagnostics, surf and station output files; only `time` is 

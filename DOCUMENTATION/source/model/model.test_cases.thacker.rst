@@ -40,19 +40,19 @@ CPP options:
   # define PGF_FLAT_BOTTOM
 
 
-To compile the code, copy ``cppdefs_THACKER.h`` to ``cppdefs.h`` and
-``param_THACKER.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_THACKER.nml`` namelist file is
-provided in the TEST_CASES/THACKER directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c THACKER`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/THACKER`` directory
+are copied into it, with ``cppdefs_THACKER.h``, ``param_THACKER.h`` and
+``croco_THACKER.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/THACKER/cppdefs_THACKER.h cppdefs.h
-    cp TEST_CASES/THACKER/param_THACKER.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n THACKER -c THACKER
+    cd ~/CONFIGS/THACKER
     ./jobcomp
-    ./croco TEST_CASES/THACKER/croco_THACKER.nml
+    ./croco croco.nml
 
 
 **Results :**    

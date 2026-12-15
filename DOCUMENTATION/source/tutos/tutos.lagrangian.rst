@@ -50,7 +50,8 @@ into the base directory of your config
 
 7. Compile the model : **./jobcomp**
 
-8. Get the input file *croco.nml* from: 
+8. Get the input file *croco.nml*, with the LAGRANGIAN input files
+   ``lagrangian_paralag.txt`` and ``lagrangian_patch_mixed.dat``, from: 
 
 ::
 
@@ -61,14 +62,14 @@ into the base directory of your config
 ::
 
     &croco_lagrangian
-        lagrangianname = "TEST_CASES/REALIST_EXAMPLES/lagrangian_paralag.txt"
+        lagrangianname = "lagrangian_paralag.txt"
     /
 
 10. You can check the lagrangian_paralag.txt which should point to: 
 
 ::
 
-     TEST_CASES/REALIST_EXAMPLES/lagrangian_patch_mixed.dat
+     lagrangian_patch_mixed.dat
      as a patch file with the 3 types of patch included : circle, rectangle and netcdf
 
 11. Launch the code : 

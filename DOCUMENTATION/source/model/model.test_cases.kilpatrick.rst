@@ -78,19 +78,19 @@ CPP options (:file:`cppdefs_KILPATRICK.h`) :
        # define BULK_FLUX
        #endif
 
-To compile the code, copy ``cppdefs_KILPATRICK.h`` to ``cppdefs.h`` and
-``param_KILPATRICK.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_KILPATRICK.nml`` namelist file is
-provided in the `TEST_CASES/KILPATRICK` directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c KILPATRICK`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/KILPATRICK`` directory
+are copied into it, with ``cppdefs_KILPATRICK.h``, ``param_KILPATRICK.h`` and
+``croco_KILPATRICK.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/KILPATRICK/cppdefs_KILPATRICK.h cppdefs.h
-    cp TEST_CASES/KILPATRICK/param_KILPATRICK.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n KILPATRICK -c KILPATRICK
+    cd ~/CONFIGS/KILPATRICK
     ./jobcomp
-    ./croco TEST_CASES/KILPATRICK/croco_KILPATRICK.nml
+    ./croco croco.nml
 
 **Results :**
 

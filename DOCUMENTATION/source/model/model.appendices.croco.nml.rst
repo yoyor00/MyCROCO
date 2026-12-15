@@ -134,7 +134,8 @@ to use appropriate parameters for the selected test case.
 It replaces the need to define the test case using CPP keys before. 
 Do not forget that all the test cases are provided in the `TEST_CASES` 
 directory of the CROCO home directory, and have their own 
-`cppdefs.h`, `param.h` and `croco.nml` files ready there 
+`cppdefs.h`, `param.h` and `croco.nml` files ready there:
+``create_config.bash -c <case>`` sets up a configuration with them
 (See :ref:`testcasesreview` for a complete list of the test cases).
 
 .. list-table::
@@ -183,8 +184,8 @@ Time stepping
 The `time_stepping` namelist block defines the model time integration settings.
 dt is the baroclinic time step in seconds. The total number of baroclinic time
 steps (NTIMES) is not read from the namelist: it is derived at runtime from
-``dt`` and the ``start_date``/``end_date`` of the mandatory ``&croco_calendar``
-block (see `Calendar`_ below).
+``dt`` and either the ``start_date``/``end_date`` or the ``end_nstep`` of the
+mandatory ``&croco_calendar`` block (see `Calendar`_ below).
 NDTFAST is the number of barotropic sub-steps performed within each baroclinic step.
 For 2D configurations, set ndtfast to 1.
 NINFO is the number of time steps between status messages written to standard output.
@@ -261,11 +262,24 @@ large MPI configurations.
 Calendar
 ########
 
-A simulation
-must start with a start date and end with an end date; the total number of
-baroclinic time steps (``ntimes``) is derived at runtime from ``start_date``,
-``end_date`` and ``dt``, and is not itself read from the namelist. An unrecognized
-``calendar_type`` is a fatal error at initialization.
+``start_date`` is always mandatory: it anchors ``calendar_type`` and the
+"seconds since start_date" time axis written to output files. It also sets
+the actual run start time when ``ANA_INITIAL`` is defined; otherwise the run
+starts from the time read from the initial/restart NetCDF file. 
+
+How the simulation ends is chosen with ``flag_end_date``: 
+
+- when ``.true.`` (the default), the run lasts until ``end_date`` is 
+  reached; 
+- when ``.false.``, the run lasts a fixed number of time steps ``end_nstep``, 
+  counted from the initial/restart time. 
+  
+In either case the total number of baroclinic time
+steps (``ntimes``) is derived at runtime and is not itself read from the
+namelist. 
+
+An unrecognized ``calendar_type`` is a fatal error at
+initialization.
 
 History, averages and restart files are still written at intervals expressed in
 baroclinic time steps, via ``nwrt``, ``navg`` and ``nrst`` respectively (see
@@ -288,8 +302,24 @@ baroclinic time steps, via ``nwrt``, ``navg`` and ``nrst`` respectively (see
      - ``""``
    * -
      -
+     - ``flag_end_date``
+     - Chooses how the simulation duration is computed. ``.true.``: the run
+       lasts until ``end_date`` is reached (``end_date`` mandatory).
+       ``.false.``: the run lasts a fixed number of time steps
+       ``end_nstep``, counted from the initial/restart time (``end_nstep``
+       mandatory).
+     - ``.true.``
+   * -
+     -
+     - ``end_nstep``
+     - Number of time steps the run lasts, from the initial/restart time.
+       Read only if ``flag_end_date`` is ``.false.``.
+     - ``0``
+   * -
+     -
      - ``end_date``
-     - Run end date, format "YYYY-MM-DD HH:MM:SS" (mandatory).
+     - Run end date, format "YYYY-MM-DD HH:MM:SS". Read only if
+       ``flag_end_date`` is ``.true.``.
      - ``""``
    * -
      -
@@ -843,20 +873,40 @@ Diagnostics
      - ``dianame_avg``
      - Averaged tracer diagnostics file path.
      - ``"CROCO_FILES/croco_dia_avg.nc"``
-   * - ``&croco_diag_mld_dens``
-     - ``DIAGNOSTICS_TS && DIAGNOSTICS_TS_MLD && DIAGNOSTICS_TS_MLD_DENS``
-     - ``mld_crit_D``
+   * - ``&croco_diag_mld``
+     - ``DIAGNOSTICS_TS && DIAGNOSTICS_TS_MLD``
+     - ``mld_crit_type``
+     - mld criterion used for diagnostic TS integration ("turbulence" = mixing layer from AKt threshold; "hbl" = mixing layer from turbulence scheme; "density" = mixed layer from density threshold; "temperature" = mixed layer from temperature threshold)
+     - ``"density"``
+   * - 
+     -
+     - ``mld_crit_turb``
+     - Turbulence (AKt) criterion for mixing-layer depth [m2/s].
+     - ``2.e-5``
+   * - 
+     - 
+     - ``mld_crit_dens``
      - Density criterion for mixed-layer depth [kg/m3].
      - ``3.e-2``
    * - 
      - 
-     - ``mld_crit_T``
+     - ``mld_crit_temp``
      - Temperature criterion for mixed-layer depth [Celsius].
      - ``2.e-1``
    * - 
      - 
-     - ``mld_depth_ref``
-     - Reference depth for mixed-layer criteria [m].
+     - ``mld_depth_ref_turb``
+     - Reference depth for turbulence (AKt) mixing-layer criteria [m].
+     - ``0.5``
+   * - 
+     - 
+     - ``mld_depth_ref_dens``
+     - Reference depth for density mixed-layer criteria [m].
+     - ``10``
+   * - 
+     - 
+     - ``mld_depth_ref_temp``
+     - Reference depth for temperature mixed-layer criteria [m].
      - ``10``
    * - ``&croco_diagnosticsM``
      - ``DIAGNOSTICS_UV``
@@ -2588,4 +2638,7 @@ you can specify the path to that file. For example:
 ::
 
     ./croco TEST_CASES/river.nml
+
+The paths of the input files given in the namelist are relative to the
+directory where CROCO is run, not to the namelist file.
 

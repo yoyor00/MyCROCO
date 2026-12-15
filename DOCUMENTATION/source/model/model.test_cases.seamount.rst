@@ -31,19 +31,19 @@ CPP options:
 
 
 
-To compile the code, copy ``cppdefs_SEAMOUNT.h`` to ``cppdefs.h`` and
-``param_SEAMOUNT.h`` to ``param.h`` in your running directory, then run
-the ``jobcomp`` script. The ``croco_SEAMOUNT.nml`` namelist file is
-provided in the TEST_CASES/SEAMOUNT directory; to run the test case,
-pass it directly to the executable:
+To compile and run the test case, create its configuration with
+``create_config.bash -c SEAMOUNT`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/SEAMOUNT`` directory
+are copied into it, with ``cppdefs_SEAMOUNT.h``, ``param_SEAMOUNT.h`` and
+``croco_SEAMOUNT.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/SEAMOUNT/cppdefs_SEAMOUNT.h cppdefs.h
-    cp TEST_CASES/SEAMOUNT/param_SEAMOUNT.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n SEAMOUNT -c SEAMOUNT
+    cd ~/CONFIGS/SEAMOUNT
     ./jobcomp
-    ./croco TEST_CASES/SEAMOUNT/croco_SEAMOUNT.nml
+    ./croco croco.nml
 
 
 **Results :**    

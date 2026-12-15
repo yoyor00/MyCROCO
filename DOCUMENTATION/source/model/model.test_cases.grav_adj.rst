@@ -63,23 +63,19 @@ CPP options:
   # define PGF_FLAT_BOTTOM
 
 
-To compile the code, copy this ``cppdefs_GRAV_ADJ.h`` to ``cppdefs.h`` in your running 
-directory and run the ``jobcomp`` command.
+To compile and run the test case, create its configuration with
+``create_config.bash -c GRAV_ADJ`` from the CROCO root directory (see
+:ref:`testcasesreview`): the files of the ``TEST_CASES/GRAV_ADJ`` directory
+are copied into it, with ``cppdefs_GRAV_ADJ.h``, ``param_GRAV_ADJ.h`` and
+``croco_GRAV_ADJ.nml`` as ``cppdefs.h``, ``param.h`` and ``croco.nml``.
+Then compile and run the test case in it:
 
 ::
 
-    cp TEST_CASES/GRAV_ADJ/cppdefs_GRAV_ADJ.h cppdefs.h
-    cp TEST_CASES/GRAV_ADJ/param_GRAV_ADJ.h param.h
-    cp OCEAN/jobcomp .
+    ./create_config.bash -d ~/CONFIGS -n GRAV_ADJ -c GRAV_ADJ
+    cd ~/CONFIGS/GRAV_ADJ
     ./jobcomp
-
-
-The ``croco.nml`` file is provided in the ``TEST_CASES/GRAV_ADJ`` directory. 
-To run the test case:
-
-::
-
-    ./croco TEST_CASES/GRAV_ADJ/croco_GRAV_ADJ.nml
+    ./croco croco.nml
 
 
 **Results :**
