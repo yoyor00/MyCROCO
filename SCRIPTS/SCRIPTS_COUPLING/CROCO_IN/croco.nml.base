@@ -30,7 +30,7 @@
 /
 
 &croco_initial
-  nrrec = <idx_ini>
+  nrrec = -1
   ininame = "./croco_ini.nc"
 /
 
@@ -85,7 +85,7 @@
 
 &croco_restart
   nrst =  <oce_nrst>
-  nrpfrst = <idx_rst>
+  nrpfrst = 0
   rstname = "./croco_rst.nc"
 /
 

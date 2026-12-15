@@ -64,39 +64,40 @@ Known limitations:
   A's .mod before compiling B, both in one target, within a single
   parallel `make -j` pass) is not implemented.
 """
-from __future__ import annotations
+
+# Runs on Python 3.4 and later: no f-string, annotation, dataclass,
+# typing, enum.auto or reliance on dict insertion order;
+# DEV/tests/test_build_scripts_python34.py checks it.
 import sys
-from collections import deque
-from dataclasses import dataclass
-from enum import Enum, auto
+from collections import OrderedDict, deque
+from enum import Enum
 from pathlib import Path
-from typing import Iterator, List, Optional
 
 
-@dataclass
 class LogicalLine:
-    text: str
-    first_lineno: int
+    def __init__(self, text, first_lineno):
+        self.text = text
+        self.first_lineno = first_lineno
 
 
-def _is_fixed_form(path: Path) -> bool:
+def _is_fixed_form(path):
     return path.suffix.lower() == ".f"
 
 
-def _strip_fixed_form_comment(line: str) -> Optional[str]:
+def _strip_fixed_form_comment(line):
     if not line or line[0] in "cC*!":
         return None
     return line
 
 
-def _strip_bang_comment(line: str) -> str:
+def _strip_bang_comment(line):
     # quote-aware truncation at an unquoted "!" -- used for both
     # free-form lines (its only comment marker) and, in addition to
     # the column-1 whole-line check, fixed-form lines, since real
     # .F files in this tree also use trailing "! comment" (e.g.
     # main.F, step.F), not just the classic column-1 convention.
-    out: List[str] = []
-    quote: Optional[str] = None
+    out = []
+    quote = None
     for ch in line:
         if quote:
             out.append(ch)
@@ -113,14 +114,14 @@ def _strip_bang_comment(line: str) -> str:
     return "".join(out)
 
 
-def _strip_block_comment(line: str, in_block: bool):
+def _strip_block_comment(line, in_block):
     # C-style /* ... */ comments, common in this tree's CPP-heavy
     # headers, quote-aware and can span multiple lines (`in_block`
     # is threaded across calls by the caller). Comment content is
     # replaced with spaces, not removed, so column positions used by
     # the fixed-form column-6-continuation check stay meaningful.
-    out: List[str] = []
-    quote: Optional[str] = None
+    out = []
+    quote = None
     i, n = 0, len(line)
     while i < n:
         ch = line[i]
@@ -154,7 +155,7 @@ def _strip_block_comment(line: str, in_block: bool):
     return "".join(out), in_block
 
 
-def _split_fixed_form(line: str) -> tuple[bool, str]:
+def _split_fixed_form(line):
     # Split a fixed-form line into (is_continuation, statement text).
     #
     # Besides the standard column-6 convention, this handles the
@@ -185,11 +186,12 @@ def _split_fixed_form(line: str) -> tuple[bool, str]:
     return is_cont, line[6:] if len(line) > 6 else ""
 
 
-def iter_logical_lines(path: Path) -> Iterator[LogicalLine]:
+def iter_logical_lines(path):
     fixed = _is_fixed_form(path)
-    raw_lines = path.read_text(encoding="latin-1").splitlines()
+    with path.open(encoding="latin-1") as fh:
+        raw_lines = fh.read().splitlines()
 
-    buf: List[str] = []
+    buf = []
     start_lineno = 0
     in_block_comment = False
     for lineno, raw_line in enumerate(raw_lines, start=1):
@@ -229,25 +231,25 @@ def iter_logical_lines(path: Path) -> Iterator[LogicalLine]:
 
 
 class TokKind(Enum):
-    IDENT = auto()
-    STRING = auto()
-    COMMA = auto()
-    COLON = auto()
-    COLONCOLON = auto()
-    HASH = auto()
-    OTHER = auto()
-    EOL = auto()
+    IDENT = 1
+    STRING = 2
+    COMMA = 3
+    COLON = 4
+    COLONCOLON = 5
+    HASH = 6
+    OTHER = 7
+    EOL = 8
 
 
-@dataclass
 class Token:
-    kind: TokKind
-    value: str
-    col: int
+    def __init__(self, kind, value, col):
+        self.kind = kind
+        self.value = value
+        self.col = col
 
 
-def tokenize(text: str) -> List[Token]:
-    tokens: List[Token] = []
+def tokenize(text):
+    tokens = []
     i, n = 0, len(text)
     while i < n:
         ch = text[i]
@@ -257,7 +259,7 @@ def tokenize(text: str) -> List[Token]:
         if ch in "'\"":
             quote, start = ch, i
             i += 1
-            buf: List[str] = []
+            buf = []
             while i < n:
                 if text[i] == quote:
                     if i + 1 < n and text[i + 1] == quote:
@@ -301,7 +303,7 @@ def tokenize(text: str) -> List[Token]:
 _RELEVANT_KEYWORDS = {"use", "include", "module"}
 
 
-def looks_relevant(text: str) -> bool:
+def looks_relevant(text):
     s = text.lstrip()
     if not s:
         return False
@@ -314,44 +316,44 @@ def looks_relevant(text: str) -> bool:
     return s[:i].lower() in _RELEVANT_KEYWORDS
 
 
-@dataclass
 class UseStmt:
-    module: str
+    def __init__(self, module):
+        self.module = module
 
 
-@dataclass
 class IncludeStmt:
-    filename: str
+    def __init__(self, filename):
+        self.filename = filename
 
 
-@dataclass
 class ModuleDefStmt:
-    name: str
+    def __init__(self, name):
+        self.name = name
 
 
-@dataclass
 class UnresolvedUse:
-    raw: str
+    def __init__(self, raw):
+        self.raw = raw
 
 
 class TokenStream:
-    def __init__(self, tokens: List[Token]):
+    def __init__(self, tokens):
         self._tokens = tokens
         self._pos = 0
 
-    def peek(self) -> Token:
+    def peek(self):
         return self._tokens[self._pos]
 
-    def advance(self) -> Token:
+    def advance(self):
         tok = self._tokens[self._pos]
         self._pos += 1
         return tok
 
-    def at_keyword(self, word: str) -> bool:
+    def at_keyword(self, word):
         tok = self.peek()
         return tok.kind is TokKind.IDENT and tok.value.lower() == word
 
-    def eat_keyword(self, word: str) -> bool:
+    def eat_keyword(self, word):
         if self.at_keyword(word):
             self.advance()
             return True
@@ -361,7 +363,7 @@ class TokenStream:
 _MODULE_NON_DEF = {"procedure", "subroutine", "function", "pure", "elemental"}
 
 
-def parse_statement(tokens: List[Token]):
+def parse_statement(tokens):
     ts = TokenStream(tokens)
     if ts.peek().kind is TokKind.HASH:
         ts.advance()
@@ -377,7 +379,7 @@ def parse_statement(tokens: List[Token]):
     return None
 
 
-def _parse_include(ts: TokenStream):
+def _parse_include(ts):
     tok = ts.peek()
     if tok.kind is TokKind.STRING:
         ts.advance()
@@ -385,7 +387,7 @@ def _parse_include(ts: TokenStream):
     return None
 
 
-def _parse_module(ts: TokenStream):
+def _parse_module(ts):
     tok = ts.peek()
     if tok.kind is TokKind.IDENT and tok.value.lower() in _MODULE_NON_DEF:
         return None
@@ -396,7 +398,7 @@ def _parse_module(ts: TokenStream):
     return None
 
 
-def _parse_use(ts: TokenStream):
+def _parse_use(ts):
     if ts.peek().kind is TokKind.COMMA:
         ts.advance()
         if ts.at_keyword("intrinsic") or ts.at_keyword("non_intrinsic"):
@@ -411,25 +413,25 @@ def _parse_use(ts: TokenStream):
     return UnresolvedUse(tok.value)
 
 
-@dataclass
 class FileInfo:
-    path: Path
-    includes: set[str]
-    uses: set[str]
-    defines: set[str]
-    is_given: bool
-    found: bool = True
+    def __init__(self, path, includes, uses, defines, is_given, found=True):
+        self.path = path
+        self.includes = includes
+        self.uses = uses
+        self.defines = defines
+        self.is_given = is_given
+        self.found = found
 
 
-@dataclass
 class ScanResult:
-    includes: List[tuple[str, int]]
-    uses: List[tuple[str, int]]
-    defines: List[tuple[str, int]]
-    unresolved_uses: List[tuple[str, int]]
+    def __init__(self, includes, uses, defines, unresolved_uses):
+        self.includes = includes
+        self.uses = uses
+        self.defines = defines
+        self.unresolved_uses = unresolved_uses
 
 
-def scan_file(path: Path, fast_filter: bool = True) -> ScanResult:
+def scan_file(path, fast_filter=True):
     result = ScanResult([], [], [], [])
     for ll in iter_logical_lines(path):
         if fast_filter and not looks_relevant(ll.text):
@@ -446,20 +448,20 @@ def scan_file(path: Path, fast_filter: bool = True) -> ScanResult:
     return result
 
 
-def build_catalog(
-    given_paths: List[Path], fast_filter: bool = True
-) -> tuple[dict[str, FileInfo], List[str]]:
-    catalog: dict[str, FileInfo] = {}
-    warnings: List[str] = []
+def build_catalog(given_paths, fast_filter=True):
+    # the first file defining a module wins; a dict keeps insertion
+    # order only from Python 3.7
+    catalog = OrderedDict()
+    warnings = []
     given_names = {p.name for p in given_paths}
-    queue: deque[Path] = deque(given_paths)
+    queue = deque(given_paths)
 
     while queue:
         path = queue.popleft()
         if path.name in catalog:
             continue
         if not path.exists():
-            warnings.append(f"WARNING: file not found, excluded: {path.name}")
+            warnings.append("WARNING: file not found, excluded: {0}".format(path.name))
             catalog[path.name] = FileInfo(
                 path, set(), set(), set(), path.name in given_names, found=False
             )
@@ -468,9 +470,11 @@ def build_catalog(
         result = scan_file(path, fast_filter=fast_filter)
         for name, lineno in result.unresolved_uses:
             warnings.append(
-                f"WARNING: {path.name}:{lineno}: USE target {name!r} is not "
+                "WARNING: {0}:{1}: USE target {2!r} is not "
                 "a plain identifier (macro-generated module name?); "
-                "dependency NOT recorded -- check manually"
+                "dependency NOT recorded -- check manually".format(
+                    path.name, lineno, name
+                )
             )
         catalog[path.name] = FileInfo(
             path=path,
@@ -486,24 +490,24 @@ def build_catalog(
     return catalog, warnings
 
 
-def build_module_registry(
-    catalog: dict[str, FileInfo]
-) -> tuple[dict[str, str], List[str]]:
-    registry: dict[str, str] = {}
-    warnings: List[str] = []
+def build_module_registry(catalog):
+    registry = {}
+    warnings = []
     for name, info in catalog.items():
         for mod in info.defines:
             if mod in registry and registry[mod] != name:
                 warnings.append(
-                    f"WARNING: module {mod!r} defined in both "
-                    f"{registry[mod]!r} and {name!r}; keeping {registry[mod]!r}"
+                    "WARNING: module {0!r} defined in both "
+                    "{1!r} and {2!r}; keeping {3!r}".format(
+                        mod, registry[mod], name, registry[mod]
+                    )
                 )
                 continue
             registry[mod] = name
     return registry, warnings
 
 
-def _object_name(filename: str) -> str:
+def _object_name(filename):
     # matches cross_matrix.F's own scope: CROCO sources are always
     # uppercase .F/.F90 (the preprocessed .f/.f90 are intermediate
     # build products, never scanned); anything else is returned
@@ -515,8 +519,8 @@ def _object_name(filename: str) -> str:
     return filename
 
 
-def _header_closure(catalog: dict[str, FileInfo], start: str) -> set[str]:
-    seen: set[str] = set()
+def _header_closure(catalog, start):
+    seen = set()
     stack = [start]
     while stack:
         cur = stack.pop()
@@ -532,9 +536,7 @@ def _header_closure(catalog: dict[str, FileInfo], start: str) -> set[str]:
     return seen
 
 
-def _used_modules(
-    catalog: dict[str, FileInfo], name: str, headers: set[str]
-) -> set[str]:
+def _used_modules(catalog, name, headers):
     # a USE inside an #include'd header is a USE by the including file,
     # since the header is spliced in before the compiler sees it
     mods = set(catalog[name].uses)
@@ -543,9 +545,7 @@ def _used_modules(
     return mods
 
 
-def find_unresolved_uses(
-    catalog: dict[str, FileInfo], registry: dict[str, str]
-) -> List[str]:
+def find_unresolved_uses(catalog, registry):
     """
     Report modules that are USEd but defined by none of the scanned
     files, as NOTE lines.
@@ -558,7 +558,7 @@ def find_unresolved_uses(
     trace. cross_matrix.F did at least print something here, as a side
     effect of guessing a filename and then failing to open it.
     """
-    referrers: dict[str, set[str]] = {}
+    referrers = {}
     for name, info in catalog.items():
         if not info.is_given:
             continue
@@ -567,22 +567,22 @@ def find_unresolved_uses(
             if mod not in registry:
                 referrers.setdefault(mod, set()).add(name)
 
-    notes: List[str] = []
+    notes = []
     for mod, files in sorted(referrers.items()):
         shown = sorted(files)
         suffix = ", ..." if len(shown) > 3 else ""
         notes.append(
-            f"NOTE: module {mod!r} is USEd by {len(shown)} scanned file(s) "
-            f"({', '.join(shown[:3])}{suffix}) but is defined by none of "
-            "them; no dependency recorded (external module?)"
+            "NOTE: module {0!r} is USEd by {1} scanned file(s) "
+            "({2}{3}) but is defined by none of "
+            "them; no dependency recorded (external module?)".format(
+                mod, len(shown), ", ".join(shown[:3]), suffix
+            )
         )
     return notes
 
 
-def resolve_dependencies(
-    catalog: dict[str, FileInfo], registry: dict[str, str]
-) -> dict[str, set[str]]:
-    deps: dict[str, set[str]] = {}
+def resolve_dependencies(catalog, registry):
+    deps = {}
 
     for name, info in catalog.items():
         if not info.is_given:
@@ -615,8 +615,7 @@ def resolve_dependencies(
     return deps
 
 
-def write_make_depend(out_path: Path, given_paths: List[Path],
-                       deps: dict[str, set[str]], warnings: List[str]) -> None:
+def write_make_depend(out_path, given_paths, deps, warnings):
     with out_path.open("w") as fh:
         fh.write(
             "# Make.depend: list of dependencies generated by\n"
@@ -627,12 +626,12 @@ def write_make_depend(out_path: Path, given_paths: List[Path],
             "# or      make depend\n"
         )
         for w in warnings:
-            fh.write(f"# {w}\n")
+            fh.write("# {0}\n".format(w))
         for path in given_paths:
             name = path.name
             target = _object_name(name)
             prereqs = sorted(deps.get(name, set()))
-            fh.write(f"#\n{target}: {name} " + " ".join(prereqs) + "\n")
+            fh.write("#\n{0}: {1} ".format(target, name) + " ".join(prereqs) + "\n")
 
 
 _USAGE = """\
@@ -651,17 +650,17 @@ replacing cross_matrix.F (see the module docstring for design notes).
 """
 
 
-def _take_output_option(argv: List[str]) -> tuple[Optional[str], List[str]]:
+def _take_output_option(argv):
     # minimal hand-rolled option parsing, to keep the CLI stdlib-only
     # and dependency-free in the same spirit as the rest of the tool
-    out: Optional[str] = None
-    rest: List[str] = []
+    out = None
+    rest = []
     i = 0
     while i < len(argv):
         arg = argv[i]
         if arg in ("-o", "--output"):
             if i + 1 >= len(argv):
-                raise ValueError(f"{arg} requires an argument")
+                raise ValueError("{0} requires an argument".format(arg))
             out = argv[i + 1]
             i += 2
             continue
@@ -674,7 +673,7 @@ def _take_output_option(argv: List[str]) -> tuple[Optional[str], List[str]]:
     return out, rest
 
 
-def main(argv=None) -> int:
+def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if "-h" in argv or "--help" in argv:
         print(_USAGE, end="")
@@ -684,7 +683,7 @@ def main(argv=None) -> int:
     try:
         output, argv = _take_output_option(argv)
     except ValueError as exc:
-        print(f"ERROR IN make_depend: {exc}", file=sys.stderr)
+        print("ERROR IN make_depend: {0}".format(exc), file=sys.stderr)
         return 1
     if not argv:
         print("ERROR IN make_depend: NO FILE NAMES ARE GIVEN", file=sys.stderr)

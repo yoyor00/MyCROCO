@@ -95,7 +95,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   using velocity and diffusivity fields from CROCO. It computes 
   three-dimensional particle transport by advection, with optional 
   turbulent diffusion and prescribed vertical behavior. The module can 
-  represent passive drifters and pelagic particles. (#462, #647)
+  represent passive drifters and pelagic particles. (#462, #643, #647)
 
 - FOIL : Module FOIL added. FOIL is a mechanistic individual-based model
   currently operational for anchovy and sardine in the Bay of Biscay, 
@@ -107,7 +107,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   generations. Individual growth, reproduction, and bioenergetics are 
   represented using a Dynamic Energy Budget (DEB) model, 
   while a dedicated movement component represents the active displacement 
-  of non-passive fish stages. (#462, #641, #647)
+  of non-passive fish stages. (#462, #641, #643, #647)
 
 
 ### Fixed
@@ -259,6 +259,9 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 - NH : Fix rhs typo (#538)
 
+- BUILD : gen_cppdefs_info.py and make_depend.py, run by `make`, work on
+  Python 3.4
+
 ### Changed
 - BUILD : CPP-switches are resolved by the preprocessor at build time
   (`OCEAN/gen_cppdefs_info.py`, run by `make`) instead of the Fortran
@@ -275,7 +278,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   (`-fimplicit-none`), ifort/ifx (`-implicitnone -warn declarations -warn
   errors`) and nvfortran/pgfortran (`-Mdclchk`). Sources may still opt out
   individually with their own `IMPLICIT` statement. Use
-  `--no-strict-implicit` to restore the previous behaviour.
+  `--no-strict-implicit` to restore the previous behaviour. (#636 #643)
 
 - Default namelist values changed following EXACT_RESTART removal: `nrst`
   now defaults to -1 (restart file written once, at the end of the run,
@@ -295,7 +298,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   behavior (and no longer exist). A new namelist option `lresetrec`
   (`&croco_initial`, default false) can be used to reset the record
   counters to zero on restart, e.g. to change an output frequency or
-  start a new branch run (Issue #108)
+  start a new branch run (Issue #108, #643)
 
 - Vertical coordinate : only the new s-coordinate (Vtransform = 2,
   Shchepetkin & McWilliams 2009) is kept (#396).
@@ -328,7 +331,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   TOOL_ORIGINDATE error/warning messages now report the affected netCDF
   file and variable (#600).
   TOOL_DECOMPDATE stops with a clear error instead of crashing with a raw Fortran
-  "Bad value during integer read" in case of non CF-compliant date (#620)
+  "Bad value during integer read" in case of non CF-compliant date (#620 #643)
 
 - TIME STEPPING : the barotropic CFL check of `step2d` and `step3d_fast`
   (prints `VMAX`, `IMAX`, `JMAX` and stops with `ABNORMAL JOB END` when
