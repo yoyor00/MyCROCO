@@ -449,9 +449,8 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - DIAGNOSTICS_TS_MLD_DENS cpp key has been removed (if activated, integration of tracer 
   diagnostics was performed over density MLD. If deactivated, integration was 
   done over hbl from mixing scheme (only valid with SKPP, not with GLS).
-  Now, the MLD criterion is chosen in namelist: turbulence (default), density or temperature
-  The turbulence MLD is now recomputed using a threshold on AKt, instead of using hbl.
-  Three different reference depth are now defined in namelist, one for each criterion 
+  Now, the MLD criterion is chosen in namelist: density (default), or temperature, or turbulence, or hbl.
+  In addition, the reference depths to consider for computing the MLD based on the 3 new optional criteria are also defined in the namelist
 
 - Remove duplicate `scrum_time` netCDF variable from history, restart, 
   averages, diagnostics, surf and station output files; only `time` is 
