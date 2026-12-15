@@ -52,8 +52,8 @@
       use cppdefs_info, only : print_cppdefs
       use croco_namelist, only : dt, ndtfast, ntimes, ninfo
       use croco_namelist, only : ldefhis, nrrec, nrst
-      use croco_namelist, only : end_date
-      use tools_calendar, only : tool_datosec
+      use croco_namelist, only : flag_end_date, end_nstep, end_date
+      use tools_calendar, only : tool_datosec, tool_sectodat
 #ifdef MPI
       use mpi
 #endif
@@ -440,9 +440,16 @@
 #endif
 
       if (lroot) then
-        ntimes=NINT((tool_datosec(end_date)-time)/dt)+ntstart-1
-        MPI_master_only write(stdout,*)                                  &
-           'Ntimes from date_start and date_end:',ntimes
+        if (flag_end_date) then
+          ntimes=NINT((tool_datosec(end_date)-time)/dt)+ntstart-1
+          MPI_master_only write(stdout,*)                                 &
+             'Ntimes from date_start and date_end:',ntimes
+        else
+          ntimes=end_nstep+ntstart-1
+          MPI_master_only write(stdout,*)                                 &
+             'Ntimes from date_start and end_nstep:',ntimes,              &
+             'end_date deduced:',tool_sectodat(time+dt*end_nstep)
+        endif
 !
 !  nrst=-1 : write a restart file only once, at the end of the
 !  simulation (forced here since ntimes is now known). nrst is

@@ -143,8 +143,17 @@ MODULE croco_namelist
    character(len=26) :: start_date = '                          '
    !! Run start date, format `YYYY-MM-DD HH:MM:SS[.ffff...]` (mandatory).
    !! The optional fractional-second suffix is for sub-second dt test cases.
+   logical :: flag_end_date = .true.
+   !! Flag (T/F) to choose how the simulation duration is computed.
+   !! .true.  : the run lasts until end_date is reached (end_date mandatory).
+   !! .false. : the run lasts a fixed number of time steps end_nstep,
+   !!           counted from the initial/restart time (end_nstep mandatory).
+   integer :: end_nstep = 0
+   !! Number of time steps the run lasts, from the initial/restart time.
+   !! Read only if flag_end_date is .false.
    character(len=26) :: end_date = '                          '
-   !! Run end date, format `YYYY-MM-DD HH:MM:SS[.ffff...]` (mandatory).
+   !! Run end date, format `YYYY-MM-DD HH:MM:SS[.ffff...]`.
+   !! Read only if flag_end_date is .true.
    !! The optional fractional-second suffix is for sub-second dt test cases.
    character(len=20) :: calendar_type = 'gregorian'
    !! CF-convention calendar type written to output files and used for time arithmetic

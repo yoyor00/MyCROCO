@@ -312,7 +312,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   have been regenerated with Vtransform = 2.
 
 - CALENDAR : Remove `USE_CALENDAR` CPP key.
-  Calendar support is now always active and controlled at runtime via `calendar_type` in the namelist (#452).
+  Calendar support is now always active and controlled at runtime via `calendar_type` in the namelist (#452, #652).
   Supported values (case-insensitive): `gregorian` (default) / `standard` /
   `proleptic_gregorian`, `360_day`, `noleap`/`365_day`/`no_leap`,
   `all_leap`/`366_day`, `julian`.
