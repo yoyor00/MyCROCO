@@ -185,6 +185,13 @@ class Croco:
         tuning_familly = self.variant["tuning_familly"]
         if self.config.debug:
             tuning_flags = self.config.host["tuning"][tuning_familly]["debug"]
+            # Optional per-case debug flags, scoped by tuning family so that
+            # compiler-specific flags are only passed to the matching compiler.
+            case_debug_fflags = self.case.get("debug_fflags", {}).get(
+                tuning_familly, ""
+            )
+            if case_debug_fflags:
+                tuning_flags = f"{tuning_flags} {case_debug_fflags}".strip()
         else:
             tuning_flags = self.config.host["tuning"][tuning_familly]["standard"]
         tuning_flags_extra = self.config.host["tuning"][tuning_familly]["extra"]

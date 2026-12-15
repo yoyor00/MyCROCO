@@ -68,6 +68,12 @@
     },
     "check_outputs": ["basin_his.nc"],
     "unsupported": ["restart", "openmp"],
+    // This case uses the STOGEN KISS PRNG (kiss64/kiss32), which intentionally
+    // relies on signed integer wraparound. Exclude it from the gfortran debug
+    // -ftrapv trap by restoring wrapping semantics with -fwrapv (GNU only).
+    "debug_fflags": {
+      "gnu": "-fwrapv",
+    },
   },
     // PARALLEL_FILES LOGFILE BASIN case
     "BASIN_PARALLEL_FILES_LOGFILE": {
