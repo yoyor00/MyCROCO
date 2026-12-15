@@ -568,7 +568,7 @@
 #ifdef DIAGNOSTICS_UV
     <field_group id="u_diaM" grid_ref="u_3D">
       <field id="u_rate" long_name="u rate" unit="meter4 second-2" grid_ref="u_3D"/>
-      <field id="u_adv" long_name="u adv" unit="meter4 second-2" grid_ref="u_3D"/>
+      <field id="u_adv" long_name="u adv (excl. Hdiff)" unit="meter4 second-2" grid_ref="u_3D"/>
       <field id="u_Cor" long_name="u cor" unit="meter4 second-2" grid_ref="u_3D"/>
       <field id="u_Prsgrd" long_name="u Prsgrd" unit="meter4 second-2" grid_ref="u_3D"/>
       <field id="u_Hmix" long_name="u Hmix (incl. Hdiff)" unit="meter4 second-2" grid_ref="u_3D"/>
@@ -584,7 +584,7 @@
     </field_group>
     <field_group id="v_diaM" grid_ref="v_3D">
       <field id="v_rate" long_name="v rate" unit="meter4 second-2" grid_ref="v_3D"/>
-      <field id="v_adv" long_name="v adv" unit="meter4 second-2" grid_ref="v_3D"/>
+      <field id="v_adv" long_name="v adv (excl. Hdiff)" unit="meter4 second-2" grid_ref="v_3D"/>
       <field id="v_Cor" long_name="v Cor" unit="meter4 second-2" grid_ref="v_3D"/>
       <field id="v_Prsgrd" long_name="v Prsgrd" unit="meter4 second-2" grid_ref="v_3D"/>
       <field id="v_Hmix" long_name="v Hmix (incl. Hdiff)" unit="meter4 second-2" grid_ref="v_3D"/>
@@ -646,7 +646,7 @@
 #ifdef DIAGNOSTICS_KE
     <field_group id="ek" grid_ref="rho_2D">
       <field id="ekrate" long_name="ek rate" unit="meter5 second-3"/>
-      <field id="ekadv" long_name="ek adv" unit="meter5 second-3"/>
+      <field id="ekadv" long_name="ek adv (excl. Hdiff)" unit="meter5 second-3"/>
       <field id="ekCor" long_name="ek Cor" unit="meter5 second-3"/>
       <field id="ekPrsgrd" long_name="ek Prsgrd" unit="meter5 second-3"/>
       <field id="ekHmix" long_name="ek Hmix (incl. Hdiff)" unit="meter5 second-3"/>
@@ -665,7 +665,7 @@
 #ifdef DIAGNOSTICS_VRT
     <field_group id="vrt" grid_ref="rho_2D">
       <field id="vrtrate" long_name="vrt rate" unit="meter second-2"/>
-      <field id="vrtadv" long_name="vrt adv" unit="meter second-2"/>
+      <field id="vrtadv" long_name="vrt adv (excl. Hdiff)" unit="meter second-2"/>
       <field id="vrtCor" long_name="vrt Cor" unit="meter second-2"/>
       <field id="vrtPrsgrd" long_name="vrt Prsgrd" unit="meter second-2"/>
       <field id="vrtHmix" long_name="vrt Hmix (incl. Hdiff)" unit="meter second-2"/>
