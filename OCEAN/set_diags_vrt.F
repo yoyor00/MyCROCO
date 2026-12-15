@@ -70,10 +70,17 @@
          do j=jstri(itrc),jendi(itrc)
           do i=istri(itrc),iendi(itrc)
 
+!
+! The momentum terms are integrated over the grid-box volume
+! [m4 s-2]: divide them by the horizontal area and multiply them by
+! the length of the cell edge (om_u, on_v) for the circulation,
+! i.e. multiply by 1/on_u (1/om_v). The result is consistent with
+! the wind and drag terms (wrkWind, wrkDrag = stress * om_u).
+!
             if (itrc.eq.1) then
-              cff = om_u(i,j)
+              cff = 1./on_u(i,j)
             else
-              cff = on_v(i,j)
+              cff = 1./om_v(i,j)
             endif
 
            ! ------- ------------- ------ ------ - -----

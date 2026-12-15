@@ -98,6 +98,10 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   BSTRESS\_FAST the drag is not part of `vmix`).
 
 ### Fixed
+- DIAGNOSTICS\_VRT : the vorticity terms computed from the (volume
+  integrated) momentum terms were in m3 s-2 instead of m s-2, inconsistent
+  with `vrt_wind` and `vrt_drag`; they are now in m s-2.
+
 - DIAGNOSTICS\_KE, DIAGNOSTICS\_VRT with BSTRESS\_FAST : `ke_drag` and
   `vrt_drag` used the bottom stress of the last fast step only; they now
   use the bottom stress averaged over the fast steps, consistent with the
