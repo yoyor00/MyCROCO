@@ -211,6 +211,15 @@
      &                      vname(1,indxMfast+itrc-1),
      &                      record,ivar,type)
 # endif
+# if defined BSTRESS_FAST
+!
+! indxMdrag
+!
+           workr=Mdrag_avg(:,:,:,itrc)
+           call fillvalue3d(workr,nciddiaM_avg,diaMdrag_avg(itrc),
+     &                      vname(1,indxMdrag+itrc-1),
+     &                      record,ivar,type)
+# endif
 # ifdef MRL_WCI
 !
 ! indxMvf

@@ -3206,6 +3206,22 @@ CR       write(stdout,'(20x,A)') vname(1,indxMfast+itrc-1)
        vname(6,indxMfast+itrc-1)='                                '
        vname(7,indxMfast+itrc-1)='                                '
 # endif
+# if defined BSTRESS_FAST
+CR      write(stdout,'(1x,A,I3)') 'indxMdrag = ',indxMdrag+itrc-1
+       nametrc=vname(1,indxU+itrc-1)
+       write(vname1,*) trim(nametrc),'_drag                       '
+       vname(1,indxMdrag+itrc-1)=vname1
+CR       write(stdout,'(20x,A)') vname(1,indxMdrag+itrc-1)
+       vname(2,indxMdrag+itrc-1)='bottom drag (fast)              '
+       write(vname3,*) 'meter4 second-2                           '
+       vname(3,indxMdrag+itrc-1)=vname3
+       vname(4,indxMdrag+itrc-1)='                                '
+       write(vname3,*) 'bottom_drag_term_',trim(nametrc)
+     &               //'_component'
+       vname(5,indxMdrag+itrc-1)=vname3
+       vname(6,indxMdrag+itrc-1)='                                '
+       vname(7,indxMdrag+itrc-1)='                                '
+# endif
 
 # ifdef MRL_WCI
 CR       write(stdout,'(1x,A,I3)') 'indxMvf = ',indxMvf+itrc-1

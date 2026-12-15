@@ -263,6 +263,34 @@
           enddo
          enddo
 
+# ifdef BSTRESS_FAST
+!
+! With BSTRESS_FAST the bottom drag is applied in the fast mode: ekDrag
+! is the work of the drag averaged over the fast steps (Mdrag), i.e.
+! the drag part of ekfast (it is not part of ekVmix).
+!
+         do j=JU_RANGE
+           do i=IU_RANGE
+            work2d(i,j)=0.5*(u(i,j,1,nstp)+u(i,j,1,nnew))
+           enddo
+         enddo
+         do j=JV_RANGE
+           do i=IV_RANGE
+            work2d2(i,j)=0.5*(v(i,j,1,nstp)+v(i,j,1,nnew))
+           enddo
+         enddo
+         do j=Jstr,Jend
+           do i=Istr,Iend
+            ekDrag(i,j) = 0.5 * (
+     &                         Mdrag(i  ,j  ,1,1) * work2d(i  ,j)
+     &                       + Mdrag(i+1,j  ,1,1) * work2d(i+1,j)
+     &                       + Mdrag(i  ,j  ,1,2) * work2d2(i,j  )
+     &                       + Mdrag(i  ,j+1,1,2) * work2d2(i,j+1)
+     &                      )
+           enddo
+         enddo
+# endif
+
 
 
 ! ------- ------------- ------ ------ - -----

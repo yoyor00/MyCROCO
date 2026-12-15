@@ -3279,6 +3279,11 @@ c !$acc wait
           call xios_send_field("u_fast",Mfast(:,:,:,itrc))
       endif
 #  endif
+#  ifdef BSTRESS_FAST
+      if (xios_field_is_active("u_drag")) then
+          call xios_send_field("u_drag",Mdrag(:,:,:,itrc))
+      endif
+#  endif
 #  ifdef MRL_WCI
       if (xios_field_is_active("u_vf")) then
           call xios_send_field("u_vf",Mvf(:,:,:,itrc))
@@ -3338,6 +3343,11 @@ c !$acc wait
 #  ifdef M3FAST
       if (xios_field_is_active("v_fast")) then
           call xios_send_field("v_fast",Mfast(:,:,:,itrc))
+      endif
+#  endif
+#  ifdef BSTRESS_FAST
+      if (xios_field_is_active("v_drag")) then
+          call xios_send_field("v_drag",Mdrag(:,:,:,itrc))
       endif
 #  endif
 #  ifdef MRL_WCI

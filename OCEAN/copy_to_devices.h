@@ -829,6 +829,9 @@
 #  ifdef M3FAST
 !$acc&, diaMfast
 #  endif
+#  ifdef BSTRESS_FAST
+!$acc&, diaMdrag
+#  endif
 #  ifdef MRL_WCI
 !$acc&, diaMvf, diaMbrk, diaMStCo
 !$acc&, diaMVvf, diaMPrscrt, diaMsbk
@@ -946,6 +949,9 @@
 #   endif
 #   ifdef M3FAST
 !$acc&, diaMfast_avg
+#   endif
+#   ifdef BSTRESS_FAST
+!$acc&, diaMdrag_avg
 #   endif
 #  endif
 #  ifdef DIAGNOSTICS_VRT

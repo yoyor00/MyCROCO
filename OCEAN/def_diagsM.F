@@ -82,6 +82,9 @@
 #  if defined M3FAST
 #   define vidMfast diaMfast
 #  endif
+#  if defined BSTRESS_FAST
+#   define vidMdrag diaMdrag
+#  endif
 #  if defined MRL_WCI
 #   define vidMvf diaMvf
 #   define vidMbrk diaMbrk
@@ -117,6 +120,9 @@
 #  endif
 #  if defined M3FAST
 #   define vidMfast diaMfast_avg
+#  endif
+#  if defined BSTRESS_FAST
+#   define vidMdrag diaMdrag_avg
 #  endif
 #  if defined MRL_WCI
 #   define vidMvf diaMvf_avg
@@ -626,7 +632,7 @@
      &                          lvar, text(1:lvar))
 #  endif
           lvar=lenstr(vname(3,indxMfast+itrc-1))
-          ierr=nf_put_att_text (ncid, diaMfast(itrc), 'units', lvar,
+          ierr=nf_put_att_text (ncid, vidMfast(itrc), 'units', lvar,
      &                          vname(3,indxMfast+itrc-1)(1:lvar))
           lvar=lenstr(vname(4,indxMfast+itrc-1))
           ierr=nf_put_att_text (ncid,vidMfast(itrc), 'field',
@@ -634,6 +640,37 @@
 
         call nf_add_attribute(ncid, vidMfast(itrc), 
      &                        vname(:,indxMfast+itrc-1), 5,
+     &                        NF_FOUT, ierr)
+# endif
+# if defined BSTRESS_FAST
+!
+! indxMdrag
+!
+          lvar=lenstr(vname(1,indxMdrag+itrc-1))
+          ierr=nf_def_var (ncid, vname(1,indxMdrag+itrc-1)(1:lvar),
+     &                     NF_FOUT, 4, r3dgrd, vidMdrag(itrc))
+#  ifdef NC4PAR
+          ierr=nf_var_par_access(ncid,vidMdrag(itrc),nf_collective)
+#  endif
+#  ifndef AVRH
+          lvar=lenstr(vname(2,indxMdrag+itrc-1))
+          ierr=nf_put_att_text (ncid, vidMdrag(itrc), 'long_name',
+     &                      lvar, vname(2,indxMdrag+itrc-1)(1:lvar))
+#  else
+          text='averaged '/ /vname(2,indxMdrag+itrc-1)
+          lvar=lenstr(text)
+          ierr=nf_put_att_text (ncid, vidMdrag(itrc), 'long_name',
+     &                          lvar, text(1:lvar))
+#  endif
+          lvar=lenstr(vname(3,indxMdrag+itrc-1))
+          ierr=nf_put_att_text (ncid, vidMdrag(itrc), 'units', lvar,
+     &                          vname(3,indxMdrag+itrc-1)(1:lvar))
+          lvar=lenstr(vname(4,indxMdrag+itrc-1))
+          ierr=nf_put_att_text (ncid,vidMdrag(itrc), 'field',
+     &                      lvar, vname(4,indxMdrag+itrc-1)(1:lvar))
+
+        call nf_add_attribute(ncid, vidMdrag(itrc), 
+     &                        vname(:,indxMdrag+itrc-1), 5,
      &                        NF_FOUT, ierr)
 # endif
 !
@@ -1172,6 +1209,22 @@
          ierr=nf_var_par_access(ncid,vidMfast(itrc),nf_collective)
 #  endif
 # endif
+# if defined BSTRESS_FAST
+!
+! indxMdrag
+!
+         lvar=lenstr(vname(1,indxMdrag+itrc-1))
+         ierr=nf_inq_varid (ncid, vname(1,indxMdrag+itrc-1)(1:lvar),
+     &                      vidMdrag(itrc))
+         if (ierr .ne. nf_noerr) then
+           write(stdout,1) vname(1,indxMdrag+itrc-1)(1:lvar),
+     &                     ncname(1:lstr)
+           goto 99                                       !--> ERROR
+         endif
+#  ifdef NC4PAR
+         ierr=nf_var_par_access(ncid,vidMdrag(itrc),nf_collective)
+#  endif
+# endif
 # if defined MRL_WCI
 !
 ! indxMvf
@@ -1375,6 +1428,9 @@
 # endif
 # if defined M3FAST
 #  undef vidMfast
+# endif
+# if defined BSTRESS_FAST
+#  undef vidMdrag
 # endif
 !
 # ifdef AVERAGES

@@ -526,7 +526,7 @@ Budget diagnostics for tracers, momentum, vorticity, energy, etc.
   - `DIAGNOSTICS_TS_MLD` — Integrate budgets over the mixed layer
     - `DIAGNOSTICS_TS_MLD_DENS` — Use density criterion for MLD
 - `DIAGNOSTICS_TSVAR` — Tracer variance budget _(auto-activates DIAGNOSTICS\_TS and DIAGNOSTICS\_TS\_ADV)_
-- `DIAGNOSTICS_UV` — Momentum equation budget terms
+- `DIAGNOSTICS_UV` — Momentum equation budget terms. With `BSTRESS_FAST`, the bottom drag is applied in the fast mode: it is part of the `fast` term (not of `vmix`), and is also output separately as `drag` (`u_drag`, `v_drag`, bottom level only); `ke_drag` and `vrt_drag` are then computed from the same drag averaged over the fast steps
 - `DIAGNOSTICS_VRT` — Depth-mean vorticity budget
 - `DIAGNOSTICS_KE` — Kinetic energy budget
 - `DIAGNOSTICS_BARO` — Isolate barotropic/baroclinic coupling contribution for momentum, vorticity and kinetic energy budgets

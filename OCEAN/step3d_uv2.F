@@ -212,8 +212,13 @@
           DC(i,1)=DC(i,1)-dt*bustr(i,j)
 #  endif
 #  ifdef DIAGNOSTICS_VRT
+#   ifdef BSTRESS_FAST
+            wrkDrag(i,j,1)= -bustr_fast(i,j)*om_u(i,j)
+     &                    SWITCH umask(i,j)
+#   else
             wrkDrag(i,j,1)= -bustr(i,j)*om_u(i,j)
      &                    SWITCH umask(i,j)
+#   endif
             wrkWind(i,j,1)= u_str*om_u(i,j)
      &                    SWITCH umask(i,j)
 #  endif /* DIAGNOSTICS_VRT */
@@ -398,8 +403,13 @@
             DC(i,1)=DC(i,1)-dt*bvstr(i,j)
 #  endif
 #  ifdef DIAGNOSTICS_VRT
+#   ifdef BSTRESS_FAST
+            wrkDrag(i,j,2)= -bvstr_fast(i,j)*on_v(i,j)
+     &                    SWITCH vmask(i,j)
+#   else
             wrkDrag(i,j,2)= -bvstr(i,j)*on_v(i,j)
      &                    SWITCH vmask(i,j)
+#   endif
             wrkWind(i,j,2)= v_str*on_v(i,j)
      &                    SWITCH vmask(i,j)
 #  endif /* DIAGNOSTICS_VRT */
@@ -1151,6 +1161,10 @@
       call exchange_u3d_tile (istr,iend,jstr,jend,
      &                                 Mfast(START_2D_ARRAY,1,1))
 #   endif
+#   if defined BSTRESS_FAST
+      call exchange_u3d_tile (istr,iend,jstr,jend,
+     &                                 Mdrag(START_2D_ARRAY,1,1))
+#   endif
 
 #  if defined DIAGNOSTICS_VRT
       call exchange_u2d_tile (istr,iend,jstr,jend,
@@ -1192,6 +1206,10 @@
 #   if defined M3FAST
       call exchange_v3d_tile (istr,iend,jstr,jend,
      &                                 Mfast(START_2D_ARRAY,1,2))
+#   endif
+#   if defined BSTRESS_FAST
+      call exchange_v3d_tile (istr,iend,jstr,jend,
+     &                                 Mdrag(START_2D_ARRAY,1,2))
 #   endif
 #  if defined DIAGNOSTICS_VRT
       call exchange_v2d_tile (istr,iend,jstr,jend,

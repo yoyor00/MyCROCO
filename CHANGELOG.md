@@ -92,7 +92,17 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   scheme of the active tracers (as BIO\_HADV\_WENO5 for horizontal
   advection). Not defined by default.
 
+- DIAGNOSTICS\_UV with BSTRESS\_FAST : new term `u_drag`, `v_drag` (also
+  with XIOS): bottom drag applied in the fast mode, averaged over the fast
+  steps (bottom level only). It is part of `u_fast`, `v_fast` (with
+  BSTRESS\_FAST the drag is not part of `vmix`).
+
 ### Fixed
+- DIAGNOSTICS\_KE, DIAGNOSTICS\_VRT with BSTRESS\_FAST : `ke_drag` and
+  `vrt_drag` used the bottom stress of the last fast step only; they now
+  use the bottom stress averaged over the fast steps, consistent with the
+  drag part of the `fast` term (`ke_drag` is the drag part of `ke_fast`).
+
 - RAIN_FLUX : fix history and average outputs of freshwater flux when RAIN_FLUX is activated.
   Before the fix, the outputs were zero everywhere (Issue #549) 
 

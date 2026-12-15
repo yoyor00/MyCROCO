@@ -103,6 +103,8 @@
 !  indxMrate                     : tendency term
 !  indxMBaro                     : Barotropic coupling term
 !  indxMfast                     : Fast term
+!  indxMdrag                     : bottom drag applied in the fast
+!                                  mode (BSTRESS_FAST), part of Mfast
 !  indxMBtcr                     : forth-order truncation error
 !  indxMswd, indxMbdr            : surface wind & bed shear stresses (m2/s2)
 !  indxMvf, indxMbrk             : vortex force & breaking body force terms
@@ -411,6 +413,10 @@
 #  ifdef M3FAST
       integer indxMfast
       parameter (indxMfast=indxMrate+4)
+#  endif
+#  ifdef BSTRESS_FAST
+      integer indxMdrag
+      parameter (indxMdrag=indxMrate+6)
 #  endif
 # endif
 # ifdef DIAGNOSTICS_VRT
@@ -1265,6 +1271,9 @@
 #  ifdef M3FAST
      &      , diaMfast(2)
 #  endif
+#  ifdef BSTRESS_FAST
+     &      , diaMdrag(2)
+#  endif
 #  ifdef MRL_WCI
      &      , diaMvf(2), diaMbrk(2), diaMStCo(2)
      &      , diaMVvf(2), diaMPrscrt(2), diaMsbk(2)
@@ -1471,6 +1480,9 @@
 #   endif
 #   ifdef M3FAST
      &      , diaMfast_avg(2)
+#   endif
+#   ifdef BSTRESS_FAST
+     &      , diaMdrag_avg(2)
 #   endif
 #  endif
 #  ifdef DIAGNOSTICS_VRT
@@ -1814,6 +1826,9 @@
 # ifdef M3FAST
      &      , diaMfast
 # endif
+# ifdef BSTRESS_FAST
+     &      , diaMdrag
+# endif
 # ifdef MRL_WCI
      &      , diaMvf, diaMbrk, diaMStCo
      &      , diaMVvf, diaMPrscrt, diaMsbk
@@ -1831,6 +1846,9 @@
 #  endif
 #  ifdef M3FAST
      &      , diaMfast_avg
+#  endif
+#  ifdef BSTRESS_FAST
+     &      , diaMdrag_avg
 #  endif
 #  ifdef MRL_WCI
      &      , diaMvf_avg, diaMbrk_avg, diaMStCo_avg

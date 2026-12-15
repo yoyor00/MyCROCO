@@ -158,6 +158,9 @@
 # if defined M3FAST
       real Mfast(GLOBAL_2D_ARRAY,N,2)
 # endif
+# if defined BSTRESS_FAST
+      real Mdrag(GLOBAL_2D_ARRAY,N,2)
+# endif
       common /diag_MXadv/MXadv
       common /diag_MYadv/MYadv
       common /diag_MHdiff/MHdiff
@@ -176,6 +179,9 @@
 # endif
 # if defined M3FAST
       common /diag_Mfast/Mfast
+# endif
+# if defined BSTRESS_FAST
+      common /diag_Mdrag/Mdrag
 # endif
 # endif /* defined DIAGNOSTICS_UV || VRT || EK */
 
@@ -208,6 +214,9 @@
 #  endif
 #  if defined M3FAST
       real Mfast_avg(GLOBAL_2D_ARRAY,N,2)
+#  endif
+#  if defined BSTRESS_FAST
+      real Mdrag_avg(GLOBAL_2D_ARRAY,N,2)
 #  endif
 #  ifdef MRL_WCI
       real Mvf_avg(GLOBAL_2D_ARRAY,N,2)
@@ -247,6 +256,9 @@
 #  endif
 #  if defined M3FAST
       common /diag_Mfast_avg/Mfast_avg
+#  endif
+#  if defined BSTRESS_FAST
+      common /diag_Mdrag_avg/Mdrag_avg
 #  endif
 #  ifdef MRL_WCI
       common /diag_Mvf_avg/Mvf_avg

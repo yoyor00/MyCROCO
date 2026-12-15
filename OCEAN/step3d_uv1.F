@@ -34,7 +34,7 @@
 # include "grid.h"
 # include "ocean3d.h"
 # include "scalars.h"
-# ifdef MRL_WCI
+# if defined MRL_WCI || defined DIAGNOSTICS_BSTRESS_FAST
 #  include "forces.h"
 # endif
 # ifdef M3FAST
@@ -80,6 +80,17 @@
 #  if defined DIAGNOSTICS_UV || defined DIAGNOSTICS_KE \
                              || defined DIAGNOSTICS_VRT
             Mfast(i,j,k,1) = ru_nbq_avg2(i,j,k) SWITCH umask(i,j)
+#   ifdef BSTRESS_FAST
+!
+! Bottom drag applied in the fast mode (part of Mfast at k=1)
+!
+            if (k.eq.1) then
+              Mdrag(i,j,k,1) = -bustr_fast(i,j)*om_u(i,j)*on_u(i,j)
+     &                                         SWITCH umask(i,j)
+            else
+              Mdrag(i,j,k,1) = 0.
+            endif
+#   endif
 #  endif
 # else
             u(i,j,k,nnew)=u(i,j,k,nnew)+DC(i,0)*ru(i,j,k)
@@ -108,6 +119,14 @@
 #  if defined DIAGNOSTICS_UV || defined DIAGNOSTICS_KE \
                              || defined DIAGNOSTICS_VRT
             Mfast(i,j,k,2) = rv_nbq_avg2(i,j,k) SWITCH vmask(i,j)
+#   ifdef BSTRESS_FAST
+            if (k.eq.1) then
+              Mdrag(i,j,k,2) = -bvstr_fast(i,j)*om_v(i,j)*on_v(i,j)
+     &                                         SWITCH vmask(i,j)
+            else
+              Mdrag(i,j,k,2) = 0.
+            endif
+#   endif
 #  endif
 # else
               v(i,j,k,nnew)=v(i,j,k,nnew)+DC(i,0)*rv(i,j,k)

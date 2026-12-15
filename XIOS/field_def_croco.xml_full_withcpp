@@ -578,6 +578,9 @@
 #  ifdef M3FAST
       <field id="u_fast" long_name="u fast" unit="meter4 second-2" grid_ref="u_3D"/>
 #  endif
+#  ifdef BSTRESS_FAST
+      <field id="u_drag" long_name="u bottom drag (fast mode, part of u fast)" unit="meter4 second-2" grid_ref="u_3D"/>
+#  endif
     </field_group>
     <field_group id="v_diaM" grid_ref="v_3D">
       <field id="v_rate" long_name="v rate" unit="meter4 second-2" grid_ref="v_3D"/>
@@ -590,6 +593,9 @@
       <field id="v_Baro" long_name="v Baro" unit="meter4 second-2" grid_ref="v_3D"/>
 #  ifdef M3FAST
       <field id="v_fast" long_name="v fast" unit="meter4 second-2" grid_ref="v_3D"/>
+#  endif
+#  ifdef BSTRESS_FAST
+      <field id="v_drag" long_name="v bottom drag (fast mode, part of v fast)" unit="meter4 second-2" grid_ref="v_3D"/>
 #  endif
     </field_group>
 #endif

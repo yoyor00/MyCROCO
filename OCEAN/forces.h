@@ -90,6 +90,14 @@
       real bustr(GLOBAL_2D_ARRAY)
       real bvstr(GLOBAL_2D_ARRAY)
       common /forces_bustr/bustr /forces_bvstr/bvstr
+#if defined DIAGNOSTICS_BSTRESS_FAST
+!  bustr_fast |  Bottom momentum flux (drag) applied in the fast mode
+!  bvstr_fast |  (BSTRESS_FAST), averaged over the fast steps of the
+!             |  baroclinic step [m^2/s^2] (for diagnostics only).
+      real bustr_fast(GLOBAL_2D_ARRAY)
+      real bvstr_fast(GLOBAL_2D_ARRAY)
+      common /forces_bustr_fast/bustr_fast /forces_bvstr_fast/bvstr_fast
+#endif
 #ifndef ANA_BMFLUX
 !
 !  tbms      Time of surface momentum stresses.

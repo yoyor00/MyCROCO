@@ -235,6 +235,10 @@ C$    integer omp_get_thread_num
             Mfast(i,j,k,1)=init
             Mfast(i,j,k,2)=init
 #  endif
+#  if defined BSTRESS_FAST
+            Mdrag(i,j,k,1)=init
+            Mdrag(i,j,k,2)=init
+#  endif
 # endif
 # if defined DIAGNOSTICS_UV || defined DIAGNOSTICS_KE
             MXadv(i,j,k,1)=init ! indice 1 for u_momentum
@@ -296,6 +300,10 @@ C$    integer omp_get_thread_num
 #   ifdef M3FAST
             Mfast_avg(i,j,k,1)=init
             Mfast_avg(i,j,k,2)=init
+#   endif
+#   ifdef BSTRESS_FAST
+            Mdrag_avg(i,j,k,1)=init
+            Mdrag_avg(i,j,k,2)=init
 #   endif
             MHmix_avg(i,j,k,1)=init
             MHmix_avg(i,j,k,2)=init

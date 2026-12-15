@@ -149,6 +149,11 @@
      &                     ( cff1*Mfast_avg(i,j,k,iflux) +
      &                            Mfast(i,j,k,iflux) )
 #  endif
+#  if defined BSTRESS_FAST
+                Mdrag_avg(i,j,k,iflux) = cff *
+     &                     ( cff1*Mdrag_avg(i,j,k,iflux) +
+     &                            Mdrag(i,j,k,iflux) )
+#  endif
 
 # if defined MRL_WCI
                 Mvf_avg(i,j,k,iflux)= cff *
