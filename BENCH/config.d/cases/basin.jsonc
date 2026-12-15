@@ -68,8 +68,7 @@
     },
     "check_outputs": ["basin_his.nc"],
     "unsupported": ["restart", "openmp"],
-    // This case uses the STOGEN KISS PRNG (kiss64/kiss32), which intentionally
-    // relies on signed integer wraparound: disable the signed-overflow trap.
+    // KISS PRNG relies on signed wraparound: disable the overflow trap.
     "compiler_options": ["-test_signed_overflow"],
   },
     // PARALLEL_FILES LOGFILE BASIN case

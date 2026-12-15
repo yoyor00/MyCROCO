@@ -178,11 +178,9 @@ class Croco:
 
     def resolve_compiler_options(self, tuning_familly):
         """
-        Resolve the compiler-neutral options enabled for this case in debug
-        builds. Catalog options are enabled by default unless marked
-        "default": false (opt-in); case entries prefixed with '-' disable a
-        default-on option, positive entries explicitly enable an option.
-        Catalog order is preserved. Unknown option names raise an error.
+        Return compiler-neutral debug flags for this case. Options are enabled
+        by default unless "default": false; case entries disable with '-'.
+        Catalog order is preserved; unknown names raise ValueError.
         """
         catalog = self.config.config.get("compiler_options", {})
         case_options = self.case.get("compiler_options", [])

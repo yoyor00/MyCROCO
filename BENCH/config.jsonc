@@ -6,11 +6,9 @@
     "variants": ["config.d/variants/*"],
   },
   ///////////////////////////// COMPILER OPTIONS /////////////////////////////
-  // Compiler-neutral options enabled by default in debug builds unless
-  // marked "default": false (opt-in). Each option maps a tuning family to its
-  // compiler flag string; an empty string means no equivalent flag for that
-  // compiler. Cases can disable a default-on option with a "-"-prefixed name
-  // in their own "compiler_options" list, or enable an opt-in one by name.
+  // Compiler-neutral debug options, mapped per tuning family and enabled by
+  // default unless "default": false. Cases override with a "compiler_options"
+  // list (e.g. "-test_signed_overflow"); an empty flag means no equivalent.
   "compiler_options": {
     "test_signed_overflow": {
       "gnu": "-ftrapv",

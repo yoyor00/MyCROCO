@@ -730,12 +730,9 @@ Each case can contain the following keys :
   variant (example : ["restart","openmp"]).
 * cppkeys: dict[**optional**], to list CPP keys to activate or deactivate for
   this case.
-* compiler_options: list of strings[**optional**], compiler-neutral option
-  names enabled/disabled for this case in debug builds. Catalog options are
-  enabled by default in debug builds unless marked ``"default": false``;
-  prefix a name with ``-`` to disable a default-on option (e.g.
-  ``["-test_signed_overflow"]``) or use its plain name to enable an opt-in
-  option. See :ref:`Compiler options <compiler_options>`.
+* compiler_options: list of strings[**optional**], compiler-neutral debug
+  option names; prefix with ``-`` to disable a default option. See
+  :ref:`Compiler options <compiler_options>`.
 * xios_server_tasks: integer[**optional**], number of ``xios_server.exe``
   ranks to launch alongside croco (MPMD) when the case enables the ``XIOS``
   cppkey. Default: 1. See :ref:`XIOS support <xios_support>`.
@@ -780,9 +777,8 @@ A default configuration is given in config.jsonc for host @default.
 Compiler options
 ----------------
 
-The root ``compiler_options`` object of ``config.jsonc`` defines a catalog of
-compiler-neutral options, each mapped to a compiler flag string per tuning
-family (``gnu``, ``intel``, ``nvfortran``). For example:
+The root ``compiler_options`` object maps compiler-neutral option names to
+flags per tuning family (``gnu``, ``intel``, ``nvfortran``):
 
 .. code-block:: json-object
 
@@ -799,15 +795,11 @@ family (``gnu``, ``intel``, ``nvfortran``). For example:
       }
     }
 
-Catalog options are enabled by default in debug builds for the active tuning
-family unless they set ``"default": false`` (opt-in); an empty string means
-the compiler has no equivalent flag and nothing is added. In a case
-configuration, the ``compiler_options`` list can disable a default-on option
-with a ``-``-prefixed name (for example ``"-test_signed_overflow"``) or
-explicitly enable an opt-in option with its plain name. Option names are
-validated against the catalog
-when the configuration is loaded. Standard (non-debug) builds ignore the
-catalog and case ``compiler_options``.
+Options are enabled by default in debug builds unless marked
+``"default": false``; an empty flag means no compiler equivalent. A case
+disables an option by prefixing its name with ``-`` in its
+``compiler_options`` list (e.g. ``"-test_signed_overflow"``). Names are
+validated at config load; standard builds ignore the catalog.
 
 .. _patching_files:
 
