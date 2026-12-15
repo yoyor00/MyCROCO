@@ -645,20 +645,20 @@
 
 #ifdef DIAGNOSTICS_KE
     <field_group id="ek" grid_ref="rho_2D">
-      <field id="ekrate" long_name="ek rate" unit="meter2 second-3"/>
-      <field id="ekadv" long_name="ek adv" unit="meter2 second-3"/>
-      <field id="ekCor" long_name="ek Cor" unit="meter2 second-3"/>
-      <field id="ekPrsgrd" long_name="ek Prsgrd" unit="meter2 second-3"/>
-      <field id="ekHmix" long_name="ek Hmix" unit="meter2 second-3"/>
-      <field id="ekHdiff" long_name="ek Hdiff" unit="meter2 second-3"/>
-      <field id="ekVmix" long_name="ek Vmix" unit="meter2 second-3"/>
-      <field id="ekVmix2" long_name="ek Vmix2" unit="meter2 second-3"/>
-      <field id="ekBaro" long_name="ek Baro" unit="meter2 second-3"/>
-      <field id="ekvol" long_name="ek vol" unit="meter2 second-3"/>
-      <field id="ekDrag" long_name="ek Drag" unit="meter2 second-3"/>
-      <field id="ekWind" long_name="ek Wind" unit="meter2 second-3"/>
+      <field id="ekrate" long_name="ek rate" unit="meter5 second-3"/>
+      <field id="ekadv" long_name="ek adv" unit="meter5 second-3"/>
+      <field id="ekCor" long_name="ek Cor" unit="meter5 second-3"/>
+      <field id="ekPrsgrd" long_name="ek Prsgrd" unit="meter5 second-3"/>
+      <field id="ekHmix" long_name="ek Hmix" unit="meter5 second-3"/>
+      <field id="ekHdiff" long_name="ek Hdiff" unit="meter5 second-3"/>
+      <field id="ekVmix" long_name="ek Vmix" unit="meter5 second-3"/>
+      <field id="ekVmix2" long_name="ek Vmix2" unit="meter5 second-3"/>
+      <field id="ekBaro" long_name="ek Baro" unit="meter5 second-3"/>
+      <field id="ekvol" long_name="ek vol" unit="meter5 second-3"/>
+      <field id="ekDrag" long_name="ek Drag" unit="meter5 second-3"/>
+      <field id="ekWind" long_name="ek Wind" unit="meter5 second-3"/>
 #  ifdef M3FAST
-      <field id="ekfast" long_name="ek fast" unit="meter2 second-3"/>
+      <field id="ekfast" long_name="ek fast" unit="meter5 second-3"/>
 #  endif
     </field_group>
 #endif
