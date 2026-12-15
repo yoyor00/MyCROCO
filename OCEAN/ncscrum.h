@@ -1549,7 +1549,7 @@
 
 ! Margin bumped from the historical 1000: a verification script run
 ! while fixing issue #500 found that a very full-featured 3D config
-! (full PISCES-quota biology + DIAGNOSTICS_TS with MLD_DENS, which
+! (full PISCES-quota biology + DIAGNOSTICS_TS with MLD, which
 ! scales as 18*NT, + sediment + wave) can need over 1000 vname slots
 ! on its own. A proper fix would size this from
 ! the real last index instead of a constant; this is a stopgap.
