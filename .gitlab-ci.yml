@@ -197,11 +197,11 @@ gfortran_parallel_io:
   extends: [.gfortran_parallel_io, .ci_data]
   parallel:
     matrix:
-      - { CASES: "@realist_base",  VARIANTS: "sequential,mpi-4", TITLE: "debug_realist_base",  OPTIONS: "--debug" }
-      - { CASES: "@agrif_realist", VARIANTS: "sequential,mpi-4", TITLE: "debug_agrif_realist", OPTIONS: "--debug" }
-      - { CASES: "@realist",       VARIANTS: "mpi-4",            TITLE: "restart_realist",     OPTIONS: "--restart --compare-to mpi-4" }
-      - { CASES: "THACKER",        VARIANTS: "sequential",       TITLE: "restart_wetdry",      OPTIONS: "--debug --restart" }
-      - { CASES: "@xios",          VARIANTS: "mpi-2",            TITLE: "debug_xios",          OPTIONS: "--debug" }
+      - { CASES: "@realist_base",  VARIANTS: "sequential,mpi-4", TITLE: "debug_realist_base",   OPTIONS: "--debug" }
+      - { CASES: "@agrif_realist", VARIANTS: "sequential,mpi-4", TITLE: "debug_agrif_realist",  OPTIONS: "--debug" }
+      - { CASES: "@realist_base",  VARIANTS: "mpi-4",            TITLE: "restart_realist_base", OPTIONS: "--restart --compare-to mpi-4" }
+      - { CASES: "THACKER",        VARIANTS: "sequential",       TITLE: "restart_wetdry",       OPTIONS: "--debug --restart" }
+      - { CASES: "@xios",          VARIANTS: "mpi-2",            TITLE: "debug_xios",           OPTIONS: "--debug" }
 
 gfortran_schedule:
   extends: .gfortran
@@ -229,6 +229,7 @@ gfortran_parallel_io_schedule:
     matrix:
       - { CASES: "@realist",                       VARIANTS: "sequential,mpi-4", TITLE: "debug_realist",                  OPTIONS: "--debug" }
       - { CASES: "@agrif_realist_complement",      VARIANTS: "sequential,mpi-4", TITLE: "debug_agrif_realist_complement", OPTIONS: "--debug" }
+      - { CASES: "@realist",                       VARIANTS: "mpi-4",            TITLE: "restart_realist",                OPTIONS: "--restart --compare-to mpi-4" }
       - { CASES: "BENGUELA_LR_TIDES_BULK,VILAINE", VARIANTS: "mpi-4",            TITLE: "plotphy_realist",                OPTIONS: "-s build,run,plotphy" }
 
 # ─── ifx ──────────────────────────────────────────────────────────────────
@@ -252,12 +253,12 @@ ifx_parallel_io:
   extends: [.ifx, .ci_data]
   parallel:
     matrix:
-      - { CASES: "@realist_base",  VARIANTS: "sequential-ifx,mpi-ifx-4", TITLE: "debug_ifx-realist_base",  OPTIONS: "--debug --compare-to sequential-ifx" }
-      - { CASES: "@agrif_realist", VARIANTS: "sequential-ifx,mpi-ifx-4", TITLE: "debug_ifx-agrif_realist", OPTIONS: "--debug --compare-to sequential-ifx" }
-      - { CASES: "@realist",       VARIANTS: "mpi-ifx-4",                TITLE: "restart_ifx-realist",     OPTIONS: "--restart --compare-to mpi-ifx-4" }
-      - { CASES: "THACKER",        VARIANTS: "sequential-ifx",           TITLE: "restart_ifx-wetdry",      OPTIONS: "--debug --restart --compare-to sequential-ifx" }
+      - { CASES: "@realist_base",  VARIANTS: "sequential-ifx,mpi-ifx-4", TITLE: "debug_ifx-realist_base",   OPTIONS: "--debug --compare-to sequential-ifx" }
+      - { CASES: "@agrif_realist", VARIANTS: "sequential-ifx,mpi-ifx-4", TITLE: "debug_ifx-agrif_realist",  OPTIONS: "--debug --compare-to sequential-ifx" }
+      - { CASES: "@realist_base",  VARIANTS: "mpi-ifx-4",                TITLE: "restart_ifx-realist_base", OPTIONS: "--restart --compare-to mpi-ifx-4" }
+      - { CASES: "THACKER",        VARIANTS: "sequential-ifx",           TITLE: "restart_ifx-wetdry",       OPTIONS: "--debug --restart --compare-to sequential-ifx" }
       # XIOS forces MPI and has no sequential reference, exactly as for gfortran.
-      - { CASES: "@xios",          VARIANTS: "mpi-ifx-2",                TITLE: "debug_ifx-xios",          OPTIONS: "--debug" }
+      - { CASES: "@xios",          VARIANTS: "mpi-ifx-2",                TITLE: "debug_ifx-xios",           OPTIONS: "--debug" }
 
 # FLASH_RIP runs full length in the plotphy mode and needs ~93% of the
 # @complement wall time on its own (6681 s of 7165 s in job 8607896), so it
@@ -289,6 +290,7 @@ ifx_parallel_io_schedule:
     matrix:
       - { CASES: "@realist",                       VARIANTS: "@debug-ifx",     TITLE: "debug_ifx-realist",                  OPTIONS: "--debug --compare-to sequential-ifx" }
       - { CASES: "@agrif_realist_complement",      VARIANTS: "@debug-ifx",     TITLE: "debug_ifx-agrif_realist_complement", OPTIONS: "--debug --compare-to sequential-ifx" }
+      - { CASES: "@realist",                       VARIANTS: "mpi-ifx-4",      TITLE: "restart_ifx-realist",                OPTIONS: "--restart --compare-to mpi-ifx-4" }
       - { CASES: "BENGUELA_LR_TIDES_BULK,VILAINE", VARIANTS: "mpi-ifx-4",      TITLE: "plotphy_ifx_realist",                OPTIONS: "-s build,run,plotphy" }
 
 # ─── nvfortran + OpenACC: bit-identical CPU/GPU ───────────────────────────
@@ -357,8 +359,8 @@ nvfortran_openacc_gpu_parallel_io_allow_failure:
     matrix:
       - { CASES: "@realist_base",  VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-4,mpi-nvfortran-gpu-bitident-4", TITLE: "gpu_realist_base" }
       - { CASES: "@agrif_realist", VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-4,mpi-nvfortran-gpu-bitident-4", TITLE: "gpu_agrif_realist" }
-      - { CASES: "@realist",       VARIANTS: "mpi-nvfortran-bitident-4",      TITLE: "gpu_restart_realist", OPTIONS: "--restart --compare-to mpi-nvfortran-bitident-4" }
-      - { CASES: "THACKER",        VARIANTS: "sequential-nvfortran-bitident", TITLE: "gpu_restart_wetdry",  OPTIONS: "--debug --restart --compare-to sequential-nvfortran-bitident" }
+      - { CASES: "@realist_base",  VARIANTS: "mpi-nvfortran-bitident-4",      TITLE: "gpu_restart_realist_base", OPTIONS: "--restart --compare-to mpi-nvfortran-bitident-4" }
+      - { CASES: "THACKER",        VARIANTS: "sequential-nvfortran-bitident", TITLE: "gpu_restart_wetdry",       OPTIONS: "--debug --restart --compare-to sequential-nvfortran-bitident" }
       - { CASES: "@xios",          VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-2,mpi-nvfortran-gpu-bitident-2", TITLE: "gpu_xios" }
 
 # Same case split as gfortran_schedule.  The CPU bit-identical variants are
@@ -394,6 +396,7 @@ nvfortran_parallel_io_schedule:
     matrix:
       - { CASES: "@realist",                       VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-4", TITLE: "gpu_debug_realist",                  OPTIONS: "--debug --compare-to sequential-nvfortran-bitident" }
       - { CASES: "@agrif_realist_complement",      VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-4", TITLE: "gpu_debug_agrif_realist_complement", OPTIONS: "--debug --compare-to sequential-nvfortran-bitident" }
+      - { CASES: "@realist",                       VARIANTS: "mpi-nvfortran-bitident-4",      TITLE: "gpu_restart_realist", OPTIONS: "--restart --compare-to mpi-nvfortran-bitident-4" }
       - { CASES: "BENGUELA_LR_TIDES_BULK,VILAINE", VARIANTS: "mpi-nvfortran-bitident-4",      TITLE: "gpu_plotphy_realist", OPTIONS: "-s build,run,plotphy" }
 
 # ─── Performance tracking ─────────────────────────────────────────────────
