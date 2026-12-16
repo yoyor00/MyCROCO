@@ -585,10 +585,10 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 - Contributors already on board : 
   R. Benshila, M. Bremond, M. Caillaud, G. Cambon, N. Ducousso, F. Dufois, 
-  J. Gula, S. Jullien, M. Le Corre, S. Le Gac, P. Marchesiello, C. Mazoyer, 
+  C. Ethe, J. Gula, S. Jullien, F. Lemarie, M. Le Corre, S. Le Gac, P. Marchesiello, C. Mazoyer, 
   G. Morvan, C. Nguyen, P. Penven, R. Person, J. Pianezze, S. Treillou
 
 - New contributors : 
-  M. Belharet, J.-M. Brankart, D. Gourves, N. Herry, M. Huret, Q. Jamet, 
+  M. Belharet, J.-M. Brankart, X. Couvelard, D. Gourves, N. Herry, M. Huret, Q. Jamet, 
   E. Le Bouedec, B. Lemieux-Dudon, L. Maillard, C. Menu, A. Mittermair, 
   M. Plus, M. Schreiber, S. Theetten, L. Weiss, A. Zribi
