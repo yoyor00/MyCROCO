@@ -50,6 +50,8 @@ Summary of the main changes in the CROCO repository:
 
 ## [2.2.0] - 2026-12-16
 
+Detailed changes :
+
 ### Added
 
 - LICENSE : Clarify license (#7)
