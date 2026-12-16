@@ -376,6 +376,121 @@
       "CROCO_FILES/croco_diags_pv_avg.nc",
       "CROCO_FILES/croco_diags_eddy_avg.nc"],
   },
+  "BENGUELA_LR_BULK_DIAG_MLD_DENS": {
+    "title": "BENGUELA_LR_BULK_DIAG_MLD_DENS",
+    "case": "REGIONAL",
+    "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml",
+    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL.h",
+    "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
+    "plotphy": {
+      "plotphy_script": "./TEST_CASES/REALIST_EXAMPLES/plot_realist.py",
+      "plotphy_script_input": "CROCO_FILES/croco_his.nc",
+    },
+    "croco_files_path": "LR_CROCO_FILES_BCK",
+    "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
+    "cppkeys": {
+      "FRC_BRY": true,
+      "BULK_FLUX": true,
+      "DIAGNOSTICS_TS": true,
+      "DIAGNOSTICS_TS_MLD": true,
+    },
+     "patches": {
+      },
+
+    "check_outputs": ["CROCO_FILES/croco_his.nc",
+                      "CROCO_FILES/croco_dia.nc"],
+    },
+  "BENGUELA_LR_BULK_DIAG_MLD_TURB": {
+    "title": "BENGUELA_LR_BULK_DIAG_MLD_TURB",
+    "case": "REGIONAL",
+    "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml",
+    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL.h",
+    "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
+    "plotphy": {
+      "plotphy_script": "./TEST_CASES/REALIST_EXAMPLES/plot_realist.py",
+      "plotphy_script_input": "CROCO_FILES/croco_his.nc",
+    },
+    "croco_files_path": "LR_CROCO_FILES_BCK",
+    "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
+    "cppkeys": {
+      "FRC_BRY": true,
+      "BULK_FLUX": true,
+      "DIAGNOSTICS_TS": true,
+      "DIAGNOSTICS_TS_MLD": true,
+    },
+     "patches": {
+      "croco_REGIONAL.nml": {
+        "mode": "replace",
+        "what": "mld_crit_type = \"density\"",
+        "by": "mld_crit_type = \"turbulence\"",
+        "descr": "setting mld_crit_type to turbulence",
+      },
+      },
+
+    "check_outputs": ["CROCO_FILES/croco_his.nc",
+                      "CROCO_FILES/croco_dia.nc"],
+    },
+  "BENGUELA_LR_BULK_DIAG_MLD_TEMP": {
+    "title": "BENGUELA_LR_BULK_DIAG_MLD_TEMP",
+    "case": "REGIONAL",
+    "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml",
+    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL.h",
+    "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
+    "plotphy": {
+      "plotphy_script": "./TEST_CASES/REALIST_EXAMPLES/plot_realist.py",
+      "plotphy_script_input": "CROCO_FILES/croco_his.nc",
+    },
+    "croco_files_path": "LR_CROCO_FILES_BCK",
+    "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
+    "cppkeys": {
+      "FRC_BRY": true,
+      "BULK_FLUX": true,
+      "DIAGNOSTICS_TS": true,
+      "DIAGNOSTICS_TS_MLD": true,
+    },
+     "patches": {
+      "croco_REGIONAL.nml": {
+        "mode": "replace",
+        "what": "mld_crit_type = \"density\"",
+        "by": "mld_crit_type = \"temperature\"",
+        "descr": "setting mld_crit_type to temperature",
+      },
+      },
+
+    "check_outputs": ["CROCO_FILES/croco_his.nc",
+                      "CROCO_FILES/croco_dia.nc"],
+    },
+  "BENGUELA_LR_BULK_DIAG_MLD_HBL": {
+    "title": "BENGUELA_LR_BULK_DIAG_MLD_HBL",
+    "case": "REGIONAL",
+    "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml",
+    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL.h",
+    "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
+    "plotphy": {
+      "plotphy_script": "./TEST_CASES/REALIST_EXAMPLES/plot_realist.py",
+      "plotphy_script_input": "CROCO_FILES/croco_his.nc",
+    },
+    "croco_files_path": "LR_CROCO_FILES_BCK",
+    "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
+    "cppkeys": {
+      "FRC_BRY": true,
+      "BULK_FLUX": true,
+      "DIAGNOSTICS_TS": true,
+      "DIAGNOSTICS_TS_MLD": true,
+    },
+     "patches": {
+      "croco_REGIONAL.nml": {
+        "mode": "replace",
+        "what": "mld_crit_type = \"density\"",
+        "by": "mld_crit_type = \"hbl\"",
+        "descr": "setting mld_crit_type to hbl",
+      },
+      },
+
+    "check_outputs": ["CROCO_FILES/croco_his.nc",
+                      "CROCO_FILES/croco_dia.nc"],
+    },
+
   "BENGUELA_LR_AGRIF_2WAY_DIAGS_ALL": {
     "title": "BENGUELA_LR_AGRIF_2WAY_DIAGS_ALL",
     "case": "REGIONAL",
