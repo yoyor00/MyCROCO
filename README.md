@@ -1,7 +1,7 @@
 CROCO — Coastal and Regional Ocean COmmunity model
 ===================================================
 
-# CROCO - RELEASE 2.2.0
+# CROCO - DEVELOPMENT BRANCH (not stable)
 -----------------------------------------
 
 CROCO is an oceanic modeling system built upon ROMS_AGRIF and maintained 

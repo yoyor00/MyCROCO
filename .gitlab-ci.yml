@@ -96,18 +96,18 @@ workflow:
 
 .gfortran:
   extends: [.bench, .gfortran_rules]
-  image: ${CROCO_CI_IMAGE_PREFIX}/debian_gfortran:26.12
+  image: ${CROCO_CI_IMAGE_PREFIX}/debian_gfortran:dev
   variables:
     BENCH_VENV: /venv
 
 .gfortran_parallel_io:
   extends: [.bench, .gfortran_rules]
-  image: ${CROCO_CI_IMAGE_PREFIX}/ubuntu_gfortran_parallel_io:26.12
+  image: ${CROCO_CI_IMAGE_PREFIX}/ubuntu_gfortran_parallel_io:dev
 
 .ifx:
   extends: [.bench, .ifx_rules]
   tags: [ci.inria.fr, large_more_disk]
-  image: ${CROCO_CI_IMAGE_PREFIX}/ubuntu_intel_parallel_io:26.12
+  image: ${CROCO_CI_IMAGE_PREFIX}/ubuntu_intel_parallel_io:dev
   variables:
     STACK_LIMIT: unlimited
 
@@ -118,7 +118,7 @@ workflow:
 .nvfortran_gpu:
   extends: [.bench, .nvfortran_rules]
   tags: [nvidia-gpu]
-  image: ${CROCO_CI_IMAGE_PREFIX}/ubuntu_nvfortran_parallel_io:26.12
+  image: ${CROCO_CI_IMAGE_PREFIX}/ubuntu_nvfortran_parallel_io:dev
   variables:
     CROCO_REQUIRE_GPU: "1"
   before_script:
@@ -134,12 +134,12 @@ workflow:
 .test:
   stage: test
   tags: [ci.inria.fr, large]
-  image: ${CROCO_CI_IMAGE_PREFIX}/debian_gfortran:26.12
+  image: ${CROCO_CI_IMAGE_PREFIX}/debian_gfortran:dev
 
 .docs:
   stage: docs
   tags: [ci.inria.fr]
-  image: ${CROCO_CI_IMAGE_PREFIX}/sphinx_pdf:26.12
+  image: ${CROCO_CI_IMAGE_PREFIX}/sphinx_pdf:dev
   # None of the doc jobs depend on test/bench, so they don't wait for them.
   needs: []
 
@@ -440,7 +440,7 @@ track_perf:
 bench_report:
   stage: report
   tags: [ci.inria.fr]
-  image: ${CROCO_CI_IMAGE_PREFIX}/debian_gfortran:26.12
+  image: ${CROCO_CI_IMAGE_PREFIX}/debian_gfortran:dev
   script:
     - mkdir -p $CI_PROJECT_DIR/report
     - cd $CI_PROJECT_DIR/BENCH && source /venv/bin/activate
