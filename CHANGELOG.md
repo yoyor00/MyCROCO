@@ -95,7 +95,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   using velocity and diffusivity fields from CROCO. It computes 
   three-dimensional particle transport by advection, with optional 
   turbulent diffusion and prescribed vertical behavior. The module can 
-  represent passive drifters and pelagic particles. (#462 #643)
+  represent passive drifters and pelagic particles. (#462, #643, #647)
 
 - FOIL : Module FOIL added. FOIL is a mechanistic individual-based model
   currently operational for anchovy and sardine in the Bay of Biscay, 
@@ -107,7 +107,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   generations. Individual growth, reproduction, and bioenergetics are 
   represented using a Dynamic Energy Budget (DEB) model, 
   while a dedicated movement component represents the active displacement 
-  of non-passive fish stages. (#462, #641, #643)
+  of non-passive fish stages. (#462, #641, #643, #647)
 
 
 ### Fixed

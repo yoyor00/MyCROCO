@@ -38,7 +38,6 @@ into the base directory of your config
     # DEFINE LAGRANGIAN
 
     /* if defined for the Lagrangian run */
-    # DEFINE USE_CALENDAR
     # DEFINE SPHERICAL
     # DEFINE CURVGRID 
     

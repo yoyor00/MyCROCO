@@ -239,8 +239,6 @@ The following CPP keys must be defined before compiling CROCO with LAGRANGIAN:
 +------------------+----------------------------------------------------------------------+
 | ``SPHERICAL``    | Uses longitude and latitude as horizontal coordinates                |
 +------------------+----------------------------------------------------------------------+
-| ``USE_CALENDAR`` | Enables calendar-based time management                               |
-+------------------+----------------------------------------------------------------------+
 | ``LAGRANGIAN``   | Activates particle tracking and its coupling to CROCO                |
 +------------------+----------------------------------------------------------------------+
 

@@ -40,7 +40,6 @@ into the base directory of your config
     # DEFINE FOIL
 
     /* if defined for the Lagrangian run */
-    # DEFINE USE_CALENDAR
     # DEFINE SPHERICAL
     # DEFINE CURVGRID 
 

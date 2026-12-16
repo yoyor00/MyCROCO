@@ -61,7 +61,8 @@ MODULE foil_ibm
    INTEGER                                         :: max_part
 
    ! Logicals to manage spawn
-   LOGICAL, DIMENSION(nb_species)                  :: spawn, first_spawn, newseason
+   LOGICAL, DIMENSION(nb_species)                  :: spawn, first_spawn, new_cohort
+   REAL(KIND=rlg)                                  :: t_spawn               !
    ! Integers to save current year and day for repro and age of fish
    INTEGER                                         :: current_year, current_day
    ! Logical to update fish AgeClass
@@ -136,9 +137,9 @@ CONTAINS
       INTEGER :: idimt ! Read last time in restart file
       INTEGER :: num ! For restart loop to keep good num info
 
-      LOGICAL :: found_yearref, found_t_spawn
+      LOGICAL :: found_yearref
       LOGICAL :: found_restart_var
-      CHARACTER(LEN=16), DIMENSION(17) :: required_restart_vars
+      CHARACTER(LEN=16), DIMENSION(20) :: required_restart_vars
 
       INTEGER :: nb_part_nc ! Number of particles in netcdf for patch
       INTEGER :: duration_ibm, nbSizeClass
@@ -157,12 +158,16 @@ CONTAINS
       TYPE(type_patch), POINTER                    :: patch                        ! Temporary shortcut for a patch in loops
       TYPE(type_particle), POINTER                    :: particle                     ! Temporary shortcut for a particle in loops
       ! Temporary arrays to read data from netcdf if restart
-      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)       :: flag_nc, temp_nc, super_nc
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)       :: flag_nc, temp_nc, super_nc, w_nc
       REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)       :: dens_nc, size_nc, drate_nc
       REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)       :: death_deb_nc, death_fish_nc, death_nat_nc
       REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:)       :: dayb_nc
       INTEGER, ALLOCATABLE, DIMENSION(:)       :: stage_nc, age_nc, AgeClass_nc, num_nc
       INTEGER, ALLOCATABLE, DIMENSION(:)       :: hmove_nc
+      ! itypevert/hadv: not derivable from STAGE alone (a particle seeded
+      ! directly at stage>=5 can still have itypevert/=0, see foil_ibmtools.F90),
+      ! so they must be read back exactly rather than re-derived from STAGE.
+      INTEGER, ALLOCATABLE, DIMENSION(:)       :: itypevert_nc, hadv_nc
 
       ! Definition of namelists in parafoil
       NAMELIST /namibmmove/ w_max, alpha_w, adult_move, active_move_min_depth
@@ -188,6 +193,9 @@ CONTAINS
       READ (50, namibmdeb)
       READ (50, namibmfiles)
       CLOSE (50)
+
+      dt_spawn = dt_spawn*3600.0_rlg
+      t_spawn = time + dt_spawn
 
       lstr = lenstr(fileanchovy)
       OPEN (51, file=fileanchovy(1:lstr), status='old', form='formatted', access='sequential')
@@ -254,12 +262,10 @@ CONTAINS
 
       patch => patches%first
       DO n = 1, patches%nb
-         ! Init patch general data
-         patch%dt_spawn = dt_spawn*3600.0_rlg
 
+         ! Init patch general data
          IF (.NOT. lagrangian_restart) THEN
             patch%yearref = current_year - 1
-            patch%t_spawn = patch%t_beg
          END IF
 
          ! -------------------------
@@ -287,6 +293,9 @@ CONTAINS
             required_restart_vars(15) = 'Death_DEB'
             required_restart_vars(16) = 'Death_FISH'
             required_restart_vars(17) = 'Death_NAT'
+            required_restart_vars(18) = 'W'
+            required_restart_vars(19) = 'ITYPEVERT'
+            required_restart_vars(20) = 'HADV'
             DO ivar = 1, UBOUND(required_restart_vars, 1)
                CALL ionc4_var_exists(file_inp, trim(required_restart_vars(ivar)), found_restart_var)
                IF (.NOT. found_restart_var) THEN
@@ -305,23 +314,26 @@ CONTAINS
 
             CALL ionc4_read_dimtraj(file_inp, nb_part_nc) !clara
             CALL ionc4_gatt_read(file_inp, 'yearref', patch%yearref, found_yearref)
-            CALL ionc4_gatt_read(file_inp, 't_spawn', patch%t_spawn, found_t_spawn)
 
             ! Restart files created before these attributes were introduced.
             IF (.NOT. found_yearref) patch%yearref = current_year - 1
 
             ALLOCATE (flag_nc(nb_part_nc), temp_nc(nb_part_nc), size_nc(nb_part_nc), stage_nc(nb_part_nc))
+            ALLOCATE (w_nc(nb_part_nc))
             ALLOCATE (dens_nc(nb_part_nc), super_nc(nb_part_nc), drate_nc(nb_part_nc), dayb_nc(nb_part_nc))
             ALLOCATE (age_nc(nb_part_nc), AgeClass_nc(nb_part_nc), num_nc(nb_part_nc))
             ALLOCATE (hmove_nc(nb_part_nc))
             ALLOCATE (death_deb_nc(nb_part_nc), death_fish_nc(nb_part_nc), death_nat_nc(nb_part_nc))
+            ALLOCATE (itypevert_nc(nb_part_nc), hadv_nc(nb_part_nc))
 
-            ! CALL ionc4_openr(trim(file_inp), .false.)
+            ! Here we set the patch%run_id to the id of the previous run for continuity and unique id for the whole simulation
             CALL ionc4_gatt_char_read(file_inp, 'run_id', patch%run_id)
+
             ! Read time dimension in input file to open last time in restart file
             idimt = ionc4_read_dimt(file_inp)
             CALL ionc4_read_trajt(file_inp, "flag", flag_nc, 1, nb_part_nc, idimt)
             CALL ionc4_read_trajt(file_inp, "TEMP", temp_nc, 1, nb_part_nc, idimt)
+            CALL ionc4_read_trajt(file_inp, "W", w_nc, 1, nb_part_nc, idimt)
             CALL ionc4_read_trajt(file_inp, "SIZE", size_nc, 1, nb_part_nc, idimt)
             CALL ionc4_read_trajt(file_inp, "DENSITY", dens_nc, 1, nb_part_nc, idimt)
             CALL ionc4_read_trajt(file_inp, "STAGE", stage_nc, 1, nb_part_nc, idimt)
@@ -335,6 +347,8 @@ CONTAINS
             CALL ionc4_read_trajt(file_inp, "Death_DEB", death_deb_nc, 1, nb_part_nc, idimt)
             CALL ionc4_read_trajt(file_inp, "Death_FISH", death_fish_nc, 1, nb_part_nc, idimt)
             CALL ionc4_read_trajt(file_inp, "Death_NAT", death_nat_nc, 1, nb_part_nc, idimt)
+            CALL ionc4_read_trajt(file_inp, "ITYPEVERT", itypevert_nc, 1, nb_part_nc, idimt)
+            CALL ionc4_read_trajt(file_inp, "HADV", hadv_nc, 1, nb_part_nc, idimt)
 
             DO m = 1, patch%nb_part_alloc
                IF (patch%nb_part_alloc == 0) CYCLE ! To avoid an error because of a proc without any particle at restart
@@ -353,6 +367,7 @@ CONTAINS
                END IF
                patch%particles(m)%flag = flag_nc(index_num)
                patch%particles(m)%temp = temp_nc(index_num)
+               patch%particles(m)%w = w_nc(index_num)
                patch%particles(m)%size = size_nc(index_num)
                patch%particles(m)%density = dens_nc(index_num)
                patch%particles(m)%stage = stage_nc(index_num)
@@ -389,36 +404,25 @@ CONTAINS
                patch%particles(m)%dayjuv = dayb_nc(index_num)
                patch%particles(m)%denspawn = dens_nc(index_num)
 
-               IF (patch%particles(m)%stage >= 5) THEN
-                  patch%particles(m)%hadv = .FALSE.
-                  patch%particles(m)%itypevert = 0
-               END IF
+               ! Restored directly rather than re-derived from STAGE: a particle
+               ! seeded directly at stage>=5 (see foil_ibmtools.F90) can have
+               ! itypevert/=0 even though stage>=5, so "stage>=5 => itypevert=0"
+               ! is not a safe assumption for every particle.
+               patch%particles(m)%itypevert = itypevert_nc(index_num)
+               patch%particles(m)%hadv = (hadv_nc(index_num) /= 0)
 
             END DO
 
-            DEALLOCATE (flag_nc, temp_nc, size_nc, stage_nc, dens_nc, super_nc, drate_nc, dayb_nc)
+            DEALLOCATE (flag_nc, temp_nc, size_nc, stage_nc, dens_nc, super_nc, drate_nc, dayb_nc, w_nc)
             DEALLOCATE (age_nc, AgeClass_nc, num_nc, hmove_nc)
             DEALLOCATE (death_deb_nc, death_fish_nc, death_nat_nc)
+            DEALLOCATE (itypevert_nc, hadv_nc)
 
-            ! update the date of restart, and savetraj is delayed not to have twice same time step in output
-            ! CALL ionc4_read_time(trim(file_inp), 1, patch%t_beg)
-            CALL ionc4_read_time(trim(file_inp), idimt, patch%t_beg)
-            patch%t_save = patch%t_beg + dtsave_traj*3600.0_rlg
-
-            IF (.NOT. found_t_spawn) THEN
-               patch%t_spawn = patch%t_beg
-               IF (patch%dt_spawn > 0.0_rlg) THEN
-                  DO WHILE (patch%t_spawn <= time)
-                     patch%t_spawn = patch%t_spawn + patch%dt_spawn
-                  END DO
-               END IF
-            END IF
             CALL ionc4_close(file_inp)
 
             ! -------------------------
             ! --- If not a restart
          ELSE
-            ! patch%particles(:)%date_orig = time
             nb_part_nc = patch%nb_part_alloc
             patch%run_id = current_run_id
 
@@ -446,7 +450,7 @@ CONTAINS
       IF (repro) THEN
 
          ! Init repro booleans
-         newseason = .true.
+         new_cohort = .true.
          first_spawn = .false.
          spawn = .false.
 
@@ -455,8 +459,8 @@ CONTAINS
             patch => patches%first
             DO n = 1, patches%nb
                IF (patch%yearref == current_year) THEN
-                  IF (patch%species == 'anchovy') newseason(1) = .false.
-                  IF (patch%species == 'sardine') newseason(2) = .false.
+                  IF (patch%species == 'anchovy') new_cohort(1) = .false.
+                  IF (patch%species == 'sardine') new_cohort(2) = .false.
                END IF
                patch => patch%next
             END DO
@@ -465,13 +469,13 @@ CONTAINS
          ! Contrainte du nombre de particules a chaque generation selon max_part
 
          ! Calcul nb particules a creer a chaque evenement de ponte
-         target_particles_per_spawn(1) = NINT(max_part*(dt_spawn/24.d0)/(138.d0))
+         target_particles_per_spawn(1) = NINT(max_part*(dt_spawn/(24_rlg*3600_rlg))/(138_rlg))
          ! 138 = nb de jours de ponte pendant une annee pour l'anchois
-         target_particles_per_spawn(2) = NINT(max_part*(dt_spawn/24.d0)/(122.d0))
+         target_particles_per_spawn(2) = NINT(max_part*(dt_spawn/(24_rlg*3600_rlg))/(122_rlg))
          ! 183 = nb de jours de ponte pendant une annee pour la sardine, si 2 saisons, sinon 122
       END IF
 
-      ! save initialization
+      ! save initialization states
       CALL ibm_save
 
    END SUBROUTINE ibm_init
@@ -515,8 +519,11 @@ CONTAINS
       USE lagr_trajinitsave, ONLY: init_patch
       USE lagr_trajectools, ONLY: is_local_position
       USE lagr_trajectools, ONLY: loc_h0, define_pos, ztosiggen, h0int, xeint, hc_sigint
+      USE lagr_trajectools, ONLY: lag_random_number
+      USE lagr_comtraj, ONLY: reproducibility
 #ifdef MPI
-      USE lagr_trajmpi, ONLY: ex_traj, ADD_ALL_MPI_INT, ADD_ALL_MPI_REAL, MPI_gather_sort_counts
+      USE lagr_trajmpi, ONLY: ex_traj, ADD_ALL_MPI_INT, ADD_ALL_MPI_REAL, BCAST_MPI_REAL
+      USE lagr_trajmpi, ONLY: MPI_gather_sort_counts, MPI_gather_sort_perm, MPI_gather_sort_var
       USE lagr_comtraj, ONLY: init_mpi_type_particle
       USE lagr_comtraj, ONLY: down_give, up_give, right_give, left_give
 #endif
@@ -559,7 +566,11 @@ CONTAINS
 
       ! Indexes to calculate num in reproduction part
       INTEGER :: idx_s, idx_e, new_size, part_num, last_ind
-      LOGICAL :: time_to_spawn, has_spawn ! Logical for compliance with the reproduction time condition
+      ! Local draw counter for lag_random_number, reset for each new spawned
+      ! particle below (see lag_random_number for what num/draw_id mean)
+      INTEGER :: draw_id
+      ! Logical for compliance with the reproduction timing condition
+      LOGICAL       :: time_to_spawn 
 
 #ifdef MPI
       ! Per-rank particle counts/displacements giving idx_s a private,
@@ -617,10 +628,21 @@ CONTAINS
       REAL(KIND=rlg), DIMENSION(nb_species) :: Z1, Z2
       LOGICAL, SAVE :: first_timestep_ibm = .true.
 
+      ! Per-patch buffers of each particle's number_tot/weight_tot/struc_ad
+      ! contribution, summed deterministically (not via MPI_ALLREDUCE) once
+      ! the patch is done ; see the reduction site after "END DO ! particle".
+      REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:) :: contrib_number, contrib_weight, contrib_struc
+      INTEGER, ALLOCATABLE, DIMENSION(:) :: contrib_num
+      INTEGER :: p_contrib, i_contrib
+#ifdef MPI
+      REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:) :: contrib_number_glob, contrib_weight_glob, contrib_struc_glob
+      INTEGER, DIMENSION(0:NNODES - 1) :: counts_contrib, displs_contrib
+      INTEGER :: nb_contrib_total
+      INTEGER, ALLOCATABLE, DIMENSION(:) :: iperm_contrib
+#endif
+
       !!----------------------------------------------------------------------
       !! * Executable part
-      ! Save particle properties (before any change for getting exact initial properties)
-      CALL ibm_save
 
       ! If transport not needed (e.g. juvenile/adult stage), this will be handled in
       ! LAGRANGIAN_update through particle%hadv and particle%itypevert
@@ -653,7 +675,16 @@ CONTAINS
       left_give = 0
 #endif
 
-      has_spawn = .false.  ! Bool to know if a particle has released eggs during the time step
+      ! Managing numerical spawning = release of new particle (real adult spawning is hanled in foil_debmodel)
+      ! Test if we have changed the year and update new_cohort for all species
+      IF (current_year /= aaaa) new_cohort = .TRUE.
+      
+      ! Implement time_to_spawn, synchronous for all patches
+      ! independently of spawning season which is controled by foil_debmodel
+      time_to_spawn = (time >= t_spawn)
+      IF (time_to_spawn) THEN
+         t_spawn = t_spawn + dt_spawn
+      END IF
 
       ! ================================
       ! ===     Start loop on patches
@@ -676,16 +707,13 @@ CONTAINS
             STOP
          END SELECT
 
-         ! Implement time_to_spawn for the patch and then update patch%t_spawn
-         time_to_spawn = (time >= patch%t_spawn) .AND. (time <= patch%t_end) .AND. (hh == 0) .AND. (current_day /= jj)
-         IF (time_to_spawn) THEN
-            patch%t_spawn = patch%t_spawn + patch%dt_spawn
-            has_spawn = .true.
-         END IF
-
          ! ================================
          ! ===     Start loop on particles
          nb_part = patch%nb_part_alloc
+         ALLOCATE (contrib_number(nb_part), contrib_weight(nb_part), contrib_struc(nb_part))
+         ALLOCATE (contrib_num(nb_part))
+         contrib_number = 0._rlg; contrib_weight = 0._rlg; contrib_struc = 0._rlg
+         p_contrib = 0
          DO m = 1, nb_part
 
             particle => patch%particles(m)
@@ -706,6 +734,11 @@ CONTAINS
                particle%flag = -valmanq
                CYCLE
             END IF
+
+            ! This particle will reach the number_tot/weight_tot/struc_ad
+            ! contribution sites below; reserve its contribution slot now.
+            p_contrib = p_contrib + 1
+            contrib_num(p_contrib) = particle%num
 
             IF (yearclass == aaaa .and. particle%age > 101.0_rlg) particle%AgeClass = particle%AgeClass + 1
 
@@ -1040,33 +1073,36 @@ CONTAINS
             ! ===             FISHING MORTALITY            ===
             IF (fish_mort) CALL death_by_fishing(particle, patch%species, aaaa, mm_clock, dtm)
 
-            ! Some variables on whole population to calculate fishing
+            ! Some variables on whole population to calculate fishing.
+            ! Accumulated into this particle's own contrib_number/weight slot
+            ! rather than directly into number_tot/weight_tot (see the
+            ! reduction site after "END DO ! particle" below).
             IF (particle%stage >= 5 .and. particle%AgeClass >= 1) THEN
                IF (patch%species == 'anchovy') THEN
-                  number_tot(ind_species) = number_tot(ind_species) + particle%super* &
+                  contrib_number(p_contrib) = contrib_number(p_contrib) + particle%super* &
                                             selec_dome_or_asymp(particle%size, alpha_sel(ind_species), &
                                                                 beta_sel(ind_species))
-                  weight_tot(ind_species) = weight_tot(ind_species) + (particle%Wdeb*particle%super)* &
+                  contrib_weight(p_contrib) = contrib_weight(p_contrib) + (particle%Wdeb*particle%super)* &
                                             selec_dome_or_asymp(particle%size, alpha_sel(ind_species), &
                                                                 beta_sel(ind_species))
                ELSE IF (patch%species == 'sardine') THEN
-                  number_tot(ind_species) = number_tot(ind_species) + particle%super* &
+                  contrib_number(p_contrib) = contrib_number(p_contrib) + particle%super* &
                                             selec_dome_or_asymp(particle%size, alpha_sel(ind_species), &
                                                                 beta_sel(ind_species))
-                  weight_tot(ind_species) = weight_tot(ind_species) + (particle%Wdeb*particle%super)* &
+                  contrib_weight(p_contrib) = contrib_weight(p_contrib) + (particle%Wdeb*particle%super)* &
                                             selec_dome_or_asymp(particle%size, alpha_sel(ind_species), &
                                                                 beta_sel(ind_species))
                END IF
             END IF
 
             IF (ind_species == 1 .and. jjulien == 135 .and. fishing_strategy == 'HCR' .and. particle%AgeClass >= 1) THEN
-               number_tot(ind_species) = number_tot(ind_species) + particle%super
-               weight_tot(ind_species) = weight_tot(ind_species) + (particle%Wdeb*particle%super)
+               contrib_number(p_contrib) = contrib_number(p_contrib) + particle%super
+               contrib_weight(p_contrib) = contrib_weight(p_contrib) + (particle%Wdeb*particle%super)
             END IF
 
             !---------------------------------------------------------------
             ! Density dependance, name struc_ad misleading, we take everybody (Menu et al. 2023)
-            IF (particle%stage >= 3) struc_ad(ind_species) = struc_ad(ind_species) + (particle%WV*particle%super)
+            IF (particle%stage >= 3) contrib_struc(p_contrib) = contrib_struc(p_contrib) + (particle%WV*particle%super)
 
             !---------------------------------------------------------------
             ! Add all eggs in mat_eggs, matrix for spawn, looking at the species
@@ -1086,6 +1122,36 @@ CONTAINS
 
          END DO ! particle
 
+         ! Gather this patch's contributions to MASTER sorted by NUM (like
+         ! the file writer below) and sum them there, deterministically.
+         ! Valid on MASTER only until the broadcast after the patch loop.
+#ifdef MPI
+         CALL MPI_gather_sort_counts(p_contrib, counts_contrib, displs_contrib, nb_contrib_total)
+         CALL MPI_gather_sort_perm(p_contrib, contrib_num(1:p_contrib), counts_contrib, displs_contrib, &
+                                   nb_contrib_total, iperm_contrib)
+         CALL MPI_gather_sort_var(p_contrib, contrib_number(1:p_contrib), counts_contrib, displs_contrib, &
+                                  nb_contrib_total, iperm_contrib, contrib_number_glob)
+         CALL MPI_gather_sort_var(p_contrib, contrib_weight(1:p_contrib), counts_contrib, displs_contrib, &
+                                  nb_contrib_total, iperm_contrib, contrib_weight_glob)
+         CALL MPI_gather_sort_var(p_contrib, contrib_struc(1:p_contrib), counts_contrib, displs_contrib, &
+                                  nb_contrib_total, iperm_contrib, contrib_struc_glob)
+         IF (MASTER) THEN
+            DO i_contrib = 1, nb_contrib_total
+               number_tot(ind_species) = number_tot(ind_species) + contrib_number_glob(i_contrib)
+               weight_tot(ind_species) = weight_tot(ind_species) + contrib_weight_glob(i_contrib)
+               struc_ad(ind_species) = struc_ad(ind_species) + contrib_struc_glob(i_contrib)
+            END DO
+         END IF
+         DEALLOCATE (iperm_contrib, contrib_number_glob, contrib_weight_glob, contrib_struc_glob)
+#else
+         DO i_contrib = 1, p_contrib
+            number_tot(ind_species) = number_tot(ind_species) + contrib_number(i_contrib)
+            weight_tot(ind_species) = weight_tot(ind_species) + contrib_weight(i_contrib)
+            struc_ad(ind_species) = struc_ad(ind_species) + contrib_struc(i_contrib)
+         END DO
+#endif
+         DEALLOCATE (contrib_number, contrib_weight, contrib_struc, contrib_num)
+
          patch => patch%next
 
       END DO ! patch
@@ -1098,14 +1164,11 @@ CONTAINS
 
       IF (repro) THEN
 
-         ! Test if we have changed the year and update newseason for all species
-         IF (current_year /= aaaa) newseason = .TRUE.
-
          ! Init des objets avant MPI pour eviter toute valeur par defaut
          mat_all_eggs = 0._rsh
 
-         ! Si temps a pondu, partage des informations de reproduction obtenus par chaque proc
-         IF (has_spawn) THEN
+         ! If time to spawn, partage des informations de reproduction obtenus par chaque proc
+         IF (time_to_spawn) THEN
 #ifdef MPI
             ! Somme tous les oeufs relaches dans mat_all_eggs et partage cette matrice a tous les procs
             CALL MPI_ALLREDUCE(mat_eggs, mat_all_eggs, (imax + 2)*(jmax + 2)*nb_species, MPI_DOUBLE_PRECISION, &
@@ -1113,15 +1176,15 @@ CONTAINS
 #else
             mat_all_eggs = mat_eggs
 #endif
-         END IF  ! has_spawn
+         END IF  ! time_to_spawn
 
          DO ind = 1, nb_species
-            spawn(ind) = (has_spawn .AND. SUM(mat_all_eggs(:, :, ind)) > 0.0_rlg) ! Some particles in the patch are spawning...
-            first_spawn(ind) = spawn(ind) .AND. newseason(ind)                        ! ... and this is the first time .
+            spawn(ind) = (time_to_spawn .AND. SUM(mat_all_eggs(:, :, ind)) > 0.0_rlg) ! Some eggs were spawn by the given species
+            first_spawn(ind) = spawn(ind) .AND. new_cohort(ind)                        ! ... and this is the first time .
 
             ! --- Create new patch and new file to store new patch (at each first spawn of each year for each species)
             IF (first_spawn(ind)) THEN
-               newseason(ind) = .FALSE.
+               new_cohort(ind) = .FALSE.
 
                ! If spawning happen for the first time, we have to create an appropriate data structure :
                ! it is a new patch (a child one).
@@ -1129,14 +1192,11 @@ CONTAINS
                child_patch%t_beg = time
                child_patch%t_end = child_patch%t_beg + duration(ind)*24.0_rlg*3600.0_rlg
                child_patch%t_save = time
-               child_patch%t_spawn = time
-               child_patch%dt_spawn = dt_spawn*3600._rsh
                child_patch%parent_id = patches%nb + 1                ! keep track of the childs parent
-               ! Warning : could be a problem if spawning occurs in january:
-               ! At the first time step of a new year, current_year still contains the
-               ! previous year until it is updated at the end of ibm_3d. If spawning occurs
-               ! during this time step, yearref will not match aaaa in the patch search below.
                child_patch%yearref = current_year
+               ! At the first time step of a new year, current_year still contains the
+               ! previous year until it is updated at the end of ibm_3d. 
+               IF (current_year /= aaaa) child_patch%yearref = current_year + 1
                call read_run_info(child_patch%run_id)  ! read file FOIL.info
 
                ! Inherit default values for new particles
@@ -1310,13 +1370,14 @@ CONTAINS
                               new_particle%hadv = hadv
 
                               ! Initialize spawn position of the particle randomly in the new cell
-                              CALL random_number(harvest)
+                              draw_id = 0
+                              CALL lag_random_number(reproducibility, new_particle%num, draw_id, harvest)
                               new_particle%xpos = min(real(i, kind=rsh) + harvest - 0.49_rsh, real(i, kind=rsh) + 0.49_rsh)
-                              CALL random_number(harvest)
+                              CALL lag_random_number(reproducibility, new_particle%num, draw_id, harvest)
                               new_particle%ypos = min(real(j, kind=rsh) + harvest - 0.49_rsh, real(j, kind=rsh) + 0.49_rsh)
 
                               ! Randomly place the particle between 0 and 20m
-                              CALL random_number(harvest)
+                              CALL lag_random_number(reproducibility, new_particle%num, draw_id, harvest)
                               new_particle%zpos = 20*abs(harvest)
 
                               new_particle%stage = 1
@@ -1404,15 +1465,13 @@ CONTAINS
       ! For catches
       DO i = 1, nb_species
 
-         ! To get the total biomass for the whole domain, for mpi implementation
-         CALL_MPI ADD_ALL_MPI_REAL(struc_ad(i))
+         CALL_MPI BCAST_MPI_REAL(struc_ad(i))
          ! Parametre pour mortalite et densite-dependance
          struc_ad_dd_DEB(i) = struc_ad(i)
          struc_ad(i) = 0._rlg
 
-         ! To get the total number and weight of fish for the whole domain, for mpi implementation
-         CALL_MPI ADD_ALL_MPI_REAL(number_tot(i))
-         CALL_MPI ADD_ALL_MPI_REAL(weight_tot(i))
+         CALL_MPI BCAST_MPI_REAL(number_tot(i))
+         CALL_MPI BCAST_MPI_REAL(weight_tot(i))
          IF (number_tot(i) > 0._rlg) THEN
             Wdeb_mean(i) = weight_tot(i)/number_tot(i)
             biom_tot(i) = weight_tot(i)
@@ -1426,6 +1485,9 @@ CONTAINS
       ! Exchange particles if it changed proc domain, because of fish_move
       CALL ex_traj(down_give, up_give, right_give, left_give)
 #endif
+
+   ! Save particle properties
+   CALL ibm_save
 
    END SUBROUTINE ibm_3d
 
@@ -1458,7 +1520,7 @@ CONTAINS
                        ionc4_write_time, ionc4_sync, ionc4_gatt_char, &
                        ionc4_gatt_char_read, ionc4_gatt, ionc4_open, ionc4_close, &
                        ionc4_var_exists
-      USE lagr_comtraj, ONLY: patches, type_patch, type_particle, dtsave_traj
+      USE lagr_comtraj, ONLY: patches, type_patch, type_particle, dtsave_traj, ierrorlog
       USE lagr_trajectools, ONLY: tool_ind2lat, tool_ind2lon
 #ifdef MPI
       USE lagr_trajmpi, ONLY: MPI_gather_sort_counts, MPI_gather_sort_perm, MPI_gather_sort_var
@@ -1471,19 +1533,28 @@ CONTAINS
       LOGICAL                                     :: l_out_nc4par
       INTEGER                                     :: n, m, num1, num2, nb_part, nb_part_nc, p, ierr_mpi
       REAL(kind=out)                              :: fillval
-
+      REAL(kind=rsh)                               :: fillval_rsh
       INTEGER, ALLOCATABLE, DIMENSION(:)   :: num_out, stage_out
-      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: lat_out, lon_out, dateo_out
-      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: temp_out, flag_out, spos_out, zpos_out, xpos_out, ypos_out
-      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: tot_depth_out, size_out, nb_out, dens_out, Drate_out
+      REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:)   :: lat_out, lon_out
+      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: dateo_out
+      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: temp_out
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: flag_out, spos_out, zpos_out, xpos_out, ypos_out
+      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: w_out
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: tot_depth_out
+      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: dens_out
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: size_out, nb_out, Drate_out
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: xe_out
       INTEGER, ALLOCATABLE, DIMENSION(:)   :: age_out, AgeClass_out
       INTEGER, ALLOCATABLE, DIMENSION(:)   :: hmove_out
+      INTEGER, ALLOCATABLE, DIMENSION(:)   :: itypevert_out, hadv_out
       REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: food_out, f_out, Wdeb_out, Denspawn_out
-      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: E_out, H_out, R_out, Neggs_out, NRJ_out, Gam_out
+      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: NRJ_out
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: E_out, H_out, R_out, Neggs_out, Gam_out, L_out
       INTEGER, ALLOCATABLE, DIMENSION(:)   :: dayjuv_out, dayspawn_out, yearspawn_out, season_out, nbatch_out
-      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: neggs_tot_out
-      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: deaddeb_out, deadfishing_out, deadnatural_out
-      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: zoom_out
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: neggs_tot_out
+      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: deaddeb_out
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: deadfishing_out, deadnatural_out
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: zoom_out
       TYPE(type_patch), POINTER    :: patch
       TYPE(type_particle), POINTER    :: particle
       LOGICAL                                     :: out_ex
@@ -1496,22 +1567,32 @@ CONTAINS
       INTEGER                                     :: nb_part_total
       INTEGER, ALLOCATABLE, DIMENSION(:)          :: iperm
       INTEGER, ALLOCATABLE, DIMENSION(:)          :: num_glob, stage_glob
-      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: lat_glob, lon_glob, dateo_glob
-      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: temp_glob, flag_glob, zpos_glob
-      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: tot_depth_glob, size_glob, nb_glob, dens_glob, Drate_glob
+      REAL(KIND=rlg), ALLOCATABLE, DIMENSION(:)   :: lat_glob, lon_glob
+      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: dateo_glob
+      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: temp_glob
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: flag_glob, zpos_glob, spos_glob
+      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: w_glob
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: xpos_glob, ypos_glob
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: tot_depth_glob
+      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: dens_glob
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: size_glob, nb_glob, Drate_glob
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: xe_glob
       INTEGER, ALLOCATABLE, DIMENSION(:)          :: age_glob, AgeClass_glob
       INTEGER, ALLOCATABLE, DIMENSION(:)          :: hmove_glob
+      INTEGER, ALLOCATABLE, DIMENSION(:)          :: itypevert_glob, hadv_glob
       REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: food_glob, f_glob, Wdeb_glob, Denspawn_glob
-      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: E_glob, H_glob, R_glob, Neggs_glob, Neggs_tot_glob, Gam_glob
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: E_glob, H_glob, R_glob, Neggs_glob, Neggs_tot_glob, Gam_glob, L_glob
       INTEGER, ALLOCATABLE, DIMENSION(:)          :: dayjuv_glob, dayspawn_glob, yearspawn_glob, season_glob, nbatch_glob
-      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: deaddeb_glob, deadfishing_glob, deadnatural_glob
-      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: zoom_glob
+      REAL(KIND=out), ALLOCATABLE, DIMENSION(:)   :: deaddeb_glob
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: deadfishing_glob, deadnatural_glob
+      REAL(KIND=rsh), ALLOCATABLE, DIMENSION(:)   :: zoom_glob
 #endif
 
       !!----------------------------------------------------------------------
       !! * Executable part
 
       fillval = dg_valmanq_io
+      fillval_rsh = dg_valmanq_io
 #ifdef MPI
       l_out_nc4par = .true.
 #else
@@ -1555,6 +1636,15 @@ CONTAINS
                   out_ex = .FALSE.
                END IF
 
+               IF (trim(run_id_out) == trim(patch%run_id)) THEN
+                  IF (file_out /= trim(patch%file_inp)) THEN
+                     WRITE (ierrorlog, *) 'You want to write on an existing file in FOIL' 
+                     WRITE (ierrorlog, *) 'which is not the restart file while doing a restart.'
+                     WRITE (ierrorlog, *) 'The simulation is stopped for safety.'
+                     CALL_MPI MPI_FINALIZE(ierr_mpi)
+                     STOP
+                  ENDIF
+               END IF
             END IF
 
             IF (.NOT. out_ex) THEN
@@ -1564,29 +1654,43 @@ CONTAINS
                CALL ionc4_createfile_traj(file_out, nb_part_nc, 0, 0, l_out_nc4par=l_out_nc4par)
                CALL ionc4_gatt_char(file_out, 'run_id', trim(patch%run_id)) ! Add a global attribute run_id
                CALL ionc4_createvar_traj(file_out, "latitude", "degrees_north", "latitude", &
-                                         fill_value=REAL(dg_valmanq_io, kind=out), l_out_nc4par=l_out_nc4par)
+                                         fill_value=dg_valmanq_io, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "longitude", "degrees_east", "longitude", &
-                                         fill_value=REAL(dg_valmanq_io, kind=out), l_out_nc4par=l_out_nc4par)
+                                         fill_value=dg_valmanq_io, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "DEPTH", "m", "depth as immersion", &
-                                         fill_value=-fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=-fillval_rsh, l_out_nc4par=l_out_nc4par)
+               CALL ionc4_createvar_traj(file_out, "SPOS", "", "sigma coordinate position", &
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
+               CALL ionc4_createvar_traj(file_out, "XPOS", "", "global i grid-index position", &
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
+               CALL ionc4_createvar_traj(file_out, "YPOS", "", "global j grid-index position", &
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "TOTAL_DEPTH", "m", "Total depth of the water column", &
-                                         fill_value=-fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=-fillval_rsh, l_out_nc4par=l_out_nc4par)
+               CALL ionc4_createvar_traj(file_out, "XE", "m", "free surface height", &
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "NUM", "", "number of the particle", &
                                          fill_value=0, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "flag", "nbr", "flag", &
-                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "TEMP", "degrees_Celsius", "temperature", &
                                          fill_value=fillval, l_out_nc4par=l_out_nc4par)
-               CALL ionc4_createvar_traj(file_out, "SIZE", "Centimeters", "Size", &
+               CALL ionc4_createvar_traj(file_out, "W", "m/s", "vertical swim speed", &
                                          fill_value=fillval, l_out_nc4par=l_out_nc4par)
+               ! SIZE/NUMBER/DRATE: written in double precision, like XE/SPOS above.
+               ! Each is fed back into itself (or into L, which feeds SIZE) every
+               ! step, so a single-precision restart gap keeps compounding instead
+               ! of staying bounded.
+               CALL ionc4_createvar_traj(file_out, "SIZE", "Centimeters", "Size", &
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "STAGE", "", "Stage", &
                                          fill_value=-1, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "NUMBER", "Number", "Number of individuals", &
-                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "DENSITY", "sigma", "Density", &
                                          fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "DRATE", "", "Development rate of egg or larva", &
-                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "DAYBIRTH", "", "Date of birth", &
                                          fill_value=REAL(dg_valmanq_io, kind=out), l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "AGE", "", "Age in days", &
@@ -1597,24 +1701,30 @@ CONTAINS
                CALL ionc4_createvar_traj(file_out, "HMOVE", "model hour", &
                                          "Absolute model hour of the previous fish movement", &
                                          fill_value=-1, l_out_nc4par=l_out_nc4par)
+               CALL ionc4_createvar_traj(file_out, "ITYPEVERT", "", "Type of vertical transport", &
+                                         fill_value=-1, l_out_nc4par=l_out_nc4par)
+               CALL ionc4_createvar_traj(file_out, "HADV", "", "Horizontal transport flag (0/1)", &
+                                         fill_value=-1, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "FOOD", "mg/m3", "food", &
                                          fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "F", "", "f", &
                                          fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "EDEB", "Joules", "Energy", &
-                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "HDEB", "Joules", "Maturity", &
-                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "RDEB", "Joules", "Repro", &
-                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
+               CALL ionc4_createvar_traj(file_out, "L", "Centimeters", "DEB structural length", &
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "GAM", "Joules", "Energy gametes", &
-                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "WEIGHT", "g", "weight", &
                                          fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "NEGGS", "Number", "Number of eggs", &
-                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "NEGGS_TOT", "Number", "Cumulative number of spawned eggs", &
-                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
                !CALL ionc4_createvar_traj(file_out, "NRJ","J/g","Energy Density",                              &
                !                                    fill_value=fillval,  l_out_nc4par=l_out_nc4par)
 
@@ -1625,7 +1735,7 @@ CONTAINS
                CALL ionc4_createvar_traj(file_out, "DAYJUV", "", "Julien day at metamorphosis", &
                                          fill_value=0, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "ZOOM", "", "Zoom value", &
-                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "SEASON", "", "Whether within spawning season", &
                                          fill_value=-1, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "NBATCH", "", "Cumulative number of spawned batches", &
@@ -1634,10 +1744,12 @@ CONTAINS
                                          fill_value=fillval, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "Death_DEB", "", "Number dead by starvation", &
                                          fill_value=fillval, l_out_nc4par=l_out_nc4par)
+               ! Death_FISH/Death_NAT accumulate every step (particle%Death_NAT =
+               ! particle%Death_NAT + ...): same reasoning as SIZE/NUMBER above.
                CALL ionc4_createvar_traj(file_out, "Death_FISH", "", "Number dead by fishing", &
-                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
                CALL ionc4_createvar_traj(file_out, "Death_NAT", "", "Number dead by natural mortality", &
-                                         fill_value=fillval, l_out_nc4par=l_out_nc4par)
+                                         fill_value=fillval_rsh, l_out_nc4par=l_out_nc4par)
 
             END IF  ! (.NOT. out_ex)
 
@@ -1646,34 +1758,36 @@ CONTAINS
 
          ! Save the patch-level spawning schedule needed for an exact restart.
          CALL ionc4_gatt(file_out, 'yearref', patch%yearref)
-         CALL ionc4_gatt(file_out, 't_spawn', REAL(patch%t_spawn, kind=8))
 
          nb_part = patch%nb_part_alloc
          ALLOCATE (lat_out(nb_part), lon_out(nb_part))
          ALLOCATE (xpos_out(nb_part), ypos_out(nb_part))
          ALLOCATE (spos_out(nb_part), zpos_out(nb_part))
-         ALLOCATE (num_out(nb_part), tot_depth_out(nb_part))
+         ALLOCATE (num_out(nb_part), tot_depth_out(nb_part), xe_out(nb_part))
          ALLOCATE (flag_out(nb_part), dens_out(nb_part))
          ALLOCATE (temp_out(nb_part), Drate_out(nb_part))
+         ALLOCATE (w_out(nb_part))
          ALLOCATE (size_out(nb_part), dateo_out(nb_part))
          ALLOCATE (stage_out(nb_part), nb_out(nb_part))
          ALLOCATE (age_out(nb_part), AgeClass_out(nb_part))
 
-         lat_out(:) = REAL(dg_valmanq_io, kind=out); lon_out(:) = REAL(dg_valmanq_io, kind=out)
+         lat_out(:) = dg_valmanq_io; lon_out(:) = dg_valmanq_io
          dateo_out(:) = REAL(dg_valmanq_io, kind=out)
-         xpos_out(:) = fillval; ypos_out(:) = fillval; spos_out(:) = fillval; zpos_out(:) = -fillval
-         tot_depth_out(:) = -fillval; flag_out(:) = fillval; num_out(:) = 0
-         size_out(:) = fillval; stage_out(:) = -1; dens_out(:) = fillval; Drate_out(:) = fillval
-         temp_out(:) = fillval; nb_out(:) = fillval; age_out(:) = -1; AgeClass_out(:) = -1
+         xpos_out(:) = fillval_rsh; ypos_out(:) = fillval_rsh; spos_out(:) = fillval_rsh; zpos_out(:) = -fillval_rsh
+         tot_depth_out(:) = -fillval_rsh; flag_out(:) = fillval_rsh; num_out(:) = 0; xe_out(:) = fillval_rsh
+         size_out(:) = fillval_rsh; stage_out(:) = -1; dens_out(:) = fillval; Drate_out(:) = fillval_rsh
+         temp_out(:) = fillval; nb_out(:) = fillval_rsh; age_out(:) = -1; AgeClass_out(:) = -1
+         w_out(:) = fillval
 
          ALLOCATE (hmove_out(nb_part))
+         ALLOCATE (itypevert_out(nb_part), hadv_out(nb_part))
          ALLOCATE (dayjuv_out(nb_part), dayspawn_out(nb_part))
          ALLOCATE (yearspawn_out(nb_part), season_out(nb_part), nbatch_out(nb_part))
          ALLOCATE (neggs_tot_out(nb_part))
          ALLOCATE (zoom_out(nb_part))
          ALLOCATE (Denspawn_out(nb_part))
          ALLOCATE (food_out(nb_part))
-         ALLOCATE (H_out(nb_part), E_out(nb_part), Gam_out(nb_part), R_out(nb_part))
+         ALLOCATE (H_out(nb_part), E_out(nb_part), Gam_out(nb_part), R_out(nb_part), L_out(nb_part))
          ALLOCATE (Wdeb_out(nb_part))
          ALLOCATE (Neggs_out(nb_part))
          ALLOCATE (f_out(nb_part))
@@ -1682,56 +1796,63 @@ CONTAINS
          ALLOCATE (deadnatural_out(nb_part))
 
          dayjuv_out(:) = 0; dayspawn_out(:) = 0; yearspawn_out(:) = 0
-         season_out(:) = -1; nbatch_out(:) = -1; neggs_tot_out(:) = fillval
+         season_out(:) = -1; nbatch_out(:) = -1; neggs_tot_out(:) = fillval_rsh
          Denspawn_out(:) = fillval; food_out(:) = fillval; Wdeb_out(:) = fillval
-         H_out(:) = fillval; E_out(:) = fillval; R_out(:) = fillval; Gam_out(:) = fillval
-         f_out(:) = fillval; zoom_out(:) = 0; Neggs_out(:) = fillval
-         deaddeb_out(:) = fillval; deadfishing_out(:) = fillval; deadnatural_out(:) = fillval
+         H_out(:) = fillval_rsh; E_out(:) = fillval_rsh; R_out(:) = fillval_rsh; Gam_out(:) = fillval_rsh
+         L_out(:) = fillval_rsh
+         f_out(:) = fillval; zoom_out(:) = 0.0_rsh; Neggs_out(:) = fillval_rsh
+         deaddeb_out(:) = fillval; deadfishing_out(:) = fillval_rsh; deadnatural_out(:) = fillval_rsh
          hmove_out(:) = -1
+         itypevert_out(:) = -1; hadv_out(:) = -1
 
          p = 0
          DO m = 1, nb_part
             particle => patch%particles(m)
             IF (.NOT. particle%active) CYCLE
             p = p + 1
-            xpos_out(p) = REAL(particle%xpos, kind=out)
-            ypos_out(p) = REAL(particle%ypos, kind=out)
-            lat_out(p) = REAL(tool_ind2lat(particle%xpos, particle%ypos), kind=out)
-            lon_out(p) = REAL(tool_ind2lon(particle%xpos, particle%ypos), kind=out)
+            lat_out(p) = tool_ind2lat(particle%xpos, particle%ypos)
+            lon_out(p) = tool_ind2lon(particle%xpos, particle%ypos)
+            xpos_out(p) = particle%xpos
+            ypos_out(p) = particle%ypos
             dateo_out(p) = REAL(particle%date_orig, kind=out)
-            spos_out(p) = REAL(particle%spos, kind=out)
-            zpos_out(p) = REAL(particle%zpos, kind=out) ! for output as immersion
-            tot_depth_out(p) = REAL(particle%d3, kind=out)
-            flag_out(p) = REAL(particle%flag, kind=out)
+            spos_out(p) = particle%spos
+            zpos_out(p) = particle%zpos ! for output as immersion
+            tot_depth_out(p) = particle%d3
+            xe_out(p) = particle%xe
+            flag_out(p) = particle%flag
             temp_out(p) = REAL(particle%temp, kind=out)
-            size_out(p) = REAL(particle%size, kind=out)
+            w_out(p) = REAL(particle%w, kind=out)
+            size_out(p) = particle%size
             stage_out(p) = REAL(particle%stage, kind=out)
             dens_out(p) = REAL(particle%density, kind=out)
-            nb_out(p) = REAL(particle%super, kind=out)
+            nb_out(p) = particle%super
             num_out(p) = REAL(particle%num, kind=out)
-            Drate_out(p) = REAL(particle%Drate, kind=out)
+            Drate_out(p) = particle%Drate
             age_out(p) = REAL(particle%age, kind=out)
             AgeClass_out(p) = REAL(particle%AgeClass, kind=out)
             hmove_out(p) = particle%hmove
+            itypevert_out(p) = particle%itypevert
+            hadv_out(p) = MERGE(1, 0, particle%hadv)
             food_out(p) = REAL(particle%X, kind=out)
             f_out(p) = REAL(particle%f, kind=out)
-            E_out(p) = REAL(particle%E, kind=out)
-            H_out(p) = REAL(particle%H, kind=out)
-            R_out(p) = REAL(particle%R, kind=out)
-            Gam_out(p) = REAL(particle%Gam, kind=out)
+            E_out(p) = particle%E
+            H_out(p) = particle%H
+            R_out(p) = particle%R
+            L_out(p) = particle%L
+            Gam_out(p) = particle%Gam
             Wdeb_out(p) = REAL(particle%Wdeb, kind=out)
-            Neggs_out(p) = REAL(particle%Neggs, kind=out)
-            Neggs_tot_out(p) = REAL(particle%Neggs_tot, kind=out)
+            Neggs_out(p) = particle%Neggs
+            Neggs_tot_out(p) = particle%Neggs_tot
             yearspawn_out(p) = REAL(particle%yearspawn, kind=out)
             dayspawn_out(p) = REAL(particle%dayspawn, kind=out)
             season_out(p) = MERGE(1, 0, particle%season)
             nbatch_out(p) = particle%Nbatch
             dayjuv_out(p) = REAL(particle%dayjuv, kind=out)
             denspawn_out(p) = REAL(particle%denspawn, kind=out)
-            zoom_out(p) = REAL(particle%zoom, kind=out)
+            zoom_out(p) = particle%zoom
             deaddeb_out(p) = REAL(particle%Death_DEB, kind=out)
-            deadfishing_out(p) = REAL(particle%Death_FISH, kind=out)
-            deadnatural_out(p) = REAL(particle%Death_NAT, kind=out)
+            deadfishing_out(p) = particle%Death_FISH
+            deadnatural_out(p) = particle%Death_NAT
          END DO
 
          CALL ionc4_write_time(file_out, 0, time)
@@ -1749,10 +1870,15 @@ CONTAINS
          CALL MPI_gather_sort_var(nb_part, lat_out(1:nb_part), counts, displs, nb_part_total, iperm, lat_glob)
          CALL MPI_gather_sort_var(nb_part, lon_out(1:nb_part), counts, displs, nb_part_total, iperm, lon_glob)
          CALL MPI_gather_sort_var(nb_part, zpos_out(1:nb_part), counts, displs, nb_part_total, iperm, zpos_glob)
+         CALL MPI_gather_sort_var(nb_part, spos_out(1:nb_part), counts, displs, nb_part_total, iperm, spos_glob)
+         CALL MPI_gather_sort_var(nb_part, xpos_out(1:nb_part), counts, displs, nb_part_total, iperm, xpos_glob)
+         CALL MPI_gather_sort_var(nb_part, ypos_out(1:nb_part), counts, displs, nb_part_total, iperm, ypos_glob)
          CALL MPI_gather_sort_var(nb_part, tot_depth_out(1:nb_part), counts, displs, nb_part_total, iperm, tot_depth_glob)
+         CALL MPI_gather_sort_var(nb_part, xe_out(1:nb_part), counts, displs, nb_part_total, iperm, xe_glob)
          CALL MPI_gather_sort_var(nb_part, num_out(1:nb_part), counts, displs, nb_part_total, iperm, num_glob)
          CALL MPI_gather_sort_var(nb_part, flag_out(1:nb_part), counts, displs, nb_part_total, iperm, flag_glob)
          CALL MPI_gather_sort_var(nb_part, temp_out(1:nb_part), counts, displs, nb_part_total, iperm, temp_glob)
+         CALL MPI_gather_sort_var(nb_part, w_out(1:nb_part), counts, displs, nb_part_total, iperm, w_glob)
          CALL MPI_gather_sort_var(nb_part, stage_out(1:nb_part), counts, displs, nb_part_total, iperm, stage_glob)
          CALL MPI_gather_sort_var(nb_part, size_out(1:nb_part), counts, displs, nb_part_total, iperm, size_glob)
          CALL MPI_gather_sort_var(nb_part, nb_out(1:nb_part), counts, displs, nb_part_total, iperm, nb_glob)
@@ -1762,11 +1888,14 @@ CONTAINS
          CALL MPI_gather_sort_var(nb_part, age_out(1:nb_part), counts, displs, nb_part_total, iperm, age_glob)
          CALL MPI_gather_sort_var(nb_part, AgeClass_out(1:nb_part), counts, displs, nb_part_total, iperm, AgeClass_glob)
          CALL MPI_gather_sort_var(nb_part, hmove_out(1:nb_part), counts, displs, nb_part_total, iperm, hmove_glob)
+         CALL MPI_gather_sort_var(nb_part, itypevert_out(1:nb_part), counts, displs, nb_part_total, iperm, itypevert_glob)
+         CALL MPI_gather_sort_var(nb_part, hadv_out(1:nb_part), counts, displs, nb_part_total, iperm, hadv_glob)
          CALL MPI_gather_sort_var(nb_part, food_out(1:nb_part), counts, displs, nb_part_total, iperm, food_glob)
          CALL MPI_gather_sort_var(nb_part, f_out(1:nb_part), counts, displs, nb_part_total, iperm, f_glob)
          CALL MPI_gather_sort_var(nb_part, E_out(1:nb_part), counts, displs, nb_part_total, iperm, E_glob)
          CALL MPI_gather_sort_var(nb_part, H_out(1:nb_part), counts, displs, nb_part_total, iperm, H_glob)
          CALL MPI_gather_sort_var(nb_part, R_out(1:nb_part), counts, displs, nb_part_total, iperm, R_glob)
+         CALL MPI_gather_sort_var(nb_part, L_out(1:nb_part), counts, displs, nb_part_total, iperm, L_glob)
          CALL MPI_gather_sort_var(nb_part, Gam_out(1:nb_part), counts, displs, nb_part_total, iperm, Gam_glob)
          CALL MPI_gather_sort_var(nb_part, Wdeb_out(1:nb_part), counts, displs, nb_part_total, iperm, Wdeb_glob)
          CALL MPI_gather_sort_var(nb_part, Neggs_out(1:nb_part), counts, displs, nb_part_total, iperm, Neggs_glob)
@@ -1789,51 +1918,59 @@ CONTAINS
             num2 = 0
          END IF
 
-         CALL ionc4_write_trajt(file_out, 'latitude', lat_glob(1:num2), num1, num2, 0, &
-                                REAL(dg_valmanq_io, kind=out))
-         CALL ionc4_write_trajt(file_out, 'longitude', lon_glob(1:num2), num1, num2, 0, &
-                                REAL(dg_valmanq_io, kind=out))
-         CALL ionc4_write_trajt(file_out, 'DEPTH', zpos_glob(1:num2), num1, num2, 0, -fillval)
-         CALL ionc4_write_trajt(file_out, 'TOTAL_DEPTH', tot_depth_glob(1:num2), num1, num2, 0, -fillval)
+         CALL ionc4_write_trajt(file_out, 'latitude', lat_glob(1:num2), num1, num2, 0, dg_valmanq_io)
+         CALL ionc4_write_trajt(file_out, 'longitude', lon_glob(1:num2), num1, num2, 0, dg_valmanq_io)
+         CALL ionc4_write_trajt(file_out, 'DEPTH', zpos_glob(1:num2), num1, num2, 0, -fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'SPOS', spos_glob(1:num2), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'XPOS', xpos_glob(1:num2), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'YPOS', ypos_glob(1:num2), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'TOTAL_DEPTH', tot_depth_glob(1:num2), num1, num2, 0, -fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'XE', xe_glob(1:num2), num1, num2, 0, fillval_rsh)
          CALL ionc4_write_trajt(file_out, 'NUM', num_glob(1:num2), num1, num2, 0, 0)
-         CALL ionc4_write_trajt(file_out, 'flag', flag_glob(1:num2), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'flag', flag_glob(1:num2), num1, num2, 0, fillval_rsh)
          CALL ionc4_write_trajt(file_out, 'TEMP', temp_glob(1:num2), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'W', w_glob(1:num2), num1, num2, 0, fillval)
          CALL ionc4_write_trajt(file_out, 'STAGE', stage_glob(1:num2), num1, num2, 0, -1)
-         CALL ionc4_write_trajt(file_out, 'SIZE', size_glob(1:num2), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'NUMBER', nb_glob(1:num2), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'SIZE', size_glob(1:num2), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'NUMBER', nb_glob(1:num2), num1, num2, 0, fillval_rsh)
          CALL ionc4_write_trajt(file_out, 'DENSITY', dens_glob(1:num2), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'DRATE', Drate_glob(1:num2), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'DRATE', Drate_glob(1:num2), num1, num2, 0, fillval_rsh)
          CALL ionc4_write_trajt(file_out, 'DAYBIRTH', dateo_glob(1:num2), num1, num2, 0, &
                                 REAL(dg_valmanq_io, kind=out))
          CALL ionc4_write_trajt(file_out, 'AGE', age_glob(1:num2), num1, num2, 0, -1)
          CALL ionc4_write_trajt(file_out, 'AGECLASS', AgeClass_glob(1:num2), num1, num2, 0, -1)
 
          CALL ionc4_write_trajt(file_out, 'HMOVE', hmove_glob(1:num2), num1, num2, 0, -1)
+         CALL ionc4_write_trajt(file_out, 'ITYPEVERT', itypevert_glob(1:num2), num1, num2, 0, -1)
+         CALL ionc4_write_trajt(file_out, 'HADV', hadv_glob(1:num2), num1, num2, 0, -1)
          CALL ionc4_write_trajt(file_out, 'FOOD', food_glob(1:num2), num1, num2, 0, fillval)
          CALL ionc4_write_trajt(file_out, 'F', f_glob(1:num2), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'EDEB', E_glob(1:num2), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'HDEB', H_glob(1:num2), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'RDEB', R_glob(1:num2), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'GAM', Gam_glob(1:num2), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'EDEB', E_glob(1:num2), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'HDEB', H_glob(1:num2), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'RDEB', R_glob(1:num2), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'L', L_glob(1:num2), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'GAM', Gam_glob(1:num2), num1, num2, 0, fillval_rsh)
          CALL ionc4_write_trajt(file_out, 'WEIGHT', Wdeb_glob(1:num2), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'NEGGS', Neggs_glob(1:num2), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'NEGGS_TOT', Neggs_tot_glob(1:num2), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'NEGGS', Neggs_glob(1:num2), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'NEGGS_TOT', Neggs_tot_glob(1:num2), num1, num2, 0, fillval_rsh)
          CALL ionc4_write_trajt(file_out, 'YEARSPAWN', yearspawn_glob(1:num2), num1, num2, 0, -1)
          CALL ionc4_write_trajt(file_out, 'DAYSPAWN', dayspawn_glob(1:num2), num1, num2, 0, -1)
          CALL ionc4_write_trajt(file_out, 'SEASON', season_glob(1:num2), num1, num2, 0, -1)
          CALL ionc4_write_trajt(file_out, 'NBATCH', nbatch_glob(1:num2), num1, num2, 0, -1)
          CALL ionc4_write_trajt(file_out, 'DAYJUV', dayjuv_glob(1:num2), num1, num2, 0, -1)
          CALL ionc4_write_trajt(file_out, 'DENSPAWN', Denspawn_glob(1:num2), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'ZOOM', zoom_glob(1:num2), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'ZOOM', zoom_glob(1:num2), num1, num2, 0, fillval_rsh)
          CALL ionc4_write_trajt(file_out, 'Death_DEB', deaddeb_glob(1:num2), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'Death_FISH', deadfishing_glob(1:num2), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'Death_NAT', deadnatural_glob(1:num2), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'Death_FISH', deadfishing_glob(1:num2), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'Death_NAT', deadnatural_glob(1:num2), num1, num2, 0, fillval_rsh)
 
          DEALLOCATE (iperm)
-         DEALLOCATE (lat_glob, lon_glob, zpos_glob, tot_depth_glob, num_glob, flag_glob)
-         DEALLOCATE (temp_glob, stage_glob, size_glob, nb_glob, dens_glob, Drate_glob)
+         DEALLOCATE (lat_glob, lon_glob, zpos_glob, spos_glob, tot_depth_glob, num_glob, flag_glob, xe_glob)
+         DEALLOCATE (xpos_glob, ypos_glob)
+         DEALLOCATE (temp_glob, stage_glob, size_glob, nb_glob, dens_glob, Drate_glob, w_glob)
          DEALLOCATE (dateo_glob, age_glob, AgeClass_glob, hmove_glob)
-         DEALLOCATE (food_glob, f_glob, E_glob, H_glob, R_glob, Gam_glob, Wdeb_glob, Neggs_glob, Neggs_tot_glob)
+         DEALLOCATE (itypevert_glob, hadv_glob)
+         DEALLOCATE (food_glob, f_glob, E_glob, H_glob, R_glob, L_glob, Gam_glob, Wdeb_glob, Neggs_glob, Neggs_tot_glob)
          DEALLOCATE (yearspawn_glob, dayspawn_glob, season_glob, nbatch_glob)
          DEALLOCATE (dayjuv_glob, Denspawn_glob, zoom_glob)
          DEALLOCATE (deaddeb_glob, deadfishing_glob, deadnatural_glob)
@@ -1841,60 +1978,70 @@ CONTAINS
          num1 = 1
          num2 = nb_part
 
-         CALL ionc4_write_trajt(file_out, 'latitude', lat_out(1:nb_part), num1, num2, 0, &
-                                REAL(dg_valmanq_io, kind=out))
-         CALL ionc4_write_trajt(file_out, 'longitude', lon_out(1:nb_part), num1, num2, 0, &
-                                REAL(dg_valmanq_io, kind=out))
-         CALL ionc4_write_trajt(file_out, 'DEPTH', zpos_out(1:nb_part), num1, num2, 0, -fillval)
-         CALL ionc4_write_trajt(file_out, 'TOTAL_DEPTH', tot_depth_out(1:nb_part), num1, num2, 0, -fillval)
+         CALL ionc4_write_trajt(file_out, 'latitude', lat_out(1:nb_part), num1, num2, 0, dg_valmanq_io)
+         CALL ionc4_write_trajt(file_out, 'longitude', lon_out(1:nb_part), num1, num2, 0, dg_valmanq_io)
+         CALL ionc4_write_trajt(file_out, 'DEPTH', zpos_out(1:nb_part), num1, num2, 0, -fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'SPOS', spos_out(1:nb_part), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'XPOS', xpos_out(1:nb_part), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'YPOS', ypos_out(1:nb_part), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'TOTAL_DEPTH', tot_depth_out(1:nb_part), num1, num2, 0, -fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'XE', xe_out(1:nb_part), num1, num2, 0, fillval_rsh)
          CALL ionc4_write_trajt(file_out, 'NUM', num_out(1:nb_part), num1, num2, 0, 0)
-         CALL ionc4_write_trajt(file_out, 'flag', flag_out(1:nb_part), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'flag', flag_out(1:nb_part), num1, num2, 0, fillval_rsh)
          CALL ionc4_write_trajt(file_out, 'TEMP', temp_out(1:nb_part), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'W', w_out(1:nb_part), num1, num2, 0, fillval)
          CALL ionc4_write_trajt(file_out, 'STAGE', stage_out(1:nb_part), num1, num2, 0, -1)
-         CALL ionc4_write_trajt(file_out, 'SIZE', size_out(1:nb_part), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'NUMBER', nb_out(1:nb_part), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'SIZE', size_out(1:nb_part), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'NUMBER', nb_out(1:nb_part), num1, num2, 0, fillval_rsh)
          CALL ionc4_write_trajt(file_out, 'DENSITY', dens_out(1:nb_part), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'DRATE', Drate_out(1:nb_part), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'DRATE', Drate_out(1:nb_part), num1, num2, 0, fillval_rsh)
          CALL ionc4_write_trajt(file_out, 'DAYBIRTH', dateo_out(1:nb_part), num1, num2, 0, &
                                 REAL(dg_valmanq_io, kind=out))
          CALL ionc4_write_trajt(file_out, 'AGE', age_out(1:nb_part), num1, num2, 0, -1)
          CALL ionc4_write_trajt(file_out, 'AGECLASS', AgeClass_out(1:nb_part), num1, num2, 0, -1)
 
          CALL ionc4_write_trajt(file_out, 'HMOVE', hmove_out(1:nb_part), num1, num2, 0, -1)
+         CALL ionc4_write_trajt(file_out, 'ITYPEVERT', itypevert_out(1:nb_part), num1, num2, 0, -1)
+         CALL ionc4_write_trajt(file_out, 'HADV', hadv_out(1:nb_part), num1, num2, 0, -1)
          CALL ionc4_write_trajt(file_out, 'FOOD', food_out(1:nb_part), num1, num2, 0, fillval)
          CALL ionc4_write_trajt(file_out, 'F', f_out(1:nb_part), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'EDEB', E_out(1:nb_part), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'HDEB', H_out(1:nb_part), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'RDEB', R_out(1:nb_part), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'GAM', Gam_out(1:nb_part), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'EDEB', E_out(1:nb_part), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'HDEB', H_out(1:nb_part), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'RDEB', R_out(1:nb_part), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'L', L_out(1:nb_part), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'GAM', Gam_out(1:nb_part), num1, num2, 0, fillval_rsh)
          CALL ionc4_write_trajt(file_out, 'WEIGHT', Wdeb_out(1:nb_part), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'NEGGS', Neggs_out(1:nb_part), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'NEGGS_TOT', Neggs_tot_out(1:nb_part), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'NEGGS', Neggs_out(1:nb_part), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'NEGGS_TOT', Neggs_tot_out(1:nb_part), num1, num2, 0, fillval_rsh)
          CALL ionc4_write_trajt(file_out, 'YEARSPAWN', yearspawn_out(1:nb_part), num1, num2, 0, -1)
          CALL ionc4_write_trajt(file_out, 'DAYSPAWN', dayspawn_out(1:nb_part), num1, num2, 0, -1)
          CALL ionc4_write_trajt(file_out, 'SEASON', season_out(1:nb_part), num1, num2, 0, -1)
          CALL ionc4_write_trajt(file_out, 'NBATCH', nbatch_out(1:nb_part), num1, num2, 0, -1)
          CALL ionc4_write_trajt(file_out, 'DAYJUV', dayjuv_out(1:nb_part), num1, num2, 0, -1)
          CALL ionc4_write_trajt(file_out, 'DENSPAWN', denspawn_out(1:nb_part), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'ZOOM', zoom_out(1:nb_part), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'ZOOM', zoom_out(1:nb_part), num1, num2, 0, fillval_rsh)
          CALL ionc4_write_trajt(file_out, 'Death_DEB', deaddeb_out(1:nb_part), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'Death_FISH', deadfishing_out(1:nb_part), num1, num2, 0, fillval)
-         CALL ionc4_write_trajt(file_out, 'Death_NAT', deadnatural_out(1:nb_part), num1, num2, 0, fillval)
+         CALL ionc4_write_trajt(file_out, 'Death_FISH', deadfishing_out(1:nb_part), num1, num2, 0, fillval_rsh)
+         CALL ionc4_write_trajt(file_out, 'Death_NAT', deadnatural_out(1:nb_part), num1, num2, 0, fillval_rsh)
 #endif
 
          ! To write the data on the disk and not loose data in case of run crash
          CALL ionc4_sync(file_out)
          DEALLOCATE (lat_out, lon_out, xpos_out, ypos_out, spos_out, zpos_out)
-         DEALLOCATE (num_out, tot_depth_out, flag_out, dens_out, temp_out, Drate_out)
+         DEALLOCATE (num_out, tot_depth_out, flag_out, dens_out, temp_out, Drate_out, w_out, xe_out)
          DEALLOCATE (size_out, dateo_out, stage_out, nb_out, age_out, AgeClass_out)
          DEALLOCATE (hmove_out)
+         DEALLOCATE (itypevert_out, hadv_out)
          DEALLOCATE (dayjuv_out, dayspawn_out, yearspawn_out, season_out, nbatch_out)
          DEALLOCATE (Denspawn_out, food_out, Wdeb_out, zoom_out)
-         DEALLOCATE (Gam_out, H_out, E_out, R_out, Neggs_out, Neggs_tot_out)!, NRJ_out)
+         DEALLOCATE (Gam_out, H_out, E_out, R_out, L_out, Neggs_out, Neggs_tot_out)!, NRJ_out)
          DEALLOCATE (f_out)
          DEALLOCATE (deaddeb_out, deadfishing_out, deadnatural_out)
 
-         patch%t_save = time + dtsave_traj*3600.0_rlg
+         patch%t_save = time + dtsave_traj
+
+         MPI_master_only write(stdout,*) '      IBM_SAVE -- wrote netcdf file for patch ',n
+
          patch => patch%next
 
       END DO

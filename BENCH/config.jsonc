@@ -130,6 +130,8 @@
       "BENGUELA_LR_BSTRESS_FASTKPP",
       "BENGUELA_LR_NBQ",
       "VILAINE",
+      "BENGUELA_LR_LAGRANGIAN_RESTART",
+      "BENGUELA_LR_FOIL_RESTART",
     ],
     "@nbq": [
       "GRAV_ADJ_NBQ", 

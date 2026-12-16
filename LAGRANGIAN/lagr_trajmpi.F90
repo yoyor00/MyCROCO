@@ -48,7 +48,7 @@ MODULE lagr_trajmpi
    end interface MPI_gather_sort_var
 
    PUBLIC :: ADD_ALL_MPI_INT, MPI_SETUP_LAG, MPI_loc2glob, MPI_glob2loc
-   PUBLIC :: ADD_ALL_MPI_REAL
+   PUBLIC :: ADD_ALL_MPI_REAL, BCAST_MPI_REAL
    PUBLIC :: MPI_gather_sort_counts, MPI_gather_sort_perm, MPI_gather_sort_var
    INTEGER :: nprocs
    INTEGER :: miniproc, minjproc, maxiproc, maxjproc
@@ -377,6 +377,33 @@ CONTAINS
       CALL MPI_ALLREDUCE(value, value_temp, 1, type_mpi_rlg, MPI_SUM, MPI_COMM_WORLD, ierr_mpi)
       value = value_temp
    END SUBROUTINE ADD_ALL_MPI_REAL
+
+   !!======================================================================
+
+   SUBROUTINE BCAST_MPI_REAL(value)
+      !&E---------------------------------------------------------------------
+      !&E                 ***  ROUTINE  BCAST_MPI_REAL  ***
+      !&E
+      !&E ** Purpose :  Broadcast a real from MASTER to every MPI process.
+      !&E
+      !&E ** Description :
+      !&E  For a value already summed deterministically on MASTER (unlike
+      !&E  ADD_ALL_MPI_REAL's MPI_ALLREDUCE, whose cross-rank sum order can
+      !&E  differ from a sequential run's by a ULP): just share it, no reduction.
+      !&E  On entry:  value on MASTER; ignored elsewhere.
+      !&E  On exit :  MASTER's value, on every rank.
+      !&E
+      !&E ** History :
+      !&E---------------------------------------------------------------------
+      USE lagr_comtraj, ONLY: rlg, type_mpi_rlg
+      IMPLICIT NONE
+      REAL(kind=rlg), INTENT(inout) :: value
+
+      !! * Local declarations
+      INTEGER :: ierr_mpi
+
+      CALL MPI_BCAST(value, 1, type_mpi_rlg, 0, MPI_COMM_WORLD, ierr_mpi)
+   END SUBROUTINE BCAST_MPI_REAL
 
    !!======================================================================
 
