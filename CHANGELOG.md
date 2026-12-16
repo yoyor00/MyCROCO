@@ -485,7 +485,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
   used by default (Shchepetkin & McWilliams 2009)). The key has also been
   removed from all TEST_CASES cppdefs (#396)
 
-- DIAGNOSTICS_TS_MLD_DENS cpp key has been removed (if activated, integration of tracer 
+- DIAGNOSTICS_TS_MLD_DENS cpp key has been removed. If activated, integration of tracer 
   diagnostics was performed over density MLD. If deactivated, integration was 
   done over hbl from mixing scheme (only valid with SKPP, not with GLS).
   Now, the MLD criterion is chosen in namelist: density (default), or temperature, or turbulence, or hbl.
