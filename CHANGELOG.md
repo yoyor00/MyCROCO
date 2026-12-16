@@ -18,10 +18,10 @@ Summary of the main changes in the CROCO repository:
 - Vertical coordinate: only the new s-coordinate (Vtransform = 2) is kept. Old input files that use the other coordinate must be regenerated with the current croco_tools or croco_pytools.
 - Calendar: calendar support is now always on (the USE_CALENDAR key is removed). Choose the calendar type (Gregorian, 360_day, noleap and others) with calendar_type in the namelist.
 - Test cases selected at runtime: you now choose a test case with testcase_name in the namelist instead of CPP keys. TEST_CASES/ is reorganized into one subdirectory per case, which you set up with create_config.bash -c CASE. With that change, files (cppdefs.h and param.h) are now provided per configuration.
-- Many CPP keys removed: obsolete keys are gone, and many others are replaced by namelist options.
-- Stricter compilation: jobcomp now applies IMPLICIT NONE by default. Use --no-strict-implicit to go back to the old behaviour.
 - ONLINE forcing: the file format is now standardized (the AROME and ERA_ECMWF keys are removed). Use the croco_pytools script to convert your old files or generate new ones.
+- Stricter compilation: jobcomp now applies IMPLICIT NONE by default. Use --no-strict-implicit to go back to the old behaviour.
 - MUSTANG: removed the V1/V2 CPP keys that selected between algorithm variants; both variants are now merged into a unified algorithm. Other CPP keys have been replaced by namelist parameters.
+- Many CPP keys removed: obsolete keys are gone, and many others are replaced by namelist options.
 
 ### New features
 
