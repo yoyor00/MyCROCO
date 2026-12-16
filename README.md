@@ -1,7 +1,7 @@
 CROCO — Coastal and Regional Ocean COmmunity model
 ===================================================
 
-# CROCO - DEVELOPMENT BRANCH (not stable)
+# CROCO - RELEASE 2.2.0
 -----------------------------------------
 
 CROCO is an oceanic modeling system built upon ROMS_AGRIF and maintained 
@@ -25,6 +25,16 @@ https://croco-ocean.gitlabpages.inria.fr/croco_doc
 
 You can also subscribe at CROCO forum at 
 https://forum.croco-ocean.org
+
+## ⚠️ Transition notice
+
+This release brings major changes to CROCO, along with corresponding
+updates to the Python ([croco_pytools](https://gitlab.inria.fr/croco-ocean/croco_pytools))
+and Matlab ([croco_tools](https://gitlab.inria.fr/croco-ocean/croco_tools))
+tools. CROCO has begun a transition plan to modernize its Fortran source
+code, moving toward F90 modules. This release is the first step,
+introducing the first structural changes, and more will follow in
+upcoming releases.
 
 # License
 ---------
