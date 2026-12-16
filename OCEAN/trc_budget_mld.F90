@@ -66,6 +66,7 @@
                 T_mld_nstp(PRIVATE_2D_SCRATCH_ARRAY)
 
         ! Local declarations
+        integer :: i,j
         integer :: mode_step3d=1
         integer :: mode_t3dmix_S=2
         integer :: mode_t3dmix_ISO=3
@@ -90,14 +91,14 @@
                 kmld_integ = kmld_temp
         else if (mld_crit_type == 'hbl') then
 # if defined LMD_SKPP || defined GLS_MIXING
-                kmld_integ = kbl
-# else 
                 do j=Jstr,Jend
                  do i=Istr,Iend
+                  kmld_integ(i,j) = kbl(i,j)
+# else 
                   kmld_integ(i,j) = N-5 ! arbitrary ?  
+# endif
                  enddo
                 enddo
-# endif
         endif
 
         call integrate_over_mld(Istr,Iend,Jstr,Jend, &
