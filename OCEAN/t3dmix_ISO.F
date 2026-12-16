@@ -142,7 +142,7 @@
 
       use croco_namelist, only: dt
 # if defined DIAGNOSTICS_TS_MLD
-      use module_tracer_budget_mld, only: get_diagTS_over_mld
+      use trc_budget_mld, only: get_diagTS_over_mld
 #  endif
       implicit none
 #include "param.h"

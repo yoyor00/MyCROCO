@@ -8,9 +8,9 @@
 !
 ! CROCO website : https://www.croco-ocean.org
 !======================================================================
-      module module_tracer_budget_mld
+      module trc_budget_mld
 !============================================================================
-!!                   ***  MODULE  module_tracer_budget_mld  ***
+!!                   ***  MODULE  trc_budget_mld  ***
 !!
 !! This module manages tracer budget averaged over MLD
 !============================================================================
@@ -66,6 +66,7 @@
                 T_mld_nstp(PRIVATE_2D_SCRATCH_ARRAY)
 
         ! Local declarations
+        integer :: i,j
         integer :: mode_step3d=1
         integer :: mode_t3dmix_S=2
         integer :: mode_t3dmix_ISO=3
@@ -89,15 +90,15 @@
         else if (mld_crit_type == 'temperature') then
                 kmld_integ = kmld_temp
         else if (mld_crit_type == 'hbl') then
-# if defined LMD_SKPP || defined GLS_MIXING
-                kmld_integ = kbl
-# else 
                 do j=Jstr,Jend
                  do i=Istr,Iend
+# if defined LMD_SKPP || defined GLS_MIXING
+                  kmld_integ(i,j) = kbl(i,j)
+# else 
                   kmld_integ(i,j) = N-5 ! arbitrary ?  
+# endif
                  enddo
                 enddo
-# endif
         endif
 
         call integrate_over_mld(Istr,Iend,Jstr,Jend, &
@@ -105,11 +106,11 @@
 
         if (mode == mode_t3dmix_S .or. mode == mode_t3dmix_ISO &
                    .or. mode == mode_t3dmix_spg) then 
-          call get_rate_and_entrainement_terms(Istr,Iend,Jstr,Jend,itrc, &
+          call get_entrain_rate(Istr,Iend,Jstr,Jend,itrc, &
                                   T_mld_nnew,T_mld_nstp,kmld_integ)
 #  if (!defined TS_DIF2 && !defined TS_DIF4 && !defined SPONGE_DIF2)
         else if (mode == mode_step3d) then
-          call get_rate_and_entrainement_terms(Istr,Iend,Jstr,Jend,itrc, &
+          call get_entrain_rate(Istr,Iend,Jstr,Jend,itrc, &
                                   T_mld_nnew,T_mld_nstp,kmld_integ)
 #  endif
         endif
@@ -241,7 +242,7 @@
 
 !==========================================================================
 !==========================================================================
-       subroutine get_rate_and_entrainement_terms(Istr,Iend,Jstr,Jend,itrc, &
+       subroutine get_entrain_rate(Istr,Iend,Jstr,Jend,itrc, &
                                       T_mld_nnew,T_mld_nstp,kmld_integ)
 !--------------------------------------------------------------------------
 ! Purposes : - compute the rate and entrainement/detrainement terms for 
@@ -281,7 +282,7 @@
           enddo
         enddo
 
-       end subroutine get_rate_and_entrainement_terms
+       end subroutine get_entrain_rate
 # endif /* DIAGNOSTICS_TS_MLD */
-      end module module_tracer_budget_mld
+      end module trc_budget_mld
 
