@@ -90,9 +90,9 @@
         else if (mld_crit_type == 'temperature') then
                 kmld_integ = kmld_temp
         else if (mld_crit_type == 'hbl') then
-# if defined LMD_SKPP || defined GLS_MIXING
                 do j=Jstr,Jend
                  do i=Istr,Iend
+# if defined LMD_SKPP || defined GLS_MIXING
                   kmld_integ(i,j) = kbl(i,j)
 # else 
                   kmld_integ(i,j) = N-5 ! arbitrary ?  
