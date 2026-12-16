@@ -2,11 +2,51 @@
 
 Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco/-/releases
 
+## Highlights — [2.2.0]
+
 > **⚠️ Transition notice:** CROCO has begun a transition plan to modernize
 > its Fortran source code, moving toward F90 modules. This release is the
 > first step, introducing the first structural changes, and more will
 > follow in upcoming releases, along with corresponding updates to
 > croco_pytools and croco_tools. See README for details.
+
+Summary of the main changes in the CROCO repository:
+
+### Changes that require action from users
+
+- New namelist input: croco.in is replaced by a standard Fortran namelist (croco.nml). The convert_in_to_nml.py script converts your existing files.
+- Vertical coordinate: only the new s-coordinate (Vtransform = 2) is kept. Old input files that use the other coordinate must be regenerated with the current croco_tools or croco_pytools.
+- Calendar: calendar support is now always on (the USE_CALENDAR key is removed). Choose the calendar type (Gregorian, 360_day, noleap and others) with calendar_type in the namelist.
+- Test cases selected at runtime: you now choose a test case with testcase_name in the namelist instead of CPP keys. TEST_CASES/ is reorganized into one subdirectory per case, which you set up with create_config.bash -c CASE. With that change, files (cppdefs.h and param.h) are now provided per configuration.
+- Many CPP keys removed: obsolete keys are gone, and many others are replaced by namelist options.
+- Stricter compilation: jobcomp now applies IMPLICIT NONE by default. Use --no-strict-implicit to go back to the old behaviour.
+- ONLINE forcing: the file format is now standardized (the AROME and ERA_ECMWF keys are removed). Use the croco_pytools script to convert your old files or generate new ones.
+- MUSTANG: removed the V1/V2 CPP keys that selected between algorithm variants; both variants are now merged into a unified algorithm. Other CPP keys have been replaced by namelist parameters.
+
+### New features
+
+- STOGEN: new stochastic parametrizations.
+- ENSEMBLE: new capability to run ensemble simulations, which can be combined with STOGEN stochastic perturbations.
+- LAGRANGIAN: a new module for online particle tracking.
+- FOIL: a new individual-based fish model built on LAGRANGIAN, currently used for anchovy and sardine.
+- TIDES_MAS: online tidal prediction for currents and potential, in addition to elevation.
+
+### Fortran modernization and build
+
+- main.F is split into croco.F90, croco_initialize.F90 and croco_finalize.F90.
+- mpif.h is replaced by use mpi
+- Fortran build tools are replaced by Python scripts
+
+### Restart and outputs
+
+- Restarts are now always bit-exact. (the EXACT_RESTART key is removed)
+
+### Other notable changes
+
+- The CROCO license has been clarified (see LICENSE).
+- The documentation is now included in the code repository and has changed url https://croco-ocean.gitlabpages.inria.fr/croco
+- Many bug fixes
+
 
 ## [2.2.0] - 2026-12-16
 
