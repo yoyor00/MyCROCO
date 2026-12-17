@@ -65,7 +65,6 @@ Known limitations:
   parallel `make -j` pass) is not implemented.
 """
 
-# Needs Python 3.7 or later, like every script run by make.
 import sys
 from collections import OrderedDict, deque
 from enum import Enum
@@ -447,8 +446,7 @@ def scan_file(path, fast_filter=True):
 
 
 def build_catalog(given_paths, fast_filter=True):
-    # the first file defining a module wins; a dict keeps insertion
-    # order only from Python 3.7
+    # the first file defining a module wins
     catalog = OrderedDict()
     warnings = []
     given_names = {p.name for p in given_paths}

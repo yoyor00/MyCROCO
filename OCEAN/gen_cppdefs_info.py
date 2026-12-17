@@ -40,8 +40,6 @@ Pipeline:
      The file is rewritten only when its content changes: make runs the
      generator on every build (git state and local files are not make
      prerequisites), and an unchanged module must keep its timestamp.
-
-Needs Python 3.7 or later, like every script run by make.
 """
 
 import argparse

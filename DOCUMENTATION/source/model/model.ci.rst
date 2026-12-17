@@ -21,8 +21,9 @@ Stages and jobs
 The pipeline has four stages: ``test``, ``bench``, ``report`` and ``docs``.
 
 ``test``
-   Fast gates that do not compile CROCO: ``make_depend`` (``DEV/tests``
-   regressions), ``bench_tests`` (``BENCH/tests`` pytest suite) and
+   Fast gates that do not compile CROCO: ``make_depend``
+   (``DEV/python/tests`` regressions), ``bench_tests`` (``BENCH/tests``
+   pytest suite) and
    ``check_compiler_selection`` (fails fast on a typo in
    ``CROCO_CI_COMPILERS``).
 

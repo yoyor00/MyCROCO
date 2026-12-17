@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 
-OCEAN = Path(__file__).resolve().parents[2]
+OCEAN = Path(__file__).resolve().parents[4] / "OCEAN"
 MAKE = shutil.which("gmake") or shutil.which("make")
 FLAG = "-DCROCO_TIMINGS"
 STAGE = "--script timings_convert.py"

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 PYTHON_DIR = ROOT / "OCEAN" / "python"
 STAGE_DIR = PYTHON_DIR / "stage_scripts"
 INJECTOR = ROOT / "DEV" / "inject_math_bit_identical.py"

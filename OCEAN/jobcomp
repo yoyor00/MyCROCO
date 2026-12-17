@@ -20,7 +20,7 @@
 # CROCO_CFT1           : compiler
 # CROCO_FFLAGS1        : compilation options
 # NPROCS               : number of process at compilation
-# PYTHON               : Python 3.7 or newer (default: python3)
+# PYTHON               : Python interpreter for the build scripts (default: python3)
 #
 # Note that environment or commande line
 # variables overwrite hard-coded options

@@ -6,10 +6,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "OCEAN"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "OCEAN"))
 import gen_cppdefs_info as gi
 
-SCRIPT = Path(__file__).resolve().parents[2] / "OCEAN" / "gen_cppdefs_info.py"
+SCRIPT = Path(__file__).resolve().parents[4] / "OCEAN" / "gen_cppdefs_info.py"
 
 
 class TempDirTest(unittest.TestCase):

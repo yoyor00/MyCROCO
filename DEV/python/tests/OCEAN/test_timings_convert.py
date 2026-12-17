@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-OCEAN = Path(__file__).resolve().parents[2]
+OCEAN = Path(__file__).resolve().parents[4] / "OCEAN"
 sys.path.insert(0, str(OCEAN / "python" / "stage_scripts"))
 import timings_convert as tc  # noqa: E402
 

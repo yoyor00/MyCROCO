@@ -56,7 +56,7 @@ CROCO_STAGES_F = $(PYTHON) ./python/compile_stages.py \
 # FFLAGS        Flags to the fortran compiler
 # LDR           Program to load the objects into an executable
 # LDFLAGS       Flags to the loader
-# PYTHON        Python 3.7 or newer for the build scripts
+# PYTHON        Python interpreter for the build scripts
 #
       CPP = $(CPP1)
  CPPFLAGS = $(CPPFLAGS1)
