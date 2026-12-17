@@ -261,7 +261,7 @@ LOCAL_FILES = local_files.txt
 checkdefs: cppdefs_info.F90
 
 cppdefs_info.F90: FORCE
-	$(PYTHON) ./gen_cppdefs_info.py --cpp="$(CPP)" --cppflags="$(CPPFLAGS)" \
+	./gen_cppdefs_info.py --cpp="$(CPP)" --cppflags="$(CPPFLAGS)" \
 		--srcdir="$(CROCO_SRC_DIR)" --local-files=$(LOCAL_FILES) -o $@
 
 .PHONY: FORCE
@@ -285,7 +285,7 @@ ncrename: ncrename.F lenstr.o mpc
 	$(LDR) $(FFLAGS) $(LDFLAGS) -o ncrename ncrename.o lenstr.o $(LCDF)
 
 depend: checkdefs
-	$(PYTHON) ./make_depend.py -o $(DEPFILE) *.F90 *.F
+	./make_depend.py -o $(DEPFILE) *.F90 *.F
 
 mymodules: $(MOBJS) $(AMROBJS)
 #

@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 """Generate a dot graph from a list of Fortran 90 files."""
 

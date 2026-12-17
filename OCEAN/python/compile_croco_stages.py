@@ -53,7 +53,7 @@ def main(argv=None):
             for index, path in enumerate(scripts):
                 last = index == len(scripts) - 1
                 out = args.output if last else Path(tmp) / str(index)
-                command = [sys.executable, str(path)]
+                command = [str(path)]
                 if args.fixed_form:
                     command.append("--fixed-form")
                 command += ["-i", str(current), "-o", str(out)]

@@ -35,8 +35,8 @@ class TestCompileStages(unittest.TestCase):
         shutil.copytree(str(STAGE_DIR), str(python_dir / "stage_scripts"), ignore=ignore)
         shutil.copyfile(str(PYTHON_DIR / "compile_croco_stages.py"),
                         str(python_dir / "compile_croco_stages.py"))
-        shutil.copyfile(str(INJECTOR),
-                        str(python_dir / "stage_scripts" / "inject_math_bit_identical.py"))
+        shutil.copy2(str(INJECTOR),
+                     str(python_dir / "stage_scripts" / "inject_math_bit_identical.py"))
         self.script = python_dir / "compile_croco_stages.py"
 
     def run_stages(self, text, *options, output=True, cwd=None):

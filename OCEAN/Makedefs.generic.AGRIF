@@ -71,7 +71,6 @@ timings.o: timings.F90
 # FFLAGS        Flags to the fortran compiler
 # LDR           Program to load the objects into an executable
 # LDFLAGS       Flags to the loader
-# PYTHON        Python interpreter for the build scripts
 #
       CPP = $(CPP1)
  CPPFLAGS = $(CPPFLAGS1)
@@ -80,4 +79,3 @@ timings.o: timings.F90
    FFLAGS = $(FFLAGS1)
   LDFLAGS =
       LCDF = $(LDFLAGS1)
-  PYTHON ?= python3

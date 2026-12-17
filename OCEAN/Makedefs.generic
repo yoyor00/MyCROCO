@@ -50,7 +50,6 @@ CROCO_STAGE_SCRIPTS_POST = $(if $(CROCO_OPENACC_ENABLED),change_loops_gpu.py) \
 # FFLAGS        Flags to the fortran compiler
 # LDR           Program to load the objects into an executable
 # LDFLAGS       Flags to the loader
-# PYTHON        Python interpreter for the build scripts
 #
       CPP = $(CPP1)
  CPPFLAGS = $(CPPFLAGS1)
@@ -60,4 +59,3 @@ CROCO_STAGE_SCRIPTS_POST = $(if $(CROCO_OPENACC_ENABLED),change_loops_gpu.py) \
  FFLAGS90 = $(FFLAGS1)
   LDFLAGS =
      LCDF = $(LDFLAGS1)
-  PYTHON ?= python3

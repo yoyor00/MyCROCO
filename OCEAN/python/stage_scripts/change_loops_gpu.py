@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Rewrite DOLOOP2D and DOEXTEND loops for OpenACC.
 
 Stage script: change_loops_gpu.py [--fixed-form] -i INPUT -o OUTPUT

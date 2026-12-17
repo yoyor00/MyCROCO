@@ -7,9 +7,9 @@ CROCO_OPENACC_ENABLED = $(filter -DCROCO_OPENACC -DCROCO_OPENACC=%,$(CPPFLAGS))
 CROCO_STAGE_OPTIONS_PRE = $(foreach s,$(CROCO_STAGE_SCRIPTS_PRE),--script $(s))
 CROCO_STAGE_OPTIONS_POST = $(foreach s,$(CROCO_STAGE_SCRIPTS_POST),--script $(s))
 
-COMPILE_CROCO_STAGES_PRE = $(PYTHON) ./python/compile_croco_stages.py \
+COMPILE_CROCO_STAGES_PRE = ./python/compile_croco_stages.py \
 	$(CROCO_STAGE_OPTIONS_PRE)
-COMPILE_CROCO_STAGES_POST = $(PYTHON) ./python/compile_croco_stages.py \
+COMPILE_CROCO_STAGES_POST = ./python/compile_croco_stages.py \
 	$(CROCO_STAGE_OPTIONS_POST)
-COMPILE_CROCO_STAGES_ALL = $(PYTHON) ./python/compile_croco_stages.py \
+COMPILE_CROCO_STAGES_ALL = ./python/compile_croco_stages.py \
 	$(CROCO_STAGE_OPTIONS_PRE) $(CROCO_STAGE_OPTIONS_POST)

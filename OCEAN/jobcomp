@@ -20,7 +20,6 @@
 # CROCO_CFT1           : compiler
 # CROCO_FFLAGS1        : compilation options
 # NPROCS               : number of process at compilation
-# PYTHON               : Python interpreter for the build scripts (default: python3)
 #
 # Note that environment or commande line
 # variables overwrite hard-coded options
@@ -199,10 +198,6 @@ MPIF90="${CROCO_MPIF90-$MPIF90}"
 #
 MAKE=gmake
 which $MAKE > /dev/null 2>&1 || MAKE=make
-
-# Make uses the same PYTHON for the build scripts.
-PYTHON="${PYTHON:-python3}"
-export PYTHON
 
 #
 # clean scratch area
