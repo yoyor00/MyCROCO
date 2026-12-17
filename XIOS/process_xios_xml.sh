@@ -52,6 +52,12 @@ if [[ -z ${OCE_XIOS+x} ]] || [[ ${OCE_XIOS} == TRUE ]]; then
     else
         \cp -f ${ROOT_DIR}/OCEAN/cppdefs_dev.h $XIOS_NAM_DIR/
     fi
+    # set_global_definitions.h includes overlapping_schwarz_2d.h
+    if [[ -f ${RUNDIR}/overlapping_schwarz_2d.h && "${XIOS_NAM_DIR}" != "${RUNDIR}" ]]; then
+        \cp -f ${RUNDIR}/overlapping_schwarz_2d.h $XIOS_NAM_DIR/
+    else
+        \cp -f ${ROOT_DIR}/OCEAN/overlapping_schwarz_2d.h $XIOS_NAM_DIR/
+    fi
     ##
 
     ## cpp-process the xml files (except iodef.xml) for croco
