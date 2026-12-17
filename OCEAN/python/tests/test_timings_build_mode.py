@@ -10,7 +10,7 @@ from pathlib import Path
 OCEAN = Path(__file__).resolve().parents[2]
 MAKE = shutil.which("gmake") or shutil.which("make")
 FLAG = "-DCROCO_TIMINGS"
-STAGE = "--stage-script timings_convert.py"
+STAGE = "--script timings_convert.py"
 
 
 @unittest.skipUnless(MAKE, "GNU make not available")
@@ -80,7 +80,7 @@ class TestTimingsBuildMode(unittest.TestCase):
                             self.assertLess(stage, mpc)
 
     def test_agrif_math_stage_runs_after_conv(self):
-        math = "--stage-script inject_math_bit_identical.py"
+        math = "--script inject_math_bit_identical.py"
         for target in ("fixed.o", "free.o"):
             with self.subTest(target=target):
                 result = self.make(

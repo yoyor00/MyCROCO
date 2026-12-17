@@ -17,12 +17,15 @@
 # -DCROCO_* CPPFLAGS select them; math must run before loops.
 CROCO_MATH_ENABLED = $(filter -DCROCO_BIT_IDENTICAL_RUN -DCROCO_BIT_IDENTICAL_RUN=%,$(CPPFLAGS))
 CROCO_TIMINGS_ENABLED = $(filter -DCROCO_TIMINGS -DCROCO_TIMINGS=%,$(CPPFLAGS))
+CROCO_OPENACC_ENABLED = $(filter -DCROCO_OPENACC -DCROCO_OPENACC=%,$(CPPFLAGS))
 CROCO_STAGE_SCRIPTS = $(if $(CROCO_MATH_ENABLED),inject_math_bit_identical.py) \
 	$(if $(CROCO_TIMINGS_ENABLED),timings_convert.py)
-CROCO_STAGE_OPTIONS = $(foreach s,$(CROCO_STAGE_SCRIPTS),--stage-script $(s))
+CROCO_STAGE_SCRIPTS_F = $(CROCO_STAGE_SCRIPTS) \
+	$(if $(CROCO_OPENACC_ENABLED),change_loops_gpu.py)
+CROCO_STAGE_OPTIONS = $(foreach s,$(CROCO_STAGE_SCRIPTS),--script $(s))
 CROCO_STAGES = $(PYTHON) ./python/compile_stages.py $(CROCO_STAGE_OPTIONS)
-CROCO_STAGES_F = $(PYTHON) ./python/compile_stages.py $(CROCO_STAGE_OPTIONS) \
-	--stage-script change_loops_gpu.py
+CROCO_STAGES_F = $(PYTHON) ./python/compile_stages.py \
+	$(foreach s,$(CROCO_STAGE_SCRIPTS_F),--script $(s))
 
 .F.o:
 	$(CPP) -P $(CPPFLAGS) $*.F > $*_preproc.f

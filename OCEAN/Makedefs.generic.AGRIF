@@ -11,10 +11,10 @@ CROCO_MATH_ENABLED = $(filter -DCROCO_BIT_IDENTICAL_RUN -DCROCO_BIT_IDENTICAL_RU
 CROCO_TIMINGS_ENABLED = $(filter -DCROCO_TIMINGS -DCROCO_TIMINGS=%,$(CPPFLAGS))
 CROCO_STAGE_SCRIPTS_PRE = $(if $(CROCO_TIMINGS_ENABLED),timings_convert.py)
 CROCO_STAGES_PRE = $(PYTHON) ./python/compile_stages.py \
-	$(foreach s,$(CROCO_STAGE_SCRIPTS_PRE),--stage-script $(s))
+	$(foreach s,$(CROCO_STAGE_SCRIPTS_PRE),--script $(s))
 CROCO_STAGE_SCRIPTS = $(if $(CROCO_MATH_ENABLED),inject_math_bit_identical.py)
 CROCO_STAGES = $(PYTHON) ./python/compile_stages.py \
-	$(foreach s,$(CROCO_STAGE_SCRIPTS),--stage-script $(s))
+	$(foreach s,$(CROCO_STAGE_SCRIPTS),--script $(s))
 
 .f.o:
 	$(CFT) -c $(FFLAGS) $*_.f -o $*.o

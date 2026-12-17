@@ -553,6 +553,7 @@ unset COMPILEOPENACC
 echo "Checking COMPILEOPENACC..."
 if $($CPP1 testkeys.F | grep -i -q openaccisdefined) ; then
    COMPILEOPENACC=TRUE
+   CPPFLAGS1="$CPPFLAGS1 -DCROCO_OPENACC"
    if [[ $FC == pgfortran || $FC == nvfortran ]] ; then
         # '-acc=gpu' is explicit so a later --fflags cannot override it; rdc is added below only with --bit-identical-run.
         FFLAGS1="$FFLAGS1 -Minfo=accel"

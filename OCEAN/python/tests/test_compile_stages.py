@@ -63,17 +63,17 @@ class TestCompileStages(unittest.TestCase):
 
     def test_same_input_and_output_is_in_place(self):
         result, out = self.run_stages(
-            ANNOTATED, "--stage-script", "timings_convert.py", output=False)
+            ANNOTATED, "--script", "timings_convert.py", output=False)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("call timings_start('main', -1)", out)
 
     def test_timings(self):
-        result, out = self.run_stages(ANNOTATED, "--stage-script", "timings_convert.py")
+        result, out = self.run_stages(ANNOTATED, "--script", "timings_convert.py")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("call timings_start('main', -1)", out)
 
     def test_loops(self):
-        result, out = self.run_stages(LOOPS_SRC, "--stage-script", "change_loops_gpu.py")
+        result, out = self.run_stages(LOOPS_SRC, "--script", "change_loops_gpu.py")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("!$acc loop private(FC1D) vector", out)
         self.assertIn("DO j=Jstr,Jend", out)
@@ -81,7 +81,7 @@ class TestCompileStages(unittest.TestCase):
     def test_math_with_fixed_form(self):
         text = "      subroutine s\n      end\n"
         result, out = self.run_stages(
-            text, "--stage-script", "inject_math_bit_identical.py", "--fixed-form")
+            text, "--script", "inject_math_bit_identical.py", "--fixed-form")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("\n      use math_bit_identical\n", out)
 
@@ -90,22 +90,22 @@ class TestCompileStages(unittest.TestCase):
         # the loop as device code and rewrite '**2.0' to pow().
         result, out = self.run_stages(
             LOOPS_SRC,
-            "--stage-script", "inject_math_bit_identical.py",
-            "--stage-script", "change_loops_gpu.py", "--fixed-form")
+            "--script", "inject_math_bit_identical.py",
+            "--script", "change_loops_gpu.py", "--fixed-form")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("FC1D(k)=b(i,j)**2.0", out)
         self.assertNotIn("pow(", out)
 
         result, out = self.run_stages(
             LOOPS_SRC,
-            "--stage-script", "change_loops_gpu.py",
-            "--stage-script", "inject_math_bit_identical.py", "--fixed-form")
+            "--script", "change_loops_gpu.py",
+            "--script", "inject_math_bit_identical.py", "--fixed-form")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("pow(", out)
 
     def test_stage_error(self):
         result, out = self.run_stages(
-            "!$croco timings stopp\n", "--stage-script", "timings_convert.py")
+            "!$croco timings stopp\n", "--script", "timings_convert.py")
         self.assertEqual(result.returncode, 1)
         self.assertIn("timings_convert.py", result.stderr)
         self.assertIn("in.F:1:", result.stderr)
@@ -115,7 +115,7 @@ class TestCompileStages(unittest.TestCase):
     def test_input_is_removed_by_default(self):
         cases = (
             ("      subroutine s\n      end\n", ()),
-            (ANNOTATED, ("--stage-script", "timings_convert.py")),
+            (ANNOTATED, ("--script", "timings_convert.py")),
         )
         for text, options in cases:
             with self.subTest(options=options):
@@ -135,7 +135,7 @@ class TestCompileStages(unittest.TestCase):
     def test_no_clean_keeps_input(self):
         cases = (
             ("      subroutine s\n      end\n", ()),
-            (ANNOTATED, ("--stage-script", "timings_convert.py")),
+            (ANNOTATED, ("--script", "timings_convert.py")),
         )
         for text, options in cases:
             with self.subTest(options=options):
@@ -158,7 +158,7 @@ class TestCompileStages(unittest.TestCase):
         src.write_text("!$croco timings stopp\n")
         result = subprocess.run(
             [sys.executable, str(self.script),
-             "--stage-script", "timings_convert.py",
+             "--script", "timings_convert.py",
              "-i", str(src), "-o", str(dst)],
             capture_output=True, text=True)
         self.assertEqual(result.returncode, 1)
@@ -168,20 +168,20 @@ class TestCompileStages(unittest.TestCase):
     def test_missing_stage_script(self):
         for name in ("nope.py", "nope/missing.py"):
             with self.subTest(name=name):
-                result, out = self.run_stages(ANNOTATED, "--stage-script", name)
+                result, out = self.run_stages(ANNOTATED, "--script", name)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("no stage script", result.stderr)
                 self.assertIsNone(out)
 
     def test_stage_script_with_absolute_path(self):
         path = str(STAGE_DIR / "change_loops_gpu.py")
-        result, out = self.run_stages(LOOPS_SRC, "--stage-script", path)
+        result, out = self.run_stages(LOOPS_SRC, "--script", path)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("!$acc loop private(FC1D) vector", out)
 
     def test_stage_script_with_relative_path(self):
         result, out = self.run_stages(
-            LOOPS_SRC, "--stage-script", "python/stage_scripts/change_loops_gpu.py",
+            LOOPS_SRC, "--script", "python/stage_scripts/change_loops_gpu.py",
             cwd=self.tmp)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("!$acc loop private(FC1D) vector", out)

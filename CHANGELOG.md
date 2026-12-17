@@ -15,7 +15,7 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 - Compiling CROCO needs Python 3.7 or newer (`jobcomp` checks it), run as
   `$(PYTHON)` (default `python3`). The compile stages are one call of
-  `OCEAN/python/compile_stages.py --stage-script NAME ... -i IN -o OUT`;
+  `OCEAN/python/compile_stages.py --script NAME ... -i IN -o OUT`;
   scripts live in `OCEAN/python/stage_scripts/` and take the same options.
   `compile_stages.py` removes its input after success unless it is also the
   output or `--no-clean` is given.

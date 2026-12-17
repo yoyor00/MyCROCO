@@ -2,11 +2,11 @@
 """Run stage scripts in order on one preprocessed Fortran file.
 
 Usage:
-  compile_stages.py [--fixed-form] [--no-clean] --stage-script NAME ... -i INPUT -o OUTPUT
+  compile_stages.py [--fixed-form] [--no-clean] --script NAME ... -i INPUT -o OUTPUT
 
 NAME is a script in stage_scripts/ next to this file, or a path if it
 contains '/'.  Scripts run in order as NAME [--fixed-form] -i IN -o OUT.
-Without --stage-script, INPUT is copied to OUTPUT.  After success, INPUT is
+Without --script, INPUT is copied to OUTPUT.  After success, INPUT is
 removed unless it is OUTPUT or --no-clean is given.
 """
 
@@ -26,7 +26,7 @@ def main(argv=None):
     )
     parser.add_argument("--fixed-form", action="store_true")
     parser.add_argument(
-        "--stage-script", action="append", default=[], metavar="NAME",
+        "--script", action="append", default=[], metavar="NAME",
         help="stage script in stage_scripts/, repeat in run order",
     )
     parser.add_argument(
@@ -37,7 +37,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     scripts = []
-    for name in args.stage_script:
+    for name in args.script:
         path = Path(name) if "/" in name else STAGE_DIR / name
         if not path.is_file():
             raise SystemExit("compile_stages.py: no stage script {0}".format(path))
