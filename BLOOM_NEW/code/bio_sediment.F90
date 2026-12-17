@@ -8,7 +8,7 @@ MODULE bio_sediment
     USE comBIOLink_helping
     USE COMBLOOM
 #if defined MUSTANG
-   USE comMUSTANG
+   USE mustang_com
 #endif
 
 

@@ -571,9 +571,6 @@
 #ifdef TIDES_MAS
 # define MASKING
 #endif
-#if defined TIDES_MAS  && !defined USE_CALENDAR
-#error "TIDES with TIDES_MAS requires USE_CALENDAR "
-#endif
 
 /*
 ======================================================================
@@ -604,17 +601,20 @@
     PSOURCE / PSOURCE_NCFILE option
 ======================================================================
 */
+#if defined PSOURCE_NCFILE_TS && !defined PSOURCE_NCFILE
+# define PSOURCE_NCFILE
+#endif
+#if defined PSOURCE_NCFILE
+# ifndef PSOURCE_MASS
+#  define PSOURCE
+# endif
+#endif
 #if defined PSOURCE || defined PSOURCE_MASS
 # define ANA_PSOURCE  /* ON: set vertical profil for qbar */
 # undef RIVER_RAMP
 #endif
 #ifdef PSOURCE_MASS
 # undef PSOURCE
-#endif
-#if defined PSOURCE_NCFILE
-# define PSOURCE
-# define ANA_PSOURCE
-# undef RIVER_RAMP
 #endif
 
 /*
@@ -647,10 +647,6 @@
 #ifdef BULK_FLUX
 # ifdef ONLINE
 #  define CUBIC_INTERP
-#  ifdef BULK_MONTH_1DIGIT   /* Check if options are defined in cppdefs.h */
-#  else
-#   undef BULK_MONTH_1DIGIT
-#  endif
 # endif
 # ifdef BULK_ECUMEV0
 #  define BULK_GUSTINESS
@@ -871,10 +867,8 @@
 #ifdef MUSTANG
 # undef  SEDIMENT
 # define SUBSTANCE
-# define USE_CALENDAR
 # define TEMPERATURE
 # define SALINITY
-# define key_nofluxwat_IWS
 #endif /* MUSTANG */
 
 
@@ -987,9 +981,6 @@
 
 #endif /* AGRIF */
 
-#if defined AGRIF && defined EXACT_RESTART
-# error "AGRIF with EXACT_RESTART is not yet implemented"
-#endif
 
 #if defined AGRIF && defined XIOS && \
       ( defined OA_COUPLING || defined OW_COUPLING )
@@ -1043,7 +1034,6 @@
 ======================================================================
 */
 #ifndef SOLVE3D
-# undef AVERAGES_K
 # undef TRACERS
 # undef TEMPERATURE
 # undef SALINITY
@@ -1099,4 +1089,21 @@
 #define DOLOOP2D(i1,i2,j1,j2) do j=j1,j2
 #else
 #define DOLOOP2D_R(irange,jrange) DOLOOP2D(irange,jrange)
+#endif
+
+/*
+======================================================================
+   Consistency checks (formerly check_switches2.F, now at build time)
+   Reported here to reproduce this exact behaviour but many others
+   could be done.
+======================================================================
+*/
+#if defined EW_PERIODIC && ( defined OBC_WEST || defined OBC_EAST )
+# error "EW_PERIODIC is incompatible with OBC_WEST / OBC_EAST"
+#endif
+#if defined NS_PERIODIC && ( defined OBC_SOUTH || defined OBC_NORTH )
+# error "NS_PERIODIC is incompatible with OBC_SOUTH / OBC_NORTH"
+#endif
+#if defined ANA_VMIX && defined LMD_MIXING
+# error "More than one vertical mixing scheme: ANA_VMIX and LMD_MIXING"
 #endif

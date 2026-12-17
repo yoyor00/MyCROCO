@@ -29,7 +29,11 @@
      &     ldefdia_avg, ntsdia_avg, nwrtdia_avg, nrpfdia_avg,
      &     dianame_avg
 #endif
+      use tools_calendar, only: tool_check_output_origin
 
+# ifdef NC4PAR
+      use mpi
+# endif
       implicit none
 # include "param.h"
 # include "mixing.h"
@@ -40,7 +44,6 @@
 # include "netcdf.inc"
 # ifdef NC4PAR
 #  include "mpi_cpl.h"
-      include 'mpif.h'
 # endif
       logical create_new_file, res
       integer ncid, total_rec, ierr, rec, lstr,lvar,lenstr, timedim
@@ -58,6 +61,7 @@
 #  define rec_per_file nrpfdia
 #  define wrt3D wrtdia3D
 #  define vidTime diaTime
+#  define vidOrigin dia_origin_in_sec
 #  define vidTstep diaTstep
 !
 #  define vidTXadv diaTXadv
@@ -73,6 +77,7 @@
 !
 #  ifdef DIAGNOSTICS_TS_MLD
 #   define wrt2D wrtdia2D
+#   define wrt_mld wrtdia_mld
 #   define vidTXadv_mld diaTXadv_mld
 #   define vidTYadv_mld diaTYadv_mld
 #   define vidTVadv_mld diaTVadv_mld
@@ -82,9 +87,9 @@
 #   define vidTrate_mld diaTrate_mld
 #   define vidTentr_mld diaTentr_mld
 #   define vidTaver_mld diaTaver_mld
-#   ifdef DIAGNOSTICS_TS_MLD_DENS
-#    define vidTcrit_mld diaTcrit_mld 
-#   endif
+#   define vidmld_turb diamld_turb 
+#   define vidmld_dens diamld_dens 
+#   define vidmld_temp diamld_temp 
 #  endif
 !
 # else /* AVRH */
@@ -93,6 +98,7 @@
 #  define rec_per_file nrpfdia_avg
 #  define wrt3D wrtdia3D_avg
 #  define vidTime diaTime_avg
+#  define vidOrigin dia_avg_origin_in_sec
 #  define vidTstep diaTstep_avg
 !
 #  define vidTXadv diaTXadv_avg
@@ -108,6 +114,7 @@
 !
 #  ifdef DIAGNOSTICS_TS_MLD
 #   define wrt2D wrtdia2D_avg
+#   define wrt_mld wrtdia_mld_avg
 #   define vidTXadv_mld diaTXadv_mld_avg
 #   define vidTYadv_mld diaTYadv_mld_avg
 #   define vidTVadv_mld diaTVadv_mld_avg
@@ -117,9 +124,9 @@
 #   define vidTrate_mld diaTrate_mld_avg
 #   define vidTentr_mld diaTentr_mld_avg
 #   define vidTaver_mld diaTaver_mld_avg
-#   ifdef DIAGNOSTICS_TS_MLD_DENS
-#    define vidTcrit_mld diaTcrit_mld_avg 
-#   endif
+#   define vidmld_turb diamld_turb_avg 
+#   define vidmld_dens diamld_dens_avg 
+#   define vidmld_temp diamld_temp_avg 
 #  endif
 !
         character*60 text
@@ -134,12 +141,16 @@
         lvar=total_rec-(1+mod(total_rec-1, rec_per_file))
         call insert_time_index (ncname, lstr, lvar, ierr)
         if (ierr .ne. 0) goto 99
+      else
+        lvar=0
       endif
 !
 !  Create a new diagnostics data file.
 !-------------------------------------
 !
-# ifdef DO_NOT_OVERWRITE
+! Create a new file only at the first record of a file; otherwise open
+! the existing file and append (restart-safe: never overwrite a file
+! that already holds records from a previous run segment).
       if (lvar.eq.total_rec-1) then
 #  ifndef AVRH
         create_new_file=ldefdia
@@ -147,19 +158,8 @@
         create_new_file=ldefdia_avg
 # endif
       else
-#  ifndef AVRH
         create_new_file=.false.
-#  else
-        create_new_file=.false.
-#  endif
       endif
-# else
-#  ifndef AVRH
-      create_new_file=ldefdia
-#  else
-      create_new_file=ldefdia_avg
-#  endif
-# endif
 !
       if (ncid.ne.-1) create_new_file=.false.
 # if defined MPI & !defined PARALLEL_FILES  & !defined NC4PAR
@@ -297,6 +297,8 @@
 
         call nf_add_attribute(ncid, vidTime, vname(:,indxTime), 5,
      &       NF_FOUT, ierr)
+
+        vidOrigin=start_date_in_sec
 !
 ! Tracer diagnostics variables :
 ! ------ ----------- ---------
@@ -789,38 +791,101 @@
        call nf_add_attribute(ncid,vidTaver_mld(itrc),
      &      vname(:,indxTaver_mld+itrc-1),5, NF_FOUT, ierr)
 !
-#  if defined DIAGNOSTICS_TS_MLD_DENS
-!  Tcrit indxTcrit on MLD (only defined for itrc=1,2)
+!  mld indxmld_turb (only defined for itrc=1)
 !
-         if (itrc.le.2) then
-           lvar=lenstr(vname(1,indxTcrit_mld+itrc-1))
-           ierr=nf_def_var (ncid, vname(1,indxTcrit_mld+itrc-1)(1:lvar),
-     &                           NF_FOUT, 3, r2dgrd, vidTcrit_mld(itrc))
+         if (wrt_mld(1)) then
+          if (itrc == 1) then
+            lvar=lenstr(vname(1,indxmld_turb+itrc-1))
+            ierr=nf_def_var(ncid, vname(1,indxmld_turb+itrc-1)(1:lvar),
+     &                          NF_FOUT, 3, r2dgrd, vidmld_turb)
 #   ifdef NC4PAR
-           ierr=nf_var_par_access(ncid,vidTcrit_mld(itrc),nf_collective)
+            ierr=nf_var_par_access(ncid,vidmld_turb,nf_collective)
 #   endif
 #   ifndef AVRH
-           lvar=lenstr(vname(2,indxTcrit_mld+itrc-1))
-           ierr=nf_put_att_text (ncid, vidTcrit_mld(itrc), 'long_name',
-     &                     lvar, vname(2,indxTcrit_mld+itrc-1)(1:lvar))
+            lvar=lenstr(vname(2,indxmld_turb+itrc-1))
+            ierr=nf_put_att_text (ncid, vidmld_turb, 'long_name',
+     &                     lvar, vname(2,indxmld_turb+itrc-1)(1:lvar))
 #   else
-           text='averaged '/ /vname(2,indxTcrit_mld+itrc-1)
-           lvar=lenstr(text)
-           ierr=nf_put_att_text (ncid, vidTcrit_mld(itrc), 'long_name',
+            text='averaged '/ /vname(2,indxmld_turb+itrc-1)
+            lvar=lenstr(text)
+            ierr=nf_put_att_text (ncid, vidmld_turb, 'long_name',
      &                                          lvar, text(1:lvar))
 #   endif
-           lvar=lenstr(vname(3,indxTcrit_mld+itrc-1))
-           ierr=nf_put_att_text (ncid, vidTcrit_mld(itrc),'units',
-     &                     lvar, vname(3,indxTcrit_mld+itrc-1)(1:lvar))
-           lvar=lenstr(vname(4,indxTcrit_mld+itrc-1))
-           ierr=nf_put_att_text (ncid, vidTcrit_mld(itrc),'field',
-     &                     lvar, vname(4,indxTcrit_mld+itrc-1)(1:lvar))
+            lvar=lenstr(vname(3,indxmld_turb+itrc-1))
+            ierr=nf_put_att_text (ncid, vidmld_turb,'units',
+     &                     lvar, vname(3,indxmld_turb+itrc-1)(1:lvar))
+            lvar=lenstr(vname(4,indxmld_turb+itrc-1))
+            ierr=nf_put_att_text (ncid, vidmld_turb,'field',
+     &                     lvar, vname(4,indxmld_turb+itrc-1)(1:lvar))
 
-       call nf_add_attribute(ncid,vidTcrit_mld(itrc),
-     &      vname(:,indxTcrit_mld+itrc-1),5, NF_FOUT, ierr)
+       call nf_add_attribute(ncid,vidmld_turb,
+     &      vname(:,indxmld_turb+itrc-1),5, NF_FOUT, ierr)
+          endif
          endif
-#  endif/* DIAGNOSTICS_TS_MLD_DENS */
 !
+!  mld indxmld_dens (only defined for itrc=1)
+!
+         if (wrt_mld(2)) then
+          if (itrc == 1) then
+            lvar=lenstr(vname(1,indxmld_dens+itrc-1))
+            ierr=nf_def_var(ncid, vname(1,indxmld_dens+itrc-1)(1:lvar),
+     &                          NF_FOUT, 3, r2dgrd, vidmld_dens)
+#   ifdef NC4PAR
+            ierr=nf_var_par_access(ncid,vidmld_dens,nf_collective)
+#   endif
+#   ifndef AVRH
+            lvar=lenstr(vname(2,indxmld_dens+itrc-1))
+            ierr=nf_put_att_text (ncid, vidmld_dens, 'long_name',
+     &                     lvar, vname(2,indxmld_dens+itrc-1)(1:lvar))
+#   else
+            text='averaged '/ /vname(2,indxmld_dens+itrc-1)
+            lvar=lenstr(text)
+            ierr=nf_put_att_text (ncid, vidmld_dens, 'long_name',
+     &                                          lvar, text(1:lvar))
+#   endif
+            lvar=lenstr(vname(3,indxmld_dens+itrc-1))
+            ierr=nf_put_att_text (ncid, vidmld_dens,'units',
+     &                     lvar, vname(3,indxmld_dens+itrc-1)(1:lvar))
+            lvar=lenstr(vname(4,indxmld_dens+itrc-1))
+            ierr=nf_put_att_text (ncid, vidmld_dens,'field',
+     &                     lvar, vname(4,indxmld_dens+itrc-1)(1:lvar))
+
+       call nf_add_attribute(ncid,vidmld_dens,
+     &      vname(:,indxmld_dens+itrc-1),5, NF_FOUT, ierr)
+          endif
+         endif
+!
+!  mld indxmld_temp (only defined for itrc=1)
+!
+         if (wrt_mld(3)) then
+          if (itrc == 1) then
+            lvar=lenstr(vname(1,indxmld_temp+itrc-1))
+            ierr=nf_def_var(ncid, vname(1,indxmld_temp+itrc-1)(1:lvar),
+     &                          NF_FOUT, 3, r2dgrd, vidmld_temp)
+#   ifdef NC4PAR
+            ierr=nf_var_par_access(ncid,vidmld_temp,nf_collective)
+#   endif
+#   ifndef AVRH
+            lvar=lenstr(vname(2,indxmld_temp+itrc-1))
+            ierr=nf_put_att_text (ncid, vidmld_temp, 'long_name',
+     &                     lvar, vname(2,indxmld_temp+itrc-1)(1:lvar))
+#   else
+            text='averaged '/ /vname(2,indxmld_temp+itrc-1)
+            lvar=lenstr(text)
+            ierr=nf_put_att_text (ncid, vidmld_temp, 'long_name',
+     &                                          lvar, text(1:lvar))
+#   endif
+            lvar=lenstr(vname(3,indxmld_temp+itrc-1))
+            ierr=nf_put_att_text (ncid, vidmld_temp,'units',
+     &                     lvar, vname(3,indxmld_temp+itrc-1)(1:lvar))
+            lvar=lenstr(vname(4,indxmld_temp+itrc-1))
+            ierr=nf_put_att_text (ncid, vidmld_temp,'field',
+     &                     lvar, vname(4,indxmld_temp+itrc-1)(1:lvar))
+
+       call nf_add_attribute(ncid,vidmld_temp,
+     &      vname(:,indxmld_temp+itrc-1),5, NF_FOUT, ierr)
+          endif
+         endif
         endif
 # endif /* DIAGNOSTICS_TS_MLD */
        enddo
@@ -877,7 +942,7 @@
               rec=rec-ierr
             elseif (rec_per_file.eq.0) then
               total_rec=rec+1           ! <-- set to the next record
-# if defined MPI & !defined PARALLEL_FILES
+# if defined MPI & !defined PARALLEL_FILES & !defined NC4PAR
               if (mynode.gt.0) total_rec=total_rec-1
 # endif
             endif
@@ -928,6 +993,8 @@
 # ifdef NC4PAR
         ierr=nf_var_par_access(ncid,vidTime,nf_collective)
 # endif
+        call tool_check_output_origin(ncid, vidTime, start_date_in_sec,
+     &                                 vidOrigin)
 !
 ! Tracer flux diagnostics variables :
 ! ------ ---- ----------- ---------
@@ -1181,24 +1248,61 @@
 #  ifdef NC4PAR
           ierr=nf_var_par_access(ncid,vidTaver_mld(itrc),nf_collective)
 #  endif
-#  if defined DIAGNOSTICS_TS_MLD_DENS
 !
-!  indxTcrit on MLD (only defined for itrc=1,2)
+!  indxmld_turb (only defined for itrc=1)
 !
-       if (itrc.le.2) then
-        lvar=lenstr(vname(1,indxTcrit_mld+itrc-1))
-        ierr=nf_inq_varid (ncid,vname(1,indxTcrit_mld+itrc-1)(1:lvar),
-     &                                        vidTcrit_mld(itrc))
-          if (ierr .ne. nf_noerr) then
-            write(stdout,1) vname(1,indxTcrit_mld+itrc-1)(1:lvar),
+       if (wrt_mld(1)) then
+        if (itrc == 1) then
+         lvar=lenstr(vname(1,indxmld_turb+itrc-1))
+         ierr=nf_inq_varid (ncid,vname(1,indxmld_turb+itrc-1)(1:lvar),
+     &                                        vidmld_turb)
+           if (ierr .ne. nf_noerr) then
+             write(stdout,1) vname(1,indxmld_turb+itrc-1)(1:lvar),
      &                                         ncname(1:lstr)
-            goto 99                                       !--> ERROR
-          endif
+             goto 99                                       !--> ERROR
+           endif
 #   ifdef NC4PAR
-          ierr=nf_var_par_access(ncid,vidTcrit_mld(itrc),nf_collective)
+           ierr=nf_var_par_access(ncid,vidmld_turb,nf_collective)
 #   endif
+        endif
        endif
-#  endif /*DIAGNOSTICS_TS_MLD_DENS*/
+!
+!  indxmld_dens (only defined for itrc=1)
+!
+       if (wrt_mld(2)) then
+        if (itrc == 1) then
+         lvar=lenstr(vname(1,indxmld_dens+itrc-1))
+         ierr=nf_inq_varid (ncid,vname(1,indxmld_dens+itrc-1)(1:lvar),
+     &                                        vidmld_dens)
+           if (ierr .ne. nf_noerr) then
+             write(stdout,1) vname(1,indxmld_dens+itrc-1)(1:lvar),
+     &                                         ncname(1:lstr)
+             goto 99                                       !--> ERROR
+           endif
+#   ifdef NC4PAR
+           ierr=nf_var_par_access(ncid,vidmld_dens,nf_collective)
+#   endif
+        endif
+       endif
+!
+!  indxmld_temp (only defined for itrc=1)
+!
+       if (wrt_mld(3)) then
+        if (itrc == 1) then
+         lvar=lenstr(vname(1,indxmld_temp+itrc-1))
+         ierr=nf_inq_varid (ncid,vname(1,indxmld_temp+itrc-1)(1:lvar),
+     &                                        vidmld_temp)
+           if (ierr .ne. nf_noerr) then
+             write(stdout,1) vname(1,indxmld_temp+itrc-1)(1:lvar),
+     &                                         ncname(1:lstr)
+             goto 99                                       !--> ERROR
+           endif
+#   ifdef NC4PAR
+           ierr=nf_var_par_access(ncid,vidmld_temp,nf_collective)
+#   endif
+        endif
+       endif
+
         endif
 
 !
@@ -1253,6 +1357,7 @@
 # undef rec_per_file
 # undef wrt3D
 # undef vidTime
+# undef vidOrigin
 # undef vidTstep
 !
 # undef vidTXadv
@@ -1268,6 +1373,7 @@
 !
 # ifdef DIAGNOSTICS_TS_MLD
 #  undef wrt2D
+#  undef wrt_mld
 #  undef vidTXadv_mld
 #  undef vidTYadv_mld
 #  undef vidTVadv_mld
@@ -1277,9 +1383,9 @@
 #  undef vidTrate_mld
 #  undef vidTentr_mld
 #  undef vidTaver_mld
-#  ifdef DIAGNOSTICS_TS_MLD_DENS
-#   undef vidTcrit_mld
-#  endif
+#  undef vidmld_turb
+#  undef vidmld_dens
+#  undef vidmld_temp
 # endif /*DIAGNOSTICS_TS_MLD*/
 !
 # ifdef AVERAGES

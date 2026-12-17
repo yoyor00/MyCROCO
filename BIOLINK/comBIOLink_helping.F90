@@ -19,7 +19,7 @@
 #include "coupleur_define_BIOLink.h"
 
       !! * Modules used
-      USE comsubstance
+      USE substance_com
 
       IMPLICIT NONE
 

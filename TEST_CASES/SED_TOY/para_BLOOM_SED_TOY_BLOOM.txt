@@ -290,6 +290,13 @@
      p_micz_captdet  = 0.8        !  Capturabilite  Microzoo/det                    | s.d.
      p_txfiltbenthmax  = 1.2  /   !  Taux maximum de filtration par le zoobenthos   | m3.d-1.m-2
 :
+:-----------------------------------------------------------------------------
+: namatmdepo	ATMOSPHERIC DEPOSITION (dust)
+:-----------------------------------------------------------------------------
+ &namatmdepo
+     l_atmdepo = .false.   /   !  Activate atmospheric (dust) deposition         | s.d.
+:
+:-----------------------------------------------------------------------------
 : namtracerP	PARAMETRES pour tracer P
 :-----------------------------------------------------------------------------
  &namtracerP

@@ -90,11 +90,11 @@
 ! [This separation and constraining algorithm is subsequently used
 ! in computation of pressure gradient in the prsgrd routine]
 !
-! If so prescribed compute the Brunt-Väisäla frequency [1/s^2] at
+! If so prescribed compute the square of Brunt-Väisäla frequency [1/s^2] at
 ! horizontal RHO-points and vertical W-points,
 !
 !                          g    d rho  |
-!             bvf^2 = - ------ ------- |                          (8)
+!               bvf = - ------ ------- |                          (8)
 !                        rho0    d z   | adiabatic
 !
 ! where density anomaly difference is computed by adiabatically
@@ -115,7 +115,7 @@
       use debug
 #endif
 #  ifdef MUSTANG
-      USE comsubstance, ONLY : ros, nvpc, l_subs2D
+      USE substance_com, ONLY : ros, nvpc, l_subs2D
 #  endif
 #  if !defined NONLIN_EOS
       USE croco_namelist, ONLY: R0, T0, S0, Tcoef, Scoef
@@ -254,7 +254,7 @@
 #  endif
 !
 !-----------------------------------------------------------------------
-!  Compute Brunt-Vaisala frequency (1/s2) at horizontal RHO-points
+!  Compute square of Brunt-Vaisala frequency (1/s2) at horizontal RHO-points
 !  and vertical W-points!
 !-----------------------------------------------------------------------
 !
@@ -398,7 +398,7 @@
          enddo
 #  endif
 !-----------------------------------------------------------------------
-!  Compute Brunt-Vaisala frequency (1/s2) at horizontal RHO-points
+!  Compute square of Brunt-Vaisala frequency (1/s2) at horizontal RHO-points
 !  and vertical W-points.
 !-----------------------------------------------------------------------
 !
@@ -620,6 +620,9 @@ c #  endif
 #  if !defined NONLIN_EOS
       USE croco_namelist, ONLY: R0, T0, S0, Tcoef, Scoef
 #  endif
+#  ifdef MPI
+      use mpi
+#  endif
       implicit none
 #  include "param.h"
       integer Istr,Iend,Jstr,Jend, i,j,k, NSUB
@@ -640,10 +643,10 @@ c #  endif
 #  endif
       real*QUAD mrho,vol
 #  ifdef MPI
-      include 'mpif.h'
 #   include "mpi_cpl.h"
       integer ierr
-      real*QUAD allrho(1,NNODES),allvol(1,NNODES)
+      real*8 d_mrho, d_vol
+      real*8 allrho(1,NNODES),allvol(1,NNODES)
 #  endif
 #  include "grid.h"
 #  include "ocean3d.h"
@@ -657,7 +660,17 @@ c #  endif
       dr00=r00-1000.
 #  endif
 
-!$acc kernels if(compute_on_device) default(present)
+!
+!  Serial on device on purpose: these sums become 'rho0' for the whole run,
+!  so host-order summation makes it independent of the reduction tree, the
+!  compiler and the thread count.  It is not bit-identical to the CPU value:
+!  'Hz', 'om_r', 'on_r' are device-computed and differ by a few ULP.
+!
+!  'copy(mrho,vol)' is required: scalars are firstprivate in a serial or
+!  parallel construct, so without it the sums never come back and 'rho0'
+!  becomes NaN.
+!
+!$acc serial if(compute_on_device) default(present) copy(mrho,vol)
       do k=1,N
         do j=Jstr,Jend
           do i=Istr,Iend
@@ -704,7 +717,7 @@ c #  endif
           enddo
         enddo
       enddo
-!$acc end kernels
+!$acc end serial
 
       mrho=mrho/vol
 !
@@ -727,10 +740,12 @@ C$OMP CRITICAL (rho_cr_rgn)
         tile_count=0                   ! it is, not always master.
         mrho=avg_rho/avg_vol
 #  ifdef MPI
-        call MPI_ALLGATHER(mrho,1,MPI_DOUBLE_PRECISION,
+        d_mrho=mrho
+        d_vol=vol
+        call MPI_ALLGATHER(d_mrho,1,MPI_DOUBLE_PRECISION,
      &                   allrho,1,MPI_DOUBLE_PRECISION,
      &                            MPI_COMM_WORLD,ierr)
-        call MPI_ALLGATHER(vol,1,MPI_DOUBLE_PRECISION,
+        call MPI_ALLGATHER(d_vol,1,MPI_DOUBLE_PRECISION,
      &                  allvol,1,MPI_DOUBLE_PRECISION,
      &                           MPI_COMM_WORLD,ierr)
         mrho=QuadZero

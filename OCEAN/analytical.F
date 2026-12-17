@@ -131,14 +131,14 @@
       if (itrc.eq.itemp) then
         do j=JstrR,JendR
           do i=IstrR,IendR
-            if (trim(testcase_name) == 'SC_KATO_PHILLIPS') then
+            if (testcase_name == 'SC_KATO_PHILLIPS') then
 #       if defined DYFAMED
               btflx(i,j,itemp)=0
 #       else
               btflx(i,j,itemp)=-1.0e-5*(0.01)**2/(g*Tcoef/rho0)
 #       endif
-            elseif (trim(testcase_name) == 'SC_WILLIS_DEARDORFF' .or.
-     &              trim(testcase_name) == 'SC_DIURNAL_CYCLE') then
+            elseif (testcase_name == 'SC_WILLIS_DEARDORFF' .or.
+     &              testcase_name == 'SC_DIURNAL_CYCLE') then
               btflx(i,j,itemp)=-1.0e-5*0.01
             else
               btflx(i,j,itemp)=0.
@@ -228,7 +228,7 @@ C$    integer  trd, omp_get_thread_num
 !
 # include "compute_auxiliary_bounds.h"
 !
-      select case (trim(testcase_name))
+      select case (testcase_name)
       case ('SEAMOUNT')
         cff=(1./50.e3)**2
         cff1=0.5*xl+time*1.
@@ -349,7 +349,7 @@ C$    integer  trd, omp_get_thread_num
       windamp = 0.
 
 !$acc kernels if(compute_on_device) default(present)
-      select case (trim(testcase_name))
+      select case (testcase_name)
       case ('BASIN')
         cff1=0.0001 * 0.5*(1.+tanh((time-6.*86400.)/(3.*86400.)))
         cff2=2.*pi/el
@@ -441,7 +441,7 @@ C$    integer  trd, omp_get_thread_num
 #  endif
       case ('SED_TOY', 'SED_TOY_ROUSE', 'SED_TOY_FLOC_0D',
      &      'SED_TOY_FLOC_1D', 'SED_TOY_RESUSP', 'SED_TOY_CONSOLID')
-        select case (trim(testcase_name))
+        select case (testcase_name)
         case ('SED_TOY_ROUSE')
           cff1=0.001875
         case ('SED_TOY_FLOC_0D')
@@ -481,7 +481,7 @@ C$    integer  trd, omp_get_thread_num
 !  Set kinematic surface momentum flux (wind stress) component in the
 !  ETA-direction (m^2/s^2) at horizontal V-points.
 !
-      select case (trim(testcase_name))
+      select case (testcase_name)
       case ('INNERSHELF', 'INNERSHELF_EKMAN')
         do j=JstrR,JendR
           do i=IstrR,IendR
@@ -566,7 +566,7 @@ C$    integer  trd, omp_get_thread_num
 !  horizontal RHO-points.
 !
 !$acc kernels if(compute_on_device) default(present)
-      if (trim(testcase_name) == 'INNERSHELF') then
+      if (testcase_name == 'INNERSHELF') then
         do j=JstrR,JendR
           do i=IstrR,IendR
             srflx(i,j)=264.91/(rho0*Cp)
@@ -575,7 +575,7 @@ C$    integer  trd, omp_get_thread_num
 #  endif
           enddo
         enddo
-      elseif (trim(testcase_name) == 'SC_DIURNAL_CYCLE') then
+      elseif (testcase_name == 'SC_DIURNAL_CYCLE') then
         do j=JstrR,JendR
           do i=IstrR,IendR
             srflx(i,j)=264.91/(rho0*Cp)
@@ -626,6 +626,9 @@ C$    integer  trd, omp_get_thread_num
 !----------------------------------------------------------------------
 !
       USE croco_namelist, ONLY: testcase_name
+# ifdef MPI
+      use mpi
+# endif
       implicit none
 # include "param.h"
 # include "grid.h"
@@ -643,7 +646,6 @@ C$    integer  trd, omp_get_thread_num
       real*QUAD mssh,area,cff1
 #  ifdef MPI
 #   include "mpi_cpl.h"
-      include 'mpif.h'
       integer ierr
       real*QUAD allmssh(1,NNODES),allarea(1,NNODES)
 #  endif
@@ -653,7 +655,7 @@ C$    integer  trd, omp_get_thread_num
 !
 !  Set sea surface height (meters).
 !
-      select case (trim(testcase_name))
+      select case (testcase_name)
       case ('ANA_JET', 'JET')
 !    --> climatology computed in ana_initial
 
@@ -805,7 +807,7 @@ C$    integer  trd, omp_get_thread_num
 # include "compute_auxiliary_bounds.h"
 !
 !$acc kernels if(compute_on_device) default(present)
-      select case (trim(testcase_name))
+      select case (testcase_name)
       case ('EQUATOR')
 ! SST = 25C and lineraly decreases to 10C 1200km from the Equator.
         y1=1200.E+3
@@ -989,15 +991,15 @@ c
 #endif
         do j=JstrR,JendR
           do i=IstrR,IendR
-            if (trim(testcase_name) == 'SC_WILLIS_DEARDORFF') then
+            if (testcase_name == 'SC_WILLIS_DEARDORFF') then
               stflx(i,j,itemp)= - 100./(rho0*Cp)
-            elseif (trim(testcase_name) == 'SC_KATO_PHILLIPS') then
+            elseif (testcase_name == 'SC_KATO_PHILLIPS') then
 #   if defined IN_REAL_STFLUX
               stflx(i,j,itemp)= flux_in(kount)/(rho0*Cp)
 #   else
               stflx(i,j,itemp)=0.
 #   endif
-            elseif (trim(testcase_name) == 'SC_DIURNAL_CYCLE') then
+            elseif (testcase_name == 'SC_DIURNAL_CYCLE') then
               stflx(i,j,itemp)= srflx(i,j) - 75./(rho0*Cp)
             else
               stflx(i,j,itemp)=0.
@@ -1021,7 +1023,7 @@ c
 #   ifdef RAIN_FLUX  
         do j=JstrR,JendR
           do i=IstrR,IendR
-            !set a value in cm/day , converson is done in m/s
+            !set a value in cm/day , conversion is done in m/s
             EmP(i,j)=-0.1*0.01/86400.
           enddo
         enddo
@@ -1078,7 +1080,7 @@ C$    integer  trd, omp_get_thread_num
 !----------------------------------------------------------------------
 !
 # ifdef SUBSTANCE
-      USE comsubstance, ONLY: cobc_wat
+      USE substance_com, ONLY: cobc_wat
 # endif
       USE croco_namelist, ONLY: testcase_name, R0, Tcoef
       implicit none
@@ -1098,7 +1100,7 @@ C$    integer  trd, omp_get_thread_num
 # include "compute_auxiliary_bounds.h"
 !
 # ifdef ANA_TCLIMA
-      select case (trim(testcase_name))
+      select case (testcase_name)
       case ('ANA_JET', 'JET')
 !        --> climatology computed in ana_initial
 
@@ -1521,7 +1523,7 @@ C$    integer  trd, omp_get_thread_num
 # endif
 !
 # if defined ANA_M2CLIMA && defined M2CLIMATOLOGY
-      select case (trim(testcase_name))
+      select case (testcase_name)
       case ('INTERNAL')
 # ifdef BODYTIDE
         U0=0.02
@@ -1748,6 +1750,9 @@ C$    integer  trd, omp_get_thread_num
 !----------------------------------------------------------------------
 !
       USE croco_namelist, ONLY: testcase_name
+# ifdef MPI
+      use mpi
+# endif
       implicit none
       real wamp,wdir,wprd,
      &     ho,khd,kh,kw,kr,ks,wday,ramp,cff,co,gamw,
@@ -1759,6 +1764,10 @@ C$    integer  trd, omp_get_thread_num
 # include "forces.h"
 # include "ocean3d.h"
 # include "scalars.h"
+# ifdef MPI
+#  include "mpi_cpl.h"
+      integer ierr
+# endif
 # ifdef WKB_WWAVE
 #  include "wkb_wwave.h"
 # endif
@@ -2156,7 +2165,7 @@ C$    integer  trd, omp_get_thread_num
 !
 ! Set-up nondimensional shape Qshape, must add to unity
 !
-      select case (trim(testcase_name))
+      select case (testcase_name)
       case ('RIVER')
 
 #  ifdef PSOURCE_MASS
@@ -2303,8 +2312,8 @@ C$    integer  trd, omp_get_thread_num
 !  Set-up tracer (tracer units) point Sources/Sinks.
 !
 # ifdef SOLVE3D
-      if (trim(testcase_name) == 'RIVER' .or.
-     &    trim(testcase_name) == 'SEAGRASS') then
+      if (testcase_name == 'RIVER' .or.
+     &    testcase_name == 'SEAGRASS') then
         do k=1,N
           do is=1,Nsrc
 #   ifdef TEMPERATURE
@@ -2331,7 +2340,7 @@ C$    integer  trd, omp_get_thread_num
           enddo
         enddo
       else
-        if (len_trim(testcase_name) == 0) then
+        if (testcase_name == '') then
           do k=1,N
             do is=1,Nsrc
 #   ifdef PSOURCE_NCFILE_TS
@@ -2680,21 +2689,12 @@ C$    integer  trd, omp_get_thread_num
         !! without time dependancy
         z_w0(0)=-hij
         do k=1,N,+1
-#  ifdef NEW_S_COORD
           cff_w =hc*sc_w(k)
           cff_r =hc*sc_r(k)
           cff1_w=Cs_w(k)
           cff1_r=Cs_r(k)
           z_w0(k)=(cff_w+cff1_w*abs(hij)) *hij*hinvij
           z_r0(k)=(cff_r+cff1_r*abs(hij)) *hij*hinvij
-#  else
-          cff_w =hc*(sc_w(k)-Cs_w(k))
-          cff_r =hc*(sc_r(k)-Cs_r(k))
-          cff1_w=Cs_w(k)
-          cff1_r=Cs_r(k)
-          z_w0(k)=cff_w+cff1_w*hij
-          z_r0(k)=cff_r+cff1_r*hij
-#  endif
         enddo
 
         Hs=hij                    ! Exponential vertical distribution
@@ -2745,7 +2745,7 @@ C$    integer  trd, omp_get_thread_num
      &                          wmaker_wa1, wmaker_wa2
 # endif
 # ifdef SUBSTANCE
-      USE comsubstance, ONLY: cobc_wat
+      USE substance_com, ONLY: cobc_wat
 # endif
       implicit none
       integer Istr,Iend,Jstr,Jend, i,j,k, itrc
@@ -2780,6 +2780,8 @@ C$    integer  trd, omp_get_thread_num
 # include "mixing.h"
 # ifdef WAVE_MAKER
       real wd_bry_tmp(Nfrq)
+      real wmz(GLOBAL_1D_ARRAYETA), wmu(GLOBAL_1D_ARRAYETA),
+     &     wmv(GLOBAL_1D_ARRAYETA), wmw(GLOBAL_1D_ARRAYETA), wstokes
 # endif
 !
 # include "compute_auxiliary_bounds.h"

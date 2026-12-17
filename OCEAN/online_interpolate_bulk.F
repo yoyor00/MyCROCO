@@ -97,7 +97,6 @@
       if (blkvar_id.eq.1) then
 !
 ! 1 process Tair
-! Temperature: Convert from Kelvin to Celsius
 !
         call MYINTERP(1, NXref, 1, NYref,
      &                lonref, latref, varref,
@@ -105,12 +104,6 @@
      &                lonr(GLOBAL_2D_ARRAY),
      &                latr(GLOBAL_2D_ARRAY),
      &                tairg(GLOBAL_2D_ARRAY,iblkrec))
-
-        do j=J_RANGE
-          do i=I_RANGE
-            tairg(i,j,iblkrec)=tairg(i,j,iblkrec)-273.15
-          enddo
-        enddo
 
 # ifdef MPI
         call exchange_r2d_tile(1,Lm,1,Mm,
@@ -120,8 +113,6 @@
       elseif  (blkvar_id.eq.2) then
 !
 ! 2 process Rhum
-! Relative humidity: Convert specific humidity to relative
-! (except from METEO-FRANCE fluxes where it's already RH)
 !
         call MYINTERP(1, NXref, 1, NYref,
      &                lonref, latref, varref,
@@ -129,18 +120,6 @@
      &                lonr(GLOBAL_2D_ARRAY),
      &                latr(GLOBAL_2D_ARRAY),
      &                rhumg(GLOBAL_2D_ARRAY,iblkrec))
-
-# ifndef AROME
-        do j=J_RANGE
-          do i=I_RANGE
-            ew=6.1121*(1.0007+3.46e-6*Pref)*
-     &         exp((17.502*tairg(i,j,iblkrec))/
-     &             (240.97+tairg(i,j,iblkrec)))
-            Qsat=0.62197*(ew/(Pref-0.378*ew))
-            rhumg(i,j,iblkrec)=rhumg(i,j,iblkrec)/Qsat
-          enddo
-        enddo
-# endif
 
 # ifdef MPI
         call exchange_r2d_tile(1,Lm,1,Mm,
@@ -150,7 +129,6 @@
       elseif (blkvar_id.eq.3) then
 !
 ! 3 process Prate
-! Precipitation rate: Convert from [kg/m^2/s] to cm/day
 !
 !
         call MYINTERP(1, NXref, 1, NYref,
@@ -162,7 +140,6 @@
 
         do j=J_RANGE
           do i=I_RANGE
-            prateg(i,j,iblkrec)=prateg(i,j,iblkrec)*8640.
             if (1.e-4.gt.abs(prateg(i,j,iblkrec))) then
               prateg(i,j,iblkrec)=0.
             endif
@@ -176,30 +153,8 @@
 
       elseif (blkvar_id.eq.4) then
 !
-! 4 process radsw (warning!! first (4) downward then (5) upward)
-! Net solar shortwave radiation: Downwards short wave
-!
-# if defined ERA_ECMWF || defined AROME
-! In the case of ERA we used the net short wave - downward short wave is not used
-# else
-        call MYINTERP(1, NXref, 1, NYref,
-     &                lonref, latref, varref,
-     &                I_RANGE,J_RANGE,
-     &                lonr(GLOBAL_2D_ARRAY),
-     &                latr(GLOBAL_2D_ARRAY),
-     &       radswg_down(GLOBAL_2D_ARRAY,iblkrec))
-
-#  ifdef MPI
-        call exchange_r2d_tile(1,Lm,1,Mm,
-     &                         radswg_down(START_2D_ARRAY,iblkrec))
-#  endif
-
-# endif
-
-      elseif (blkvar_id.eq.5) then
-!
-! 5 process radsw (warning!! first (4) downward then (5) upward)
-! Net solar shortwave radiation: Downwards short wave - Upward short wave
+! 4 process radsw 
+! Net solar shortwave radiation (Downward - Upward)
 !
         call MYINTERP(1, NXref, 1, NYref,
      &                lonref, latref, varref,
@@ -211,12 +166,8 @@
         do j=J_RANGE
           do i=I_RANGE
 
-# if defined ERA_ECMWF || defined AROME
             radswg(i,j,iblkrec)=blk_dum1(i,j)
-# else
-            radswg(i,j,iblkrec)=radswg_down(i,j,iblkrec)
-     &                         -blk_dum1(i,j)
-# endif
+
             if (1e-10.gt.abs(radswg(i,j,iblkrec))) then
               radswg(i,j,iblkrec)=0.
             endif
@@ -228,10 +179,10 @@
      &                         radswg(START_2D_ARRAY,iblkrec))
 # endif
 
-      elseif (blkvar_id.eq.6) then
+      elseif (blkvar_id.eq.5) then
 !
-! 6 process radlw
-! Net longwave flux: Downward long wave
+! 5 process radlw
+! Downward long wave
 !
         call MYINTERP(1, NXref, 1, NYref,
      &                lonref, latref, varref,
@@ -245,13 +196,9 @@
      &                         radlwg(START_2D_ARRAY,iblkrec))
 # endif
 
-      elseif (blkvar_id.eq.7) then
+      elseif (blkvar_id.eq.6) then
 !
-! 7 upward longwave: OBSOLETE
-!
-      elseif (blkvar_id.eq.8) then
-!
-! 8 process uwnd
+! 6 process uwnd
 ! U-component_of_wind
 !
         call MYINTERP(1, NXref, 1, NYref,
@@ -261,9 +208,9 @@
      &                latr(GLOBAL_2D_ARRAY),
      &                uwndg_norot(GLOBAL_2D_ARRAY,iblkrec))
 !
-      elseif (blkvar_id.eq.9) then
+      elseif (blkvar_id.eq.7) then
 !
-! 9 process vwnd
+! 7 process vwnd
 ! V-component_of_wind
 !
 ! + rotates the wind and put it at u- and v- points
@@ -326,10 +273,10 @@
      &                         wspdg(START_2D_ARRAY,iblkrec))
 # endif
 
-      elseif (blkvar_id.eq.10) then
+      elseif (blkvar_id.eq.8) then
 
 # ifdef READ_PATM
-! 10 process sea surface pressure
+! 8 process sea surface pressure
         call MYINTERP(1, NXref, 1, NYref,
      &                lonref, latref, varref,
      &                I_RANGE,J_RANGE,

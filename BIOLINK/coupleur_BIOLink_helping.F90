@@ -49,10 +49,11 @@
                                      ! Tracer and biological model. Also contains a function
                                      ! For the allocation of the main tables
 
-   USE module_BIOLink ! script that groups all the files of BIOLink together and allows the 
+   USE module_BIOLink ! script that groups all the files of BIOLink together and allows the
                       ! access to their functions/subroutines/variables
-   USE comsubstance   ! Access to the functions/variables of SUBSTANCE ( from the MUSTANG
+   USE substance_com   ! Access to the functions/variables of SUBSTANCE ( from the MUSTANG
                       ! sediment model)
+   USE tools_calendar, ONLY : tool_sectodat, tool_decompdate
 
    USE comBIOLink     ! Common variables of the BIOLink coupler
 
@@ -64,7 +65,7 @@
 
 #if defined MUSTANG
 
-   USE comMUSTANG ,  ONLY : htot ! Height of the water column
+   USE mustang_com ,  ONLY : htot ! Height of the water column
 
 #endif /*MUSTANG*/
 
@@ -1312,7 +1313,7 @@ END SUBROUTINE  BIOLink_eval_PAR
    INTEGER    :: k,i,j,iv,it ! Spatial, tracer and temporal counters
    INTEGER    :: ijour,imois,ian,iheure,iminu,isec
    INTEGER    :: jjulien_init,tool_julien ! Date and time tool
-   CHARACTER(LEN=19) :: date_start,tool_sectodat
+   CHARACTER(LEN=19) :: date_start
    REAL(kind=rlg)    :: tbid
    REAL(kind=riosh), DIMENSION(COMPLETE_ARRAY) :: tab_mes ! Table of 
                                                           ! suspended matter

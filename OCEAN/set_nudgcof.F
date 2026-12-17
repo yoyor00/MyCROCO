@@ -33,11 +33,12 @@
 # if (defined SPONGE && !defined SPONGE_GRID)
       use croco_namelist, only: x_sponge
 # endif    
+# if defined MPI
+      use mpi
+# endif
 !     implicit none
       integer ierr
-# if defined MPI
-      include 'mpif.h'
-# endif
+
 # include "param.h"
 # include "grid.h"
 # include "climat.h"
@@ -114,7 +115,8 @@
 #  endif
 # endif
 
-          if (trim(testcase_name) == 'IGW') then
+!  Device code cannot call 'trim'; compare the padded name instead.
+          if (testcase_name == 'IGW') then
             if (ibnd .ge. isp) then
               wrk(i,j)=0.
             else
@@ -198,8 +200,8 @@
         enddo
       enddo
 #  endif /* TNUDGING */
-      if (trim(testcase_name) == 'JET' .or.
-     &    trim(testcase_name) == 'ANA_JET') then
+      if (testcase_name == 'JET' .or.
+     &    testcase_name == 'ANA_JET') then
         do j=JstrR,JendR
           do i=IstrR,IendR
 #   ifdef ZNUDGING

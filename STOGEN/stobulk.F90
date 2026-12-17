@@ -28,6 +28,7 @@ MODULE stobulk
    INTEGER,  SAVE :: nupdate = 1  ! update frequency of autoregressive process (in time steps)
 
    PUBLIC sto_bulk, sto_bulk_init
+   PUBLIC :: read_parameters
 
 CONTAINS
 

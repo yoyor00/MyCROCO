@@ -43,12 +43,27 @@ STOGEN (Stochastic parameterization)
 MUSTANG (MUd and Sand TrANsport modellinG)
   Copyright (C) 2022-2026 IFREMER
   License: CeCILL-C
-  See LICENSES/LICENSE_MUSTANG.txt
+  See LICENSES/LICENSE_SUBSTANCE_MUSTANG.txt
+
+SUBSTANCE (generic tracer framework)
+  Copyright (C) 2022-2026 IFREMER
+  License: CeCILL-C
+  See LICENSES/LICENSE_SUBSTANCE_MUSTANG.txt
 
 OBSTRUCTION
   Copyright (C) 2023 IFREMER
   License: CeCILL-C
   See LICENSES/LICENSE_OBSTRUCTION.txt
+
+LAGRANGIAN (particle-tracking module)
+  Copyright (C) 2024-2026 IFREMER
+  License: CeCILL-C
+  See LICENSES/LICENSE_LAGRANGIAN_FOIL.txt
+
+FOIL (Fish Online Ibm-Lagrangian)
+  Copyright (C) 2024-2026 IFREMER
+  License: CeCILL-C
+  See LICENSES/LICENSE_LAGRANGIAN_FOIL.txt
 
 BENCH (Benchmarking and validation framework)
   Copyright (C) 2023-2025 S. Valat (INRIA/LJK)

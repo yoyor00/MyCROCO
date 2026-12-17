@@ -46,7 +46,7 @@ prep_lib:
 
 $(DIR_OBJS)/%.o : $(DIR_FILES)/%.F90
 	$(RM) $(DIR_YOURFILES)/$(*F).f90
-	$(CPP) $(CPPFLAGS) $(DIR_FILES)/$(*F).F90 > $(DIR_YOURFILES)/$(*F).f90
+	$(CPP) -P $(CPPFLAGS) $(DIR_FILES)/$(*F).F90 > $(DIR_YOURFILES)/$(*F).f90
 	$(FC) $(FFLAGS) -I.. -c $(DIR_YOURFILES)/$(*F).f90 -o $(DIR_OBJS)/$(*F).o
 
 $(DIR_OBJS)/modarrays.o: $(DIR_OBJS)/modgrids.o

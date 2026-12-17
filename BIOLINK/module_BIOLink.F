@@ -23,7 +23,7 @@
      !                qui permet de passer du format fixe (F) au format libre F90.
      ! CROCO : il y a acces grace au  module substance acces  aux donnees fixes
      !         par des include de  param.h , ncscrum.h 
-      USE module_substance
+      USE substance_hydro_interface
       USE croco_namelist
 
 #if defined BLOOM && defined GLS_MIXING

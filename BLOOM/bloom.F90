@@ -32,11 +32,12 @@
    USE comBIOLink_helping
 
 #if defined MUSTANG
-   USE comMUSTANG
+   USE mustang_com
 #endif
 #if ! defined key_MARS
-   USE comsubstance
+   USE substance_com
 #endif
+   USE tools_calendar, ONLY : tool_sectodat, tool_decompdate
 
  
    IMPLICIT NONE
@@ -1421,8 +1422,13 @@
    ! Addition of atmospheric deposition
            IF((l_atmdepo) .AND. (k==kkmax)) THEN
                CALL include_atm_deposition(i,j,epn,dc,N_atm_flx)
+#ifdef MASKING
                NO3_dep(i,j) = N_atm_flx(1) *  rmask(i,j)
                NH4_dep(i,j) = N_atm_flx(2) *  rmask(i,j)
+#else
+               NO3_dep(i,j) = N_atm_flx(1)
+               NH4_dep(i,j) = N_atm_flx(2)
+#endif
            ENDIF
 
 
@@ -3164,7 +3170,7 @@
    INTEGER, DIMENSION(400)       :: t_clim_vague_int
    INTEGER                       :: ijour,imois,ian,iheure,iminu,isec
    INTEGER                       :: jjulien,tool_julien
-   CHARACTER(LEN=19)             :: date_start,tool_sectodat
+   CHARACTER(LEN=19)             :: date_start
    REAL(kind=rlg)                :: tbid
    REAL(kind=riosh), DIMENSION(COMPLETE_ARRAY) :: tab_mes
 

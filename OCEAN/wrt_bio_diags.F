@@ -18,15 +18,17 @@
       USE comBIOLink_helping, ONLY : PAR
       USE comBIOLink, ONLY : ndiag_3d_wat, ndiag_3d_sed
 #  if defined MUSTANG && defined key_BLOOM_insed
-      USE comMUSTANG, ONLY : nk_nivsed_out
+      USE mustang_com, ONLY : nk_nivsed_out
 #  endif
 # endif
       use croco_namelist, only: dianamebio, nrpfdiabio
+# if defined MPI & !defined PARALLEL_FILES
+      use mpi
+# endif
       implicit none
       integer ierr,  record, lstr, lvar, lenstr, type
      &   , start(2), count(2), ibuff(4), nf_fwrite
 # if defined MPI & !defined PARALLEL_FILES
-      include 'mpif.h'
       integer status(MPI_STATUS_SIZE), blank
 # endif
 # include "param.h"
@@ -101,7 +103,9 @@
 !
 ! Time
 !
-      ierr=nf_put_var1_FTYPE (nciddiabio, diaTimebio, record, time)
+      ierr=nf_put_var1_FTYPE (nciddiabio, diaTimebio, record, time
+     &  - dia_bio_origin_in_sec
+     & )
       if (ierr .ne. nf_noerr) then
         lvar=lenstr(vname(1,indxTime))
         write(stdout,1) vname(1,indxTime)(1:lvar), record, ierr

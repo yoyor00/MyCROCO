@@ -5,7 +5,7 @@ MODULE atm_deposition
 #if defined BLOOM
 
       USE croco_namelist
-      USE comsubstance
+      USE substance_com
       USE comBIOLink , ONLY: path_dust,dust_filename_prefix,dust_ts, &
               dust_vname, mod_vars, conv_fac, nb_dust_vars, &
               iv_nutr_NO3, iv_nutr_NH4, iv_nutr_PO4
@@ -14,19 +14,20 @@ MODULE atm_deposition
       USE iom
 # endif
 
+      use scalars, ONLY: time
 #  if defined MPI
-      use scalars, ONLY: mynode, time
-#  endif 
+      use scalars, ONLY: mynode
+#  endif
+      use param
+      USE tools_calendar, ONLY: tool_sectodat
 
         IMPLICIT NONE
 
-# include "param.h"
 # include "netcdf.inc"
 
-        
+
 
         REAL(KIND=rsh), DIMENSION(:,:,:,:), ALLOCATABLE ::  dust_N
-        CHARACTER(len=19), EXTERNAL          :: tool_sectodat
 
 
         contains
@@ -68,7 +69,8 @@ MODULE atm_deposition
 
                                 ALLOCATE(dustmp(GLOBAL_2D_ARRAY, 366))
                         ELSE
-                                MPI_master_only write(stdout,*) 'ERROR: Invalid value for `dust_ts` in the namelist. Expected values are `D` (daily) or `M` (monthly).'
+                                MPI_master_only write(stdout,*) 'ERROR: Invalid value for `dust_ts` in the namelist.', &
+                                     ' Expected values are `D` (daily) or `M` (monthly).'
                                 error stop
 
                         ENDIF
@@ -103,7 +105,8 @@ MODULE atm_deposition
                                         MPI_master_only write(stdout,*) 'NetCDF error: ', nf_strerror(ierr)
                                         error stop
                                 ELSE
-                                        MPI_master_only write(stdout,*) 'Open dust file to read the atmospheric deposition :', dust_filename(1:lstr)
+                                        MPI_master_only write(stdout,*) 'Open dust file to read the atmospheric deposition :', &
+                                                dust_filename(1:lstr)
                                 ENDIF
 
                                 ! Check if the file dimensions are correct
@@ -114,16 +117,16 @@ MODULE atm_deposition
 
                                 ierr = nf_inq_dimid(ncid_dust,"time_counter",time_id)
                                 IF (ierr /= nf_noerr) THEN
-                                        MPI_master_only write(stdout,*) 'ERROR: Unable to find dimension "time_counter" in file: ', &
-                                                                         dust_filename(1:lstr)
+                                        MPI_master_only write(stdout,*) 'ERROR: Unable to find dimension', &
+                                                 ' "time_counter" in file: ', dust_filename(1:lstr)
                                         MPI_master_only write(stdout,*) 'NetCDF error: ', nf_strerror(ierr)
                                         error stop
                                 ENDIF
 
                                 ierr = nf_inq_dimlen(ncid_dust,time_id,nrec_dust)
                                 IF (ierr /= nf_noerr) THEN
-                                        MPI_master_only write(stdout,*) 'ERROR: Unable to get the length of dimension "time_counter" in file: ', &
-                                                                        dust_filename(1:lstr)
+                                        MPI_master_only write(stdout,*) 'ERROR: Unable to get the length of dimension', &
+                                                 ' "time_counter" in file: ', dust_filename(1:lstr)
                                         MPI_master_only write(stdout,*) 'NetCDF error: ', nf_strerror(ierr)
                                         error stop
                                 ELSEIF (nrec_dust /= nrec_dust_r) THEN
@@ -146,8 +149,8 @@ MODULE atm_deposition
 
                                         ierr=nf_inq_varid(ncid_dust, TRIM(dust_vname(var_id)), dust_varid)
                                         IF (ierr /= nf_noerr) THEN
-                                                MPI_master_only write(stdout,*) 'ERROR: Unable to find variable "', TRIM(dust_vname(var_id)), &
-                                                        '" in NetCDF file: ', dust_filename(1:lstr)
+                                                MPI_master_only write(stdout,*) 'ERROR: Unable to find variable "', &
+                                                        TRIM(dust_vname(var_id)), '" in NetCDF file: ', dust_filename(1:lstr)
                                                 MPI_master_only write(stdout,*) 'NetCDF error: ', nf_strerror(ierr)
                                                 error stop
                                         ENDIF

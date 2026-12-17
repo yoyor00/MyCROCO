@@ -59,9 +59,7 @@
 !
 
       if ( iic.gt.ntstart .and. ( mod(ilc-1,nrst).eq.0
-#ifdef EXACT_RESTART
      &                    .or.      mod(ilc,nrst).eq.0
-#endif
      &     .or. (mod(ilc-1,nwrt).eq.0 .and. wrthis(indxTime))
 #ifdef AVERAGES
      &    .or. (mod(ilc-ntsavg,navg).eq.0 .and. wrtavg(indxTime))
@@ -82,8 +80,11 @@
 # endif
 # if defined DIAGNOSTICS_TS_MLD
      &    .or. (mod(ilc-1,nwrtdia).eq.0 .and. wrtdia2D(NT+1))
+     &    .or. (mod(ilc-1,nwrtdia).eq.0 .and. wrtdia_mld(4))
 #  ifdef AVERAGES
      &    .or. (mod(ilc-ntsdia_avg,nwrtdia_avg).eq.0 .and. wrtdia2D_avg(NT+1))
+     &    .or. (mod(ilc-ntsdia_avg,nwrtdia_avg).eq.0 .and.
+     &         wrtdia_mld_avg(4))
 #  endif
 # endif
 #endif
@@ -165,9 +166,7 @@
 ! Get record number
 !
         if (mod(ilc-1,nrst).eq.0
-#ifdef EXACT_RESTART
      &                      .or. mod(ilc,nrst).eq.0
-#endif
      &                      )     nrecrst=nrecrst+1
         if (mod(ilc-1,nwrt).eq.0) nrechis=nrechis+1
 #ifdef AVERAGES
@@ -251,9 +250,7 @@
 ! Call output routines
 !
         if (mod(ilc-1,nrst).eq.0
-#ifdef EXACT_RESTART
      &       .or. mod(ilc,nrst).eq.0
-#endif
      &       ) call wrt_rst
 #ifndef XIOS
         if (mod(ilc-1,nwrt).eq.0 .and. wrthis(indxTime)) call wrt_his
@@ -274,11 +271,12 @@
         if (mod(ilc-1,nwrtdia).eq.0
      &      .and. ldefdia
      &      .and. (wrtdia3D(NT+1) .or.
-     &      wrtdia2D(NT+1)))
+     &      wrtdia2D(NT+1) .or. wrtdia_mld(4)))
      &                                                 call wrt_diags
 #  ifdef AVERAGES
         if (ldefdia_avg .and. mod(ilc-ntsdia_avg,nwrtdia_avg).eq.0
-     &     .and. (wrtdia3D_avg(NT+1) .or. wrtdia2D_avg(NT+1)))
+     &     .and. (wrtdia3D_avg(NT+1) .or. wrtdia2D_avg(NT+1) 
+     &            .or. wrtdia_mld_avg(4)))
      &                                             call wrt_diags_avg
 #  endif
 # endif

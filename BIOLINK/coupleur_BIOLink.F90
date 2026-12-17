@@ -57,10 +57,11 @@
                                      ! Tracer and biological model. Also contains a function
                                      ! For the allocation of the main tables
 
-   USE module_BIOLink ! script that groups all the files of BIOLink together and allows the 
+   USE module_BIOLink ! script that groups all the files of BIOLink together and allows the
                       ! access to their functions/subroutines/variables
-   USE comsubstance   ! Access to the functions/variables of SUBSTANCE ( from the MUSTANG
+   USE substance_com   ! Access to the functions/variables of SUBSTANCE ( from the MUSTANG
                       ! sediment model)
+   USE tools_calendar, ONLY : tool_sectodat, tool_decompdate
 
    USE comBIOLink     ! Common variables of the BIOLink coupler
 
@@ -74,8 +75,8 @@
                                 ! BIOLink
 #if defined MUSTANG
 
-   USE comMUSTANG ,  ONLY : htot ! Height of the water column
-   USE comMUSTANG ,  ONLY : var3D_diagsed, var2D_diagsed
+   USE mustang_com ,  ONLY : htot ! Height of the water column
+   USE mustang_com ,  ONLY : var3D_diagsed, var2D_diagsed
 
 #endif /*MUSTANG*/
 
@@ -905,7 +906,7 @@ END SUBROUTINE  BIOLink_alloc
    INTEGER                :: kmaxmod,itend ! Index of termination for
                                                        ! vertical and time loops
    INTEGER                :: tool_julien ! Function to determine the julian day
-   CHARACTER(LEN=19)      :: tool_sectodat,cdate ! Function to change the second to date
+   CHARACTER(LEN=19)      :: cdate ! Date string holding the result of tool_sectodat
    REAL(KIND=rsh), DIMENSION(PROC_IN_ARRAY)   :: forcSPM ! Something related to 
                                                          ! suspended particulate matter
 

@@ -14,7 +14,7 @@
     "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
     "patches": {},
     "check_outputs": ["river_his.nc"],
-    "unsupported": ["restart"],
+    "unsupported": [],
   },
   "RIVER_PSOURCE_MASS": {
     "title": "RIVER_PSOURCE_MASS - (40 x 80 x 20 : 800)",
@@ -29,6 +29,6 @@
     "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
     "patches": {},
     "check_outputs": ["river_his.nc"],
-    "unsupported": ["restart", "openmp"],
+    "unsupported": [],
   },
 }

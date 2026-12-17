@@ -21,7 +21,7 @@
       "nvfortran": {
         "extra": "-tp=zen",
         "standard": "-O2 -fast -g -r8 -i4 -mcmodel=medium",
-        "debug": "-O0 -fast -g -r8 -i4 -mcmodel=medium",
+        "debug": "-O0 -g -r8 -i4 -mcmodel=medium -Kieee",
         "mpi_options": "",
       },
       "environ": {
@@ -54,7 +54,7 @@
       "nvfortran": {
         "extra": "-tp=native",
         "standard": "-O2 -fast -g -r8 -i4 -mcmodel=medium",
-        "debug": "-O0 -fast -g -r8 -i4 -mcmodel=medium",
+        "debug": "-O0 -g -r8 -i4 -mcmodel=medium -Kieee",
         "mpi_options": "",
       },
       "environ": {

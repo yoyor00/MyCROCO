@@ -22,6 +22,7 @@
 # ifdef OPENACC
       use exchange_device_host
 # endif
+      use tools_calendar, only: tool_origindate, tool_sectodat
       implicit none
 # include "param.h"
 # include "scalars.h"
@@ -61,6 +62,8 @@
           write(stdout,3) 'wwv_time', wave_file(1:lstr)
           goto 99                                         !--> ERROR
         endif
+        call tool_origindate(ncidwave,ww_tid,
+     &                       ww_origin_date_in_sec, ww_secinunit)
 
 # ifndef MUSTANG
         ncidfrc=ncidwave
@@ -260,12 +263,8 @@
         write(stdout,6) 'wwv_time', ww_rec
         goto 99                                         !--> ERROR
       endif
-# ifdef USE_CALENDAR
-        call tool_origindate(ncidwave,ww_tid,
-     &                       ww_origin_date_in_sec)
-        cff=cff+ww_origin_date_in_sec*sec2day
-# endif
-      wwv_time(i)=cff*day2sec+ww_cycle*ww_ncycle
+        cff=ww_origin_date_in_sec+cff*ww_secinunit
+      wwv_time(i)=cff+ww_cycle*ww_ncycle
       if (wwv_time(itww).eq.-1.E+20) wwv_time(itww)=wwv_time(i)
 
 ! Read wave amplitude
@@ -397,11 +396,9 @@
 
 
       itww=i
-      MPI_master_only write(stdout,'(6x,A,1x,A,1x,F10.4,1x,I4)')
-     &  'GET_WWAVE --','Read wind wave input data for time =', cff
-# ifdef USE_CALENDAR
-     &  -ww_origin_date_in_sec*sec2day
-# endif
+      MPI_master_only write(stdout,'(6x,A,1x,A,1x,A19,1x,I4)')
+     &  'GET_WWAVE --','Read wind wave input data for time =',
+     &  tool_sectodat(cff)
 # ifdef MPI
      &                                                      , mynode
 # endif
@@ -423,9 +420,7 @@
      &                                      ' at TIME index = ',i4)
   7   write(stdout,8) ww_rec, ntww, wave_file(1:lstr), tdays,
      &                                wwv_time(itww)*sec2day
-# ifdef USE_CALENDAR
      &  -ww_origin_date_in_sec*sec2day
-# endif
   8   format(/,' GET_WWAVE - ERROR: requested time record ',I4,
      &       1x,'exceeds the last available', /,14x,'record ',I4,
      &       1x,'in forcing NetCDF file: ',a, /,14x,'TDAYS = ',
@@ -502,7 +497,7 @@
 ! Time interpolation is not performed in this case.
 !
       if (ww_cycle.lt.0.) then
-        if (FIRST_TIME_STEP) then
+        if (FIRST_RST_TIME_STEP) then
 
             wwA=wwa_scale*wwap(itww)
             wwD=wwd_scale*wwdp(itww)
@@ -564,10 +559,13 @@
         fac12=fac*fac2
         wwA=fac11*wwap(it1)+fac12*wwap(it2)
 
-        fac=wwd_scale/(fac1+fac2)
-        fac21=fac*fac1
-        fac22=fac*fac2
-        wwD=fac21*wwdp(it1)+fac22*wwdp(it2)
+! direction: interpolate cos/sin to handle the 360/0 deg crossing
+        fac21=fac1/(fac1+fac2)
+        fac22=fac2/(fac1+fac2)
+        wwD=atan2(fac21*sin(wwd_scale*wwdp(it1))
+     &           +fac22*sin(wwd_scale*wwdp(it2)),
+     &            fac21*cos(wwd_scale*wwdp(it1))
+     &           +fac22*cos(wwd_scale*wwdp(it2)))
 
         fac=wwp_scale/(fac1+fac2)
         fac31=fac*fac1
@@ -604,7 +602,11 @@
           do i=IstrR,IendR
             Awave(i,j)=wwagrd*(fac11*wwag(i,j,it1)+fac12*wwag(i,j,it2))
      &                +(1.-wwagrd)*wwA
-            Dwave(i,j)=wwdgrd*(fac21*wwdg(i,j,it1)+fac22*wwdg(i,j,it2))
+            Dwave(i,j)=wwdgrd*atan2(
+     &                  fac21*sin(wwd_scale*wwdg(i,j,it1))
+     &                 +fac22*sin(wwd_scale*wwdg(i,j,it2)),
+     &                  fac21*cos(wwd_scale*wwdg(i,j,it1))
+     &                 +fac22*cos(wwd_scale*wwdg(i,j,it2)))
      &                +(1.-wwdgrd)*wwD
 
             Pwave(i,j)=wwpgrd*(fac31*wwpg(i,j,it1)+fac32*wwpg(i,j,it2))
@@ -654,7 +656,7 @@
             Dwave(i,j)=1.5*pi-Dwave(i,j) ! Dwave=0 when waves from N (meteo)
 #  endif
 #  ifdef MUSTANG
-          Dwave(i,j)=Dwave(i,j)-angler(i,j)*rad2deg
+          Dwave(i,j)=Dwave(i,j)-angler(i,j)
 #  else
           Dwave(i,j)=Dwave(i,j)-angler(i,j)
 #  endif
@@ -754,9 +756,7 @@
       if ((ww_cycle.gt.0.) .and. (fac1.lt.0..or.fac2.lt.0.)) then
         if (ZEROTH_TILE) then
           write(stdout,1) 'wwv_time', tdays, wwv_time(it2)*sec2day
-# ifdef USE_CALENDAR
      &  -ww_origin_date_in_sec*sec2day
-# endif
   1       format(/,' SET_WWAVE_TILE - current model time exceeds',
      &             ' ending value for variable: ',a,/,14x,'TDAYS = ',
      &                                      g12.4,2x,'TEND = ',g12.4)

@@ -46,6 +46,7 @@
       USE croco_namelist, only: dt, rho0,
      &                          yearend, monthend, recordsperday
       USE tools_string, ONLY : to_uppercase
+      use tools_calendar, only: tool_origindate, tool_sectodat
       implicit none
 # include "param.h"
 # include "forces.h"
@@ -89,19 +90,8 @@
       blkvar_id = 0
   10  blkvar_id = blkvar_id+1
 !
-! Do not process #7 :  upward longwave is obsolete
-!
-        if (blkvar_id.eq.7) goto 10
-# if defined ERA_ECMWF || defined AROME
-!
-! In the case of ERA the net short wave is used
-! Net Short wave - 5 downward short wave not used
-!
-        if (blkvar_id.eq.4) goto 10
-# endif
-!
 # ifndef READ_PATM
-        if (blkvar_id.eq.10) goto 10
+        if (blkvar_id.eq.8) goto 10
 # endif
 !
 ! -> End of loop on blkvar_id : goto 10
@@ -186,14 +176,14 @@
           ierr=nf_get_var1_FTYPE(ncidbulkO(blkvar_id), bulk_tidO(blkvar_id),
      &                           ntbulkO(blkvar_id),bulkend)
 
-# ifdef USE_CALENDAR
 !
 ! Get origin date
           call tool_origindate(ncidbulkO(blkvar_id), bulk_tidO(blkvar_id),
-     &                          blkO_origin_date_in_sec)
-          bulkstart=bulkstart+blkO_origin_date_in_sec*sec2day
-          bulkend=bulkend+blkO_origin_date_in_sec*sec2day
-# endif
+     &                          blkO_origin_date_in_sec, blkO_secinunit)
+          bulkstart=bulkstart*blkO_secinunit*sec2day
+     &                       +blkO_origin_date_in_sec*sec2day
+          bulkend=bulkend*blkO_secinunit*sec2day
+     &                   +blkO_origin_date_in_sec*sec2day
 !
 ! Length of time vector in seconds
 !
@@ -295,13 +285,11 @@
           ierr=nf_get_var1_FTYPE(ncidbulkO(blkvar_id),bulk_tidO(blkvar_id),
      &                           bulk_recO(blkvar_id),daycfsr)
           if (ierr .ne. nf_noerr) goto 99
-# ifdef USE_CALENDAR
 !
 ! Get origin date
           call tool_origindate(ncidbulkO(blkvar_id), bulk_tidO(blkvar_id),
-     &                          blkO_origin_date_in_sec)
-          daycfsr=daycfsr+blkO_origin_date_in_sec*sec2day
-# endif
+     &                          blkO_origin_date_in_sec, blkO_secinunit)
+          daycfsr=blkO_origin_date_in_sec*sec2day+daycfsr*blkO_secinunit*sec2day
 !
 ! Computation of the time in seconds for time interpolation
 !
@@ -521,10 +509,10 @@
 
           if (blkvar_id .eq.  1 .or.
      &        blkvar_id .eq.  2 .or.
-     &        blkvar_id .eq.  8 .or.
+     &        blkvar_id .eq.  6 .or.
+     &        blkvar_id .eq.  7 .or.
      &        blkvar_id .eq.  9 .or.
-     &        blkvar_id .eq. 11 .or.
-     &        blkvar_id .eq. 12     ) then
+     &        blkvar_id .eq. 10     ) then
 ! Limits specification
 ! start index (imin, jmin, record)
 !
@@ -630,10 +618,10 @@
 # ifdef ABL1D
           if (blkvar_id .eq.  1 .or.
      &        blkvar_id .eq.  2 .or.
-     &        blkvar_id .eq.  8 .or.
+     &        blkvar_id .eq.  6 .or.
+     &        blkvar_id .eq.  7 .or.
      &        blkvar_id .eq.  9 .or.
-     &        blkvar_id .eq. 11 .or.
-     &        blkvar_id .eq. 12) then
+     &        blkvar_id .eq. 10) then
           deallocate(var3d)
           else
 # endif
@@ -647,12 +635,10 @@
 ! === ==== ======= === ==== == ======= ========
 !
           if (blkvar_id.eq.nblkvrs) then
-            MPI_master_only write(stdout,'(6x,A,1x,A,1x,g12.4,1x,I8)')
+            MPI_master_only write(stdout,'(6x,A,1x,A,1x,A19,1x,I8)')
      &              'ONLINE_BULK --',
-     &              'Read file for time =', daycfsr
-# ifdef USE_CALENDAR
-     &  -blkO_origin_date_in_sec*sec2day
-# endif
+     &              'Read file for time =', tool_sectodat(daycfsr*day2sec)
+
           endif
 !
 ! Leap incrementation

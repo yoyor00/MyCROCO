@@ -37,7 +37,7 @@
 
    USE module_BIOLink ! script that groups all the files of BIOLink together and allows the 
                       ! access to their functions/subroutines/variables
-   USE comsubstance   ! Access to the functions/variables of SUBSTANCE ( from the MUSTANG
+   USE substance_com   ! Access to the functions/variables of SUBSTANCE ( from the MUSTANG
                       ! sediment model)
 
    USE comBIOLink     ! Common variables of the BIOLink coupler
@@ -50,7 +50,7 @@
 
 #if defined MUSTANG
 
-   USE comMUSTANG ,  ONLY : htot ! Height of the water column
+   USE mustang_com ,  ONLY : htot ! Height of the water column
 
 #endif /*MUSTANG*/
 

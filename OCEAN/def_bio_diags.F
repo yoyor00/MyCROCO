@@ -26,7 +26,7 @@
       USE comBIOLink, ONLY : ndiag_2d, ndiag_3d_wat, ndiag_3d_sed
 # endif
 #ifdef MUSTANG
-      USE comMUSTANG, ONLY :nk_nivsed_out
+      USE mustang_com, ONLY :nk_nivsed_out
 #endif
 #ifdef DIAGNOSTICS_BIO
       use croco_namelist, only: ldefdiabio, nwrtdiabio, nrpfdiabio,
@@ -36,7 +36,11 @@
      &     nwrtdiabio_avg, nrpfdiabio_avg, dianamebio_avg
 # endif
 #endif
+      use tools_calendar, only: tool_check_output_origin
 
+# ifdef NC4PAR
+      use mpi
+# endif
       implicit none
 # include "param.h"
 # include "mixing.h"
@@ -47,7 +51,6 @@
 # include "netcdf.inc"
 # ifdef NC4PAR
 #  include "mpi_cpl.h"
-      include 'mpif.h'
 # endif
 !
       logical create_new_file
@@ -69,6 +72,7 @@
 #  define wrtGasExc wrtdiabioGasExc
 #  define wrtVSink wrtdiabioVSink
 #  define vidTime diaTimebio
+#  define vidOrigin dia_bio_origin_in_sec
 #  define vidTstep diaTstepbio
 #  ifdef BIOLink_PAR_eval
 #    define vidPAR hisPAR
@@ -90,6 +94,7 @@
 #  define wrtGasExc wrtdiabioGasExc_avg
 #  define wrtVSink wrtdiabioVSink_avg
 #  define vidTime diaTimebio_avg
+#  define vidOrigin dia_bio_avg_origin_in_sec
 #  define vidTstep diaTstepbio_avg
 #  ifdef BIOLink_PAR_eval
 #    define vidPAR hisPAR
@@ -109,16 +114,25 @@
         lvar=total_rec-(1+mod(total_rec-1, rec_per_file))
         call insert_time_index (ncname, lstr, lvar, ierr)
         if (ierr .ne. 0) goto 99
+      else
+        lvar=0
       endif
 
 !  Create a new diagnostics data file.
 !-------------------------------------
 !
+! Create a new file only at the first record of a file; otherwise open
+! the existing file and append (restart-safe: never overwrite a file
+! that already holds records from a previous run segment).
+      if (lvar.eq.total_rec-1) then
 # ifndef AVRH
-      create_new_file = ldefdiabio
+        create_new_file = ldefdiabio
 # else
-      create_new_file = ldefdiabio_avg
+        create_new_file = ldefdiabio_avg
 # endif
+      else
+        create_new_file=.false.
+      endif
       if (ncid.ne.-1) create_new_file=.false.
 # if defined MPI & !defined PARALLEL_FILES  & !defined NC4PAR
       if (mynode.gt.0) create_new_file=.false.
@@ -304,6 +318,7 @@
           ierr=nf_put_att_text (ncid, vidPAR, 'units',     lvar,
      &                                 vname(3,indxPAR)(1:lvar))
 #endif /* BIOLink_PAR_EVAL */
+        vidOrigin=start_date_in_sec
 !
 ! Tracer diagnostics variables.
 !
@@ -579,7 +594,7 @@
               rec=rec-ierr
             elseif (rec_per_file.eq.0) then
               total_rec=rec+1           ! <-- set to the next record
-# if defined MPI & !defined PARALLEL_FILES
+# if defined MPI & !defined PARALLEL_FILES & !defined NC4PAR
               if (mynode.gt.0) total_rec=total_rec-1
 # endif
             endif
@@ -645,6 +660,8 @@
         endif
 # endif
 
+        call tool_check_output_origin(ncid, vidTime, start_date_in_sec,
+     &                                 vidOrigin)
 !
 ! Tracer flux diagnostics variables.
 !
@@ -811,6 +828,7 @@
 # undef wrtVSink
 # undef wrtGasExc
 # undef vidTime
+# undef vidOrigin
 # undef vidTstep
 # undef vidFlux
 # undef vidGasExc

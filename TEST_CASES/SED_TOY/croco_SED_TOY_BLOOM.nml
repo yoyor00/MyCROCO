@@ -7,17 +7,15 @@
 /
 
 &croco_time_stepping
-  ntimes = 21600
   dt = 2
   ndtfast = 10
   ninfo = 1
 /
 
-&croco_use_calendar
-  start_date = "2019-01-01 00:00:00"
-  end_date   = "2019-01-01 12:00:00"
-  dt_his = 1.0
-  dt_rst = 12.0
+&croco_calendar
+  start_date    = "2019-01-01 00:00:00"
+  end_date      = "2019-01-01 12:00:00"
+  calendar_type = "gregorian"
 /
 
 &croco_s_coord
@@ -79,19 +77,19 @@
 /
 
 &croco_sediments_mustang
-  sedname_must = "MUSTANG_NAMELIST/paraMUSTANGV1_Sed_toy_bloom.txt"
+  sedname_must = "paramustang_SED_TOY_BLOOM.nml"
 /
 
 &croco_substance
-  subsfilename = "MUSTANG_NAMELIST/parasubstance_MUSTANG_Sed_toy_bloom.txt"
+  subsfilename = "parasubstance_SED_TOY_BLOOM.nml"
 /
 
 &croco_bloom
-  bloomfilename = "TEST_CASES/SED_TOY/para_BLOOM_SED_TOY_BLOOM.txt"
+  bloomfilename = "para_BLOOM_SED_TOY_BLOOM.txt"
 /
 
 &croco_bloom_diag
-  bloomdiagfilename = "TEST_CASES/SED_TOY/vardiag_SED_TOY_BLOOM.txt"
+  bloomdiagfilename = "vardiag_SED_TOY_BLOOM.txt"
 /
 
 &croco_diagnostics_bio
@@ -117,14 +115,17 @@
 /
 
 &croco_auxiliary_history_fields
-  out_his_rho = .false.
-  out_his_omega = .false.
-  out_his_w = .false.
-  out_his_akv = .true.
   out_his_bostr = .true.
   out_his_wstr = .true.
   out_his_ustr = .true.
   out_his_vstr = .true.
+/
+
+&croco_auxiliary_history_3d_fields
+  out_his_rho = .false.
+  out_his_omega = .false.
+  out_his_w = .false.
+  out_his_akv = .true.
 /
 
 &croco_temperature_history_fields

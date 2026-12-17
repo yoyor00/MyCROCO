@@ -1,7 +1,9 @@
 !$acc enter data if(compute_on_device) copyin(
 
+!croco_namelist: device regions dispatch on testcase_name; 'default(present)' needs it.
+!$acc& testcase_name
 !ocean2d.h
-!$acc& zeta
+!$acc&, zeta
 !$acc&, ubar
 !$acc&, vbar
 #if !defined SOLVE3D && defined M2_HADV_UP3
@@ -484,7 +486,6 @@
 #  endif
 #  ifdef ONLINE
 !$acc&, uwndg_norot
-!$acc&, radswg_down
 #  endif
 !$acc&, uwndg
 !$acc&, vwndg
@@ -705,7 +706,6 @@
   || defined LMD_SKPP || defined LMD_BKPP \
   || defined GLS_MIXING
 #endif
-#ifdef EXACT_RESTART
 # ifdef M3FAST
 #  ifdef TS_MIX_ISO_FILT
 #  else
@@ -715,8 +715,6 @@
 #  else
 #  endif
 # endif
-#else
-#endif
 #ifdef SOLVE3D
 # ifdef SALINITY
 # else
@@ -783,18 +781,9 @@
 # endif
 # ifdef M3FAST
 # endif
-# ifdef SEDIMENT
-!$acc&, rstSed
-# endif
-# ifdef MUSTANG
-!$acc&, rstMUS
-# endif
 #endif
-#ifdef EXACT_RESTART
-#endif
-#ifdef BBL
-!$acc&, rstBBL
-#endif
+!  rstSed/rstMUS/rstBBL are host-side netCDF ids, never read on the
+!  device ('rstMUS' does not exist: MUSTANG declares 'rstMust').
 #ifdef WAVE_IO
 !$acc&, rstWAVE, hisWAVE
 #endif
@@ -1050,9 +1039,11 @@
 #ifdef DIAGNOSTICS_TS
 !$acc&, wrtdia3D
 !$acc&, wrtdia2D
+!$acc&, wrtdia_mld
 # ifdef AVERAGES
 !$acc&, wrtdia3D_avg
 !$acc&, wrtdia2D_avg
+!$acc&, wrtdia_mld_avg
 # endif
 #endif
 #ifdef DIAGNOSTICS_UV
@@ -1105,8 +1096,6 @@
 # if defined GLS_MIXING
 # endif
 # ifdef M3FAST
-# endif
-# ifdef EXACT_RESTART
 # endif
 #endif
 #ifdef SOLVE3D
@@ -1262,12 +1251,16 @@
 !$acc&, v_avg
 !$acc&, t_avg
 !$acc&, rho_avg
+!$acc&, Akv_avg
+!$acc&, Akt_avg
 #  if defined ANA_VMIX || defined LMD_MIXING \
    || defined LMD_SKPP || defined LMD_BKPP \
    || defined GLS_MIXING
 !$acc&, bvf_avg
 #  endif
 !$acc&, omega_avg
+!$acc&, z_r_avg
+!$acc&, z_w_avg
 #  ifdef NBQ
 !$acc&, w_avg
 #  else
@@ -1318,10 +1311,6 @@
 #  endif
 #  ifdef DIF_COEF_3D
 !$acc&, diff3d_avg
-#  endif
-#  ifdef AVERAGES_K
-!$acc&, Akv_avg
-!$acc&, Akt_avg
 #  endif
 # endif
 # ifdef WAVE_IO

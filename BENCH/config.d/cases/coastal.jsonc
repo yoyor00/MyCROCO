@@ -14,12 +14,61 @@
       "plotphy_script_input": "croco_his.nc",
     },
     "check_outputs": ["croco_his.nc"],
-    "unsupported": ["openmp", "restart"],
-    // no restartability (even without MUSTANG) due probably to WET_DRY key
-    // Note :: for restart with MUSTANG, we will have to change paraMUSTANG.txt
-    // file or to change MUSTANG behavior to take croco restart file in case of
-    // EXACT_RESTART
-    // >> prefer last solution, but for now restart option with bench is not
-    // available with MUSTANG
+    "unsupported": ["openmp"],
+  },
+  // VILAINE case with MUSTANG bedload + Vandera wave skewness/asymmetry
+  // effect (Van der A et al., 2013). Same forcing (WAVE_OFFLINE already
+  // enabled for VILAINE) and same input data as VILAINE, only the sediment
+  // bedload formulation differs (l_erosion_by_class + l_vandera).
+  // l_vandera=.TRUE. is already set directly in paramustang_COASTAL.nml
+  // l_erosion_by_class and poro_option are
+  // patched in below rather than set in the shared .nml file itself,
+  // since VILAINE and VILAINE_VANDERA share that same file and must not
+  // both get switched to the V2-equivalent algorithms.
+  "VILAINE_VANDERA": {
+    "title": "VILAINE - MUSTANG V2 + Vandera bedload",
+    "case": "COASTAL",
+    "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_COASTAL.nml",
+    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_COASTAL.h",
+    "param_file": "TEST_CASES/REALIST_EXAMPLES/param_COASTAL.h",
+    "croco_files_path": "COASTAL_VILAINE_BCK",
+    "splitting": { "1": "1x1", "2": "1x2", "4": "2x2", "8": "2x4" },
+    "cppkeys": {
+
+    },
+    "patches": {
+      "paramustang_COASTAL.nml": [
+        {
+          "mode": "insert-after",
+          "what": "&namsedim_erosion",
+          "insert": "   l_erosion_by_class=.TRUE.",
+          "descr": "VILAINE_VANDERA: use the class-by-class (former V2) erosion algorithm",
+        },
+        {
+          "mode": "replace",
+          "what": "poro_option=1",
+          "by": "   poro_option=3",
+          "descr": "VILAINE_VANDERA: poro_option=1 is incompatible with l_erosion_by_class=.TRUE.",
+        },
+        {
+          "mode": "replace",
+          "what": "   l_diss_insed=.true.",
+          "by": "   l_diss_insed=.false.",
+          "descr": "VILAINE_VANDERA: no l_diss_insed",
+        },
+        {
+          "mode": "replace",
+          "what": "   diam_sand_max=0.002",
+          "by": "   diam_sand_max=1.0",
+          "descr": "VILAINE_VANDERA: diam_sand_max = 1",
+        }
+      ],
+    },
+    "plotphy": {
+      "plotphy_script": "./TEST_CASES/REALIST_EXAMPLES/plot_realist.py",
+      "plotphy_script_input": "croco_his.nc",
+    },
+    "check_outputs": ["croco_his.nc"],
+    "unsupported": ["openmp"],
   },
 }

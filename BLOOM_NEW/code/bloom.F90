@@ -21,9 +21,9 @@
    USE COMBLOOM
 
 #if defined MUSTANG
-   USE comMUSTANG
+   USE mustang_com
 #endif
-   USE comsubstance
+   USE substance_com
 
    USE shared
 
@@ -350,8 +350,13 @@
             ! including of atmospheric deposition
              IF((l_atmdepo) .AND. (k==kkmax)) THEN
                      CALL include_atm_deposition(i,j,epn,dc,N_atm_flx)
+#ifdef MASKING
                      NO3_dep(i,j) = N_atm_flx(1) *  rmask(i,j)
                      NH4_dep(i,j) = N_atm_flx(2) *  rmask(i,j)
+#else
+                     NO3_dep(i,j) = N_atm_flx(1)
+                     NH4_dep(i,j) = N_atm_flx(2)
+#endif
              END IF
 
 

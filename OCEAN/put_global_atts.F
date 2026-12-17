@@ -15,6 +15,7 @@
 #include "cppdefs.h"
 
       subroutine put_global_atts (ncid, ierr)
+      use cppdefs_info, only: code_version, local_files
             use croco_namelist
       implicit none
       integer ncid, ierr, nf_ftype, lvar,lenstr
@@ -145,16 +146,9 @@
 
       endif
 
-
       lvar=lenstr(title)
       ierr=nf_put_att_text(ncid, nf_global, 'title',   lvar,
      &                                         title(1:lvar))
-
-!# ifdef USE_CALENDAR || XIOS
-!      lvar=lenstr(origin_date)
-!      ierr=nf_put_att_text(ncid, nf_global, 'origin_date',lvar,
-!     &                                     origin_date(1:lvar))
-!# endif
       lvar=lenstr(rstname)
       ierr=nf_put_att_text(ncid, nf_global, 'rst_file',lvar,
      &                                       rstname(1:lvar))
@@ -214,13 +208,10 @@
 ! S-coordinate control parameters "theta_s", "theta_b", "Tcline"
 ! and "hc" (written as global attributes).
 !
-# ifdef  NEW_S_COORD
       ierr=nf_put_att_text (ncid, nf_global, 'VertCoordType',3,'NEW')
-      ierr=nf_put_att_text (ncid, nf_global, 'Vtransform',1, '2')
-# else
-      ierr=nf_put_att_text (ncid, nf_global, 'Vtransform',1, '1')
-# endif
-# ifdef  LMD_SKPP2005
+      ierr=nf_put_att_FTYPE(ncid, nf_global, 'Vtransform', nf_ftype,
+     &                                                 1, Vtransform)
+# ifdef LMD_SKPP2005
       ierr=nf_put_att_text (ncid, nf_global, 'skpp',4,'2005')
 # endif
       ierr=nf_put_att_FTYPE(ncid, nf_global,'theta_s',nf_ftype,
@@ -534,14 +525,19 @@
      &        'Sponge parameters : extent (m) & viscosity (m2.s-1)')
 #endif
 !
-! List of Source Codes and Activated CPP-switches
-!
-      lvar=lenstr(srcs)
-      ierr=nf_put_att_text (ncid,nf_global, 'SRCS', lvar,
-     &                                        srcs(1:lvar))
+! Activated CPP-switches
 !
       lvar=lenstr(Coptions)
       ierr=nf_put_att_text(ncid,nf_global, 'CPP-options',
      &                              lvar, Coptions(1:lvar))
+!
+! Code version (git describe) and files overridden in the run directory
+!
+      lvar=lenstr(code_version)
+      ierr=nf_put_att_text(ncid,nf_global, 'code_version',
+     &                              lvar, code_version(1:lvar))
+      lvar=lenstr(local_files)
+      ierr=nf_put_att_text(ncid,nf_global, 'local_files',
+     &                              lvar, local_files(1:lvar))
       return
       end

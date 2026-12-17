@@ -66,8 +66,8 @@
 !---------------------------------------------------------------------
 !!   
       use croco_namelist, only: dt
-#  if defined DIAGNOSTICS_TS_MLD && defined DIAGNOSTICS_TS_MLD_DENS
-      use croco_namelist, only: mld_crit_D, mld_crit_T
+# if defined DIAGNOSTICS_TS_MLD 
+      use trc_budget_mld, only: get_diagTS_over_mld
 #  endif
       implicit none
 #include "param.h"
@@ -79,10 +79,6 @@
      &        LapT(PRIVATE_2D_SCRATCH_ARRAY),   cff2,
      &        diff3u(PRIVATE_2D_SCRATCH_ARRAY),
      &        diff3v(PRIVATE_2D_SCRATCH_ARRAY)
-# ifdef DIAGNOSTICS_TS_MLD_DENS
-      integer kblt(PRIVATE_2D_SCRATCH_ARRAY)
-      real    FF(PRIVATE_2D_SCRATCH_ARRAY)
-# endif
 #include "grid.h"
 #include "ocean3d.h"
 #include "mixing.h"
@@ -477,115 +473,14 @@
 !---------------------------------------------------------------------
 !
 #ifdef DIAGNOSTICS_TS
-# if defined DIAGNOSTICS_TS_MLD && !defined SPONGE_DIF2
+!
 !==========================================================
 ! Tracer diagnostics integrated over the MLD
 !==========================================================
 !
-#  define T_mld_nnew FX
-#  define T_mld_nstp FE
-#  ifdef DIAGNOSTICS_TS_MLD_DENS
-         do j=Jstr,Jend
-            do i=Istr,Iend
-               kbl1(i,j)=1
-               kblt(i,j)=1
-               FF(i,j)=0.
-               cff=0
-               cff1=0
-               do k=N,1,-1
-                  if (cff.eq.0.and.rho(i,j,k).lt.rho(i,j,N)+mld_crit_D) then
-                     kbl1(i,j)=k
-                  endif
-                  if (rho(i,j,k).ge.rho(i,j,N)+mld_crit_D)  cff=1
-
-                  if (cff1.eq.0.and.t(i,j,k,nnew,1).gt.
-     &               t(i,j,N,nnew,1)-mld_crit_T) then
-                     kblt(i,j)=k
-                  endif
-                  if (t(i,j,k,nnew,1).le.t(i,j,N,nnew,1)-mld_crit_T)  cff1=1
-               enddo
-               FF(i,j)=z_r(i,j,N)-z_r(i,j,kbl1(i,j))
-!
-! MLD (density criterion) for itrc=1, and for itrc=2 difference between
-! MLD (temperature criterion) and MLD (density criterion)
-!
-               if (itrc.eq.1) Tcrit_mld(i,j,itrc)=
-     &            (z_w(i,j,N)-z_w(i,j,kbl1(i,j)-1)) SWITCH rmask(i,j)
-               if (itrc.eq.2) Tcrit_mld(i,j,itrc)=
-     &            ( (z_w(i,j,N)-z_w(i,j,kblt(i,j)-1))
-     &              -Tcrit_mld(i,j,1) ) SWITCH rmask(i,j)
-            enddo
-         enddo
-#  endif
-
-       do j=Jstr,Jend
-         do i=Istr,Iend
-            THmix_mld(i,j,itrc)=0.
-            Taver_mld(i,j,itrc)=0.
-            T_mld_nnew(i,j)=0.
-            T_mld_nstp(i,j)=0.
-         enddo
-       enddo
-       do j=Jstr,Jend
-         do i=Istr,Iend
-#  if defined DIAGNOSTICS_TS_MLD_DENS
-           kmld=kbl1(i,j)
-#  elif defined LMD_SKPP || defined GLS_MIXING
-           kmld=kbl(i,j)
-#  else
-           kmld=N-5
-#  endif
-           do k=N,kmld,-1
-             THmix_mld(i,j,itrc)=THmix_mld(i,j,itrc)+
-     &                           THmix(i,j,k,itrc)
-             cff=Hz(i,j,k)/(pm(i,j)*pn(i,j))
-
-             T_mld_nnew(i,j)=T_mld_nnew(i,j)+
-     &                       t(i,j,k,nnew,itrc)*cff
-           enddo
-           Taver_mld(i,j,itrc)=T_mld_nnew(i,j)
-     &                        /(z_w(i,j,N)-z_w(i,j,kmld-1))
-     &                        *(pm(i,j)*pn(i,j))                  ! mean over mld
-          enddo
-       enddo
-
-       do j=Jstr,Jend
-         do i=Istr,Iend
-#  if defined DIAGNOSTICS_TS_MLD_DENS
-           if (kbl_nstp(i,j).eq.0) kbl_nstp(i,j)=kbl1(i,j)
-           kmld=kbl_nstp(i,j)
-#  elif defined LMD_SKPP || defined GLS_MIXING
-           if (kbl_nstp(i,j).eq.0) kbl_nstp(i,j)=kbl(i,j)
-           kmld=kbl_nstp(i,j)
-#  else
-           kmld=N-5
-#  endif
-           do k=N,kmld,-1
-             cff=Hz_bak(i,j,k)/(pm(i,j)*pn(i,j))
-             T_mld_nstp(i,j)=T_mld_nstp(i,j)+
-     &                       t(i,j,k,nstp,itrc)*cff
-           enddo
-#  if defined DIAGNOSTICS_TS_MLD_DENS
-           if (itrc .eq. NT) kbl_nstp(i,j)=kbl1(i,j)
-#  elif defined LMD_SKPP || defined GLS_MIXING
-           if (itrc .eq. NT) kbl_nstp(i,j)=kbl(i,j)
-#  endif
-         enddo
-       enddo
-       do j=Jstr,Jend
-         do i=Istr,Iend
-            Trate_mld(i,j,itrc)=(T_mld_nnew(i,j)-T_mld_nstp(i,j))/dt
-            Tentr_mld(i,j,itrc)=Trate_mld(i,j,itrc)-
-     &                          TXadv_mld(i,j,itrc)-
-     &                          TYadv_mld(i,j,itrc)-
-     &                          TVadv_mld(i,j,itrc)-
-     &                          TVmix_mld(i,j,itrc)-
-     &                          THmix_mld(i,j,itrc)-
-     &                          TForc_mld(i,j,itrc)
-         enddo
-       enddo
-#  undef T_mld_nnew 
-#  undef T_mld_nstp
+# if defined DIAGNOSTICS_TS_MLD && !defined SPONGE_DIF2
+        call get_diagTS_over_mld(Istr,Iend,Jstr,Jend,
+     &                    itrc,FX,FE,2)
 # endif /* DIAGNOSTICS_TS_MLD && !SPONGE_DIF2 */
 
 #endif /* DIAGNOSTICS_TS */

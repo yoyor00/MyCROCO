@@ -20,11 +20,13 @@
       subroutine wrt_diags_avg
 
       use croco_namelist, only: nrpfdia_avg, dianame_avg
+# if defined MPI & !defined PARALLEL_FILES
+      use mpi
+# endif
       implicit none
       integer ierr,  record, lstr, lvar, lenstr, type
      &   , start(2), count(2), ibuff(4), nf_fwrite
 # if defined MPI & !defined PARALLEL_FILES
-      include 'mpif.h'
       integer status(MPI_STATUS_SIZE), blank
 # endif
 # include "param.h"
@@ -101,9 +103,7 @@
 !
       ierr=nf_put_var1_FTYPE (nciddia_avg, diaTime_avg, record,
      &                                              timedia_avg
-# ifdef USE_CALENDAR
-     &  - origin_date_in_sec
-# endif
+     &  - dia_avg_origin_in_sec
      & )
       if (ierr .ne. nf_noerr) then
         lvar=lenstr(vname(1,indxTime))
@@ -248,17 +248,33 @@
            call fillvalue2d(work2d,nciddia_avg,diaTaver_mld_avg(itrc),
      &                      vname(1,indxTaver_mld+itrc-1),
      &                      record,r2dvar,type)
-#  if defined DIAGNOSTICS_TS_MLD_DENS 
 !
-!  indxTcrit_mld
+!  indxmld_turb
 !
-          if (itrc.le.2) then
-           work2d=Tcrit_mld_avg(:,:,itrc)
-           call fillvalue2d(work2d,nciddia_avg,diaTcrit_mld_avg(itrc),
-     &                      vname(1,indxTcrit_mld+itrc-1),
+          if (wrtdia_mld_avg(1) .and. itrc == 1) then
+           work2d=mld_turb_avg(:,:)
+           call fillvalue2d(work2d,nciddia_avg,diamld_turb_avg,
+     &                      vname(1,indxmld_turb+itrc-1),
      &                      record,r2dvar,type)
           endif
-#  endif
+!
+!  indxmld_dens
+!
+          if (wrtdia_mld_avg(2) .and. itrc == 1) then
+           work2d=mld_dens_avg(:,:)
+           call fillvalue2d(work2d,nciddia_avg,diamld_dens_avg,
+     &                      vname(1,indxmld_dens+itrc-1),
+     &                      record,r2dvar,type)
+          endif
+!
+!  indxmld_temp
+!
+          if (wrtdia_mld_avg(3) .and. itrc == 1) then
+           work2d=mld_temp_avg(:,:)
+           call fillvalue2d(work2d,nciddia_avg,diamld_temp_avg,
+     &                      vname(1,indxmld_temp+itrc-1),
+     &                      record,r2dvar,type)
+          endif
         endif
 !
 # endif /*DIAGNOSTICS_TS_MLD*/

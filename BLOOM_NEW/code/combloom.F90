@@ -3,7 +3,7 @@ MODULE COMBLOOM
 
 #include "cppdefs.h"
    
-   USE comsubstance, only: rsh
+   USE substance_com, only: rsh
 !---------------------------------------------------------------------------
 !
 !                 include    combloom

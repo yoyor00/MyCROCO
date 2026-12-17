@@ -23,7 +23,7 @@
   USE comBIOLink
   USE comBIOLink_physics
   USE comBIOLink_helping
-  USE comsubstance, ONLY : lchain,rsh,rlg
+  USE substance_com, ONLY : lchain,rsh,rlg
   USE module_BIOLink
 
   IMPLICIT NONE
@@ -389,7 +389,8 @@ IF(rw == 'r')THEN
      name_source_tracerP(iso)='MARIN'
    ENDDO
    IF(nb_source_tracerP /= nb_sourceP)THEN
-      MPI_master_only  WRITE(ierrorlog,*)'ERROR : total number source of tracer in parabloom.txt is different from nb_source in parameters'
+      MPI_master_only  WRITE(ierrorlog,*)'ERROR : total number source of tracer in parabloom.txt', &
+                                          ' is different from nb_source in parameters'
       MPI_master_only  WRITE(ierrorlog,*)'The simulation is stopped'
       CALL_MPI MPI_FINALIZE(IERR_MPI)
       STOP
@@ -2667,14 +2668,16 @@ ENDIF
             isubs_age_N(ivtra,is)=isubs_age
             name_var_fix(isubs_age)=TRIM(ADJUSTL(ADJUSTR(name_var_fix(iv))))//TRIM(ADJUSTL(ADJUSTR(name_ss)))//'_age'
             long_name_var_fix(isubs_age)=TRIM(ADJUSTL(ADJUSTR(long_name_var_fix(iv))))//TRIM(ADJUSTL(ADJUSTR(name_ss)))//'_age'
-            standard_name_var_fix(isubs_age)=TRIM(ADJUSTL(ADJUSTR(standard_name_var_fix(iv))))//TRIM(ADJUSTL(ADJUSTR(name_ss)))//'_age'
+            standard_name_var_fix(isubs_age)=TRIM(ADJUSTL(ADJUSTR(standard_name_var_fix(iv))))// &
+                                             TRIM(ADJUSTL(ADJUSTR(name_ss)))//'_age'
             unit_var_fix(isubs_age)='days'
 #else
             isubs_age=isubs
 #endif
             name_var_fix(isubs)=TRIM(ADJUSTL(ADJUSTR(name_var_fix(iv))))//TRIM(ADJUSTL(ADJUSTR(name_ss)))//'_tracer'
             long_name_var_fix(isubs)=TRIM(ADJUSTL(ADJUSTR(long_name_var_fix(iv))))//TRIM(ADJUSTL(ADJUSTR(name_ss)))//'_tracer'
-            standard_name_var_fix(isubs)=TRIM(ADJUSTL(ADJUSTR(standard_name_var_fix(iv))))//TRIM(ADJUSTL(ADJUSTR(name_ss)))//'_tracer'
+            standard_name_var_fix(isubs)=TRIM(ADJUSTL(ADJUSTR(standard_name_var_fix(iv))))// &
+                                         TRIM(ADJUSTL(ADJUSTR(name_ss)))//'_tracer'
             unit_var_fix(isubs)=unit_var_fix(iv)
             !itypv_r(isubs:isubs_age)=7 ! fixed variables
             l_out_subs_fix(isubs:isubs_age)=.false.

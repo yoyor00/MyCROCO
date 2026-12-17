@@ -1,0 +1,32 @@
+LAGRANGIAN NETCDF-ONLY PATCH INITIALIZATION FILE
+
+Single NetCDF-type patch (type 3), split out of lagrangian_patch_mixed.dat
+for the BENGUELA_LR_LAGRANGIAN_RESTART bench case: lagrangian_restart is
+only supported for NetCDF patches (type 3), see
+LAGRANGIAN/lagr_trajinitsave.F90, so a restart test cannot reuse the
+mixed-type file (which also has circle and rectangle patches).
+
+Patch name
+Patch type: 1 = circle, 2 = rectangle, 3 = NetCDF positions
+Trajectory start date
+Trajectory end date
+Output trajectory file
+Number of particles released at each position
+itypevert: vertical-transport scheme
+           = 0: constant depth (no vertical advection or turbulent diffusion)
+           < 0: vertical advection only
+           > 0: vertical advection and turbulent diffusion using a random walk
+Input NetCDF file containing initial particle longitude, latitude, depth
+
+END OF FILE DESCRIPTION
+
+**************************************************************
+patch_netcdf                                  ,| Patch name
+3                                             ,| Patch type (3=netcdf)
+2000/01/01 00:00:00                           ,| Trajectory start date (tbegtraj)
+2000/02/01 00:00:00                           ,| Trajectory end date (tendtraj)
+CROCO_FILES/croco_lagrangian_patch_netcdf.nc  ,| Output trajectory file (filetrajout)
+1                                             ,| Particles released per NetCDF position (nb_part_intro)
+1                                             ,| Vertical advection and turbulent diffusion (itypevert)
+CROCO_FILES/lagrangian_init.nc                ,| Input NetCDF file (filetrajin)
+**************************************************************

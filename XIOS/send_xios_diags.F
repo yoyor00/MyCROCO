@@ -21,8 +21,10 @@
       use croco_namelist, only: ntimes, dt, ndtfast,
      &                              ininame, rstname, title, frcname,
      &                              theta_s, theta_b, Tcline, hc,
-     &                              nwrt, rdrg, rho0, gamma2, x_sponge,
-     &                              xios_origin_date
+     &                              nwrt, rdrg, rho0, gamma2
+#if (defined SPONGE && !defined SPONGE_GRID)
+      use croco_namelist, only: x_sponge
+#endif
 #ifndef ANA_GRID
       use croco_namelist, only: grdname
 #endif
@@ -798,6 +800,7 @@
 #endif  /* ONLINE_ANALYSIS */
 
       SUBROUTINE set_xml_global_att(cdid)
+      USE cppdefs_info, ONLY: code_version, local_files
 # include "param.h"
 # include "scalars.h"
 # include "ncscrum.h"
@@ -850,11 +853,9 @@ C ass_file
 C apar_file
 #endif
 #ifdef SOLVE3D
-# ifdef  NEW_S_COORD
       CALL iom_set_file_global_attr_char   (cdid
      &     ,type='string',name='VertCoordType', value='NEW')
-# endif
-# ifdef  LMD_SKPP2005
+# ifdef LMD_SKPP2005
       CALL iom_set_file_global_attr_char   (cdid
      &     ,type='string',name='skpp', value='2005')
 # endif
@@ -987,12 +988,14 @@ C 				  endif
 !
 # endif
 !
-! List of Source Codes and Activated CPP-switches
+! Activated CPP-switches
 !
       CALL iom_set_file_global_attr_char   (cdid
-     &     ,type='string',name='SRCS', value=srcs)
-      CALL iom_set_file_global_attr_char   (cdid
      &     ,type='string',name='CPP-options', value=Coptions)
+      CALL iom_set_file_global_attr_char   (cdid
+     &     ,type='string',name='code_version', value=trim(code_version))
+      CALL iom_set_file_global_attr_char   (cdid
+     &     ,type='string',name='local_files', value=trim(local_files))
 
       END SUBROUTINE set_xml_global_att
 
@@ -1167,11 +1170,13 @@ C 				  endif
 
 
       SUBROUTINE dom_ngb( plon, plat, kii, kjj, cdgrid )
+# ifdef MPI
+      use mpi
+# endif
 # include "param.h"
 # include "grid.h"
 # ifdef MPI
 #      include "mpi_cpl.h"
-       include 'mpif.h'
 # endif
       !!----------------------------------------------------------------------
       !!                    ***  ROUTINE dom_ngb  ***
@@ -1312,15 +1317,19 @@ C 				  endif
       TYPE(xios_duration)   ::   output_freq
       !!----------------------------------------------------------------------
       !
-# if !defined USE_CALENDAR
-      ! start_date with format yyyy-mm-dd
-       READ(xios_origin_date(1:4),fmt='(i4)') iyear
-       READ(xios_origin_date(6:7),fmt='(i2)') imonth
-       READ(xios_origin_date(9:10),fmt='(i2)') iday
-       CALL ymds2ju( iyear, imonth,iday, 0., jday0 )
-# else
-       CALL ymds2ju(1900, 1, 1, 0., jday0 ) 
-# endif
+      ! time*sec2day (used below via time*sec2day+jday0), unlike tdays,
+      ! is ALWAYS absolute days since tools_calendar's internal 1900
+      ! epoch, regardless of when this routine runs: tdays switches
+      ! meaning to "elapsed days since the run's true start" as soon as
+      ! step.F executes (see its comment there), whereas time keeps the
+      ! same formula throughout. This routine only happens to run once,
+      ! before the time-stepping loop starts, so tdays would still work
+      ! today -- but relying on that is fragile, so use time directly.
+      ! jday0 must be the julian day of that same fixed 1900 epoch, not
+      ! the run's own configurable origin_date (using the run's origin
+      ! here would double-count it, since it is already folded into
+      ! time).
+       CALL ymds2ju( 1900, 1, 1, 0., jday0 )
       DO jn = 1,2
 
          IF( jn == 1 )   CALL iom_get_file_attr( cdid, name 
@@ -1377,7 +1386,7 @@ C 				  endif
             idx = INDEX(clname,'@startdate@') + 
      &            INDEX(clname,'@STARTDATE@')
             DO WHILE ( idx /= 0 ) 
-               cldate = iom_sdate( tdays+jday0  )
+               cldate = iom_sdate( time*sec2day+jday0  )
                clname = clname(1:idx-1)//TRIM(cldate)//
      &          clname(idx+11:LEN_TRIM(clname))
                idx = INDEX(clname,'@startdate@') + 
@@ -1387,7 +1396,7 @@ C 				  endif
             idx = INDEX(clname,'@startdatefull@') + 
      &            INDEX(clname,'@STARTDATEFULL@')
             DO WHILE ( idx /= 0 ) 
-               cldate = iom_sdate(tdays+jday0 , ldfull = .TRUE. )
+               cldate = iom_sdate(time*sec2day+jday0 , ldfull = .TRUE. )
                clname = clname(1:idx-1)//TRIM(cldate)//
      &          clname(idx+15:LEN_TRIM(clname))
                idx = INDEX(clname,'@startdatefull@') +
@@ -1397,7 +1406,7 @@ C 				  endif
             idx = INDEX(clname,'@enddate@') +
      &            INDEX(clname,'@ENDDATE@')
             DO WHILE ( idx /= 0 ) 
-               cldate = iom_sdate( tdays+jday0 + dt
+               cldate = iom_sdate( time*sec2day+jday0 + dt
      &          / day2sec * REAL( ntimes - ntstart ), ld24 = .TRUE. )
                clname = clname(1:idx-1)//TRIM(cldate)
      &          //clname(idx+9:LEN_TRIM(clname))
@@ -1408,8 +1417,8 @@ C 				  endif
             idx = INDEX(clname,'@enddatefull@') + 
      &            INDEX(clname,'@ENDDATEFULL@')
             DO WHILE ( idx /= 0 ) 
-               cldate = iom_sdate( tdays+jday0 + dt  
-     &          /day2sec * REAL( ntimes - ntstart ), ld24 = .TRUE., 
+               cldate = iom_sdate( time*sec2day+jday0 + dt
+     &          /day2sec * REAL( ntimes - ntstart ), ld24 = .TRUE.,
      &           ldfull = .TRUE. )
                clname = clname(1:idx-1)//TRIM(cldate)
      &          //clname(idx+13:LEN_TRIM(clname))
@@ -1786,9 +1795,12 @@ C 				  endif
       !
       USE xios     ! XIOS library
       USE xios_module
+      use croco_namelist, only: start_date, calendar_type
+      use tools_calendar, only: tool_sectodat, tool_decompdate,
+     &                          tool_xios_calendar_type
 
 #if defined MUSTANG
-      USE comMUSTANG, only: nk_nivsed_out
+      USE mustang_com, only: nk_nivsed_out
 # endif
 #if defined ONLINE_ANALYSIS
       use module_oa_variables, only : nzv_oa
@@ -1807,7 +1819,7 @@ C 				  endif
      &                               ,if_xios_dom_grid
 
 #endif
-      !    
+      !
       IMPLICIT NONE
       !
 # include "param.h"
@@ -1835,14 +1847,23 @@ C 				  endif
       TYPE(xios_variable) :: var_hdl
       LOGICAL ok
       !
-      CHARACTER(len=19) :: cldate
       CHARACTER(len=10) :: clname
       CHARACTER(len=10) :: cdname
       INTEGER           :: imd
-      INTEGER iday,imonth,iyear,ihour,iminute,isec
-#ifdef USE_CALENDAR
-      CHARACTER (len=19)    :: tool_sectodat
-#endif
+      ! torigin_*: decoded from the namelist start_date, this is XIOS's
+      ! fixed "time_origin" -- the reference epoch of the output time
+      ! axis. Distinct from both origin_date (whatever date is embedded
+      ! in the initial/restart file being read) and rundate_* below.
+      INTEGER :: torigin_year, torigin_month, torigin_day
+      INTEGER :: torigin_hour, torigin_minute, torigin_second
+      ! rundate_*: the real calendar date right now, decoded from
+      ! start_time; this is XIOS's "start_date" -- where the calendar
+      ! currently stands, not a fixed reference. Named "rundate" (not
+      ! "start_date") precisely to avoid confusion with the namelist's
+      ! start_date, which torigin_* decodes instead.
+      INTEGER :: rundate_year, rundate_month, rundate_day
+      INTEGER :: rundate_hour, rundate_minute, rundate_second
+      CHARACTER(len=19) :: rundate_str
 
       !!---------------------------------------------------------------------
       !  
@@ -1878,25 +1899,27 @@ C 				  endif
 # endif
       CALL iom_swap( cdname )
 
-      ! calendar parameters
+      ! rundate_* is decoded here from start_time rather than in
+      ! get_initial.F, since get_initial.F is never called for an
+      ! ANA_INITIAL fresh start (nrrec==0) and would leave it undefined
+      ! in that case.
+      rundate_str = tool_sectodat(start_time)
+      CALL tool_decompdate(rundate_str, rundate_day, rundate_month,
+     &                      rundate_year, rundate_hour, rundate_minute,
+     &                      rundate_second)
 
-# if !defined USE_CALENDAR
-! start_date with format yyyy-mm-dd
-      READ(xios_origin_date(1:4),fmt='(i4)') iyear
-      READ(xios_origin_date(6:7),fmt='(i2)') imonth
-      READ(xios_origin_date(9:10),fmt='(i2)') iday
-      ihour=0
-      iminute=0
-      isec=0
-# else
-      cldate = tool_sectodat(time)
-      CALL tool_decompdate(cldate,iday,imonth,iyear,ihour,iminute,isec)
-# endif
-      CALL xios_define_calendar( TYPE = "Gregorian", 
-     &      start_date  = xios_date(start_year,start_month,start_day,
-     &                    start_hour,start_minute,start_second),
-     &      time_origin = xios_date(origin_year,origin_month,origin_day,
-     &                    origin_hour,origin_minute,origin_second))
+      CALL tool_decompdate(start_date, torigin_day, torigin_month,
+     &                      torigin_year, torigin_hour, torigin_minute,
+     &                      torigin_second)
+
+      CALL xios_define_calendar(
+     &      TYPE = TRIM(tool_xios_calendar_type(calendar_type)),
+     &      start_date  = xios_date(rundate_year,rundate_month,
+     &                    rundate_day,rundate_hour,rundate_minute,
+     &                    rundate_second),
+     &      time_origin = xios_date(torigin_year,torigin_month,
+     &                    torigin_day,torigin_hour,torigin_minute,
+     &                    torigin_second))
 
       ! horizontal grid definition
       CALL set_scalar
@@ -2247,16 +2270,14 @@ C 				  endif
 #endif
 
 #if defined SUBSTANCE
-      USE comsubstance, ONLY : cvfix_wat,nv_adv,name_var
+      USE substance_com, ONLY : cvfix_wat,nv_adv,name_var
 #endif
 #if defined MUSTANG
-      USE comsubstance, ONLY : name_var, nvpc, ws_part, imud1, imud2
-      USE comsubstance, ONLY : l_subs2D, nv_grav, nv_sand, l_outsandrouse, rsh
-#if defined key_MUSTANG_V2
-      USE comsubstance, ONLY : l_bedload
-#endif
-      USE sed_MUSTANG,  ONLY : sed_MUSTANG_outres, MUSTANG_reconstruct_rouse2D_profile
-      USE comMUSTANG, only: nk_nivsed_out, l_outsed_hsed , 
+      USE substance_com, ONLY : name_var, nvpc, ws_part, imud1, imud2
+      USE substance_com, ONLY : l_subs2D, nv_grav, nv_sand, l_outsandrouse, rsh
+      USE substance_com, ONLY : l_bedload
+      USE mustang_core,  ONLY : sed_MUSTANG_outres, MUSTANG_reconstruct_rouse2D_profile
+      USE mustang_com, only: nk_nivsed_out, l_outsed_hsed , 
      &    l_outsed_poro, l_outsed_dzs, l_outsed_temp_sed, l_outsed_salt_sed, 
      &    l_outsed_cv_sed, l_outsed_toce, l_outsed_flx_s2w_w2s,
      &    l_outsed_pephm_fcor, l_outsed_bedload, 
@@ -3484,11 +3505,15 @@ c !$acc wait
       if (xios_field_is_active("T_aver_mld")) then
           call xios_send_field("T_aver_mld",Taver_mld(:,:,itrc))
       endif
-#     ifdef DIAGNOSTICS_TS_MLD_DENS
-      if (xios_field_is_active("D_depth_mld")) then
-          call xios_send_field("D_depth_mld",Tcrit_mld(:,:,itrc))
+      if (xios_field_is_active("depth_mld_turb")) then
+          call xios_send_field("depth_mld_turb",mld_turb(:,:))
       endif
-#     endif
+      if (xios_field_is_active("depth_mld_dens")) then
+          call xios_send_field("depth_mld_dens",mld_dens(:,:))
+      endif
+      if (xios_field_is_active("depth_mld_temp")) then
+          call xios_send_field("depth_mld_temp",mld_temp(:,:))
+      endif
 #    endif
 #    ifdef SALINITY
         itrc = 2
@@ -3514,11 +3539,6 @@ c !$acc wait
       if (xios_field_is_active("S_aver_mld")) then
           call xios_send_field("S_aver_mld",Taver_mld(:,:,itrc))
       endif
-#     ifdef DIAGNOSTICS_TS_MLD_DENS
-      if (xios_field_is_active("T_depth_mld")) then
-          call xios_send_field("T_depth_mld",Tcrit_mld(:,:,itrc))
-      endif
-#     endif
 #    endif
 #   endif
 #  endif
@@ -3940,7 +3960,6 @@ c !$acc wait
               call xios_send_field(TRIM(nametrc),var2D_flx_w2s(itrc,:,:))
             endif
          ENDIF
-#ifdef  key_MUSTANG_V2
          IF (l_outsed_pephm_fcor) then
             write (nametrc, '(a,"_pephm_fcor")') TRIM(name_var(itrc))
             if (xios_field_is_active(TRIM(nametrc))) then
@@ -3972,7 +3991,6 @@ c !$acc wait
      &                             var2D_fsusp(itrc,:,:))
             endif
          ENDIF
-#endif /* key_MUSTANG_V2 */
       ENDDO
 
       IF (l_outsed_frmudsup) then
@@ -4005,7 +4023,6 @@ c !$acc wait
             call xios_send_field("flx_w2s_coh",var2D_flx_w2s_coh)
             endif
       ENDIF
-#ifdef  key_MUSTANG_V2
       IF (l_outsed_theoric_active_layer) then
             if (xios_field_is_active("theoric_active_layer")) then
             call xios_send_field("theoric_active_layer",
@@ -4048,7 +4065,6 @@ c !$acc wait
      &                        var2D_bil_bedload_int)
             endif
       ENDIF
-#endif /* key_MUSTANG_V2 */
 
       IF (l_dyn_insed) THEN
             IF (l_outsed_consolidation) then

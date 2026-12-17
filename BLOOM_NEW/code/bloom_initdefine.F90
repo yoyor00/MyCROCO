@@ -23,7 +23,7 @@
   USE comBIOLink
   USE comBIOLink_physics
   USE comBIOLink_helping
-  USE comsubstance, ONLY : lchain,rsh,rlg
+  USE substance_com, ONLY : lchain,rsh,rlg
   USE module_BIOLink
   USE COMBLOOM
 

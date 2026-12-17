@@ -66,7 +66,9 @@ contains
 #ifdef ANA_PSOURCE
       call check_psource(ierr)
 #endif
-
+#ifdef DIAGNOSTICS_TS_MLD
+      call check_mld_crit_type(ierr)
+#endif
    end subroutine check_all
 
    !---------------------------------------------------------------------
@@ -156,7 +158,7 @@ contains
    !---------------------------------------------------------------------
    subroutine check_time_stepping(ierr)
       use param, ONLY: stdout, NWEIGHT
-      use croco_namelist, ONLY: dt, ntimes, ndtfast
+      use croco_namelist, ONLY: dt, ndtfast
 #if defined MPI
       use scalars, ONLY: mynode
 #endif
@@ -169,12 +171,6 @@ contains
          ierr = ierr + 1
       end if
 
-      if (ntimes == 0) then
-         MPI_master_only write (stdout, '(a,i0)') &
-            'Error - Null number of time steps ntimes: ', ntimes
-         ierr = ierr + 1
-      end if
-
       if (NWEIGHT < (2*ndtfast - 1)) then
          MPI_master_only write (stdout, '(a,i0)') &
             'Error - Number of 2D time steps (2*ndtfast-1): ', 2*ndtfast - 1
@@ -182,6 +178,14 @@ contains
             '        exceeds barotropic weight dimension NWEIGHT: ', NWEIGHT
          ierr = ierr + 1
       end if
+
+#ifndef SOLVE3D
+      if (ndtfast > 1) then
+         MPI_master_only write (stdout, '(a,i0)') &
+            'Error - ndtfast must be 1 for a shallow water (2D) set-up: ', ndtfast
+         ierr = ierr + 1
+      end if
+#endif
 
    end subroutine check_time_stepping
 
@@ -354,7 +358,7 @@ contains
       !    ierr = ierr + 1
       ! end if
       ! TODO Check this, in SANDBAR, wkb_roller is 1.8..., cf work_item #533
-      ! not coherent with comment in read_inp.F : 
+      ! not coherent with the commented-out check below:
       !     # ifdef WAVE_ROLLER
       !           MPI_master_only write(stdout,'(/1x,A,2(/3x,f10.4,2x,A))')
       !      &  'Svenden (1984) surface roller model parameters.',
@@ -452,4 +456,41 @@ contains
    end subroutine check_psource
 #endif /* ANA_PSOURCE */
 
+#ifdef DIAGNOSTICS_TS_MLD
+   !---------------------------------------------------------------------
+   !  check_nml_mld_crit_type
+   !---------------------------------------------------------------------
+   subroutine check_mld_crit_type(ierr)
+      use param, ONLY: stdout
+      use croco_namelist, ONLY: mld_crit_type
+#if defined MPI
+      use scalars, ONLY: mynode
+#endif
+      implicit none
+      integer, intent(inout) :: ierr
+
+      logical :: found
+      character(len=64) :: mld_crit
+
+      mld_crit = adjustl(mld_crit_type)
+
+      ! MLD criteria types
+      select case (trim(mld_crit_type))
+      case ('turbulence', 'density','temperature','hbl')
+         found = .true.
+      case default
+         found = .false.
+      end select
+
+      if (.not. found) then
+         MPI_master_only write (stdout, '(a,a,a)') &
+            'Error - mld_crit_type = ''', trim(mld_crit), &
+            ''' is not in the list of known criteria. Should be turbulence, hbl, density or temperature. ' 
+         ierr = ierr + 1
+      end if
+
+   end subroutine check_mld_crit_type
+
+
+#endif /* DIAGNOSTICS_TS_MLD */
 END MODULE croco_namelist_check

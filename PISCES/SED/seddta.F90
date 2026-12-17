@@ -157,7 +157,7 @@ CONTAINS
       !  Sinking fluxes for Calcite in mol.m-2.s-1 ; conversion in mol.cm-2.s-1
       rainrg(:,jscal) = PACK( trc_data(:,:,14), sedmask == 1.0 )
 
-      ! vector temperature [°C] and salinity 
+      ! vector temperature [Â°C] and salinity 
       temp(:) = PACK( trc_data(:,:,15), sedmask == 1.0 )
       salt(:) = PACK( trc_data(:,:,16), sedmask == 1.0 )
       

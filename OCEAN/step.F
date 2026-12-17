@@ -19,6 +19,7 @@
 # if defined OA_COUPLING || defined OW_COUPLING
       use croco_namelist, only: ntimes, dt
 # endif
+!$croco timings use
       implicit none
 #include "param.h"
 #include "scalars.h"
@@ -52,30 +53,38 @@
        iif = iif+1
       IF (iif .EQ. 0) then
 #endif
+!$croco timings start step3d_pre
 C$OMP PARALLEL
         call prestep3D_thread()
 C$OMP END PARALLEL
+!$croco timings stop step3d_pre
 #ifdef SOLVE3D
       endif
       IF ((iif.GT.0).AND.(iif.LT.(nfast+1))) THEN
 #endif
+!$croco timings start step2d
 C$OMP PARALLEL
         call step2d_thread()
 C$OMP END PARALLEL
+!$croco timings stop step2d
 #ifdef SOLVE3D
       ENDIF
       IF (iif .EQ. (nfast+1)) then
 #endif
+!$croco timings start step3d_uv
 C$OMP PARALLEL
         call step3D_uv_thread()
 C$OMP END PARALLEL
+!$croco timings stop step3d_uv
 #ifdef SOLVE3D
       endif
       IF (iif .EQ. (nfast + 2)) then
 #endif
+!$croco timings start step3d_t
 C$OMP PARALLEL
         call step3D_t_thread()
 C$OMP END PARALLEL
+!$croco timings stop step3d_t
 #ifdef SOLVE3D
         iif = -1
         nbstep3d = nbstep3d + 1
@@ -152,7 +161,9 @@ C$OMP END PARALLEL
 #if defined CVTK_DEBUG_ADVANCED
 # include "coupling.h"
 #endif
-
+#ifdef ABL1D
+# include "abl1d.h"
+#endif
 #ifdef STATIONS
 # include "sta.h"
 #endif
@@ -181,16 +192,18 @@ C$OMP BARRIER
 
 C$OMP MASTER
       time=time_start+dt*float(iic-ntstart)
-#ifdef USE_CALENDAR
-      tdays=(time-time_start)*sec2day
-#else
-      tdays=time*sec2day
-#endif
+      ! tdays: elapsed days since the run's true start (restart-invariant)
+      tdays=(time-time_start+dt*float(ntstart-1))*sec2day
 
 #ifdef SOLVE3D
       nstp=1+mod(iic-ntstart,2)
       nrhs=nstp
       nnew=3
+#endif
+
+#ifdef ABL1D
+      nt_n = 1 + MOD(iic-ntstart  , 2)
+      nt_a = 1 + MOD(iic-ntstart+1, 2)
 #endif
 
 #ifdef AGRIF
@@ -544,7 +557,8 @@ C$OMP BARRIER
 #  endif
 #  if defined DIAGNOSTICS_TS
         if (ldefdia_avg
-     &      .and. (wrtdia3D_avg(NT+1) .or. wrtdia2D_avg(NT+1)))
+     &      .and. (wrtdia3D_avg(NT+1) .or. wrtdia2D_avg(NT+1) 
+     &              .or. wrtdia_mld_avg(4)))
      &      call set_diags_avg (tile)
 #  endif
 #  if defined DIAGNOSTICS_UV
@@ -1030,22 +1044,26 @@ C$OMP END MASTER
       use debug
 #endif
 #   ifdef SUBSTANCE
-      USE submassbalance, ONLY :  submassbalance_main
+      USE substance_massbalance, ONLY :  submassbalance_main
 #   endif
+#ifdef LAGRANGIAN
+      use lagr_plug_croco, only: lagrangian_update_main
+#endif
+#ifdef FOIL
+      USE foil_plug_croco,     ONLY : ibm_update_main
+#endif
 #ifdef MUSTANG
-      use plug_MUSTANG_CROCO, only: mustang_update_main
-      use plug_MUSTANG_CROCO, only: mustang_deposition_main
+      use mustang_plug_croco, only: mustang_update_main
+      use mustang_plug_croco, only: mustang_deposition_main
 # ifdef MORPHODYN
-      use plug_MUSTANG_CROCO, only: mustang_morpho_main
-      use comMUSTANG, only : l_morphocoupl, t_morpho
+      use mustang_plug_croco, only: mustang_morpho_main
+      use mustang_com, only : l_morphocoupl, t_morpho
 # endif
 # if defined CVTK_DEBUG && defined SOLVE3D
-      use comMUSTANG, only : c_sedtot
-      use comMUSTANG, only : dzs
-#  if defined key_MUSTANG_V2
-      use comMUSTANG , only : flx_bx, flx_by
-      use comsubstance, only : ibedload1, ibedload2
-#  endif /* key_MUSTANG_V2 */
+      use mustang_com, only : c_sedtot
+      use mustang_com, only : dzs
+      use mustang_com , only : flx_bx, flx_by
+      use substance_com, only : ibedload1, ibedload2
 # endif /* CVTK_DEBUG_AVANCED  SOLVE3D */
 #endif /* MUSTANG */
       implicit none
@@ -1145,12 +1163,10 @@ C$OMP MASTER
             call check_tab2d(c_sedtot(ilay, :, :),'c_sedtot step3d_t','rint')
             call check_tab2d(dzs(ilay, :, :),'dzs step3d_t','rint')
         enddo
-#   if defined key_MUSTANG_V2
         do itrc = ibedload1, ibedload2
             call check_tab2d(flx_bx(itrc, :, :),'flx_bx step3d_t','r')
             call check_tab2d(flx_by(itrc, :, :),'flx_by step3d_t','r')
         enddo
-#   endif
 #  endif
 C$OMP END MASTER
 # endif
@@ -1184,6 +1200,19 @@ C$OMP BARRIER
 C$OMP BARRIER
 
 # endif
+
+#if defined LAGRANGIAN && !defined FOIL 
+! LAGRANGIAN directly updated by FOIL
+      do tile=my_first,my_last
+       call lagrangian_update_main(tile)
+      end do
+#endif
+
+#ifdef FOIL
+      do tile=my_first,my_last
+            call ibm_update_main(tile)
+      enddo
+#endif
 
 #endif /* SOLVE3D */
 

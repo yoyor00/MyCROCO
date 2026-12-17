@@ -45,6 +45,9 @@
 # define MUSTANG
 # undef  SEDIMENT
 # undef  BBL
+                      /* Lagrangian particle tracking */
+# undef  LAGRANGIAN
+# undef  FOIL
                       /* Stochastic and Ensemble */
 # undef STOGEN
 # undef ENSEMBLE
@@ -52,8 +55,6 @@
 # undef  XIOS
                      /* Custion IO */
 # undef  FILLVAL
-                      /* Calendar */
-# define USE_CALENDAR
                       /* dedicated croco.log file */
 # undef  LOGFILE
 /*!
@@ -80,7 +81,6 @@
 # define SPHERICAL
 # define MASKING
 # define WET_DRY
-# define NEW_S_COORD
                       /* Model dynamics */
 # define SOLVE3D
 # define UV_COR
@@ -124,18 +124,15 @@
 */
 # define BULK_FLUX
 # ifdef BULK_FLUX
+#  undef  BULK_LW
 #  undef  BULK_ECUMEV0
 #  undef  BULK_ECUMEV6
 #  undef  BULK_WASP
 #  define BULK_GUSTINESS
-#  undef  BULK_LW
+#  define RAIN_FLUX
 #  undef  SST_SKIN
 #  undef  ANA_DIURNAL_SW
 #  define ONLINE
-#  ifdef ONLINE
-#   define AROME
-#   undef  ERA_ECMWF
-#  endif
 #  define READ_PATM
 #  ifdef READ_PATM
 #   define OBC_PATM
@@ -256,11 +253,8 @@
 # undef  OBC_TSPECIFIED
                       /* Input/Output */
 # undef  AVERAGES
-# undef  AVERAGES_K
 # undef  OUTPUTS_SURFACE
 # undef  HOURLY_VELOCITIES
-                     /* Exact restart */
-# undef EXACT_RESTART
 /*
 !                        Diagnostics
 !--------------------------------------------
@@ -271,17 +265,12 @@
 !--------------------------------------------
 !
 */
-# undef DO_NOT_OVERWRITE
-# undef RESTART_DIAGS
 
 # undef DIAGNOSTICS_TS
 
 # ifdef DIAGNOSTICS_TS
 #  undef  DIAGNOSTICS_TS_ADV
 #  undef  DIAGNOSTICS_TS_MLD
-#  ifdef DIAGNOSTICS_TS_MLD
-#   undef  DIAGNOSTICS_TS_MLD_DENS
-#  endif
 # endif
 
 # undef DIAGNOSTICS_TSVAR
@@ -355,10 +344,9 @@
 # endif
                       /*   MUSTANG Sediment model     */
 # ifdef MUSTANG
-#  undef  key_MUSTANG_V2
 #  undef  MORPHODYN
 #  define WAVE_OFFLINE
-#  define key_noTSdiss_insed
+#  undef  SED_DENS
 # endif
 
 #include "cppdefs_dev.h"

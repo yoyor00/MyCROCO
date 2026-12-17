@@ -29,7 +29,7 @@
 # ifdef SOLVE3D
       call ana_initial_3d_tile (Istr,Iend,Jstr,Jend)
 # endif
-# ifdef ANA_INITIAL
+# if defined ANA_INITIAL && defined SOLVE3D
       if (trim(testcase_name) == 'ANA_JET') then
         call ana_jet_initial_tile (Istr,Iend,Jstr,Jend)
       endif
@@ -78,7 +78,6 @@
 
 #ifdef ANA_INITIAL
 
-!$acc kernels if(compute_on_device) default(present)
 !
 !----------------------------------------------------------------------
 !  Initial conditions for free surface and 2D momentum components.
@@ -95,12 +94,19 @@
             y0=el/2.
 #  ifdef AGRIF
           else
-            x0=2.*Agrif_Parent_xl/3.
-            y0=Agrif_Parent_el/2.
+            x0=2.*Agrif_Parent(xl)/3.
+            y0=Agrif_Parent(el)/2.
           endif
 #  endif
           cff1=0.395
           cff2=0.771*(cff1*cff1)
+!
+!  'copy_from_devices' dropped the grid; the 2D state is still on it.
+#if defined OPENACC && !defined MPI && !defined OPENMP
+!$acc data copyin(xr,yr) if(compute_on_device)
+!$acc update device(zeta,ubar,vbar) if(compute_on_device)
+!$acc kernels default(present) if(compute_on_device)
+#endif
           do j=JR_RANGE
             do i=IR_RANGE
               x=xr(i,j)-x0
@@ -129,6 +135,11 @@
      &                                      *exp(-0.5*y*y)
             enddo
           enddo
+#if defined OPENACC && !defined MPI && !defined OPENMP
+!$acc end kernels
+!$acc update self(zeta,ubar,vbar) if(compute_on_device)
+!$acc end data
+#endif
 
         case ('KH_INST')
           do j=JR_RANGE
@@ -227,6 +238,11 @@
           enddo
 
         case default
+!  Keep the untouched time levels: upload before offloading.
+#if defined OPENACC && !defined MPI && !defined OPENMP
+!$acc update device(zeta,ubar,vbar) if(compute_on_device)
+!$acc kernels default(present) if(compute_on_device)
+#endif
           do j=JR_RANGE
             do i=IR_RANGE
               zeta(i,j,1)=0.
@@ -237,7 +253,25 @@
               vbar(i,j,2)=0.
             enddo
           enddo
+#if defined OPENACC && !defined MPI && !defined OPENMP
+!$acc end kernels
+!$acc update self(zeta,ubar,vbar) if(compute_on_device)
+#endif
         end select
+
+# ifdef WET_DRY
+!
+!  Cap how far below Dcrit the analytical zeta can be, so a dry
+!  cell never gets an arbitrarily negative total depth (h+zeta)
+!
+        do j=JR_RANGE
+          do i=IR_RANGE
+            if (zeta(i,j,1) .lt. Dcrit(i,j)-h(i,j)) then
+              zeta(i,j,1) = Dcrit(i,j)-h(i,j)-1.e-14
+            endif
+          enddo
+        enddo
+# endif
 
       else  !  nrrec.ne.0.
 
@@ -294,9 +328,17 @@
 
       endif  !  nrrec.eq.0.
 
-!$acc end kernels
 
 #if defined EW_PERIODIC || defined NS_PERIODIC || defined MPI
+!
+!  The exchanges below run on the device: push the host state first,
+!  then bring the halos back so 'ana_initial_to_devices' keeps them.
+!
+#if defined OPENACC
+      if (compute_on_device) then
+!$acc update device(zeta,ubar,vbar)
+      endif
+#endif
       call exchange_r2d_tile (Istr,Iend,Jstr,Jend,
      &                        zeta(START_2D_ARRAY,1))
       call exchange_u2d_tile (Istr,Iend,Jstr,Jend,
@@ -309,6 +351,11 @@
      &                        ubar(START_2D_ARRAY,2))
       call exchange_v2d_tile (Istr,Iend,Jstr,Jend,
      &                        vbar(START_2D_ARRAY,2))
+#if defined OPENACC
+      if (compute_on_device) then
+!$acc update self(zeta,ubar,vbar)
+      endif
+#endif
 #endif
 #endif /* ANA_INITIAL */
 
@@ -332,7 +379,7 @@
       use Agrif_Util
 # endif
 # ifdef SUBSTANCE
-      USE comsubstance, ONLY: cini_wat
+      USE substance_com, ONLY: cini_wat, cini_wat_fix, cvfix_wat
 # endif
       implicit none
 # include "param.h"
@@ -386,7 +433,6 @@
 # endif
 !
 #ifdef ANA_INITIAL
-!$acc kernels if(compute_on_device) default(present)
 !
 !----------------------------------------------------------------------
 !  Initial conditions for momentum components [m/s].
@@ -464,8 +510,10 @@
           cmax = 0.D0
           do j=JstrV,Jend-1
             do i=IstrU,Iend-1
-              cx = dt*( MAX(u(i+1,j,N,1),0.)-MIN(u(i,j,N,1),0.) )*pm(i,j)
-              cy = dt*( MAX(v(i,j+1,N,1),0.)-MIN(v(i,j,N,1),0.) )*pn(i,j)
+              cx = dt*( MAX(u(i+1,j,N,1),0.)
+     &                -MIN(u(i,j,N,1),0.) )*pm(i,j)
+              cy = dt*( MAX(v(i,j+1,N,1),0.)
+     &                -MIN(v(i,j,N,1),0.) )*pn(i,j)
               cmax = MAX( cx+cy, cmax )
             enddo
           enddo
@@ -488,7 +536,6 @@
           hu0    = 10.
           eps3D  = 0.
 !
-!$acc loop private (hint,hintu)
           do j=JR_RANGE
             do i=IU_RANGE
               depth=h(i,j)
@@ -526,9 +573,9 @@
                 v(i,j,k,2)  = 0.
 #   ifdef NBQ
                 wz(i,j,k,1) = -0.01*du*hup0*
-     &                                (1.-tanh((z_w(1,1,k)-zu0)/hup0)**2)
-     &                                    *2.*2.*pi/xl*cos(2.*2.*pi/xl*xp(i,j))
-     &                                    *(1.+eps3D*(sin( 2.*4.*pi/el*yp(i,j))))
+     &                        (1.-tanh((z_w(1,1,k)-zu0)/hup0)**2)
+     &                        *2.*2.*pi/xl*cos(2.*2.*pi/xl*xp(i,j))
+     &                        *(1.+eps3D*(sin( 2.*4.*pi/el*yp(i,j))))
                 wz(i,j,k,2) = wz(i,j,k,1)
 #   endif
               enddo
@@ -1061,26 +1108,6 @@
             enddo
           enddo
 
-        case ('')
-          do k=1,N
-            do j=JR_RANGE
-              do i=IR_RANGE
-# ifdef TEMPERATURE
-                t(i,j,k,1,itemp)=14.+5.*50.*log(
-     &                           cosh((z_w(i,j,k )-(-80.))/50.)
-     &                          /cosh((z_w(i,j,k-1)-(-80.))/50.)
-     &                              )/(z_w(i,j,k)-z_w(i,j,k-1))
-     &              +((z_w(i,j,k)+z_w(i,j,k-1))/2.-0.)/1000.
-                t(i,j,k,2,itemp)=t(i,j,k,1,itemp)
-# endif /* TEMPERATURE */
-# ifdef SALINITY
-                t(i,j,k,1,isalt)=35.
-                t(i,j,k,2,isalt)=t(i,j,k,1,isalt)
-# endif
-              enddo
-            enddo
-          enddo
-
         case ('ANA_JET')
           ! All fields set by ana_jet_initial_tile
 
@@ -1159,7 +1186,8 @@
             do j=JR_RANGE
               do i=IR_RANGE
 # ifdef TEMPERATURE
-                t(i,j,k,1,itemp)=(288.95-273.16)+1.5*TANH(xr(i,j)/100.E+3)
+                t(i,j,k,1,itemp)=(288.95-273.16)
+     &                          +1.5*TANH(xr(i,j)/100.E+3)
                 t(i,j,k,2,itemp)=t(i,j,k,1,itemp)
 # endif /* TEMPERATURE */
 # ifdef SALINITY
@@ -1170,6 +1198,35 @@
             enddo
           enddo
 
+!  Note (#560): testcase_name == '' is the established convention
+!  for realistic config , so it is handled here with its own stratification 
+!  rather than falling through to the case default below. 
+!  case default (flat 20C/35psu profile) only catches a misspelled or new
+!  testcase_name with no dedicated ana_initial branch, kept for backward
+!  compatibility.
+        case ('')
+          do k=1,N
+            do j=JR_RANGE
+              do i=IR_RANGE
+# ifdef TEMPERATURE
+                t(i,j,k,1,itemp)=14.+5.*50.*log(
+     &                           cosh((z_w(i,j,k )-(-80.))/50.)
+     &                          /cosh((z_w(i,j,k-1)-(-80.))/50.)
+     &                              )/(z_w(i,j,k)-z_w(i,j,k-1))
+     &              +((z_w(i,j,k)+z_w(i,j,k-1))/2.-0.)/1000.
+                t(i,j,k,2,itemp)=t(i,j,k,1,itemp)
+# endif /* TEMPERATURE */
+# ifdef SALINITY
+                t(i,j,k,1,isalt)=35.
+                t(i,j,k,2,isalt)=t(i,j,k,1,isalt)
+# endif
+              enddo
+            enddo
+          enddo
+!  Note (#560): 
+!  case default (flat 20C/35psu profile) only catches a misspelled or new
+!  testcase_name with no dedicated ana_initial branch, kept for backward
+!  compatibility.
         case default
           do k=1,N
             do j=JR_RANGE
@@ -1190,7 +1247,6 @@
 #  endif /* TRACERS */
       endif   !  nrrec.eq.0.
 !
-!$acc end kernels
 !
 #endif /* ANA_INITIAL */
 
@@ -1275,43 +1331,12 @@
           do i=IR_RANGE
             do iv=itsubs1,itsubs2
               if (.not.got_tini(iv)) then
-                select case (trim(testcase_name))
-                case ('')
-                  if (h(i,j).lt.300) then
-                    t(i,j,k,1,iv)=cini_wat(iv)
-                  else
-                    t(i,j,k,1,iv)=0.
-                  endif
-                case ('TIDAL_FLAT', 'ESTUARY', 'ESTUARY_SQUARE')
-                  if (h(i,j).gt.0) then
-                    t(i,j,k,1,iv)=cini_wat(iv)
-                  else
-                    t(i,j,k,1,iv)=0.
-                  endif
-                case ('DUNE', 'DUNE3D', 'ANA_DUNE')
-# ifdef MUSTANG
-                  t(i,j,k,1,iv)=cini_wat(iv)
-# else
-                  if (h(i,j).lt.300) then
-                    t(i,j,k,1,iv)=cini_wat(iv)
-                  else
-                    t(i,j,k,1,iv)=0.
-                  endif
-# endif
-                case ('SED_TOY', 'SED_TOY_ROUSE', 'SED_TOY_FLOC_0D',
-     &                'SED_TOY_FLOC_1D', 'SED_TOY_RESUSP', 'SED_TOY_CONSOLID')
-                  t(i,j,k,1,iv)=cini_wat(iv)
-                case default
-# if defined DYFAMED 
-                  t(i,j,k,1,iv)=cini_wat(iv)
-# else
-                  if (h(i,j).lt.300) then
-                    t(i,j,k,1,iv)=cini_wat(iv)
-                  else
-                    t(i,j,k,1,iv)=0.
-                  endif
-# endif
-                end select
+                t(i,j,k,1,iv)=cini_wat(iv)
+              endif
+            enddo
+            do iv=1,ntfix
+              if (.not.got_tini_fix(iv)) then
+                cvfix_wat(i,j,k,iv)=cini_wat_fix(iv)
               endif
             enddo
           enddo
@@ -1689,6 +1714,18 @@
 !
 
 #if defined EW_PERIODIC || defined NS_PERIODIC || defined MPI
+!
+!  As the 2D block: exchanges use device data, so sync both ways.
+!
+#if defined OPENACC
+!$acc update device(u,v) if(compute_on_device)
+# ifdef TRACERS
+!$acc update device(t) if(compute_on_device)
+# endif
+# ifdef NBQ
+!$acc update device(wz) if(compute_on_device)
+# endif
+#endif
 # ifdef ANA_INITIAL
 #  ifdef THREE_GHOST_POINTS_UV
       call exchange_u3d_3pts_tile (Istr,Iend,Jstr,Jend,
@@ -1751,6 +1788,15 @@
         endif
       enddo
 # endif /* TRACERS */
+#if defined OPENACC
+!$acc update self(u,v) if(compute_on_device)
+# ifdef TRACERS
+!$acc update self(t) if(compute_on_device)
+# endif
+# ifdef NBQ
+!$acc update self(wz) if(compute_on_device)
+# endif
+#endif
 #endif
 #undef IR_RANGE
 #undef IU_RANGE
@@ -1761,6 +1807,7 @@
       end
 #endif /* SOLVE3D */
 
+#ifdef SOLVE3D
 !======================================================================
 !
       subroutine ana_jet_initial_tile (Istr,Iend,Jstr,Jend)
@@ -1848,6 +1895,9 @@ C$OMP BARRIER
 # ifdef AGRIF
       use Agrif_Util
 # endif
+# ifdef MPI
+      use mpi
+# endif
       implicit none
 # include "param.h"
 # include "grid.h"
@@ -1860,12 +1910,12 @@ C$OMP BARRIER
 #  include "climat.h"
 # endif
       integer Istr,Iend,Jstr,Jend, i,j,k, itrc,
-     &        jet_perturb, tndx
+     &        jet_perturb, tndx, ierr
       real cff,x,y,Fyz,
      &     rhomaxs,bgdrhos,zs1,dzs,drhos,drhosfs,
      &     rhomaxn,bgdrhon,zn1,dzn,drhon,drhosfn,
      &     drhosf,z0,z0p,dzs_a,dzn_a,zk,
-     &     Ljet,cff_perturb,ierr,tanh
+     &     Ljet,cff_perturb
       real*QUAD mssh,area,cff1
       real rhoprof(0:N,2)
       real ru(PRIVATE_2D_SCRATCH_ARRAY,N),
@@ -1879,7 +1929,6 @@ C$OMP BARRIER
      &    dZ(PRIVATE_2D_SCRATCH_ARRAY,0:N)
 !$acc declare create(rhoprof,ru,rv,P)
 # ifdef MPI
-      include 'mpif.h'
       real*QUAD allmssh(1,NNODES),allarea(1,NNODES)
 # endif
       real asymth,zz,zasym,dzasym
@@ -1932,13 +1981,10 @@ C$OMP BARRIER
 !
       knew=tndx  ! --> set_depth
 
-!$acc kernels if(compute_on_device) default(present)
       zeta(:,:,tndx)=0.
-!$acc end kernels
 
       call set_depth_tile (Istr,Iend,Jstr,Jend)
 
-!$acc kernels if(compute_on_device) default(present)
 
 !
 ! --- Build northern and southern density profiles ---
@@ -2019,6 +2065,14 @@ C$OMP BARRIER
 !
 ! Fill tracer array and make exchanges
 !
+! The jet carries its density profile in tracer 1, so this only makes
+! sense when the build has tracers.  With NO_TRACER (e.g. FLASH_RIP) NT is
+! 0 and 't(...,tndx,1)' is a zero-size subscript: ifx rejects it at compile
+! time with #5560 under '-check bounds -warn errors', even though the
+! routine is never called for such a case.  Guard on TRACERS, which is
+! the actual requirement (at least one tracer) and stays undefined for
+! NO_TRACER builds.
+# ifdef TRACERS
       do k=1,N
         do j=JstrR,JendR
           do i=IstrR,IendR
@@ -2026,16 +2080,19 @@ C$OMP BARRIER
           enddo
         enddo
       enddo
-!$acc end kernels
 
-# if defined EW_PERIODIC || defined NS_PERIODIC || defined  MPI
-#  ifdef THREE_GHOST_POINTS_TS
+#  if defined EW_PERIODIC || defined NS_PERIODIC || defined  MPI
+#   ifdef THREE_GHOST_POINTS_TS
       call exchange_r3d_3pts_tile (Istr,Iend,Jstr,Jend,
      &                             t(START_2D_ARRAY,1,tndx,1))
-#  else
+#   else
       call exchange_r3d_tile (Istr,Iend,Jstr,Jend,
      &                        t(START_2D_ARRAY,1,tndx,1))
+#   endif
 #  endif
+# endif /* TRACERS */
+
+# if defined EW_PERIODIC || defined NS_PERIODIC || defined  MPI
       call exchange_r3d_tile (Istr,Iend,Jstr,Jend,
      &                        rho(START_2D_ARRAY,1))
 # endif
@@ -2048,7 +2105,6 @@ C$OMP BARRIER
       call prsgrd_tile (Istr,Iend,Jstr,Jend, ru,rv, P,
      &                  dR,dZ, FC,dZx,rx,dRx)
 
-!$acc kernels if(compute_on_device) default(present)
 
 !
 ! Compute zeta so as to cancel bottom pressure perturbation
@@ -2071,10 +2127,12 @@ C$OMP BARRIER
         enddo
       enddo
       mssh=mssh/area
-!$acc end kernels
 # ifdef MPI
 #  ifdef OPENACC
-      NOTREADY
+!  Host-only reduction: no device path (was 'NOTREADY').
+#   warning "ana_initial: mean sea level reduction runs on the host"
+      MPI_master_only write(stdout,'(1x,A)')
+     &  'WARNING: mean sea level reduction runs on the host'
 #  endif
       call MPI_ALLGATHER(mssh,1,MPI_DOUBLE_PRECISION,
      &                allmssh,1,MPI_DOUBLE_PRECISION,
@@ -2092,7 +2150,6 @@ C$OMP BARRIER
 # endif
       mssh=nint(mssh*1.d6,kind=8)/1.d6 ! round to 6 digits
 
-!$acc kernels if(compute_on_device) default(present)
 
       do j=Jstr,Jend
         do i=Istr,Iend
@@ -2113,7 +2170,6 @@ C$OMP BARRIER
           zeta(i,Jend+1,tndx)=zeta(i,Jend,tndx)
         enddo
       endif
-!$acc end kernels
 
 # if defined EW_PERIODIC || defined NS_PERIODIC || defined  MPI
       call exchange_r2d_tile (istr,iend,jstr,jend,
@@ -2127,7 +2183,6 @@ C$OMP BARRIER
       call prsgrd_tile (Istr,Iend,Jstr,Jend, ru,rv, P,
      &                  dR,dZ, FC,dZx,rx,dRx)
 
-!$acc kernels if(compute_on_device) default(present)
 # define WORK rho1
       do k=1,N
         do j=JstrV,Jend
@@ -2150,14 +2205,12 @@ C$OMP BARRIER
           enddo
         enddo
       endif
-!$acc end kernels
 
 # if defined EW_PERIODIC || defined NS_PERIODIC || defined  MPI
       call exchange_v3d_tile (Istr,Iend,Jstr,Jend,
      &                        WORK(START_2D_ARRAY,1))
 # endif
 
-!$acc kernels if(compute_on_device) default(present)
       do k=1,N
         do j=JstrV-1,Jend+1
           do i=Istr-1,Iend+1
@@ -2187,14 +2240,12 @@ C$OMP BARRIER
           enddo
         enddo
       endif
-!$acc end kernels
 
 # if defined EW_PERIODIC || defined NS_PERIODIC || defined  MPI
       call exchange_u3d_tile (istr,iend,jstr,jend,
      &                        WORK(START_2D_ARRAY,1))
 # endif
 
-!$acc kernels if(compute_on_device) default(present)
       do k=1,N
         do j=Jstr-1,Jend+1
           do i=Istr-1,Iend+1
@@ -2309,7 +2360,6 @@ C$OMP BARRIER
 # endif
       endif
 # endif
-!$acc end kernels
       return
       end
-
+#endif /* SOLVE3D */

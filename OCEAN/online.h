@@ -19,23 +19,19 @@
       ! ------------------------ !
       integer nblkvrs
 # ifdef ABL1D
-#  ifdef READ_PATM
-      parameter(nblkvrs=12)
-#  else
-      parameter(nblkvrs=12)
-#  endif
+      parameter(nblkvrs=10)
 # else
 #  ifdef READ_PATM
-      parameter(nblkvrs=10)
+      parameter(nblkvrs=8)
 #  else
-      parameter(nblkvrs=9)
+      parameter(nblkvrs=7)
 #  endif
 # endif
       ! --------------------- !
       ! Bulk variable''s names !
       ! --------------------- !
-      character*250 bulkfilename(nblkvrs),
-     &              blk_vname(4, nblkvrs)
+      character*250 bulkfilename(nblkvrs)
+      character*250 blk_vname(3, nblkvrs)
       ! ---------------------- !
       ! Bulk variable''s tables !
       ! ---------------------- !
@@ -50,7 +46,7 @@
      &        bulk_tidO(nblkvrs), ntbulkO(nblkvrs)
       real    bulk_timeO(2,nblkvrs), bulk_cycleO(nblkvrs)
       logical newbulk(nblkvrs)
-      real    blkO_origin_date_in_sec
+      real    blkO_origin_date_in_sec, blkO_secinunit
       ! -------------------------- !
       ! Bulk variable''s dimensions !
       ! -------------------------- !
@@ -58,7 +54,8 @@
 
       common /bulkonline_real/
      &        dum_array,
-     &        bulk_timeO, bulk_cycleO,blkO_origin_date_in_sec
+     &        bulk_timeO, bulk_cycleO,blkO_origin_date_in_sec,
+     &        blkO_secinunit
 
       common /bulkonline_integer/
      &        itbulkO, bulk_varid, ncidbulkO,

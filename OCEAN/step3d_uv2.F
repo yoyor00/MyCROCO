@@ -87,7 +87,7 @@
 #  include "diags_pv.h"
 # endif
       integer Istr,Iend,Jstr,Jend, i,j,k
-# ifdef PSOURCE
+# if defined PSOURCE && !defined PSOURCE_MASS
      &       ,is
 # endif
       REAL     :: EPSIL
@@ -667,7 +667,7 @@
 !--------------------------------------------------------------------
 !
 # ifdef WET_DRY
-      CALL wetdry_tile (Istr,Iend,Jstr,Jend)
+      CALL wetdry_tile (Istr,Iend,Jstr,Jend, .false.)
 # endif
 !
 !--------------------------------------------------------------------
@@ -841,11 +841,7 @@
 !  Smooth vertically at interior points.
 !
 #  ifdef TS_MIX_ISO_FILT
-#   ifdef EXACT_RESTART
       if (mod(iic-1,ismooth).eq.0) then
-#   else
-      if (mod(iic-ntstart,ismooth).eq.0) then
-#   endif
         do k=N-1,2,-1
           do i=IU_RANGE
             dRdx(i,j,k)=0.05*dRdx(i,j,k-1)+
@@ -974,11 +970,7 @@
 !  Smooth vertically at interior points.
 !
 #  ifdef TS_MIX_ISO_FILT
-#   ifdef EXACT_RESTART
       if (mod(iic-1,ismooth).eq.0) then
-#   else
-      if (mod(iic-ntstart,ismooth).eq.0) then
-#   endif
         do k=N-1,2,-1
           do i=IV_RANGE
             dRde(i,j,k)=0.05*dRde(i,j,k-1)+
@@ -997,10 +989,12 @@
 !
       ENDDOLOOP2D !<-- j loop
 
+!$acc end kernels
 !
 !--------------------------------------------------------------------
 !
       if (lts_hadv) then
+!$acc kernels if(compute_on_device) default(present)
         if (lts_rot_or_diag) then
           do k=1,N
             do j=jstrR,jendR
@@ -1031,6 +1025,7 @@
             enddo
           enddo
         endif
+!$acc end kernels
 #  if defined BD_EXCHANGE
 #   ifdef THREE_GHOST_POINTS_UV
         call exchange_u3d_3pts_tile (Istr,Iend,Jstr,Jend,
@@ -1044,6 +1039,7 @@
      &                          v(START_2D_ARRAY,1,nrhs))
 #   endif
 #  endif
+!$acc kernels if(compute_on_device) default(present)
         do j=Jstr,Jend
           do k=1,N
             do i=Istr,Iend
@@ -1058,7 +1054,9 @@
             enddo
           enddo
         enddo
+!$acc end kernels
       endif
+!$acc kernels if(compute_on_device) default(present)
 !
 !--------------------------------------------------------------------
 ! Apply mass point sources
@@ -1069,7 +1067,7 @@
 ! variables not containing mass point sources info during the
 ! coupling process (P. Marchesiello, 17 Jun 2004).
 !
-# ifdef PSOURCE
+# if defined PSOURCE && !defined PSOURCE_MASS
       do is=1,Nsrc
 #  ifdef MPI
            i=Isrc_mpi(is,mynode)

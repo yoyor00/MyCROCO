@@ -37,6 +37,9 @@
       USE stoalloc        ! Stochastic working arrays
 # endif
       use croco_namelist, only: rho0
+# ifdef SUBSTANCE
+      USE substance_com, ONLY: cv_rain, sub_flx_atm
+# endif
       implicit none
 # include "param.h"
 # include "grid.h"
@@ -50,6 +53,9 @@
 !++ Local integers
       INTEGER              :: i, j, m, iter
       INTEGER              :: Istr, Iend, Jstr, Jend
+# ifdef SUBSTANCE
+      INTEGER              :: itrc
+# endif
       INTEGER              :: imin, imax, jmin, jmax
       INTEGER, PARAMETER   :: IterFl = 3
 # ifdef CFB_WIND_TRA
@@ -105,16 +111,19 @@
       REAL            ::  logus10,logts10
 # if defined BULK_ECUMEV0 || defined BULK_ECUMEV6
 #  ifndef ABL1D
-      PARAMETER ( logus10   = LOG(blk_ZW/10.0) )
-      PARAMETER ( logts10   = LOG(blk_ZT/10.0) )
+!     PARAMETER ( logus10   = LOG(blk_ZW/10.0) )
+!     PARAMETER ( logts10   = LOG(blk_ZT/10.0) )
+      PARAMETER ( logus10   = 0.0 )
+      PARAMETER ( logts10   = -1.6094379124341003746 )
 #  endif
       REAL           :: bulk_psiu_ecume, bulk_psit_ecume
       REAL           :: deltau10n(2), deltat10n, deltaq10n
 # else
       REAL           :: Log10oLogZw
 #  ifndef ABL1D
-      PARAMETER ( Log10oLogZw = LOG(  10.0*10000.)/
-     &                          LOG(blk_ZW*10000.) )
+!     PARAMETER ( Log10oLogZw = LOG(  10.0*10000.)/
+!    &                          LOG(blk_ZW*10000.) )
+      PARAMETER ( Log10oLogZw = 1.0 )
 #  endif
       REAL           :: bulk_psiu_coare, bulk_psit_coare, air_visc
       REAL           :: iZoW , iZoT  , CC, Ch10, Ribcu , charn
@@ -644,10 +653,13 @@
           hflat = - Hlv*rhoAir*Wstar(mb)*Qstar
 !++ Longwave Radiation.
 #  ifndef BULK_LW
-          hflw   = -radlw(i,j) ! positive downward, i.e., warming the ocean
+!++ when LW is given net (downward convention -> warming the ocean)
+!++ note that model SST will not be considered as the flux is net
+!++ the SST that was seen by the atmopsheric product was thus considered
+          hflw   = radlw(i,j) 
 #  else
-!++  Treat input longwave data as downwelling radiation only and add
-!++  outgoing IR from model sea surface temperature.
+!++  Treat input longwave data as downwelling radiation only and
+!++  subtract outgoing IR from model sea surface temperature.
           hflw   = radlw(i,j)  ! positive downward
      &           - emiss_lw*rho0i*cpi*SigmaSB*TseaK*TseaK*TseaK*TseaK
 #  endif
@@ -665,14 +677,30 @@
           hfsen=-hfsen*rho0i*cpi
 !++  Total surface heat flux
           stflx(i,j,itemp)=srflx(i,j)+hflw+hflat+hfsen
+#  ifdef SUBSTANCE
+          ! uniform atmospheric (dry) deposition flux (flx_atm_n(),
+          ! stored as sub_flx_atm()); the wet-deposition (rain) term
+          ! is added on top of this below if RAIN_FLUX is defined
+          do itrc=itsubs1,itsubs2
+            stflx(i,j,itrc)=sub_flx_atm(itrc)
+          enddo
+#  endif
 #  ifdef SALINITY
           ! evap from latent heat flux
           evap=-cp*hflat/Hlv
 #   ifdef RAIN_FLUX
           ! E-P bilan in m/s
-          EmP(i,j)=evap-prate(i,j) 
+          EmP(i,j)=evap-prate(i,j)
           ! add temperature flux from rain
           stflx(i,j,itemp)=stflx(i,j,itemp)+prate(i,j)*t(i,j,N,nrhs,itemp)
+#   ifdef SUBSTANCE
+          ! add wet-deposition substance flux from rain (cv_rain_n():
+          ! substance concentration in rainwater, kg/m3), on top of
+          ! the dry-deposition flux set above
+          do itrc=itsubs1,itsubs2
+            stflx(i,j,itrc)=stflx(i,j,itrc)+prate(i,j)*cv_rain(itrc)
+          enddo
+#   endif
 #   else
           !++  Total surface salt flux
           stflx(i,j,isalt)=(evap-prate(i,j))*t(i,j,N,nrhs,isalt)
@@ -681,11 +709,25 @@
 !
 #  ifdef MASKING
           stflx(i,j,itemp)=stflx(i,j,itemp)*rmask(i,j)
+#   ifdef SALINITY
           stflx(i,j,isalt)=stflx(i,j,isalt)*rmask(i,j)
+#   endif
+#   ifdef SUBSTANCE
+          do itrc=itsubs1,itsubs2
+            stflx(i,j,itrc)=stflx(i,j,itrc)*rmask(i,j)
+          enddo
+#   endif
 #  endif
 #  ifdef WET_DRY
           stflx(i,j,itemp)=stflx(i,j,itemp)*rmask_wet(i,j)
+#   ifdef SALINITY
           stflx(i,j,isalt)=stflx(i,j,isalt)*rmask_wet(i,j)
+#   endif
+#   ifdef SUBSTANCE
+          do itrc=itsubs1,itsubs2
+            stflx(i,j,itrc)=stflx(i,j,itrc)*rmask_wet(i,j)
+          enddo
+#   endif
 #  endif
 !++  Save for the calculation of wind stress
           aer(i,j)  = rhoAir*delW(1)
@@ -712,7 +754,12 @@
 !----------------------
 
 
+!
+!  The 'end kernels' sits inside '#ifndef ABL1D': close the region here.
+!
+!$acc end kernels
 # ifndef ABL1D
+!$acc kernels if(compute_on_device) default(present)
 !
 !======================================================================
 !  SWITCH OFF shortwave radiation over "sea-ice"
@@ -937,6 +984,7 @@
       FUNCTION air_visc(TairC)
 !$acc routine(air_visc) seq
       REAL                 :: air_visc,cff
+      REAL                 :: TairC
       REAL, PARAMETER      :: c0 = 1.326E-5
       REAL, PARAMETER      :: c1 = 6.542E-3
       REAL, PARAMETER      :: c2 = 8.301E-6
