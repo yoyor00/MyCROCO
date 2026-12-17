@@ -12,7 +12,7 @@ text after a region name is treated as a comment.
 
 Usage::
 
-    python3 timings_convert.py INPUT OUTPUT
+    python3 timings_convert.py [--fixed-form] -i INPUT -o OUTPUT
 """
 
 from __future__ import annotations
@@ -172,17 +172,14 @@ def convert_file(input_path: Path, output_path: Path) -> None:
         raise ConversionError(f"cannot write {output_path}: {exc}") from exc
 
 
-def apply(text: str, fixed_form: bool = False, source: str = "<input>") -> str:
-    """compile_stages.py stage entry point (fixed_form is ignored)."""
-    return convert_text(text, source=source)
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Convert '!$croco timings ...' annotations to Fortran calls."
     )
-    parser.add_argument("input", type=Path, help="source file to read")
-    parser.add_argument("output", type=Path, help="converted file to write")
+    parser.add_argument("--fixed-form", action="store_true",
+                        help="accepted for the common stage-script convention")
+    parser.add_argument("-i", dest="input", type=Path, required=True, metavar="INPUT")
+    parser.add_argument("-o", dest="output", type=Path, required=True, metavar="OUTPUT")
     args = parser.parse_args(argv)
 
     try:

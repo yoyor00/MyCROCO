@@ -43,8 +43,8 @@ class TestCompileStages(unittest.TestCase):
         src = self.tmp / "in.F"
         dst = self.tmp / "out.F"
         src.write_bytes(text.encode("latin-1"))
-        args = [sys.executable, str(self.script), *options]
-        args += [str(src), str(dst)] if output else [str(src)]
+        args = [sys.executable, str(self.script), *options,
+                "-i", str(src), "-o", str(dst if output else src)]
         result = subprocess.run(args, capture_output=True, text=True)
         out = dst if output else src
         return result, out.read_bytes().decode("latin-1") if out.exists() else None
@@ -55,7 +55,13 @@ class TestCompileStages(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(out, text)
 
-    def test_output_defaults_to_in_place(self):
+    def test_input_and_output_are_required(self):
+        result = subprocess.run(
+            [sys.executable, str(self.script), "-i", str(self.tmp / "in.F")],
+            capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_same_input_and_output_is_in_place(self):
         result, out = self.run_stages(
             ANNOTATED, "--stage-script", "timings_convert.py", output=False)
         self.assertEqual(result.returncode, 0, result.stderr)

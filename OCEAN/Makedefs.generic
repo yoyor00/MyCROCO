@@ -10,7 +10,7 @@
 # rm -f $*.f
 .F.f:
 	$(CPP) -P $(CPPFLAGS) $*.F > $*_.f1
-	$(CROCO_STAGES_F) --fixed-form $*_.f1 $*_.tmp
+	$(CROCO_STAGES_F) --fixed-form -i $*_.f1 -o $*_.tmp
 	cat $*_.tmp | ./mpc > $*.f && \rm -f $*_.tmp $*_.f1
 
 # Python stages after cpp and before mpc (which drops comments), run by one
@@ -23,13 +23,12 @@ CROCO_STAGE_SCRIPTS = $(if $(CROCO_MATH_ENABLED),inject_math_bit_identical.py) \
 	$(if $(CROCO_TIMINGS_ENABLED),timings_convert.py)
 CROCO_STAGE_OPTIONS = $(foreach s,$(CROCO_STAGE_SCRIPTS),--stage-script $(s))
 CROCO_STAGES = $(PYTHON) ./python/compile_stages.py $(CROCO_STAGE_OPTIONS)
-CROCO_STAGES_F90 = $(if $(CROCO_STAGE_SCRIPTS),$(CROCO_STAGES),cp)
 CROCO_STAGES_F = $(PYTHON) ./python/compile_stages.py $(CROCO_STAGE_OPTIONS) \
 	--stage-script change_loops_gpu.py
 
 .F.o:
 	$(CPP) -P $(CPPFLAGS) $*.F > $*_.f1
-	$(CROCO_STAGES_F) --fixed-form $*_.f1 $*_.tmp
+	$(CROCO_STAGES_F) --fixed-form -i $*_.f1 -o $*_.tmp
 	cat $*_.tmp | ./mpc > $*_.f && \rm -f $*_.tmp $*_.f1
 	$(CFT) -c $(FFLAGS) $*_.f -o $*.o
 
@@ -37,10 +36,10 @@ CROCO_STAGES_F = $(PYTHON) ./python/compile_stages.py $(CROCO_STAGE_OPTIONS) \
 	$(CFT) -c $(FFLAGS90) $*.f90 -o $*.o
 .F90.f90:
 	$(CPP) -P $(CPPFLAGS) $*.F90 > $*_.f1
-	$(CROCO_STAGES_F90) $*_.f1 $*_.f90 && \rm -f $*_.f1
+	$(CROCO_STAGES) -i $*_.f1 -o $*_.f90 && \rm -f $*_.f1
 .F90.o:
 	$(CPP) -P $(CPPFLAGS) $*.F90 > $*_.f1
-	$(CROCO_STAGES_F90) $*_.f1 $*_.f90 && \rm -f $*_.f1
+	$(CROCO_STAGES) -i $*_.f1 -o $*_.f90 && \rm -f $*_.f1
 	$(CFT) -c $(FFLAGS90) $*_.f90 -o $*.o
 
 .F:

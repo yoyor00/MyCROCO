@@ -12,17 +12,22 @@ from pathlib import Path
 SCRIPT = Path(__file__).resolve().parents[2] / "OCEAN" / "python" / "stage_scripts" / "change_loops_gpu.py"
 
 
-def change_loops(data):
+def change_loops(data, *options):
     """Run the script on the given bytes; return the bytes it writes."""
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "in.f"
         dst = Path(tmp) / "out.f"
         src.write_bytes(data)
-        subprocess.run([sys.executable, str(SCRIPT), str(src), str(dst)], check=True)
+        subprocess.run([sys.executable, str(SCRIPT), *options,
+                        "-i", str(src), "-o", str(dst)], check=True)
         return dst.read_bytes()
 
 
 class TestChangeLoops(unittest.TestCase):
+    def test_fixed_form_option_is_accepted(self):
+        src = b"      subroutine s\n      end\n"
+        self.assertEqual(change_loops(src, "--fixed-form"), src)
+
     def test_code_without_loop_macros_is_copied_unchanged(self):
         # CPU builds: DOLOOP2D is a CPP macro and DOEXTEND is OpenACC only
         src = (

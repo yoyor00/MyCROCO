@@ -10,7 +10,7 @@
 # --bit-identical-run; no loops stage, and -DCROCO_TIMINGS is refused below.
 CROCO_MATH_ENABLED = $(filter -DCROCO_BIT_IDENTICAL_RUN -DCROCO_BIT_IDENTICAL_RUN=%,$(CPPFLAGS))
 CROCO_STAGE_SCRIPTS = $(if $(CROCO_MATH_ENABLED),inject_math_bit_identical.py)
-CROCO_STAGES = $(if $(CROCO_STAGE_SCRIPTS),$(PYTHON) ./python/compile_stages.py $(foreach s,$(CROCO_STAGE_SCRIPTS),--stage-script $(s)),:)
+CROCO_STAGES = $(PYTHON) ./python/compile_stages.py $(foreach s,$(CROCO_STAGE_SCRIPTS),--stage-script $(s))
 
 .f.o:
 	$(CFT) -c $(FFLAGS) $*_.f -o $*.o
@@ -20,14 +20,14 @@ CROCO_STAGES = $(if $(CROCO_STAGE_SCRIPTS),$(PYTHON) ./python/compile_stages.py 
 	@(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F)
 	@$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F | ./mpc > $*_.f
-	$(CROCO_STAGES) --fixed-form $*_.f
+	$(CROCO_STAGES) --fixed-form -i $*_.f -o $*_.f
 
 .F.o:
 	$(CPP) -P $(CPPFLAGS) $*.F | ./mpc > CROCOFILES/$*.F
 	(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F)
 	$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F > $*_.f
-	$(CROCO_STAGES) --fixed-form $*_.f
+	$(CROCO_STAGES) --fixed-form -i $*_.f -o $*_.f
 	$(CFT) -c $(FFLAGS) $*_.f -o $*.o
 #	/bin/rm $*.f
 
@@ -39,13 +39,13 @@ CROCO_STAGES = $(if $(CROCO_STAGE_SCRIPTS),$(PYTHON) ./python/compile_stages.py 
 	@(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F90)
 	@$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F90 > $*_.f90
-	$(CROCO_STAGES) $*_.f90
+	$(CROCO_STAGES) -i $*_.f90 -o $*_.f90
 .F90.o:
 	$(CPP) -P $(CPPFLAGS) $*.F90 > CROCOFILES/$*.F90
 	(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F90)
 	$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F90 > $*_.f90
-	$(CROCO_STAGES) $*_.f90
+	$(CROCO_STAGES) -i $*_.f90 -o $*_.f90
 	$(CFT) -c $(FFLAGS) $*_.f90 -o $*.o
 #	/bin/rm $*.f
 

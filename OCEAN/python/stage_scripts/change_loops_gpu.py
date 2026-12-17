@@ -1,4 +1,7 @@
-"""Rewrite DOLOOP2D and DOEXTEND loops for OpenACC (compile_stages.py --loops)."""
+"""Rewrite DOLOOP2D and DOEXTEND loops for OpenACC.
+
+Stage script: change_loops_gpu.py [--fixed-form] -i INPUT -o OUTPUT
+"""
 import io
 import os
 import re
@@ -144,14 +147,11 @@ def change_loops(myfile):
 
 	return file_out_main.getvalue()
 
-def apply(text, fixed_form=False, source="<input>"):
-	"""compile_stages.py stage entry point (fixed_form is ignored)."""
-	return change_loops(text)
-
 if __name__=="__main__":
 	parser=argparse.ArgumentParser()
-	parser.add_argument('infile')
-	parser.add_argument('outfile')
+	parser.add_argument('--fixed-form', action='store_true')
+	parser.add_argument('-i', dest='infile', required=True)
+	parser.add_argument('-o', dest='outfile', required=True)
 	args=parser.parse_args()
 	with open(args.infile,'r',encoding='iso-8859-1') as file:
 		text=file.read()

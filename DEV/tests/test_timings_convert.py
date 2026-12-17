@@ -74,13 +74,14 @@ class TestConvertLine(unittest.TestCase):
 
 
 class TestCommandLine(unittest.TestCase):
-    def run_script(self, text):
+    def run_script(self, text, *options):
         with tempfile.TemporaryDirectory() as tmp:
             src = Path(tmp) / "in.F90"
             dst = Path(tmp) / "out.F90"
             src.write_text(text)
             result = subprocess.run(
-                [sys.executable, str(SCRIPT), str(src), str(dst)],
+                [sys.executable, str(SCRIPT), *options,
+                 "-i", str(src), "-o", str(dst)],
                 capture_output=True, text=True,
             )
             return result, dst.read_text() if dst.exists() else None
@@ -109,6 +110,12 @@ class TestCommandLine(unittest.TestCase):
                 "      end",
             ],
         )
+
+    def test_fixed_form_option_is_accepted(self):
+        result, out = self.run_script(
+            "      program p\n!$croco timings start main\n", "--fixed-form")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("call timings_start('main', -1)", out)
 
     def test_reports_the_line_of_a_bad_annotation(self):
         result, _ = self.run_script("      x = 1\n!$croco timings stopp\n")

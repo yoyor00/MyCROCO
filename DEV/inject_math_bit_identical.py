@@ -14,29 +14,19 @@ the library module itself are skipped.
 * Integer exponents (``x**2``) are left alone; ``x**2.gt.y`` is not ``2.``.
 * Rewritten fixed-form lines are re-wrapped at column 72 with continuations.
 
-Usage:
-    ./inject_math_bit_identical.py SRC [SRC ...]
-    ./inject_math_bit_identical.py --fixed-form SRC [SRC ...]
-    ./inject_math_bit_identical.py --check SRC [SRC ...]
-    ./inject_math_bit_identical.py --dry-run SRC [SRC ...]
-
-``SRC`` may be a file or a directory.  ``--check`` exits non-zero if any file
-would change, which makes it usable as a CI gate.
+Usage (stage script):
+    ./inject_math_bit_identical.py [--fixed-form] -i INPUT -o OUTPUT
 """
 
 from __future__ import annotations
 
 import argparse
-import os
 import re
 import sys
 from pathlib import Path
 
 USE_STMT = "use math_bit_identical"
 LIBRARY_MODULES = {"math_bit_identical"}
-
-FORTRAN_SUFFIXES = {".f", ".for", ".f77", ".f90", ".f95", ".f03", ".f08",
-                    ".F", ".FOR", ".F77", ".F90", ".F95", ".F03", ".F08"}
 
 # Type specifications (REAL(KIND=rsh), INTEGER*4, CHARACTER(len=*), TYPE(t))
 # may precede FUNCTION; missing them broke the end-function pairing.
@@ -643,7 +633,7 @@ def inject_uses(text: str, fixed_form: bool = False) -> tuple[str, list[int]]:
     out: list[str] = []
     inserted_at: list[int] = []
     # Number of statements already emitted, so the reported line numbers refer
-    # to the *output* file (they are printed by --dry-run).
+    # to the *output* file.
     shift = 0
     for idx, line in enumerate(lines):
         out.append(line)
@@ -656,74 +646,22 @@ def inject_uses(text: str, fixed_form: bool = False) -> tuple[str, list[int]]:
     return "".join(out), inserted_at
 
 
-def collect_files(paths: list[str]) -> list[Path]:
-    files: list[Path] = []
-    for raw in paths:
-        p = Path(raw)
-        if p.is_dir():
-            for root, dirs, names in os.walk(p):
-                dirs[:] = sorted(d for d in dirs if d != ".git")
-                for name in sorted(names):
-                    if Path(name).suffix in FORTRAN_SUFFIXES:
-                        files.append(Path(root) / name)
-        elif p.is_file():
-            files.append(p)
-        else:
-            print(f"warning: {p}: no such file or directory", file=sys.stderr)
-    return files
-
-
-def apply(text: str, fixed_form: bool = False, source: str = "<input>") -> str:
-    """compile_stages.py stage entry point."""
-    return transform(text, fixed_form=fixed_form)[0]
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Inject 'use math_bit_identical' into Fortran units."
     )
-    parser.add_argument("paths", nargs="+", help="Fortran file or directory")
-    parser.add_argument("--check", action="store_true",
-                        help="do not write; exit 1 if any file would change")
-    parser.add_argument("--dry-run", action="store_true",
-                        help="print the changes without writing them")
     parser.add_argument("--fixed-form", action="store_true",
                         help="honour fixed-form column-6 continuation lines "
                         "(use for .F sources)")
-    parser.add_argument("-q", "--quiet", action="store_true",
-                        help="only report modified files")
+    parser.add_argument("-i", dest="input", type=Path, required=True, metavar="INPUT")
+    parser.add_argument("-o", dest="output", type=Path, required=True, metavar="OUTPUT")
     args = parser.parse_args(argv)
 
-    files = collect_files(args.paths)
-    if not files:
-        print("error: no Fortran sources found", file=sys.stderr)
-        return 2
-
-    changed = 0
-    for path in files:
-        # Some CROCO sources are Latin-1/ASCII rather than UTF-8 (a degree
-        # sign in PISCES/SED, for example).  Preserve every byte.
-        text = path.read_text(encoding="utf-8", errors="surrogateescape")
-        new_text, inserted = inject_text(text, fixed_form=args.fixed_form)
-        if new_text == text:
-            if not args.quiet:
-                print(f"unchanged: {path}")
-            continue
-        changed += 1
-        print(f"modified: {path} ({len(inserted)} statement(s))")
-        if args.dry_run:
-            for lineno in inserted:
-                print(f"  +{lineno}: {USE_STMT}")
-        elif not args.check:
-            path.write_text(new_text, encoding="utf-8", errors="surrogateescape")
-
-    if args.check and changed:
-        print(f"error: {changed} file(s) need '{USE_STMT}'", file=sys.stderr)
-        return 1
-    if args.dry_run:
-        print(f"{changed} file(s) would change")
-    else:
-        print(f"{changed} file(s) changed")
+    # Some CROCO sources are Latin-1/ASCII rather than UTF-8 (a degree
+    # sign in PISCES/SED, for example).  Preserve every byte.
+    text = args.input.read_text(encoding="utf-8", errors="surrogateescape")
+    new_text = inject_text(text, fixed_form=args.fixed_form)[0]
+    args.output.write_text(new_text, encoding="utf-8", errors="surrogateescape")
     return 0
 
 
