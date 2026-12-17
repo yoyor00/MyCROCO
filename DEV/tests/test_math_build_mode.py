@@ -1,0 +1,52 @@
+"""The deterministic math injector and module are strictly opt-in."""
+
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+
+OCEAN = Path(__file__).resolve().parents[2] / "OCEAN"
+MAKE = shutil.which("gmake") or shutil.which("make")
+FLAG = "-DCROCO_BIT_IDENTICAL_RUN"
+
+
+@unittest.skipUnless(MAKE, "GNU make not available")
+class TestMathBuildMode(unittest.TestCase):
+    def test_injector_runs_only_for_enabled_fixed_and_free_form_builds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "fixed.F").touch()
+            (tmp / "free.F90").touch()
+            for template in ("Makedefs.generic", "Makedefs.generic.AGRIF"):
+                for target in ("fixed.o", "free.o"):
+                    for flags, enabled in (("", False), (FLAG, True), (FLAG + "=1", True)):
+                        with self.subTest(template=template, target=target, flags=flags):
+                            result = subprocess.run(
+                                [MAKE, "-n", "-f", str(OCEAN / template), target,
+                                 "CPP1=cpp", "CFT1=gfortran", "CPPFLAGS=" + flags],
+                                cwd=tmp, check=True, text=True, capture_output=True,
+                            )
+                            self.assertEqual(
+                                "python3 ./inject_math_bit_identical.py" in result.stdout,
+                                enabled,
+                            )
+
+    def test_module_is_only_in_the_enabled_object_list(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            for template in ("Makedefs.generic", "Makedefs.generic.AGRIF"):
+                shutil.copyfile(OCEAN / template, tmp / "Makedefs")
+                for flags, enabled in (("", False), (FLAG, True), (FLAG + "=1", True)):
+                    with self.subTest(template=template, flags=flags):
+                        result = subprocess.run(
+                            [MAKE, "-s", "-f", str(OCEAN / "Makefile"),
+                             "--eval=probe:;@echo $(SRCS90)", "probe", "CPPFLAGS=" + flags],
+                            cwd=tmp, check=True, text=True, capture_output=True,
+                        )
+                        self.assertEqual("math_bit_identical.F90" in result.stdout, enabled)
+
+
+if __name__ == "__main__":
+    unittest.main()

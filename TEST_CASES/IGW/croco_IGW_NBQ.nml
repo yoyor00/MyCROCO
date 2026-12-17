@@ -35,11 +35,11 @@
 /
 
 &croco_grid
-  grdname = "TEST_CASES/IGW/igw_grd.nc"
+  grdname = "igw_grd.nc"
 /
 
 &croco_forcing
-  frcname = "TEST_CASES/IGW/igw_frc.nc"
+  frcname = "igw_frc.nc"
 /
 
 &croco_nudging

@@ -7,6 +7,7 @@
 ##########################################################
 # python
 import os
+import re
 import glob
 import json
 import shutil
@@ -25,6 +26,7 @@ from .helpers import (
     patch_lines,
     copy_tree_with_absolute_symlinks,
     parse_datetime,
+    run_shell_command,
 )
 from .hyperfine import run_hyperfine
 from .check import compare_netcdf_files
@@ -57,18 +59,24 @@ class Croco:
         self.case = config.config["cases"][case_name]
         self.variant = config.config["variants"][variant_name]
 
-        # namelist file: must exist, but kept relative (consumed later as a
-        # CLI arg to ./croco run from the builddir, and patched in-place
+        # namelist file: must exist. All the files of its TEST_CASES
+        # directory (namelist, and the input files it names without path)
+        # are copied in the builddir, so it is used there by its name only
+        # (CLI arg to ./croco run from the builddir, and patched in-place
         # there - an absolute source-tree path would point at the wrong copy)
         #
         # Convention: TEST_CASES/<CASE>/croco_<CASE>.nml
         _case = self.case["case"]
-        self.croco_nmlfile = self.resolve_case_file(
+        _nml_relpath = self.resolve_case_file(
             "nml_file",
             "TEST_CASES/%s/croco_%s.nml" % (_case, _case),
             absolute=False,
             must_exist=True,
         )
+        self.croco_case_dir = os.path.join(
+            self.config.croco_source_dir, os.path.dirname(_nml_relpath)
+        )
+        self.croco_nmlfile = os.path.basename(_nml_relpath)
 
         # pre-resolved, single-case cppdefs.h/param.h
         # Convention: TEST_CASES/<CASE>/cppdefs_<CASE>.h  TEST_CASES/<CASE>/param_<CASE>.h
@@ -193,16 +201,14 @@ class Croco:
 
         # Add cppkeys
         configure_cppkeys_options = ""
-        if "cppkeys" in self.case:
-            reshape = []
-            for key, value in self.case["cppkeys"].items():
-                if value:
-                    reshape.append(f"+{key}")
-                else:
-                    reshape.append(f"-{key}")
-            if len(reshape) > 0:
-                reshape_str = ",".join(reshape)
-                configure_cppkeys_options = f"--with-keys={reshape_str}"
+        # A variant can require a key (e.g. OPENACC for the MPI GPU build) even
+        # if the case does not; jobcomp keeps only the last --with-keys, so
+        # case and variant keys must be merged into one option.
+        cppkeys = dict(self.case.get("cppkeys", {}))
+        cppkeys.update(self.variant.get("cppkeys", {}))
+        if cppkeys:
+            reshape = [f"{'+' if value else '-'}{key}" for key, value in cppkeys.items()]
+            configure_cppkeys_options = f"--with-keys={','.join(reshape)}"
 
         # build command
         command = "%s/configure %s %s %s %s" % (
@@ -223,6 +229,9 @@ class Croco:
             param_file=self.croco_paramfile,
         )
 
+        # files of the case TEST_CASES directory (namelist and input files)
+        self.copy_case_files()
+
         # AGRIF nesting is only meaningful once cppdefs.h is fully resolved
         # (master file + per-case cppdefs_file + cppkeys toggles), so detect
         # it from the build rather than from the raw case config.
@@ -241,6 +250,58 @@ class Croco:
             shutil.copyfile(
                 self.croco_agrif_fixedgrids_file,
                 os.path.join(self.dirname, "AGRIF_FixedGrids.in"),
+            )
+
+        if self.croco_build.cppdef_h_is_defined("XIOS"):
+            xios_dir = self.config.host.get("xios_dir")
+            if not xios_dir:
+                raise Exception(
+                    f"Case '{self.case_name}': XIOS is enabled but no 'xios_dir' "
+                    f"was declared for host '{self.config.use_host_config}' "
+                    f"(see hosts.<name>.xios_dir in libs/schema.json) - point "
+                    f"it at an XIOS install (containing lib/libxios.a, inc/, "
+                    f"bin/xios_server.exe)."
+                )
+            self.croco_build.set_xios_dir(xios_dir)
+            self.setup_xios()
+
+    def setup_xios(self):
+        """
+        Generate the XIOS XML configuration (iodef.xml, context_croco.xml,
+        domain_def_croco.xml, field_def_croco.xml, file_def_croco.xml) for
+        this case into the build/run directory, using
+        XIOS/process_xios_xml.sh.
+
+        Relies on the resolved cppdefs.h (case "cppkeys" already applied) to
+        pick the right iodef.xml: BENCH only ever drives the ocean
+        component (no WRF/ATM_XIOS), and OASIS is detected from
+        OA_COUPLING/OW_COUPLING so that iodef.xml_croco_xios(_wrf_noxios) is
+        selected accordingly by the script.
+        """
+        Messaging.step("Setup XIOS xml files")
+
+        croco_source_dir = self.config.croco_source_dir
+        use_oasis = self.croco_build.cppdef_h_is_defined(
+            "OA_COUPLING"
+        ) or self.croco_build.cppdef_h_is_defined("OW_COUPLING")
+
+        # XIOS_NAM_DIR is set equal to RUNDIR (the build dir, where the
+        # croco executable lives and will run from) so the script reuses
+        # the already-resolved per-case cppdefs.h in place instead of
+        # copying the master one.
+        command = (
+            f'ROOT_DIR="{croco_source_dir}" '
+            f'XIOS_NAM_DIR="{self.dirname}" '
+            'OCE_XIOS="TRUE" ATM_XIOS="FALSE" '
+            f'USE_OASIS="{"TRUE" if use_oasis else "FALSE"}" '
+            f'"{croco_source_dir}/XIOS/process_xios_xml.sh"'
+        )
+
+        with move_in_dir(self.dirname):
+            run_shell_command(
+                command,
+                logfilename="process_xios_xml.log",
+                capture=self.config.capture,
             )
 
     def compile(self):
@@ -379,18 +440,29 @@ class Croco:
         for var, value in environ.items():
             env_line += f'{var}="{value}" '
 
+        # XIOS runs with using_server=true (see XIOS/iodef.xml_croco_xios),
+        # so it needs its own xios_server.exe ranks launched alongside croco
+        # in the same MPI job (MPMD, see XIOS/xios_launch.file) rather than
+        # as a plain extra command.
+        xios_suffix = ""
+        if self.croco_build.cppdef_h_is_defined("XIOS"):
+            xios_server_tasks = self.case.get("xios_server_tasks", 1)
+            xios_suffix = " : -np %d ./xios_server.exe" % xios_server_tasks
+
         # build command and run
-        command = "%s ../../../scripts/correct_end.sh %s ./croco %s" % (
+        command = "%s ../../../scripts/correct_end.sh %s ./croco %s%s" % (
             env_line,
             command_prefix,
             self.croco_nmlfile,
+            xios_suffix,
         )
         command = command.rstrip()
         if restart:
-            command_rst = "%s ../../../scripts/correct_end.sh %s ./croco %s" % (
+            command_rst = "%s ../../../scripts/correct_end.sh %s ./croco %s%s" % (
                 env_line,
                 command_prefix,
                 "%s_rst" % self.croco_nmlfile,
+                xios_suffix,
             )
             command_rst = command_rst.rstrip()
             # execute twice one without restart and one with
@@ -548,6 +620,14 @@ class Croco:
             if self.croco_build.cppdef_h_is_defined("MUSTANG"):
                 self.apply_mustang_restart_patch(filename_nml_rst, file_nc_rst)
 
+            # LAGRANGIAN/FOIL keep their own particle restart files,
+            # separate from the hydro ininame/nrrec above: patch them too
+            # so the restarted leg reads particle trajectories back from
+            # each NetCDF patch's own output file instead of re-releasing
+            # them from the case's init
+            if self.croco_build.cppdef_h_is_defined("LAGRANGIAN"):
+                self.apply_lagrangian_restart_patch(filename_nml_rst)
+
     def apply_mustang_restart_patch(self, filename_nml_rst, file_nc_rst):
         """Make the restarted leg read the MUSTANG sediment bed from the
         restart file instead of re-applying the case's init.
@@ -574,6 +654,105 @@ class Croco:
         self.change_nml(
             filename_nml_rst, "croco_sediments_mustang", "sedname_must", sedname_must_rst
         )
+
+    def apply_lagrangian_restart_patch(self, filename_nml_rst):
+        """Make the restarted leg read Lagrangian/FOIL particle state back
+        from the output file each NetCDF patch produced in leg 1, instead
+        of re-releasing particles from the case's init file.
+
+        lagrangian_restart is only supported for NetCDF-type (type 3)
+        patches (see LAGRANGIAN/lagr_trajinitsave.F90), so this only
+        applies to cases whose patch-definition file holds NetCDF patches
+        only; each such patch's output file (filetrajout) and input file
+        (filetrajin) are both already declared in that file, so they are
+        read back from it rather than repeated in the case config.
+        """
+        full_filename_nml_rst = os.path.join(self.dirname, filename_nml_rst)
+        nml_rst = f90nml.read(full_filename_nml_rst)
+        lagrangianname = nml_rst.get("croco_lagrangian", {}).get("lagrangianname")
+        if not lagrangianname:
+            return
+        lagrangianname_base, lagrangianname_ext = os.path.splitext(lagrangianname)
+        lagrangianname_rst = f"{lagrangianname_base}_rst{lagrangianname_ext}"
+
+        shutil.copy(
+            os.path.join(self.dirname, lagrangianname),
+            os.path.join(self.dirname, lagrangianname_rst),
+        )
+        patch_lines(
+            os.path.join(self.dirname, lagrangianname_rst),
+            [{
+                "mode": "replace",
+                "what": "lagrangian_restart = .false. /",
+                "by": "lagrangian_restart = .true. /",
+                "descr": "Set lagrangian_restart to .true. for the restarted leg",
+            }],
+        )
+        self.change_nml(
+            filename_nml_rst, "croco_lagrangian", "lagrangianname", lagrangianname_rst
+        )
+
+        file_patch = self.read_namtraj_file_patch(
+            os.path.join(self.dirname, lagrangianname_rst)
+        )
+        file_patch_base, file_patch_ext = os.path.splitext(file_patch)
+        file_patch_rst = f"{file_patch_base}_rst{file_patch_ext}"
+
+        shutil.copy(
+            os.path.join(self.dirname, file_patch),
+            os.path.join(self.dirname, file_patch_rst),
+        )
+        self.swap_netcdf_patch_restart_inputs(os.path.join(self.dirname, file_patch_rst))
+        patch_lines(
+            os.path.join(self.dirname, lagrangianname_rst),
+            [{
+                "mode": "replace",
+                "what": f'file_patch = "{file_patch}"',
+                "by": f'file_patch = "{file_patch_rst}"',
+                "descr": "Point the restarted leg at its own copy of the patch-definition file",
+            }],
+        )
+
+    @staticmethod
+    def read_namtraj_file_patch(paralag_path):
+        """Extract file_patch from a &namtraj Lagrangian param file.
+
+        That file mixes ':'-prefixed free comments with real namelist
+        groups in a way f90nml does not parse (it reads back an empty
+        Namelist), so file_patch is pulled out with a plain regex instead.
+        """
+        with open(paralag_path, "r", encoding="utf-8") as f:
+            content = f.read()
+        match = re.search(r'file_patch\s*=\s*"([^"]+)"', content)
+        if not match:
+            raise Exception(f"Could not find file_patch in {paralag_path}")
+        return match.group(1)
+
+    @staticmethod
+    def swap_netcdf_patch_restart_inputs(patch_dat_path):
+        """Point every NetCDF (type 3) patch's input file at its own output
+        file, in place, so a restarted leg reads particle (and, for FOIL,
+        DEB) state back from what leg 1 itself produced instead of the
+        original release file.
+
+        Both fields are already declared per patch in the file (the output
+        file tagged "(filetrajout)", the input file "(filetrajin)"), in
+        that order, so they are read back from it rather than repeated in
+        the case config.
+        """
+        with open(patch_dat_path, "r", encoding="utf-8") as f:
+            content = f.read()
+        outputs = re.findall(r"^\s*(\S+)\s*,\|.*\(filetrajout\)", content, re.MULTILINE)
+        inputs = re.findall(r"^\s*(\S+)\s*,\|.*\(filetrajin\)", content, re.MULTILINE)
+        if len(outputs) != len(inputs):
+            raise Exception(
+                f"Found {len(outputs)} filetrajout and {len(inputs)} filetrajin "
+                f"fields in {patch_dat_path}: expected one of each per NetCDF patch."
+            )
+        for output_file, input_file in zip(outputs, inputs):
+            content = content.replace(input_file, output_file)
+        with open(patch_dat_path, "w", encoding="utf-8") as f:
+            f.write(content)
 
     def change_nml_end_date(self, filename, ntimes):
         full_filename = os.path.join(self.dirname, filename)
@@ -720,6 +899,18 @@ class Croco:
             for filename in self.case["check_outputs"]:
                 self.check_one_file(filename)
 
+    def copy_case_files(self):
+        """
+        Copy in the builddir the files of the case TEST_CASES directory:
+        the namelist and the input files it names (without path), as
+        create_config.bash -c does. Symlinks are copied as files.
+        """
+        Messaging.step(f"Copying files of {self.croco_case_dir}")
+        for name in sorted(os.listdir(self.croco_case_dir)):
+            src = os.path.join(self.croco_case_dir, name)
+            if os.path.isfile(src):
+                shutil.copyfile(src, os.path.join(self.dirname, name))
+
     def plotphy(self):
         dirname = self.dirname
         full_name = self.full_name
@@ -727,8 +918,10 @@ class Croco:
 
         if "plotphy" in self.case:
             if "plotphy_script" in self.case["plotphy"]:
+                # path in the CROCO sources (TEST_CASES is not copied)
                 self.plot_diag_script = os.path.join(
-                    dirname, self.case["plotphy"]["plotphy_script"]
+                    self.config.croco_source_dir,
+                    self.case["plotphy"]["plotphy_script"],
                 )
                 Messaging.step(f"Plotting {full_name}")
 

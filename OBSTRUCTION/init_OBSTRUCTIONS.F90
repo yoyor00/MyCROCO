@@ -1736,7 +1736,9 @@ CONTAINS
       !! ** Purpose : Initialization of obstruction parameters
       !!
       !!---------------------------------------------------------------------
-      USE module_OBSTRUCTIONS ! for mynode
+#ifdef MPI
+      USE module_OBSTRUCTIONS, ONLY: mynode
+#endif
       IMPLICIT NONE
 
       INTEGER :: kk, iv

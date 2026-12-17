@@ -30,7 +30,7 @@
 !    &    myiend,myjend
       integer,dimension(0:NNODES-1) :: mymynode2
       integer ncid,varid,nerr
-      integer ip1,im1,jp1,jm1,inu2
+      integer ip1,im1,jp1,jm1,inu2,inu,i,j
       integer Npts
 # ifndef MP_3PTS
       parameter (Npts=2)
@@ -39,6 +39,7 @@
 # endif
 # ifdef OPENACC
       integer number_of_devices
+      character(len=32) require_gpu
 # endif
 
 
@@ -65,6 +66,14 @@
         compute_on_device=.TRUE.
        else 
         compute_on_device=.FALSE.
+        call get_environment_variable('CROCO_REQUIRE_GPU',
+     &                                 require_gpu)
+        if (require_gpu.ne.' ' .and. require_gpu.ne.'0') then
+          write(stdout,'(/1x,A/)')
+     &      'CROCO: CROCO_REQUIRE_GPU is set but no accelerator is visible'
+          ierr=98
+          return
+        endif
        endif
        !if (mynode < 5) compute_on_device=.FALSE.
 #  endif       

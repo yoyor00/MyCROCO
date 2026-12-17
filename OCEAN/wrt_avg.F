@@ -21,6 +21,7 @@
 !     implicit none
       integer ierr, record, lstr, lvar, lenstr
      &  , start(2), count(2), ibuff(4), nf_fwrite, type
+     &  , i,j
 # ifdef SOLVE3D
      &            , itrc
 #  ifdef SEDIMENT

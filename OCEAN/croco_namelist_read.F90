@@ -99,7 +99,7 @@ contains
       namelist /croco_testcase/ testcase_name
       namelist /croco_title/ title
       namelist /croco_logfile/ logname
-      namelist /croco_time_stepping/ dt, ndtfast, ninfo, m2filter_alpha
+      namelist /croco_time_stepping/ dt, ndtfast, ninfo, m2filter_alpha, lcheck_velocity
       namelist /croco_history/ ldefhis, nwrt, nrpfhis, hisname
       namelist /croco_initial/ nrrec, ininame, lresetrec
       namelist /croco_restart/ nrst, nrpfrst, rstname
@@ -109,7 +109,8 @@ contains
 #ifdef SOLVE3D
       namelist /croco_s_coord/ theta_s, theta_b, hc
 #endif
-      namelist /croco_calendar/ start_date, end_date, calendar_type
+      namelist /croco_calendar/ start_date, flag_end_date, end_nstep, &
+                                end_date, calendar_type
 #ifndef ANA_GRID
       namelist /croco_grid/ grdname
 #endif
@@ -185,8 +186,10 @@ contains
       namelist /croco_diag_avg/ ldefdia_avg, ntsdia_avg, nwrtdia_avg, &
          nrpfdia_avg, dianame_avg
 #  endif
-#  if defined DIAGNOSTICS_TS_MLD && defined DIAGNOSTICS_TS_MLD_DENS
-      namelist /croco_diag_mld_dens/ mld_crit_D, mld_crit_T, mld_depth_ref
+#  if defined DIAGNOSTICS_TS_MLD
+      namelist /croco_diag_mld/ mld_crit_type, mld_crit_turb, mld_crit_dens, &
+              mld_crit_temp, & 
+              mld_depth_ref_turb, mld_depth_ref_dens, mld_depth_ref_temp
 #  endif
 #endif
 #if defined DIAGNOSTICS_UV
@@ -256,13 +259,19 @@ contains
 # ifdef TRACERS
       namelist /croco_diag3D_history_fields/ out_his_dia3D_tracer
 #  ifdef DIAGNOSTICS_TS_MLD
-      namelist /croco_diag2D_history_fields/ out_his_dia2D_tracer
+      namelist /croco_diag2D_history_fields/ &
+              out_his_dia2D_tracer, & 
+              out_his_dia2D_mld_turb,out_his_dia2D_mld_dens, &
+              out_his_dia2D_mld_temp
 #  endif
 # endif
 # if defined AVERAGES && defined TRACERS
       namelist /croco_diag3D_average_fields/ out_avg_dia3D_tracer
 #  ifdef DIAGNOSTICS_TS_MLD
-      namelist /croco_diag2D_average_fields/ out_avg_dia2D_tracer
+      namelist /croco_diag2D_average_fields/ &
+              out_avg_dia2D_tracer, & 
+              out_avg_dia2D_mld_turb,out_avg_dia2D_mld_dens, &
+              out_avg_dia2D_mld_temp
 #  endif
 # endif
 #endif
@@ -533,6 +542,12 @@ contains
 #endif
 #ifdef OBSTRUCTION
       namelist /croco_obstruction/ obstname
+#endif
+#ifdef LAGRANGIAN
+      namelist /croco_lagrangian/ lagrangianname
+#endif
+#ifdef FOIL
+      namelist /croco_foil/ foilname
 #endif
 #ifdef ASSIMILATION
       namelist /croco_assimilation/ aparnam, assname
@@ -1100,14 +1115,14 @@ contains
          end if
       end if
 #  endif
-#  if defined DIAGNOSTICS_TS_MLD && defined DIAGNOSTICS_TS_MLD_DENS
-      ! --- croco_diag_mld_dens (optional) ---
-      call check_nml_presence(nmlunit, "croco_diag_mld_dens", .false., found, ierr)
+#  if defined DIAGNOSTICS_TS_MLD
+      ! --- croco_diag_mld (optional) ---
+      call check_nml_presence(nmlunit, "croco_diag_mld", .false., found, ierr)
       if (found) then
-         read (nmlunit, nml=croco_diag_mld_dens, iostat=ios, iomsg=iomsg); rewind (nmlunit)
+         read (nmlunit, nml=croco_diag_mld, iostat=ios, iomsg=iomsg); rewind (nmlunit)
          if (ios /= 0) then
-            call fatal_nml_error("croco_diag_mld_dens (parse error)", nmlunit, ios, iomsg)
-            MPI_master_only WRITE (stdout, nml=croco_diag_mld_dens)
+            call fatal_nml_error("croco_diag_mld (parse error)", nmlunit, ios, iomsg)
+            MPI_master_only WRITE (stdout, nml=croco_diag_mld)
             ierr = ierr + 1
          end if
       end if
@@ -2155,6 +2170,32 @@ contains
       end if
 #endif
 
+#ifdef LAGRANGIAN
+      ! --- croco_lagrangian (optional) ---
+      call check_nml_presence(nmlunit, "croco_lagrangian", .false., found, ierr)
+      if (found) then
+         read (nmlunit, nml=croco_lagrangian, iostat=ios, iomsg=iomsg); rewind (nmlunit)
+         if (ios /= 0) then
+            call fatal_nml_error("croco_lagrangian (parse error)", nmlunit, ios, iomsg)
+            MPI_master_only WRITE (stdout, nml=croco_lagrangian)
+            ierr = ierr + 1
+         end if
+      end if
+#endif
+
+#ifdef FOIL
+      ! --- croco_foil (optional) ---
+      call check_nml_presence(nmlunit, "croco_foil", .false., found, ierr)
+      if (found) then
+         read (nmlunit, nml=croco_foil, iostat=ios, iomsg=iomsg); rewind (nmlunit)
+         if (ios /= 0) then
+            call fatal_nml_error("croco_foil (parse error)", nmlunit, ios, iomsg)
+            MPI_master_only WRITE (stdout, nml=croco_foil)
+            ierr = ierr + 1
+         end if
+      end if
+#endif
+
 #ifdef ASSIMILATION
       ! --- croco_assimilation (optional) ---
       call check_nml_presence(nmlunit, "croco_assimilation", .false., found, ierr)
@@ -2460,8 +2501,8 @@ contains
 #  ifdef AVERAGES
       MPI_master_only WRITE (stdout, nml=croco_diag_avg)
 #  endif
-#  if defined DIAGNOSTICS_TS_MLD && defined DIAGNOSTICS_TS_MLD_DENS
-      MPI_master_only WRITE (stdout, nml=croco_diag_mld_dens)
+#  if defined DIAGNOSTICS_TS_MLD
+      MPI_master_only WRITE (stdout, nml=croco_diag_mld)
 #  endif
 #endif
 #if defined DIAGNOSTICS_UV
@@ -2572,6 +2613,12 @@ contains
 #endif
 #ifdef OBSTRUCTION
       MPI_master_only WRITE (stdout, nml=croco_obstruction)
+#endif
+#ifdef LAGRANGIAN
+      MPI_master_only WRITE (stdout, nml=croco_lagrangian)
+#endif
+#ifdef FOIL
+      MPI_master_only WRITE (stdout, nml=croco_foil)
 #endif
 #ifdef ASSIMILATION
       MPI_master_only WRITE (stdout, nml=croco_assimilation)

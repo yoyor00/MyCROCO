@@ -61,6 +61,13 @@ MODULE croco_namelist
    !! Number of time-steps between printing of information to standard output
    real :: m2filter_alpha = 0.25
    !! M2FILTER_NONE alpha coefficient (controls barotropic time-filter weight)
+   logical :: lcheck_velocity = .true.
+   !! Flag (T/F) to check the barotropic velocities for a CFL violation and to
+   !! print the maximum velocity. The check runs at every barotropic step, in
+   !! `step2d` and in `step3d_fast`, and aborts the job with
+   !! `ABNORMAL JOB END` (`VMAX`, `IMAX`, `JMAX`) when `VMAX > 100 m/s`.
+   !! Set it to `.false.` in production runs: the global maximum reduction of
+   !! `ubar`/`vbar` is a synchronisation point in every barotropic step.
 
    ! &croco_history
    logical :: ldefhis = .true.
@@ -136,8 +143,17 @@ MODULE croco_namelist
    character(len=26) :: start_date = '                          '
    !! Run start date, format `YYYY-MM-DD HH:MM:SS[.ffff...]` (mandatory).
    !! The optional fractional-second suffix is for sub-second dt test cases.
+   logical :: flag_end_date = .true.
+   !! Flag (T/F) to choose how the simulation duration is computed.
+   !! .true.  : the run lasts until end_date is reached (end_date mandatory).
+   !! .false. : the run lasts a fixed number of time steps end_nstep,
+   !!           counted from the initial/restart time (end_nstep mandatory).
+   integer :: end_nstep = 0
+   !! Number of time steps the run lasts, from the initial/restart time.
+   !! Read only if flag_end_date is .false.
    character(len=26) :: end_date = '                          '
-   !! Run end date, format `YYYY-MM-DD HH:MM:SS[.ffff...]` (mandatory).
+   !! Run end date, format `YYYY-MM-DD HH:MM:SS[.ffff...]`.
+   !! Read only if flag_end_date is .true.
    !! The optional fractional-second suffix is for sub-second dt test cases.
    character(len=20) :: calendar_type = 'gregorian'
    !! CF-convention calendar type written to output files and used for time arithmetic
@@ -435,6 +451,17 @@ MODULE croco_namelist
    !! Sub-grid obstruction module parameters input file
 #endif
 
+#ifdef LAGRANGIAN
+   ! &croco_lagrangian
+   character(len=180) :: lagrangianname = "lagrangian_paralag.txt"
+   !! Lagrangian parameters input file.
+#endif
+
+#ifdef FOIL
+   ! &croco_foil
+   character(len=180) :: foilname = "foil_parafoil.txt"
+   !! FOIL parameters input file
+#endif
 
 #ifdef ASSIMILATION
    ! &croco_assimilation
@@ -545,14 +572,26 @@ MODULE croco_namelist
    character(len=180) :: dianame_avg = "CROCO_FILES/croco_dia_avg.nc"
    !! Name of averaged tracer diagnostics file
 #  endif
-#  if defined DIAGNOSTICS_TS_MLD && defined DIAGNOSTICS_TS_MLD_DENS
-   ! &croco_diag_mld_dens
-   real :: mld_crit_D = 0.03
+#  if defined DIAGNOSTICS_TS_MLD 
+   ! &croco_diag_mld
+  character(len=64) :: mld_crit_type = "density"
+  !! mld criterion used for diagnostic TS integration
+  !! ("density" = mixed layer from density threshold)
+  !! ("temperature" = mixed layer from temperature threshold)
+  !! ("turbulence" = mixing layer from AKt threshold)
+  !! ("hbl" = mixing layer from turbulence scheme)
+   real :: mld_crit_dens = 0.03
    !! Density criterion to define the mixed layer depth [kg/m3]
-   real :: mld_crit_T = 0.2
+   real :: mld_crit_temp = 0.2
    !! Temperature criterion to define the mixed layer depth [Celsius]
-   real :: mld_depth_ref = 10
-   !! Reference depth to define the mixed layer depth [m]
+   real :: mld_crit_turb = 2.e-5
+   !! Turbulence (AKt) criterion for mixed-layer depth [m2/s].
+   real :: mld_depth_ref_dens = 10
+   !! Reference depth to define the density mixed layer depth [m]
+   real :: mld_depth_ref_temp = 10
+   !! Reference depth to define the temperature mixed layer depth [m]
+   real :: mld_depth_ref_turb = 0.5
+   !! Reference depth to define the turbulence mixing layer depth [m]
 #  endif
 #endif
 
@@ -800,6 +839,9 @@ MODULE croco_namelist
 #  ifdef DIAGNOSTICS_TS_MLD
    ! &croco_diag2D_history_fields
    logical, allocatable :: out_his_dia2D_tracer(:)
+   logical :: out_his_dia2D_mld_turb = .true.
+   logical :: out_his_dia2D_mld_dens = .true.
+   logical :: out_his_dia2D_mld_temp = .true.
 #  endif
 # endif
 # if defined AVERAGES && defined TRACERS
@@ -808,6 +850,9 @@ MODULE croco_namelist
 #  ifdef DIAGNOSTICS_TS_MLD
    ! &croco_diag2D_average_fields
    logical, allocatable :: out_avg_dia2D_tracer(:)
+   logical :: out_avg_dia2D_mld_turb = .true.
+   logical :: out_avg_dia2D_mld_dens = .true.
+   logical :: out_avg_dia2D_mld_temp = .true.
 #  endif
 # endif
 #endif

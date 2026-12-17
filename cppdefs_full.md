@@ -216,17 +216,14 @@ polynomial fit, Shchepetkin & McWilliams 2003):
 Without `BULK_FLUX`: use prescribed flux fields + `QCORRECTION`.
 
 - `BULK_FLUX` — Bulk air-sea flux formulation
+  - `BULK_LW` — Long-wave radiation feedback from model SST
   - `BULK_ECUMEV0` — ECUME_v0 parameterization _(mutually exclusive with other BULK_ schemes)_
   - `BULK_ECUMEV6` — ECUME_v6 parameterization _(mutually exclusive with other BULK_ schemes)_
   - `BULK_WASP` — WASP parameterization _(mutually exclusive with other BULK_ schemes)_
   - `BULK_GUSTINESS` — Add gustiness correction to wind speed
-  - `BULK_LW` — Long-wave radiation feedback from model SST
   - `SST_SKIN` — Prognostic skin SST (Zeng & Beljaars 2005)
   - `ANA_DIURNAL_SW` — Analytical diurnal cycle of shortwave radiation (use only if forcing has no diurnal cycle)
   - `ONLINE` — Read native atm files and interpolate online to the CROCO grid (default: cubic)
-    - `AROME` — AROME high-resolution atmospheric model input
-    - `ERA_ECMWF` — ERA / ECMWF reanalysis input
-    - `BULK_MONTH_1DIGIT` — Use a single-digit month in online bulk forcing file names
   - `READ_PATM` — Read surface atmospheric pressure
     - `OBC_PATM` — Apply atm pressure gradient at open boundaries
   - `ABL1D` — 1D ABL model (column model coupled to ocean); auto-activates `BULK_FLUX`
@@ -501,9 +498,11 @@ Use these keys when running test cases without external NetCDF files. Each `ANA_
 
 ## Point Sources — Rivers
 
-- `PSOURCE` — River / point-source mass and tracer input
+- `PSOURCE` — River / point-source mass and tracer input, flow through a u/v cell face
 - `PSOURCE_NCFILE` — Read time-varying river transports from NetCDF
-  - `PSOURCE_NCFILE_TS` — Read time-varying river concentrations from NetCDF
+  - `PSOURCE_NCFILE_TS` — Read time-varying river tracer concentrations from NetCDF, per
+    tracer (only for tracers whose `<name>_src_time` variable is present in the file; see
+    `psource_Lsrc`/`psource_Tsrc0` in `croco_full.nml` for the fallback priority)
 - `PSOURCE_MASS` — Inject river as vertical volume flux at rho points (instead of flux through
   u,v faces); mutually exclusive with `PSOURCE` (auto-undefines it)
 
@@ -524,7 +523,6 @@ Budget diagnostics for tracers, momentum, vorticity, energy, etc.
 - `DIAGNOSTICS_TS` — Tracer equation budget terms
   - `DIAGNOSTICS_TS_ADV` — Use advective (flux) formulation
   - `DIAGNOSTICS_TS_MLD` — Integrate budgets over the mixed layer
-    - `DIAGNOSTICS_TS_MLD_DENS` — Use density criterion for MLD
 - `DIAGNOSTICS_TSVAR` — Tracer variance budget _(auto-activates DIAGNOSTICS\_TS and DIAGNOSTICS\_TS\_ADV)_
 - `DIAGNOSTICS_UV` — Momentum equation budget terms. With `BSTRESS_FAST`, the bottom drag is applied in the fast mode: it is part of the `fast` term (not of `vmix`), and is also output separately as `drag` (`u_drag`, `v_drag`, bottom level only); `ke_drag` and `vrt_drag` are then computed from the same drag averaged over the fast steps
 - `DIAGNOSTICS_VRT` — Depth-mean vorticity budget
@@ -563,6 +561,17 @@ Exactly one biogeochemical model must be chosen when `BIOLOGY` is defined.
 
 - `STATIONS` — High-frequency output at fixed station points
   - `ALL_SIGMA` — Output all sigma levels at stations
+
+---
+
+## Lagrangian Particle Tracking
+
+- `LAGRANGIAN` — Offline Lagrangian particle tracking (advection/diffusion of
+  drifters released from patches defined in a separate parameter file, see
+  `croco_lagrangian`)
+  - `FOIL` — Fish individual-based model (IBM) built on top of
+    `LAGRANGIAN` particles (growth, mortality, reproduction; parameters in a
+    separate file, see `croco_foil`) _(requires `LAGRANGIAN`)_
 
 ---
 
@@ -617,7 +626,6 @@ Other:
 - `MUSTANG` — MUSTANG sediment dynamics model _(auto-activates SUBSTANCE,
   TEMPERATURE, SALINITY; 
   force-undefines SEDIMENT —  mutually exclusive with the USGS SEDIMENT model)
-  - `key_MUSTANG_V2` — MUSTANG version 2 (without this key, version 1 is used)
   - `MORPHODYN` — Morphodynamics (bed evolution)
   - `SED_DENS` — Activate the effect of suspended sediment on the density
 

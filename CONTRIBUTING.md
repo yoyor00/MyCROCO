@@ -59,8 +59,18 @@ place.
     MUSTANG/
       Sediment model MUSTANG
 
+    SUBSTANCE/
+      Generic tracer framework to add tracers
+      (dissoved, particulate, sorbed, fixed)
+
     OBSTRUCTION/
       Flow in presence of various obstructions
+
+    LAGRANGIAN/
+      Lagrangian particle-tracking module
+
+    FOIL/
+      FOIL Individual-Based Model (DEB), built on LAGRANGIAN
 
     XIOS/
       XIOS IO part

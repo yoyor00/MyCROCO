@@ -161,14 +161,23 @@
               Taver_mld_avg(i,j,itrc) = cff *
      &                    ( cff1*Taver_mld_avg(i,j,itrc) +
      &                           Taver_mld(i,j,itrc) )
-#  ifdef DIAGNOSTICS_TS_MLD_DENS
-              Tcrit_mld_avg(i,j,itrc) = cff *
-     &                    ( cff1*Tcrit_mld_avg(i,j,itrc) +
-     &                           Tcrit_mld(i,j,itrc) )
-#  endif
             enddo
           enddo
         enddo
+        do j=JstrR,JendR
+          do i=IstrR,IendR
+            mld_turb_avg(i,j) = cff *
+     &                    ( cff1*mld_turb_avg(i,j) +
+     &                           mld_turb(i,j) )
+            mld_dens_avg(i,j) = cff *
+     &                    ( cff1*mld_dens_avg(i,j) +
+     &                           mld_dens(i,j) )
+            mld_temp_avg(i,j) = cff *
+     &                    ( cff1*mld_temp_avg(i,j) +
+     &                           mld_temp(i,j) )
+          enddo
+        enddo
+
 # endif /* DIAGNOSTICS_TS_MLD  */
 
       endif

@@ -800,6 +800,7 @@
 #endif  /* ONLINE_ANALYSIS */
 
       SUBROUTINE set_xml_global_att(cdid)
+      USE cppdefs_info, ONLY: code_version, local_files
 # include "param.h"
 # include "scalars.h"
 # include "ncscrum.h"
@@ -987,12 +988,14 @@ C 				  endif
 !
 # endif
 !
-! List of Source Codes and Activated CPP-switches
+! Activated CPP-switches
 !
       CALL iom_set_file_global_attr_char   (cdid
-     &     ,type='string',name='SRCS', value=srcs)
-      CALL iom_set_file_global_attr_char   (cdid
      &     ,type='string',name='CPP-options', value=Coptions)
+      CALL iom_set_file_global_attr_char   (cdid
+     &     ,type='string',name='code_version', value=trim(code_version))
+      CALL iom_set_file_global_attr_char   (cdid
+     &     ,type='string',name='local_files', value=trim(local_files))
 
       END SUBROUTINE set_xml_global_att
 
@@ -1797,7 +1800,7 @@ C 				  endif
      &                          tool_xios_calendar_type
 
 #if defined MUSTANG
-      USE comMUSTANG, only: nk_nivsed_out
+      USE mustang_com, only: nk_nivsed_out
 # endif
 #if defined ONLINE_ANALYSIS
       use module_oa_variables, only : nzv_oa
@@ -2267,13 +2270,11 @@ C 				  endif
 #endif
 
 #if defined MUSTANG
-      USE comsubstance, ONLY : name_var, nvpc, ws_part, imud1, imud2
-      USE comsubstance, ONLY : l_subs2D, nv_grav, nv_sand, l_outsandrouse, rsh
-#if defined key_MUSTANG_V2
-      USE comsubstance, ONLY : l_bedload
-#endif
-      USE sed_MUSTANG,  ONLY : sed_MUSTANG_outres, MUSTANG_reconstruct_rouse2D_profile
-      USE comMUSTANG, only: nk_nivsed_out, l_outsed_hsed , 
+      USE substance_com, ONLY : name_var, nvpc, ws_part, imud1, imud2
+      USE substance_com, ONLY : l_subs2D, nv_grav, nv_sand, l_outsandrouse, rsh
+      USE substance_com, ONLY : l_bedload
+      USE mustang_core,  ONLY : sed_MUSTANG_outres, MUSTANG_reconstruct_rouse2D_profile
+      USE mustang_com, only: nk_nivsed_out, l_outsed_hsed , 
      &    l_outsed_poro, l_outsed_dzs, l_outsed_temp_sed, l_outsed_salt_sed, 
      &    l_outsed_cv_sed, l_outsed_toce, l_outsed_flx_s2w_w2s,
      &    l_outsed_pephm_fcor, l_outsed_bedload, 
@@ -3450,11 +3451,15 @@ c !$acc wait
       if (xios_field_is_active("T_aver_mld")) then
           call xios_send_field("T_aver_mld",Taver_mld(:,:,itrc))
       endif
-#     ifdef DIAGNOSTICS_TS_MLD_DENS
-      if (xios_field_is_active("D_depth_mld")) then
-          call xios_send_field("D_depth_mld",Tcrit_mld(:,:,itrc))
+      if (xios_field_is_active("depth_mld_turb")) then
+          call xios_send_field("depth_mld_turb",mld_turb(:,:))
       endif
-#     endif
+      if (xios_field_is_active("depth_mld_dens")) then
+          call xios_send_field("depth_mld_dens",mld_dens(:,:))
+      endif
+      if (xios_field_is_active("depth_mld_temp")) then
+          call xios_send_field("depth_mld_temp",mld_temp(:,:))
+      endif
 #    endif
 #    ifdef SALINITY
         itrc = 2
@@ -3478,11 +3483,6 @@ c !$acc wait
       if (xios_field_is_active("S_aver_mld")) then
           call xios_send_field("S_aver_mld",Taver_mld(:,:,itrc))
       endif
-#     ifdef DIAGNOSTICS_TS_MLD_DENS
-      if (xios_field_is_active("T_depth_mld")) then
-          call xios_send_field("T_depth_mld",Tcrit_mld(:,:,itrc))
-      endif
-#     endif
 #    endif
 #   endif
 #  endif
@@ -3901,7 +3901,6 @@ c !$acc wait
               call xios_send_field(TRIM(nametrc),var2D_flx_w2s(itrc,:,:))
             endif
          ENDIF
-#ifdef  key_MUSTANG_V2
          IF (l_outsed_pephm_fcor) then
             write (nametrc, '(a,"_pephm_fcor")') TRIM(name_var(itrc))
             if (xios_field_is_active(TRIM(nametrc))) then
@@ -3933,7 +3932,6 @@ c !$acc wait
      &                             var2D_fsusp(itrc,:,:))
             endif
          ENDIF
-#endif /* key_MUSTANG_V2 */
       ENDDO
 
       IF (l_outsed_frmudsup) then
@@ -3966,7 +3964,6 @@ c !$acc wait
             call xios_send_field("flx_w2s_coh",var2D_flx_w2s_coh)
             endif
       ENDIF
-#ifdef  key_MUSTANG_V2
       IF (l_outsed_theoric_active_layer) then
             if (xios_field_is_active("theoric_active_layer")) then
             call xios_send_field("theoric_active_layer",
@@ -4009,7 +4006,6 @@ c !$acc wait
      &                        var2D_bil_bedload_int)
             endif
       ENDIF
-#endif /* key_MUSTANG_V2 */
 
       IF (l_dyn_insed) THEN
             IF (l_outsed_consolidation) then

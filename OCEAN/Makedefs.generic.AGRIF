@@ -5,6 +5,11 @@
 # add croco suffixes
 .SUFFIXES: .o .f .i .F .F90 .f90
 
+# Match the module's CPP flag: ordinary AGRIF builds are not instrumented.
+CROCO_MATH_ENABLED = $(filter -DCROCO_BIT_IDENTICAL_RUN -DCROCO_BIT_IDENTICAL_RUN=%,$(CPPFLAGS))
+CROCO_MATH_INJECT_FIXED = $(if $(CROCO_MATH_ENABLED),python3 ./inject_math_bit_identical.py --fixed-form,:)
+CROCO_MATH_INJECT_FREE = $(if $(CROCO_MATH_ENABLED),python3 ./inject_math_bit_identical.py,:)
+
 .f.o:
 	$(CFT) -c $(FFLAGS) $*_.f -o $*.o
 #	rm -f $*.f
@@ -13,11 +18,14 @@
 	@(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F)
 	@$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F | ./mpc > $*_.f
+	$(CROCO_MATH_INJECT_FIXED) $*_.f
+
 .F.o:
 	$(CPP) -P $(CPPFLAGS) $*.F | ./mpc > CROCOFILES/$*.F
 	(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F)
 	$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F > $*_.f
+	$(CROCO_MATH_INJECT_FIXED) $*_.f
 	$(CFT) -c $(FFLAGS) $*_.f -o $*.o
 #	/bin/rm $*.f
 
@@ -29,11 +37,13 @@
 	@(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F90)
 	@$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F90 > $*_.f90
+	$(CROCO_MATH_INJECT_FREE) $*_.f90
 .F90.o:
 	$(CPP) -P $(CPPFLAGS) $*.F90 > CROCOFILES/$*.F90
 	(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F90)
 	$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F90 > $*_.f90
+	$(CROCO_MATH_INJECT_FREE) $*_.f90
 	$(CFT) -c $(FFLAGS) $*_.f90 -o $*.o
 #	/bin/rm $*.f
 

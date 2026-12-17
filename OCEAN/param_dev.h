@@ -37,6 +37,9 @@
       common/comm_my_device/my_acc_device,compute_on_device
 #endif
 #elif defined OPENMP
+# ifdef OPENACC
+#  error "OPENACC with OPENMP and without MPI does not declare compute_on_device"
+# endif
 #else
 #ifdef OPENACC
       integer, parameter :: my_acc_device = 0
@@ -627,11 +630,7 @@
 ! ===  u,v and tracer equations Diagnostics  ===
 # ifdef DIAGNOSTICS_TS
 #  ifdef DIAGNOSTICS_TS_MLD
-#   ifdef DIAGNOSTICS_TS_MLD_DENS
-      parameter (ntrc_diats=18*NT+1)
-#   else
-      parameter (ntrc_diats=17*NT+1)
-#   endif
+      parameter (ntrc_diats=17*NT+4)
 #  else
       parameter (ntrc_diats=8*NT)
 #  endif

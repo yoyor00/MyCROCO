@@ -253,16 +253,33 @@
            call fillvalue2d(work2d,nciddia,diaTaver_mld(itrc),
      &                      vname(1,indxTaver_mld+itrc-1),
      &                      record,r2dvar,type)
-#  if defined DIAGNOSTICS_TS_MLD_DENS
-!  indxTcrit_mld
 !
-          if (itrc.le.2) then
-           work2d=Tcrit_mld(:,:,itrc)
-           call fillvalue2d(work2d,nciddia,diaTcrit_mld(itrc),
-     &                      vname(1,indxTcrit_mld+itrc-1),
+!  indxmld_turb
+!
+          if (wrtdia_mld(1) .and. itrc.le.1) then
+           work2d=mld_turb(:,:)
+           call fillvalue2d(work2d,nciddia,diamld_turb,
+     &                      vname(1,indxmld_turb+itrc-1),
      &                      record,r2dvar,type)
           endif
-#  endif
+!
+!  indxmld_dens
+!
+          if (wrtdia_mld(2) .and. itrc.le.1) then
+           work2d=mld_dens(:,:)
+           call fillvalue2d(work2d,nciddia,diamld_dens,
+     &                      vname(1,indxmld_dens+itrc-1),
+     &                      record,r2dvar,type)
+          endif
+!
+!  indxmld_temp
+!
+          if (wrtdia_mld(3) .and. itrc.le.1) then
+           work2d=mld_temp(:,:)
+           call fillvalue2d(work2d,nciddia,diamld_temp,
+     &                      vname(1,indxmld_temp+itrc-1),
+     &                      record,r2dvar,type)
+          endif
         endif
 !
 # endif /*DIAGNOSTICS_TS_MLD*/

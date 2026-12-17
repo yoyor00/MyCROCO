@@ -1,7 +1,9 @@
 !$acc enter data if(compute_on_device) copyin(
 
+!croco_namelist: device regions dispatch on testcase_name; 'default(present)' needs it.
+!$acc& testcase_name
 !ocean2d.h
-!$acc& zeta
+!$acc&, zeta
 !$acc&, ubar
 !$acc&, vbar
 #if !defined SOLVE3D && defined M2_HADV_UP3
@@ -478,7 +480,6 @@
 #  endif
 #  ifdef ONLINE
 !$acc&, uwndg_norot
-!$acc&, radswg_down
 #  endif
 !$acc&, uwndg
 !$acc&, vwndg
@@ -772,16 +773,9 @@
 # endif
 # ifdef M3FAST
 # endif
-# ifdef SEDIMENT
-!$acc&, rstSed
-# endif
-# ifdef MUSTANG
-!$acc&, rstMUS
-# endif
 #endif
-#ifdef BBL
-!$acc&, rstBBL
-#endif
+!  rstSed/rstMUS/rstBBL are host-side netCDF ids, never read on the
+!  device ('rstMUS' does not exist: MUSTANG declares 'rstMust').
 #ifdef WAVE_IO
 !$acc&, rstWAVE, hisWAVE
 #endif
@@ -1031,9 +1025,11 @@
 #ifdef DIAGNOSTICS_TS
 !$acc&, wrtdia3D
 !$acc&, wrtdia2D
+!$acc&, wrtdia_mld
 # ifdef AVERAGES
 !$acc&, wrtdia3D_avg
 !$acc&, wrtdia2D_avg
+!$acc&, wrtdia_mld_avg
 # endif
 #endif
 #ifdef DIAGNOSTICS_UV

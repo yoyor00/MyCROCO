@@ -19,6 +19,34 @@
     "patches": {},
     "check_outputs": ["CROCO_FILES/croco_his.nc"],
   },
+  "BENGUELA_LR_XIOS": {
+    "title": "BENGUELA_LR_XIOS",
+    "case": "REGIONAL",
+    "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml",
+    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL.h",
+    "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
+    "plotphy": {
+      "plotphy_script": "./TEST_CASES/REALIST_EXAMPLES/plot_realist.py",
+      "plotphy_script_input": "CROCO_FILES/croco_his.nc",
+    },
+    "croco_files_path": "LR_CROCO_FILES_BCK",
+    "splitting": { "1": "1x1", "2": "1x2"},
+    "cppkeys": {
+      "TIDES": true,
+      "BULK_FLUX": true,
+      "XIOS": true,
+    },
+    "patches": {},
+    "check_outputs": [],
+    // XIOS always forces MPI on (see OCEAN/cppdefs_dev.h: "#ifdef XIOS
+    // # define MPI"), so a run with no mpirun at all can never match the
+    // compiled-in NP_XI*NP_ETA - only "mpi-N" variants are meaningful here.
+    "unsupported": ["sequential", "openmp"],
+    // Number of xios_server.exe ranks launched alongside croco (MPMD, see
+    // XIOS/xios_launch.file) - 1 is enough I/O capacity for this small
+    // low-resolution test grid.
+    "xios_server_tasks": 1,
+  },
   "BENGUELA_LR_BULK": {
     "title": "BENGUELA_LR_BULK",
     "case": "REGIONAL",
@@ -54,7 +82,6 @@
       "FRC_BRY": true,
       "BULK_FLUX": true,
       "ONLINE": true,
-      "BULK_MONTH_1DIGIT": true,
     },
     "patches": {},
     "check_outputs": ["CROCO_FILES/croco_his.nc"],
@@ -116,7 +143,6 @@
       "BULK_FLUX": true,
       "SFLUX_CFB": true,
       "ONLINE": true,
-      "BULK_MONTH_1DIGIT": true,
     },
     "patches": {},
     "check_outputs": ["CROCO_FILES/croco_his.nc"],
@@ -138,13 +164,12 @@
       "BULK_FLUX": true,
       "SFLUX_CFB": true,
       "ONLINE": true,
-      "BULK_MONTH_1DIGIT": true,
       "PSOURCE": true,
       "PSOURCE_NCFILE": true,
     },
     "patches": {
       // Change runoff file
-      "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml": {
+      "croco_REGIONAL.nml": {
         "mode": "replace",
         "what": "psource_qbarname = \"CROCO_FILES/croco_runoff.nc\"",
         "by": "psource_qbarname = \"CROCO_FILES/croco_runoff.nc_2rivx1000\"",
@@ -290,28 +315,6 @@
     "check_outputs": ["CROCO_FILES/croco_his.nc", "CROCO_FILES/croco_his.nc.1",
                       "CROCO_FILES/croco_dia.nc"],
   },
-  "BENGUELA_LR_AGRIF_2WAY_MLD_DENS": {
-    "title": "BENGUELA_LR_AGRIF_2WAY",
-    "case": "REGIONAL",
-    "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml",
-    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL.h",
-    "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
-    "agrif_fixedgrids_file": "TEST_CASES/REALIST_EXAMPLES/AGRIF_FixedGrids_REGIONAL.in",
-    "croco_files_path": "LR_CROCO_FILES_BCK",
-    "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
-    "cppkeys": {
-      "FRC_BRY": true,
-      "BULK_FLUX": false,
-      "AGRIF": true,
-      "AGRIF_2WAY": true,
-      "DIAGNOSTICS_TS": true,
-      "DIAGNOSTICS_TS_MLD": true,
-      "DIAGNOSTICS_TS_MLD_DENS": true,
-    },
-    "patches": {},
-    "check_outputs": ["CROCO_FILES/croco_his.nc", "CROCO_FILES/croco_his.nc.1",
-                      "CROCO_FILES/croco_dia.nc"],
-  },
   // BENGUELA NBQ
   "BENGUELA_LR_NBQ": {
     "title": "BENGUELA_LR_NBQ",
@@ -326,7 +329,7 @@
     },
     "patches": {
       // Change the ndtfast
-      "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml": {
+      "croco_REGIONAL.nml": {
         "mode": "replace",
         "what": "  ndtfast = 60",
         "by": "  ndtfast = 80",
@@ -350,6 +353,7 @@
       "AGRIF": false,
       "AGRIF_2WAY": false,
       "DIAGNOSTICS_TS": true,
+      "DIAGNOSTICS_TS_MLD": true,
       "DIAGNOSTICS_UV": true,
       "DIAGNOSTICS_KE": true,
       "DIAGNOSTICS_VRT": true,
@@ -372,6 +376,121 @@
       "CROCO_FILES/croco_diags_diapycnal_avg.nc",
       "CROCO_FILES/croco_diags_eddy_avg.nc"],
   },
+  "BENGUELA_LR_BULK_DIAG_MLD_DENS": {
+    "title": "BENGUELA_LR_BULK_DIAG_MLD_DENS",
+    "case": "REGIONAL",
+    "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml",
+    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL.h",
+    "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
+    "plotphy": {
+      "plotphy_script": "./TEST_CASES/REALIST_EXAMPLES/plot_realist.py",
+      "plotphy_script_input": "CROCO_FILES/croco_his.nc",
+    },
+    "croco_files_path": "LR_CROCO_FILES_BCK",
+    "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
+    "cppkeys": {
+      "FRC_BRY": true,
+      "BULK_FLUX": true,
+      "DIAGNOSTICS_TS": true,
+      "DIAGNOSTICS_TS_MLD": true,
+    },
+     "patches": {
+      },
+
+    "check_outputs": ["CROCO_FILES/croco_his.nc",
+                      "CROCO_FILES/croco_dia.nc"],
+    },
+  "BENGUELA_LR_BULK_DIAG_MLD_TURB": {
+    "title": "BENGUELA_LR_BULK_DIAG_MLD_TURB",
+    "case": "REGIONAL",
+    "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml",
+    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL.h",
+    "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
+    "plotphy": {
+      "plotphy_script": "./TEST_CASES/REALIST_EXAMPLES/plot_realist.py",
+      "plotphy_script_input": "CROCO_FILES/croco_his.nc",
+    },
+    "croco_files_path": "LR_CROCO_FILES_BCK",
+    "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
+    "cppkeys": {
+      "FRC_BRY": true,
+      "BULK_FLUX": true,
+      "DIAGNOSTICS_TS": true,
+      "DIAGNOSTICS_TS_MLD": true,
+    },
+     "patches": {
+      "croco_REGIONAL.nml": {
+        "mode": "replace",
+        "what": "mld_crit_type = \"density\"",
+        "by": "mld_crit_type = \"turbulence\"",
+        "descr": "setting mld_crit_type to turbulence",
+      },
+      },
+
+    "check_outputs": ["CROCO_FILES/croco_his.nc",
+                      "CROCO_FILES/croco_dia.nc"],
+    },
+  "BENGUELA_LR_BULK_DIAG_MLD_TEMP": {
+    "title": "BENGUELA_LR_BULK_DIAG_MLD_TEMP",
+    "case": "REGIONAL",
+    "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml",
+    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL.h",
+    "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
+    "plotphy": {
+      "plotphy_script": "./TEST_CASES/REALIST_EXAMPLES/plot_realist.py",
+      "plotphy_script_input": "CROCO_FILES/croco_his.nc",
+    },
+    "croco_files_path": "LR_CROCO_FILES_BCK",
+    "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
+    "cppkeys": {
+      "FRC_BRY": true,
+      "BULK_FLUX": true,
+      "DIAGNOSTICS_TS": true,
+      "DIAGNOSTICS_TS_MLD": true,
+    },
+     "patches": {
+      "croco_REGIONAL.nml": {
+        "mode": "replace",
+        "what": "mld_crit_type = \"density\"",
+        "by": "mld_crit_type = \"temperature\"",
+        "descr": "setting mld_crit_type to temperature",
+      },
+      },
+
+    "check_outputs": ["CROCO_FILES/croco_his.nc",
+                      "CROCO_FILES/croco_dia.nc"],
+    },
+  "BENGUELA_LR_BULK_DIAG_MLD_HBL": {
+    "title": "BENGUELA_LR_BULK_DIAG_MLD_HBL",
+    "case": "REGIONAL",
+    "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml",
+    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL.h",
+    "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
+    "plotphy": {
+      "plotphy_script": "./TEST_CASES/REALIST_EXAMPLES/plot_realist.py",
+      "plotphy_script_input": "CROCO_FILES/croco_his.nc",
+    },
+    "croco_files_path": "LR_CROCO_FILES_BCK",
+    "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
+    "cppkeys": {
+      "FRC_BRY": true,
+      "BULK_FLUX": true,
+      "DIAGNOSTICS_TS": true,
+      "DIAGNOSTICS_TS_MLD": true,
+    },
+     "patches": {
+      "croco_REGIONAL.nml": {
+        "mode": "replace",
+        "what": "mld_crit_type = \"density\"",
+        "by": "mld_crit_type = \"hbl\"",
+        "descr": "setting mld_crit_type to hbl",
+      },
+      },
+
+    "check_outputs": ["CROCO_FILES/croco_his.nc",
+                      "CROCO_FILES/croco_dia.nc"],
+    },
+
   "BENGUELA_LR_AGRIF_2WAY_DIAGS_ALL": {
     "title": "BENGUELA_LR_AGRIF_2WAY_DIAGS_ALL",
     "case": "REGIONAL",
@@ -406,7 +525,111 @@
       "CROCO_FILES/croco_diags_diapycnal.nc",
       "CROCO_FILES/croco_diags_eddy_avg.nc"],
   },
-  // TODO check runoff position and change croco.nml accordingly
+  // Exercises all three patch types (circle, rectangle, netcdf) mixed in a
+  // single file_trajec file (lagrangian_traject3d_mixed.dat) - patch type
+  // is now declared per-patch instead of once globally via itypepatch.
+  "BENGUELA_LR_LAGRANGIAN": {
+    "title": "BENGUELA_LR_LAGRANGIAN",
+    "case": "REGIONAL",
+    "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml",
+    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL.h",
+    "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
+    "croco_files_path": "LR_CROCO_FILES_BCK",
+    "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
+    "cppkeys": {
+      "LAGRANGIAN": true,
+    },
+    "patches": {},
+    "check_outputs": [
+      "CROCO_FILES/croco_his.nc",
+      "CROCO_FILES/croco_avg.nc",
+      "CROCO_FILES/croco_lagrangian_patch_circle.nc",
+      "CROCO_FILES/croco_lagrangian_patch_rect.nc",
+      "CROCO_FILES/croco_lagrangian_patch_netcdf.nc"],
+    // lagrangian_restart is only supported for NetCDF (type 3) patches
+    // (see LAGRANGIAN/lagr_trajinitsave.F90); this case mixes in circle
+    // and rectangle patches, so it cannot be restarted as-is. See
+    // BENGUELA_LR_LAGRANGIAN_RESTART for a NetCDF-only restart test.
+    "unsupported": ["restart"],
+  },
+  "BENGUELA_LR_LAGRANGIAN_RESTART": {
+    "title": "BENGUELA_LR_LAGRANGIAN_RESTART",
+    "case": "REGIONAL",
+    "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL.nml",
+    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL.h",
+    "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
+    "croco_files_path": "LR_CROCO_FILES_BCK",
+    "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
+    "cppkeys": {"LAGRANGIAN": true,
+    },
+    "patches": {
+      // lagrangian_restart only supports NetCDF (type 3) patches, so this
+      // case swaps in a NetCDF-only patch file instead of the mixed-type
+      // one used by BENGUELA_LR_LAGRANGIAN.
+      "lagrangian_paralag.txt": {
+        "mode": "replace",
+        "what": "file_patch = \"lagrangian_patch_mixed.dat\"",
+        "by": "file_patch = \"lagrangian_patch_netcdf.dat\"",
+        "descr": "Use the NetCDF-only patch file so the case can be restarted",
+      },
+    },
+    "check_outputs": [
+      "CROCO_FILES/croco_his.nc",
+      "CROCO_FILES/croco_avg.nc",
+      "CROCO_FILES/croco_lagrangian_patch_netcdf.nc"],
+  },
+  "BENGUELA_LR_FOIL": {
+    "title": "BENGUELA_LR_FOIL",
+    "case": "REGIONAL",
+    "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL_foil.nml",
+    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL_foil.h",
+    "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
+    "croco_files_path": "LR_CROCO_FILES_BCK",
+    "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
+    // Own croco.in: same as croco.in.Regional, but "lagrangian:" points at
+    // foil_traj.txt (file_trajec = foil_ibm_patch.dat, which also carries
+    // the species/stage/size/... FOIL initial conditions) instead of
+    // lagrangian_traj.txt (the plain LAGRANGIAN patch file).
+    "cppkeys": {},
+    "patches": {},
+    "check_outputs": [
+      "CROCO_FILES/croco_his.nc",
+      "CROCO_FILES/croco_avg.nc",
+      "CROCO_FILES/anchovy_seapodym.nc",
+      "CROCO_FILES/anchovy_circle.nc",
+      "CROCO_FILES/anchovy_rect.nc"],
+    // lagrangian_restart is only supported for NetCDF (type 3) patches
+    // (see LAGRANGIAN/lagr_trajinitsave.F90); this case mixes in circle
+    // and rectangle patches, so it cannot be restarted as-is. See
+    // BENGUELA_LR_FOIL_RESTART for a NetCDF-only restart test.
+    "unsupported": ["restart"],
+  },
+  "BENGUELA_LR_FOIL_RESTART": {
+    "title": "BENGUELA_LR_FOIL_RESTART",
+    "case": "REGIONAL",
+    "nml_file": "TEST_CASES/REALIST_EXAMPLES/croco_REGIONAL_foil.nml",
+    "cppdefs_file": "TEST_CASES/REALIST_EXAMPLES/cppdefs_REGIONAL_foil.h",
+    "param_file": "TEST_CASES/REALIST_EXAMPLES/param_REGIONAL.h",
+    "croco_files_path": "LR_CROCO_FILES_BCK",
+    "splitting": { "1": "1x1", "2": "1x2", "4": "2x2" },
+    "cppkeys": {},
+    "patches": {
+      // lagrangian_restart only supports NetCDF (type 3) patches, so this
+      // case swaps in a NetCDF-only patch file instead of the mixed-type
+      // one used by BENGUELA_LR_FOIL.
+      "foil_paralag.txt": {
+        "mode": "replace",
+        "what": "file_patch = \"foil_patch.dat\"",
+        "by": "file_patch = \"foil_patch_netcdf.dat\"",
+        "descr": "Use the NetCDF-only patch file so the case can be restarted",
+      },
+    },
+    "check_outputs": [
+      "CROCO_FILES/croco_his.nc",
+      "CROCO_FILES/croco_avg.nc",
+      "CROCO_FILES/anchovy_seapodym.nc"],
+  },
+  // TODO check runoff position and change croco.in accordingly
   // "BENGUELA_VHR_TIDES_BULK": {
   //   "title": "BENGUELA_VHR_TIDES_BULK",
   //   "case": "REGIONAL",

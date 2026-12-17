@@ -357,9 +357,7 @@
      &       ,indxTXadv_mld,indxTYadv_mld,indxTVadv_mld,
      &        indxTHmix_mld,indxTVmix_mld,indxTForc_mld,indxTrate_mld,
      &        indxTentr_mld,indxTaver_mld,indxKbl_nstp
-#   if defined DIAGNOSTICS_TS_MLD_DENS
-     &      , indxTcrit_mld
-#   endif
+     &      , indxmld_turb,indxmld_dens,indxmld_temp
 #  endif
       parameter (indxTXadv=indxStoLast+1,
      &           indxTYadv=indxTXadv+NT,
@@ -383,12 +381,10 @@
      &           indxTrate_mld=indxTForc_mld+NT,
      &           indxTentr_mld=indxTrate_mld+NT,
      &           indxTaver_mld=indxTentr_mld+NT
-#   if defined DIAGNOSTICS_TS_MLD_DENS
-     &          ,indxTcrit_mld=indxTaver_mld+NT
-     &          ,indxKbl_nstp=indxTcrit_mld+NT
-#   else
-     &          ,indxKbl_nstp=indxTaver_mld+NT
-#   endif
+     &          ,indxmld_turb=indxTaver_mld+NT
+     &          ,indxmld_dens=indxmld_turb+1
+     &          ,indxmld_temp=indxmld_dens+1
+     &          ,indxKbl_nstp=indxmld_temp+1
 #  endif
      &                                         )
 # endif
@@ -1253,9 +1249,7 @@
      &      , diaTHmix_mld(NT), diaTVmix_mld(NT)
      &      , diaTForc_mld(NT), diaTrate_mld(NT), diaTentr_mld(NT)
      &      , diaTaver_mld(NT)
-#   if defined DIAGNOSTICS_TS_MLD_DENS
-     &      , diaTcrit_mld(NT)
-#   endif
+     &      , diamld_turb,diamld_dens,diamld_temp
 #  endif
 # endif
 # ifdef DIAGNOSTICS_UV
@@ -1463,9 +1457,7 @@
      &      , diaTHmix_mld_avg(NT), diaTVmix_mld_avg(NT)
      &      , diaTForc_mld_avg(NT), diaTrate_mld_avg(NT)
      &      , diaTentr_mld_avg(NT), diaTaver_mld_avg(NT)
-#    if defined DIAGNOSTICS_TS_MLD_DENS
-     &      , diaTcrit_mld_avg(NT)
-#    endif
+     &      , diamld_turb_avg, diamld_dens_avg,diamld_temp_avg
 #   endif
 #  endif
 #  ifdef DIAGNOSTICS_UV
@@ -1568,7 +1560,7 @@
 
 ! Margin bumped from the historical 1000: a verification script run
 ! while fixing issue #500 found that a very full-featured 3D config
-! (full PISCES-quota biology + DIAGNOSTICS_TS with MLD_DENS, which
+! (full PISCES-quota biology + DIAGNOSTICS_TS with MLD, which
 ! scales as 18*NT, + sediment + wave) can need over 1000 vname slots
 ! on its own. A proper fix would size this from
 ! the real last index instead of a constant; this is a stopgap.
@@ -1586,9 +1578,11 @@
 #ifdef DIAGNOSTICS_TS
      &      , wrtdia3D(NT+1)
      &      , wrtdia2D(NT+1)
+     &      , wrtdia_mld(4)
 # ifdef AVERAGES
      &      , wrtdia3D_avg(NT+1)
      &      , wrtdia2D_avg(NT+1)
+     &      , wrtdia_mld_avg(4)
 # endif
 #endif
 #ifdef DIAGNOSTICS_UV
@@ -1791,9 +1785,7 @@
      &      , diaTXadv_mld, diaTYadv_mld, diaTVadv_mld, diaTHmix_mld
      &      , diaTVmix_mld, diaTForc_mld, diaTrate_mld, diaTentr_mld
      &      , diaTaver_mld
-#   if defined DIAGNOSTICS_TS_MLD_DENS
-     &      , diaTcrit_mld
-#   endif
+     &      , diamld_turb, diamld_dens, diamld_temp
 # endif
 # ifdef AVERAGES
      &      , nciddia_avg, nrecdia_avg
@@ -1808,9 +1800,7 @@
      &      , diaTXadv_mld_avg, diaTYadv_mld_avg, diaTVadv_mld_avg
      &      , diaTHmix_mld_avg, diaTVmix_mld_avg, diaTForc_mld_avg
      &      , diaTrate_mld_avg, diaTentr_mld_avg, diaTaver_mld_avg
-#   if defined DIAGNOSTICS_TS_MLD_DENS
-     &      , diaTcrit_mld_avg
-#   endif
+     &      , diamld_turb_avg,diamld_dens_avg,diamld_temp_avg
 #  endif
 # endif
 #endif
@@ -2067,9 +2057,11 @@
 #ifdef DIAGNOSTICS_TS
      &      , wrtdia3D
      &      , wrtdia2D
+     &      , wrtdia_mld
 # ifdef AVERAGES
      &      , wrtdia3D_avg
      &      , wrtdia2D_avg
+     &      , wrtdia_mld_avg
 # endif
 #endif
 #ifdef DIAGNOSTICS_UV

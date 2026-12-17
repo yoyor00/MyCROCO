@@ -20,7 +20,7 @@
       use exchange_device_host
 # endif
 # ifdef SUBSTANCE
-      use comsubstance, ONLY : obc_cv_name
+      use substance_com, ONLY : obc_cv_name
 # endif
       use tools_calendar, only: tool_origindate, tool_sectodat
       implicit none
@@ -667,7 +667,7 @@
 !
       use croco_namelist, only: dt, rho0
 # ifdef SUBSTANCE
-      use comsubstance, ONLY : obc_cv_name, cobc_wat
+      use substance_com, ONLY : obc_cv_name, cobc_wat
 # endif
       implicit none
       integer Istr,Iend,Jstr,Jend, i,j,k, it1,it2, itrc

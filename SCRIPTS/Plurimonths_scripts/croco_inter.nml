@@ -139,10 +139,14 @@
   dianame_avg = "croco_dia_avg.nc"
 /
 
-&croco_diag_mld_dens
-  mld_crit_D = 3.d-2
-  mld_crit_T = 2.d-1
-  mld_depth_ref = 10
+&croco_diag_mld
+  mld_crit_type = "density"
+  mld_crit_dens = 3.d-2
+  mld_crit_temp = 2.d-1
+  mld_crit_turb = 2.d-5
+  mld_depth_ref_dens = 10 
+  mld_depth_ref_temp = 10 
+  mld_depth_ref_turb = 0.5
 /
 
 &croco_diagnosticsM
@@ -431,6 +435,9 @@
 
 &croco_diag2D_history_fields
   out_his_dia2D_tracer = 2*.true.
+  out_his_dia2D_mld_turb = .true.
+  out_his_dia2D_mld_dens = .true.
+  out_his_dia2D_mld_temp = .true.
 /
 
 &croco_diagM_history_fields
@@ -567,6 +574,9 @@
 
 &croco_diag2D_average_fields
   out_avg_dia2D_tracer = 2*.true.
+  out_avg_dia2D_mld_turb = .true.
+  out_avg_dia2D_mld_dens = .true.
+  out_avg_dia2D_mld_temp = .true.
 /
 
 &croco_diagM_average_fields

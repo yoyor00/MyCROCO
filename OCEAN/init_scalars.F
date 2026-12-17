@@ -20,7 +20,9 @@
 ! the model is set here.
 !
       use croco_namelist, only: dt, start_date, end_date, calendar_type
-
+# ifdef DIAGNOSTICS_TS_MLD
+      use croco_namelist, only: mld_crit_type 
+# endif
       implicit none
       integer ierr, i,j,itrc, lvar, lenstr
 #if defined ONLINE
@@ -1672,7 +1674,7 @@ CR        write(stdout,'(1x,A,I3,1x,I3)') 'gravel_bdlv_ Nb',i, indxBDLV(i)
 #  endif
 # endif /* SEDIMENT */
 
-! SUBSTANCE tracer names are NOT set here: MUSTANG/substance.F90's
+! SUBSTANCE tracer names are NOT set here: SUBSTANCE/substance.F90's
 ! substance_read_alloc already fills vname(:,indxTSUBS(isubs)) with
 ! the real, namelist-configured names (name_var/long_name_var/
 ! unit_var/standard_name_var), not generic placeholders.
@@ -2620,27 +2622,25 @@ CR      write(stdout,'(1x,A,I3)') 'indxRHUM =',indxRHUM
       vname(5,indxRHUM)='specific_humidity                        '
       vname(6,indxRHUM)='lat_rho lon_rho                          '
       vname(7,indxRHUM)='                                         '
-
 #  ifndef BULK_LW
 CR      write(stdout,'(1x,A,I3)') 'indxRADLW =',indxRADLW
       vname(1,indxRADLW)='radlw                                   '
-      vname(2,indxRADLW)='net terrestrial longwave radiation      '
+      vname(2,indxRADLW)='net downward longwave radiation         '
       vname(3,indxRADLW)='Watts meter-2                           '
-      vname(4,indxRADLW)='terrestrial longwave, scalar, series    '
+      vname(4,indxRADLW)='net downward longwave, scalar, series   '
       vname(5,indxRADLW)='surface_net_downward_longwave_flux      '
       vname(6,indxRADLW)='                                        '
       vname(7,indxRADLW)='                                        '
 #  else
 CR      write(stdout,'(1x,A,I3)') 'indxRADLW =',indxRADLW
       vname(1,indxRADLW)='radlw_in                                '
-      vname(2,indxRADLW)='downward longwave radiation             '
+      vname(2,indxRADLW)='incoming downward longwave radiation    '
       vname(3,indxRADLW)='Watts meter-2                           '
-      vname(4,indxRADLW)='downward longwave, scalar, series       '
-      vname(5,indxRADLW)='surface_net_downward_longwave_flux      '
+      vname(4,indxRADLW)='incoming downward lw, scalar, series    '
+      vname(5,indxRADLW)='incoming_downward_longwave_flux         '
       vname(6,indxRADLW)='                                        '
       vname(7,indxRADLW)='                                        '
-#  endif  /* BULK_LW */
-
+#  endif   /* BULK_LW */
 
 CR      write(stdout,'(1x,A,I3)') 'indxPRATE =',indxPRATE
       vname(1,indxPRATE)='prate                                   '
@@ -2997,26 +2997,64 @@ CR       write(stdout,'(20x,A)') vname(1,indxTaver_mld+itrc-1)
        vname(5,indxTaver_mld+itrc-1)='                            '
        vname(6,indxTaver_mld+itrc-1)='                            '
        vname(7,indxTaver_mld+itrc-1)='                            '
-#  if defined DIAGNOSTICS_TS_MLD_DENS
-CR       write(stdout,'(1x,A,I3)') 'indxTcrit_mld = ',indxTcrit_mld+itrc-1
-       nametrc=vname(1,indxT+itrc-1)
-       unitt=vname(3,indxT+itrc-1)
        if (itrc.eq.1) then
-         vname(1,indxTcrit_mld+itrc-1)='dens_mld_depth            '
-         vname(2,indxTcrit_mld+itrc-1)='MLD (density criterion)   '
+CR       write(stdout,'(1x,A,I3)') 'indxmld_turb = ',indxmld_turb+itrc-1
+         nametrc=vname(1,indxT+itrc-1)
+         unitt=vname(3,indxT+itrc-1)
+         vname(1,indxmld_turb+itrc-1)='turb_mld_depth            '
+         if (mld_crit_type == 'turbulence') then
+           vname(2,indxmld_turb+itrc-1)=
+     &   'MLD (turbulence criterion) - used for diag TS integration '
+         else
+           vname(2,indxmld_turb+itrc-1)='MLD (turbulence criterion) '
+         endif
+CR       write(stdout,'(20x,A)') vname(1,indxmld_turb+itrc-1)
+         write(vname3,*)               ' meter                      '
+         vname(3,indxmld_turb+itrc-1)=vname3
+         vname(4,indxmld_turb+itrc-1)='                            '
+         vname(5,indxmld_turb+itrc-1)='                            '
+         vname(6,indxmld_turb+itrc-1)='                            '
+         vname(7,indxmld_turb+itrc-1)='                            '
        endif
-       if (itrc.eq.2) then
-         vname(1,indxTcrit_mld+itrc-1)='temp_mld_depth            '
-         vname(2,indxTcrit_mld+itrc-1)='MLD (temp criterion)      '
+       if (itrc.eq.1) then
+CR       write(stdout,'(1x,A,I3)') 'indxmld_dens = ',indxmld_dens+itrc-1
+         nametrc=vname(1,indxT+itrc-1)
+         unitt=vname(3,indxT+itrc-1)
+         vname(1,indxmld_dens+itrc-1)='dens_mld_depth            '
+         if (mld_crit_type == 'density') then
+           vname(2,indxmld_dens+itrc-1)=
+     &   'MLD (density criterion) - used for diag TS integration '
+         else
+           vname(2,indxmld_dens+itrc-1)='MLD (density criterion) '
+         endif
+CR       write(stdout,'(20x,A)') vname(1,indxmld_dens+itrc-1)
+         write(vname3,*)               ' meter                      '
+         vname(3,indxmld_dens+itrc-1)=vname3
+         vname(4,indxmld_dens+itrc-1)='                            '
+         vname(5,indxmld_dens+itrc-1)='                            '
+         vname(6,indxmld_dens+itrc-1)='                            '
+         vname(7,indxmld_dens+itrc-1)='                            '
        endif
-CR       write(stdout,'(20x,A)') vname(1,indxTcrit_mld+itrc-1)
-       write(vname3,*)               ' meter                      '
-       vname(3,indxTcrit_mld+itrc-1)=vname3
-       vname(4,indxTcrit_mld+itrc-1)='                            '
-       vname(5,indxTcrit_mld+itrc-1)='                            '
-       vname(6,indxTcrit_mld+itrc-1)='                            '
-       vname(7,indxTcrit_mld+itrc-1)='                            '
-#  endif 
+       if (itrc.eq.1) then
+CR       write(stdout,'(1x,A,I3)') 'indxmld_temp = ',indxmld_temp+itrc-1
+         nametrc=vname(1,indxT+itrc-1)
+         unitt=vname(3,indxT+itrc-1)
+         vname(1,indxmld_temp+itrc-1)='temp_mld_depth            '
+         if (mld_crit_type == 'temperature') then
+           vname(2,indxmld_temp+itrc-1)=
+     &   'MLD (temperature criterion) - used for diag TS integration '
+         else
+           vname(2,indxmld_temp+itrc-1)='MLD (temperature criterion) '
+         endif
+CR       write(stdout,'(20x,A)') vname(1,indxmld_temp+itrc-1)
+         write(vname3,*)               ' meter                      '
+         vname(3,indxmld_temp+itrc-1)=vname3
+         vname(4,indxmld_temp+itrc-1)='                            '
+         vname(5,indxmld_temp+itrc-1)='                            '
+         vname(6,indxmld_temp+itrc-1)='                            '
+         vname(7,indxmld_temp+itrc-1)='                            '
+       endif
+
 # endif /* DIAGNOSTICS_TS_MLD */
 
       enddo  ! itrc

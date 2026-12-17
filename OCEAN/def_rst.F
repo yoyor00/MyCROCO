@@ -15,7 +15,7 @@
                                                   ! file.
         USE croco_namelist, ONLY: ldefhis, nrpfrst, rstname
 #if defined MUSTANG
-        USE comMUSTANG, ONLY : rstMust, vname_rstMust,
+        USE mustang_com, ONLY : rstMust, vname_rstMust,
      &   rstoutintegerMust, rstout2DMust, rstout3DsedMust,
      &   rstMust_nbvar, rstT_dyninsed
 #endif

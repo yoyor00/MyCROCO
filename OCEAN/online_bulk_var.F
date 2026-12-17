@@ -61,11 +61,7 @@
         ! Filename
         bulkfilename(bvar)=pathbulk(1:lenstr(pathbulk))//
      &  blk_vname(1,bvar)(1:lenstr(blk_vname(1,bvar)))//
-#  if defined BULK_MONTH_1DIGIT
-     &  '_Y'//bulkyear//'M'//bulkmonth1//'.nc'
-#  else
      &  '_Y'//bulkyear//'M0'//bulkmonth1//'.nc'
-#  endif
       else
         ! Variable to add the month in the name (month>10)
         write(unit=bulkmonth2,fmt='(I2)') bulkmonthnum(bvar)
@@ -96,9 +92,6 @@
       endif
       ! NB : error raise at the opening of file in online_get_bulk.F
 
-#  ifdef AROME
-        bulkfilename(bvar)=pathbulk(1:lenstr(pathbulk))
-#  endif
       return
       end
 
@@ -114,7 +107,6 @@
 !  - blk_vname(1,X)=netcdf variable name
 !  - blk_vname(2,X)=details regarding the variable
 !  - blk_vname(3,X)=units of the variable
-!  - blk_vname(4,X)=?????
 !
 ! OUTPUT
 !  Variables names and characteristics in "blk_vname"
@@ -122,240 +114,89 @@
 #  include "param.h"
 #  include "online.h"
 
-#  ifdef AROME
-
-      ! Temperature_height_above_ground
-      blk_vname(1,1)='t2m                                      '
-      blk_vname(2,1)='Temperature                              '
-      blk_vname(3,1)='Kelvin                                   '
-      blk_vname(4,1)='??????                                   '
-
-      ! Specific_humidity
-      blk_vname(1,2)='rh                                       '
-      blk_vname(2,2)='Specific Humidity at surface             '
-      blk_vname(3,2)='Kg/Kg                                    '
-      blk_vname(4,2)='??????                                   '
-
-      ! Precipitation_rate
-      blk_vname(1,3)='rain                                     '
-      blk_vname(2,3)='Precipitation_rate                       '
-      blk_vname(3,3)='kg/m^2/s                                 '
-      blk_vname(4,3)='??????                                   '
-
-      ! Downward_Short-Wave_Rad_Flux_surface
-      blk_vname(1,4)='xxx                                      '
-      blk_vname(2,4)='xxx                                      '
-      blk_vname(3,4)='W/m^2                                    '
-      blk_vname(4,4)='??????                                   '
-
-      ! Net short_Rad_Flux_surface
-      blk_vname(1,5)='swhf                                     '
-      blk_vname(2,5)='NET SHORT WAVE                           '
-      blk_vname(3,5)='W/m^2                                    '
-      blk_vname(4,5)='??????                                   '
-
-      ! Downward_Long-Wave_Rad_Flux
-      blk_vname(1,6)='lwhf                                     '
-      blk_vname(2,6)='Downward_Long-Wave_Rad_Flux              '
-      blk_vname(3,6)='W/m^2                                    '
-      blk_vname(4,6)='??????                                   '
-
-      ! Upward_Long-Wave_Rad_Flux_surface
-      blk_vname(1,7)='NOPE                                     '
-      blk_vname(2,7)='??????                                   '
-      blk_vname(3,7)='W/m^2                                    '
-      blk_vname(4,7)='??????                                   '
-
-      ! U-component_of_wind
-      blk_vname(1,8)='u10m                                     '
-      blk_vname(2,8)='u10m                                     '
-      blk_vname(3,8)='m/s                                      '
-      blk_vname(4,8)='??????                                   '
-
-      ! V-component_of_wind
-      blk_vname(1,9)='v10m                                     '
-      blk_vname(2,9)='v10m                                    '
-      blk_vname(3,9)='m/s                                      '
-      blk_vname(4,9)='??????                                   '
-
-#   ifdef READ_PATM
-      ! Atm pressure
-      blk_vname(1,10)='pmer                                     '
-      blk_vname(2,10)='air_pressure_at_sea_level                '
-      blk_vname(3,10)='Pa                                       '
-      blk_vname(4,10)='??????                                   '
-#   endif
-
-
-#  elif defined ERA_ECMWF
-
-#   ifdef ABL1D
-      ! Air temperature in K
+#  ifdef ABL1D
+      ! Air temperature
       blk_vname(1,1)='T                                        '
-      blk_vname(2,1)='Air temperature                          '
-      blk_vname(3,1)='Kelvin                                   '
-      blk_vname(4,1)='??????                                   '
-
-      ! Specific_humidity in kg/kg
-      blk_vname(1,2)='Q                                        '
-      blk_vname(2,2)='Specific humidity                        '
-      blk_vname(3,2)='Kg/Kg                                    '
-      blk_vname(4,2)='??????                                   '
-#   else
-      ! Temperature_height_above_ground
-      blk_vname(1,1)='T2M                                      '
       blk_vname(2,1)='Temperature                              '
-      blk_vname(3,1)='Kelvin                                   '
-      blk_vname(4,1)='??????                                   '
+      blk_vname(3,1)='K                                        '
 
-      ! Specific_humidity
+      ! Specific humidity
       blk_vname(1,2)='Q                                        '
-      blk_vname(2,2)='Specific Humidity at surface             '
-      blk_vname(3,2)='Kg/Kg                                    '
-      blk_vname(4,2)='??????                                   '
-#   endif
+      blk_vname(2,2)='Specific_humidity                        '
+      blk_vname(3,2)='kg/kg                                    '
+#  else
+      ! 2m air temperature
+      blk_vname(1,1)='T2M                                      '
+      blk_vname(2,1)='2m_temperature                           '
+      blk_vname(3,1)='Celsius                                  '
+
+      ! 2m relative_humidity
+      blk_vname(1,2)='RH2M                                     '
+      blk_vname(2,2)='2m_relative_humidity                     '
+      blk_vname(3,2)='Fraction                                 '
+#  endif
 
       ! Precipitation_rate
       blk_vname(1,3)='TP                                       '
       blk_vname(2,3)='Precipitation_rate                       '
-      blk_vname(3,3)='kg/m^2/s                                 '
-      blk_vname(4,3)='??????                                   '
+      blk_vname(3,3)='cm/day                                   '
 
-      ! Downward_Short-Wave_Rad_Flux_surface
-      blk_vname(1,4)='xxx                                      '
-      blk_vname(2,4)='xxx                                      '
+      ! Net_Short-Wave_Rad_Flux_surface
+      blk_vname(1,4)='SSR                                      '
+      blk_vname(2,4)='Net_Short-Wave_Rad_Flux                  '
       blk_vname(3,4)='W/m^2                                    '
-      blk_vname(4,4)='??????                                   '
 
-      ! Upward_Short-Wave_Rad_Flux_surface
-      blk_vname(1,5)='SSR                                      '
-      blk_vname(2,5)='NET SHORT WAVE!!!                        '
+#  ifndef BULK_LW
+      ! Net_Downward_Long-Wave_Rad_Flux
+      blk_vname(1,5)='STR                                      '
+      blk_vname(2,5)='Net_Downward_Long-Wave_Rad_Flux          '
       blk_vname(3,5)='W/m^2                                    '
-      blk_vname(4,5)='??????                                   '
-
-      ! Downward_Long-Wave_Rad_Flux
-      blk_vname(1,6)='STRD                                     '
-      blk_vname(2,6)='Downward_Long-Wave_Rad_Flux              '
-      blk_vname(3,6)='W/m^2                                    '
-      blk_vname(4,6)='??????                                   '
-
-      ! Upward_Long-Wave_Rad_Flux_surface
-      blk_vname(1,7)='NOPE                                     '
-      blk_vname(2,7)='??????                                   '
-      blk_vname(3,7)='W/m^2                                    '
-      blk_vname(4,7)='??????                                   '
-
-#   ifdef ABL1D
-      ! U-component_of_wind
-      blk_vname(1,8)='U                                        '
-      blk_vname(2,8)='U                                        '
-      blk_vname(3,8)='m/s                                      '
-      blk_vname(4,8)='??????                                   '
-
-      ! V-component_of_wind
-      blk_vname(1,9)='V                                        '
-      blk_vname(2,9)='V                                        '
-      blk_vname(3,9)='m/s                                      '
-      blk_vname(4,9)='??????                                   '
-#   else
-      ! U-component_of_wind
-      blk_vname(1,8)='U10M                                     '
-      blk_vname(2,8)='U10M                                     '
-      blk_vname(3,8)='m/s                                      '
-      blk_vname(4,8)='??????                                   '
-
-      ! V-component_of_wind
-      blk_vname(1,9)='V10M                                     '
-      blk_vname(2,9)='V10M                                     '
-      blk_vname(3,9)='m/s                                      '
-      blk_vname(4,9)='??????                                   '
-#   endif
-
-#   ifdef READ_PATM
-      ! Atm pressure
-      blk_vname(1,10)='msl                                     '
-      blk_vname(2,10)='air_pressure_at_sea_level               '
-      blk_vname(3,10)='Pa                                      '
-      blk_vname(4,10)='??????                                  '
-#   endif
-
-#   ifdef ABL1D
-      ! U-geostrophic wind
-      blk_vname(1,11)='UHPG                                     '
-      blk_vname(2,11)='UHPG                                     '
-      blk_vname(3,11)='m/s                                      '
-      blk_vname(4,11)='??????                                   '
-
-      ! V-component_of_wind
-      blk_vname(1,12)='VHPG                                     '
-      blk_vname(2,12)='VHPG                                     '
-      blk_vname(3,12)='m/s                                      '
-      blk_vname(4,12)='??????                                   '
-#   endif
-
 #  else
-
-      ! Temperature_height_above_ground
-      blk_vname(1,1)='Temperature_height_above_ground          '
-      blk_vname(2,1)='??????                                   '
-      blk_vname(3,1)='??????                                   '
-      blk_vname(4,1)='??????                                   '
-
-      ! Specific_humidity
-      blk_vname(1,2)='Specific_humidity                        '
-      blk_vname(2,2)='Specific Humidity at surface             '
-      blk_vname(3,2)='Kg/Kg                                    '
-      blk_vname(4,2)='??????                                   '
-
-      ! Precipitation_rate
-      blk_vname(1,3)='Precipitation_rate                       '
-      blk_vname(2,3)='??????                                   '
-      blk_vname(3,3)='kg/m^2/s                                 '
-      blk_vname(4,3)='??????                                   '
-
-      ! Downward_Short-Wave_Rad_Flux_surface
-      blk_vname(1,4)='Downward_Short-Wave_Rad_Flux_surface     '
-      blk_vname(2,4)='??????                                   '
-      blk_vname(3,4)='W/m^2                                    '
-      blk_vname(4,4)='??????                                   '
-
-      ! Upward_Short-Wave_Rad_Flux_surface
-      blk_vname(1,5)='Upward_Short-Wave_Rad_Flux_surface       '
-      blk_vname(2,5)='??????                                   '
+      ! Incoming_Downward_Long-Wave_Rad_Flux
+      blk_vname(1,5)='STRD                                     '
+      blk_vname(2,5)='Incoming_Downward_Long-Wave_Rad_Flux     '
       blk_vname(3,5)='W/m^2                                    '
-      blk_vname(4,5)='??????                                   '
+#  endif
 
-      ! Downward_Long-Wave_Rad_Flux
-      blk_vname(1,6)='Downward_Long-Wave_Rad_Flux              '
-      blk_vname(2,6)='??????                                   '
-      blk_vname(3,6)='W/m^2                                    '
-      blk_vname(4,6)='??????                                   '
-
-      ! Upward_Long-Wave_Rad_Flux_surface
-      blk_vname(1,7)='Upward_Long-Wave_Rad_Flux_surface        '
-      blk_vname(2,7)='??????                                   '
-      blk_vname(3,7)='W/m^2                                    '
-      blk_vname(4,7)='??????                                   '
-
+#  ifdef ABL1D
       ! U-component_of_wind
-      blk_vname(1,8)='U-component_of_wind                      '
-      blk_vname(2,8)='??????                                   '
-      blk_vname(3,8)='m/s                                      '
-      blk_vname(4,8)='??????                                   '
+      blk_vname(1,6)='U                                        '
+      blk_vname(2,6)='U-component_of_wind                      '
+      blk_vname(3,6)='m/s                                      '
 
       ! V-component_of_wind
-      blk_vname(1,9)='V-component_of_wind                      '
-      blk_vname(2,9)='??????                                   '
-      blk_vname(3,9)='m/s                                      '
-      blk_vname(4,9)='??????                                   '
-#   ifdef READ_PATM
-      ! Atm pressure
-      blk_vname(1,10)='patm                                     '
-      blk_vname(2,10)='air_pressure_at_sea_level                '
-      blk_vname(3,10)='Pa                                       '
-      blk_vname(4,10)='??????                                   '
-#   endif
+      blk_vname(1,7)='V                                        '
+      blk_vname(2,7)='V-component_of_wind                      '
+      blk_vname(3,7)='m/s                                      '
+#  else
+      ! 10m U-component_of_wind
+      blk_vname(1,6)='U10M                                     '
+      blk_vname(2,6)='10m_U-component_of_wind                  '
+      blk_vname(3,6)='m/s                                      '
 
+      ! 10m V-component_of_wind
+      blk_vname(1,7)='V10M                                     '
+      blk_vname(2,7)='10m_V-component_of_wind                  '
+      blk_vname(3,7)='m/s                                      '
+#  endif
+
+#  ifdef READ_PATM
+      ! Atm pressure
+      blk_vname(1,8)='MSL                                     '
+      blk_vname(2,8)='Sea_level_pressure_pressure             '
+      blk_vname(3,8)='Pa                                      '
+#  endif
+
+#  ifdef ABL1D
+      ! U-geostrophic wind
+      blk_vname(1,9)='UHPG                                     '
+      blk_vname(2,9)='U-geostrophic_wind                       '
+      blk_vname(3,9)='m/s                                      '
+
+      ! V-component_of_wind
+      blk_vname(1,10)='VHPG                                     '
+      blk_vname(2,10)='V-geostrophic_wind                       '
+      blk_vname(3,10)='m/s                                      '
 #  endif
 
       return

@@ -49,10 +49,11 @@
 #endif
       use buffer, only : init_buffer
       use croco_namelist_read, only : read_nml, read_nml_fname
+      use cppdefs_info, only : print_cppdefs
       use croco_namelist, only : dt, ndtfast, ntimes, ninfo
       use croco_namelist, only : ldefhis, nrrec, nrst
-      use croco_namelist, only : end_date
-      use tools_calendar, only : tool_datosec
+      use croco_namelist, only : flag_end_date, end_nstep, end_date
+      use tools_calendar, only : tool_datosec, tool_sectodat
 #ifdef MPI
       use mpi
 #endif
@@ -78,7 +79,16 @@
       use substance, only : substance_surfcell
 #endif
 #ifdef MUSTANG
-      use plug_MUSTANG_CROCO, only : mustang_init_main
+      use mustang_plug_croco, only : mustang_init_main
+#endif
+#ifdef LAGRANGIAN
+      use lagr_plug_croco, only : lagrangian_init_main
+#ifdef MPI
+      use lagr_plug_croco, only : lagrangian_mpi_setup_main
+#endif
+#endif
+#ifdef FOIL
+      use foil_plug_croco,     only : ibm_init_main
 #endif
 #ifdef OBSTRUCTION
       use plug_OBSTRUCTIONS, only : obst_init_main
@@ -199,7 +209,7 @@
       call read_nml_fname ()
       call read_nml (ierr)
       if (ierr /= 0) return
-      call read_inp (ierr)
+      call print_cppdefs (ierr)
       if (ierr /= 0) return
 !
 !----------------------------------------------------------------------
@@ -430,9 +440,16 @@
 #endif
 
       if (lroot) then
-        ntimes=NINT((tool_datosec(end_date)-time)/dt)+ntstart-1
-        MPI_master_only write(stdout,*)                                  &
-           'Ntimes from date_start and date_end:',ntimes
+        if (flag_end_date) then
+          ntimes=NINT((tool_datosec(end_date)-time)/dt)+ntstart-1
+          MPI_master_only write(stdout,*)                                 &
+             'Ntimes from date_start and date_end:',ntimes
+        else
+          ntimes=end_nstep+ntstart-1
+          MPI_master_only write(stdout,*)                                 &
+             'Ntimes from date_start and end_nstep:',ntimes,              &
+             'end_date deduced:',tool_sectodat(time+dt*end_nstep)
+        endif
 !
 !  nrst=-1 : write a restart file only once, at the end of the
 !  simulation (forced here since ntimes is now known). nrst is
@@ -446,10 +463,40 @@
 !  Set initial conditions analytically for ideal cases
 !  or for tracer variables not present in NetCDF file
 !
+!  Initialization has host-only steps: synchronize the device state around it.
+!
+#if defined OPENACC
+      if (lroot) then
+!$OMP PARALLEL DO PRIVATE(tile)
+        do tile=0,NSUB_X*NSUB_E-1
+          call copy_from_devices (tile)
+        enddo
+      endif
+#endif
+!
 !$OMP PARALLEL DO PRIVATE(tile)
       do tile=0,NSUB_X*NSUB_E-1
         call ana_initial (tile)
       enddo
+!
+!  Push the initialized host state: 'enter data' cannot refresh present arrays.
+#if defined OPENACC
+      if (lroot) then
+!$OMP PARALLEL DO PRIVATE(tile)
+        do tile=0,NSUB_X*NSUB_E-1
+          call ana_initial_to_devices (tile)
+        enddo
+      endif
+#endif
+!
+#if defined OPENACC
+      if (lroot) then
+!$OMP PARALLEL DO PRIVATE(tile)
+        do tile=0,NSUB_X*NSUB_E-1
+          call copy_to_devices_2 (tile)
+        enddo
+      endif
+#endif
 !
 !----------------------------------------------------------------------
 !  Initialize specific PISCES variables
@@ -544,6 +591,32 @@
       endif
 #endif
 !
+!----------------------------------------------------------------------
+!  LAGRANGIAN : initialization
+!----------------------------------------------------------------------
+!
+#ifdef LAGRANGIAN 
+!$OMP PARALLEL DO PRIVATE(tile)
+      do tile=0,NSUB_X*NSUB_E-1
+#ifdef MPI
+        call lagrangian_mpi_setup_main(tile)
+#endif
+        call lagrangian_init_main (tile)
+      enddo
+#endif
+!
+
+!----------------------------------------------------------------------
+!  FOIL : initialization
+!----------------------------------------------------------------------
+!
+#ifdef FOIL 
+!$OMP PARALLEL DO PRIVATE(tile)
+      do tile=0,NSUB_X*NSUB_E-1
+        call ibm_init_main (tile)
+      enddo
+#endif
+
 !----------------------------------------------------------------------
 ! OBSTRUCTION : initialization
 !----------------------------------------------------------------------

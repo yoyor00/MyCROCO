@@ -283,9 +283,7 @@
       <field field_ref="T_Vmix_mld" name="T_vmix_mld"  />
       <field field_ref="T_entr_mld" name="T_entr_mld"  />
       <field field_ref="T_aver_mld" name="T_aver_mld"  />
-#  ifdef DIAGNOSTICS_TS_MLD_DENS
-      <field field_ref="D_depth_mld" name="D_depth_mld" />
-#  endif
+      <field field_ref="depth_mld" name="depth_mld" />
 #  endif
 #  ifdef SALINITY
       <field field_ref="S_rate_mld" name="S_rate_mld"  />
@@ -294,9 +292,6 @@
       <field field_ref="S_Vmix_mld" name="S_vmix_mld"  />
       <field field_ref="S_entr_mld" name="S_entr_mld"  />
       <field field_ref="S_aver_mld" name="S_aver_mld"  />
-#  ifdef DIAGNOSTICS_TS_MLD_DENS
-      <field field_ref="T_depth_mld" name="T_depth_mld" />
-#  endif
 #  endif
 #  endif
     </field_group>

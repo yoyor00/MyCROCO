@@ -13,7 +13,8 @@
       REAL, PARAMETER ::  MvoMa     = mm_water/mm_dryair
       REAL, PARAMETER ::  eps       = 1.d-8
       REAL, PARAMETER ::  r3        = 1./3.
-      REAL, PARAMETER ::  pis2      = 2.*ATAN(1.)
+!     REAL, PARAMETER ::  pis2      = 2.*ATAN(1.)
+      REAL, PARAMETER ::  pis2      = 1.5707963267948966192
       REAL, PARAMETER ::  sqr3      = SQRT(3.)
       REAL, PARAMETER ::  pis2osqr3 = pis2/sqr3
       REAL, PARAMETER ::  LMOmin    = -200.
@@ -46,7 +47,8 @@
       PARAMETER(coefb_wasp = (/ -0.4124,   -0.2225, 0.01178, -1.616e-4 /))
       REAL            ::  polyu2_wasp(1:3)
       PARAMETER(polyu2_wasp = (/ 5.062E-3, -1.28E-04, 9.08E-7 /))
-      REAL, PARAMETER :: cwage_wasp    = 9.80665 / (16.*ATAN(1.))  ! g / (4 Pi)
+!     REAL, PARAMETER :: cwage_wasp    = 9.80665 / (16.*ATAN(1.))  ! g / (4 Pi)
+      REAL, PARAMETER :: cwage_wasp    = 0.78038841133606769726  ! g / (4 Pi)
       REAL, PARAMETER :: limcharn_wasp  = 0.018
       REAL, PARAMETER :: limcharn1_wasp = 0.1
       REAL, PARAMETER :: thr1_wasp = 7.0

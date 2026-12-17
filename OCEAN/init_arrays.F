@@ -40,6 +40,9 @@ C$    integer omp_get_thread_num
         USE croco_namelist, ONLY: Akv_bak, Akt_bak
 # endif
 # endif
+#ifdef DIAGNOSTICS_TS_MLD
+        USE croco_namelist, ONLY: mld_crit_type
+#endif
 !     implicit none
 # ifdef MPI
       use mpi
@@ -97,7 +100,7 @@ C$    integer omp_get_thread_num
 # endif
 #endif
 #ifdef SEDIMENT
-     &       ,ilay
+     &       ,ilay,ised
 #endif
 #if defined SSH_TIDES || defined UV_TIDES || defined POT_TIDES
      &       ,itide
@@ -542,10 +545,9 @@ C$    integer omp_get_thread_num
             Trate_mld(i,j,itrc)=init
             Tentr_mld(i,j,itrc)=init
             Taver_mld(i,j,itrc)=init
-#   ifdef DIAGNOSTICS_TS_MLD_DENS
-            Tcrit_mld(i,j,itrc)=init
-            kbld(i,j)=init
-#   endif
+            mld_turb(i,j)=init
+            mld_dens(i,j)=init
+            mld_temp(i,j)=init
             kbl_nstp(i,j)=init
 #   ifdef AVERAGES
             TXadv_mld_avg(i,j,itrc)=init
@@ -557,9 +559,9 @@ C$    integer omp_get_thread_num
             Trate_mld_avg(i,j,itrc)=init
             Tentr_mld_avg(i,j,itrc)=init
             Taver_mld_avg(i,j,itrc)=init
-#    ifdef DIAGNOSTICS_TS_MLD_DENS
-            Tcrit_mld_avg(i,j,itrc)=init
-#    endif
+            mld_turb_avg(i,j)=init
+            mld_dens_avg(i,j)=init
+            mld_temp_avg(i,j)=init
 #   endif /* AVERAGES*/
           enddo
         enddo
@@ -1016,8 +1018,6 @@ C$    integer omp_get_thread_num
 #  ifdef ONLINE
           uwndg_norot(i,j,1)=init
           uwndg_norot(i,j,2)=init
-          radswg_down(i,j,1)=init
-          radswg_down(i,j,2)=init
 #  endif
 #  ifdef DIURNAL_INPUT_SRFLX
           radswbiog (i,j,1)=init
