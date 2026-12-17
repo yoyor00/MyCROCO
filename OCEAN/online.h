@@ -19,19 +19,23 @@
       ! ------------------------ !
       integer nblkvrs
 # ifdef ABL1D
-      parameter(nblkvrs=10)
+#  ifdef READ_PATM
+      parameter(nblkvrs=12)
+#  else
+      parameter(nblkvrs=12)
+#  endif
 # else
 #  ifdef READ_PATM
-      parameter(nblkvrs=8)
+      parameter(nblkvrs=10)
 #  else
-      parameter(nblkvrs=7)
+      parameter(nblkvrs=9)
 #  endif
 # endif
       ! --------------------- !
       ! Bulk variable''s names !
       ! --------------------- !
-      character*250 bulkfilename(nblkvrs)
-      character*250 blk_vname(3, nblkvrs)
+      character*250 bulkfilename(nblkvrs),
+     &              blk_vname(4, nblkvrs)
       ! ---------------------- !
       ! Bulk variable''s tables !
       ! ---------------------- !

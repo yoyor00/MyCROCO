@@ -480,6 +480,7 @@
 #  endif
 #  ifdef ONLINE
 !$acc&, uwndg_norot
+!$acc&, radswg_down
 #  endif
 !$acc&, uwndg
 !$acc&, vwndg
