@@ -646,7 +646,7 @@
 #endif
 
 #ifdef DIAGNOSTICS_KE
-    <field_group id="ek" grid_ref="rho_2D">
+    <field_group id="ek" grid_ref="rho_3D">
       <field id="ekrate" long_name="ek rate" unit="meter5 second-3"/>
       <field id="ekadv" long_name="ek adv (excl. Hdiff)" unit="meter5 second-3"/>
       <field id="ekCor" long_name="ek Cor" unit="meter5 second-3"/>
@@ -657,8 +657,8 @@
       <field id="ekBaro" long_name="ek Baro" unit="meter5 second-3"/>
 #  endif
       <field id="ekvol" long_name="ek vol" unit="meter5 second-3"/>
-      <field id="ekDrag" long_name="ek Drag" unit="meter5 second-3"/>
-      <field id="ekWind" long_name="ek Wind" unit="meter5 second-3"/>
+      <field id="ekDrag" long_name="ek Drag" unit="meter5 second-3" grid_ref="rho_2D"/>
+      <field id="ekWind" long_name="ek Wind" unit="meter5 second-3" grid_ref="rho_2D"/>
 #  ifdef M3FAST
       <field id="ekfast" long_name="ek fast" unit="meter5 second-3"/>
 #  endif
