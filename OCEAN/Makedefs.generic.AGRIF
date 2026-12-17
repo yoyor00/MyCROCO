@@ -17,8 +17,7 @@ CROCO_STAGE_SCRIPTS_POST = $(if $(CROCO_MATH_ENABLED),inject_math_bit_identical.
 #	rm -f $*.f
 .F.f:
 	@$(CPP) -P $(CPPFLAGS) $*.F > $*_preproc.f
-	@$(COMPILE_CROCO_STAGES_PRE) --fixed-form -i $*_preproc.f -o $*_.tmp
-	@cat $*_.tmp | ./mpc > CROCOFILES/$*.F && \rm -f $*_.tmp
+	@$(COMPILE_CROCO_STAGES_PRE) --script mpc.py --fixed-form -i $*_preproc.f -o CROCOFILES/$*.F
 	@(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F)
 	@$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F > $*_.f
@@ -26,8 +25,7 @@ CROCO_STAGE_SCRIPTS_POST = $(if $(CROCO_MATH_ENABLED),inject_math_bit_identical.
 
 .F.o:
 	$(CPP) -P $(CPPFLAGS) $*.F > $*_preproc.f
-	@$(COMPILE_CROCO_STAGES_PRE) --fixed-form -i $*_preproc.f -o $*_.tmp
-	@cat $*_.tmp | ./mpc > CROCOFILES/$*.F && \rm -f $*_.tmp
+	@$(COMPILE_CROCO_STAGES_PRE) --script mpc.py --fixed-form -i $*_preproc.f -o CROCOFILES/$*.F
 	(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F)
 	$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F > $*_.f

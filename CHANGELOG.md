@@ -16,6 +16,8 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 - Build scripts use `$(PYTHON)` (default `python3`);
   `OCEAN/python/compile_croco_stages.py --script NAME ... -i IN -o OUT` runs stages
   from `OCEAN/python/stage_scripts/` and removes input unless `--no-clean`.
+- `./mpc` runs as a build stage (override with `CROCO_MPC`); the
+  `cat ... | ./mpc` pipelines were removed from the Makedefs rules.
 
 ### Deprecated
 

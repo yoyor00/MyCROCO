@@ -11,6 +11,7 @@ OCEAN = Path(__file__).resolve().parents[4] / "OCEAN"
 MAKE = shutil.which("gmake") or shutil.which("make")
 FLAG = "-DCROCO_TIMINGS"
 STAGE = "--script timings_convert.py"
+MPC = "--script mpc.py"
 
 
 @unittest.skipUnless(MAKE, "GNU make not available")
@@ -57,8 +58,35 @@ class TestTimingsBuildMode(unittest.TestCase):
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertEqual("timings.F90" in result.stdout, enabled)
 
+    def test_generic_mpc_is_a_post_stage_only_for_fixed_form(self):
+        for target in ("fixed.o", "fixed.f", "free.o", "free.f90"):
+            with self.subTest(target=target):
+                result = self.make(OCEAN / "Makedefs.generic", target)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertNotIn("| ./mpc", result.stdout)
+                self.assertNotRegex(result.stdout, r"cat .*mpc")
+                if target.startswith("fixed"):
+                    self.assertIn(MPC, result.stdout)
+                else:
+                    self.assertNotIn(MPC, result.stdout)
+                    self.assertNotIn("./mpc", result.stdout)
+
+        for target in ("fixed.o", "fixed.f"):
+            with self.subTest(target=target, openacc=True):
+                result = self.make(
+                    OCEAN / "Makedefs.generic", target,
+                    "CPPFLAGS1=-DCROCO_OPENACC",
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                loops = result.stdout.find("--script change_loops_gpu.py")
+                mpc = result.stdout.find(MPC)
+                self.assertNotEqual(loops, -1, result.stdout)
+                self.assertNotEqual(mpc, -1, result.stdout)
+                self.assertLess(loops, mpc)
+
     def test_agrif_converts_timings_before_mpc_and_conv(self):
-        for target in ("fixed.o", "free.o"):
+        for target in ("fixed.o", "fixed.f", "free.o", "free.f90"):
+            fixed = target.startswith("fixed")
             for flags, enabled in (
                 ("", False),
                 (FLAG, True),
@@ -70,15 +98,27 @@ class TestTimingsBuildMode(unittest.TestCase):
                         OCEAN / "Makedefs.generic.AGRIF", target, "CPPFLAGS1=" + flags
                     )
                     self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertNotIn("| ./mpc", result.stdout)
+                    self.assertNotRegex(result.stdout, r"cat .*mpc")
                     self.assertEqual(STAGE in result.stdout, enabled)
-                    if enabled:
-                        stage = result.stdout.find(STAGE)
+                    if fixed:
+                        mpc = result.stdout.find(MPC)
                         conv = result.stdout.find("./conv")
+                        self.assertNotEqual(mpc, -1, result.stdout)
                         self.assertNotEqual(conv, -1, result.stdout)
-                        self.assertLess(stage, conv)
-                        mpc = result.stdout.find("./mpc")
-                        if mpc != -1:
+                        self.assertLess(mpc, conv)
+                        if enabled:
+                            stage = result.stdout.find(STAGE)
                             self.assertLess(stage, mpc)
+                    else:
+                        self.assertNotIn(MPC, result.stdout)
+                        self.assertNotIn("./mpc", result.stdout)
+                        if enabled:
+                            stage = result.stdout.find(STAGE)
+                            conv = result.stdout.find("./conv")
+                            self.assertNotEqual(stage, -1, result.stdout)
+                            self.assertNotEqual(conv, -1, result.stdout)
+                            self.assertLess(stage, conv)
 
     def test_agrif_math_stage_runs_after_conv(self):
         math = "--script inject_math_bit_identical.py"
@@ -95,6 +135,10 @@ class TestTimingsBuildMode(unittest.TestCase):
                 self.assertNotIn(-1, (timings, conv, inject), result.stdout)
                 self.assertLess(timings, conv)
                 self.assertLess(conv, inject)
+                if target.startswith("fixed"):
+                    mpc = result.stdout.find(MPC)
+                    self.assertNotEqual(mpc, -1, result.stdout)
+                    self.assertLess(mpc, conv)
 
     def test_agrif_timings_module_uses_own_rule(self):
         result = self.make(
