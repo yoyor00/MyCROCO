@@ -39,13 +39,13 @@ class TestCompileStages(unittest.TestCase):
                         str(python_dir / "stage_scripts" / "inject_math_bit_identical.py"))
         self.script = python_dir / "compile_stages.py"
 
-    def run_stages(self, text, *options, output=True):
+    def run_stages(self, text, *options, output=True, cwd=None):
         src = self.tmp / "in.F"
         dst = self.tmp / "out.F"
         src.write_bytes(text.encode("latin-1"))
         args = [sys.executable, str(self.script), *options,
                 "-i", str(src), "-o", str(dst if output else src)]
-        result = subprocess.run(args, capture_output=True, text=True)
+        result = subprocess.run(args, capture_output=True, text=True, cwd=cwd)
         out = dst if output else src
         return result, out.read_bytes().decode("latin-1") if out.exists() else None
 
@@ -112,10 +112,25 @@ class TestCompileStages(unittest.TestCase):
         self.assertIsNone(out)
 
     def test_missing_stage_script(self):
-        result, out = self.run_stages(ANNOTATED, "--stage-script", "nope.py")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("no stage script", result.stderr)
-        self.assertIsNone(out)
+        for name in ("nope.py", "nope/missing.py"):
+            with self.subTest(name=name):
+                result, out = self.run_stages(ANNOTATED, "--stage-script", name)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("no stage script", result.stderr)
+                self.assertIsNone(out)
+
+    def test_stage_script_with_absolute_path(self):
+        path = str(STAGE_DIR / "change_loops_gpu.py")
+        result, out = self.run_stages(LOOPS_SRC, "--stage-script", path)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("!$acc loop private(FC1D) vector", out)
+
+    def test_stage_script_with_relative_path(self):
+        result, out = self.run_stages(
+            LOOPS_SRC, "--stage-script", "python/stage_scripts/change_loops_gpu.py",
+            cwd=self.tmp)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("!$acc loop private(FC1D) vector", out)
 
 
 if __name__ == "__main__":

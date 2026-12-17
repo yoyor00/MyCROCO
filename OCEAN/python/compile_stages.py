@@ -6,8 +6,10 @@ comments):
 
   compile_stages.py [--fixed-form] --stage-script NAME ... -i INPUT -o OUTPUT
 
-NAME is a script in the stage_scripts/ directory next to this file.  The
-scripts run in the order given, each with the same calling convention:
+NAME is a script in the stage_scripts/ directory next to this file, or, if
+it contains a '/', a path used as given (absolute if it starts with '/',
+else relative to the current directory).  The scripts run in the order
+given, each with the same calling convention:
 
   stage_scripts/NAME [--fixed-form] -i IN -o OUT
 
@@ -39,7 +41,7 @@ def main(argv=None):
 
     scripts = []
     for name in args.stage_script:
-        path = STAGE_DIR / name
+        path = Path(name) if "/" in name else STAGE_DIR / name
         if not path.is_file():
             raise SystemExit("compile_stages.py: no stage script {0}".format(path))
         scripts.append(path)

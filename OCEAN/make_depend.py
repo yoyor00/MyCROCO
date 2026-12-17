@@ -65,8 +65,7 @@ Known limitations:
   parallel `make -j` pass) is not implemented.
 """
 
-# Needs Python 3.7 or later, like every script run by make;
-# DEV/tests/test_build_scripts_python37.py checks it.
+# Needs Python 3.7 or later, like every script run by make.
 import sys
 from collections import OrderedDict, deque
 from enum import Enum
