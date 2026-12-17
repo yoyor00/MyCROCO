@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[2] / "OCEAN" / "python" / "stage_scripts" / "change_loops_gpu.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "stage_scripts" / "change_loops_gpu.py"
 
 
 def change_loops(data, *options):

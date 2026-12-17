@@ -151,6 +151,7 @@ make_depend:
   script:
     - cd $CI_PROJECT_DIR
     - python3 -m unittest discover -s DEV/tests -v
+    - python3 -m unittest discover -s OCEAN/python/tests -v
 
 # BENCH comparison and coverage-gate regressions (the image's venv already
 # contains the BENCH dependencies but not pytest).
