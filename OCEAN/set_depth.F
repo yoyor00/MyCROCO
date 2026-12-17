@@ -55,15 +55,20 @@ C$    integer omp_get_thread_num
       real eps
       parameter (eps=1.e-14)
 !
+! With OLS, z_w/Hz must also be valid in the extended halo used by rho_eos
+#ifdef MPI_OLS_2D
+# include "compute_extended_bounds.h"
+#else
 # include "compute_auxiliary_bounds.h"
+#endif
 !
 # ifdef EW_PERIODIC
-#  define I_RANGE Istr,Iend
+#  define I_RANGE IstrO,IendO
 # else
 #  define I_RANGE IstrR,IendR
 # endif
 # ifdef NS_PERIODIC
-#  define J_RANGE Jstr,Jend
+#  define J_RANGE JstrO,JendO
 # else
 #  define J_RANGE JstrR,JendR
 # endif
@@ -254,15 +259,20 @@ C$    integer omp_get_thread_num
       real eps
       parameter (eps=1.e-14)
 !
+! With OLS, z_w/Hz must also be valid in the extended halo used by rho_eos
+#ifdef MPI_OLS_2D
+#   include "compute_extended_bounds.h"
+#else
 #   include "compute_auxiliary_bounds.h"
+#endif
 !
 #   ifdef EW_PERIODIC
-#    define I_RANGE Istr,Iend
+#    define I_RANGE IstrO,IendO
 #   else
 #    define I_RANGE IstrR,IendR
 #   endif
 #   ifdef NS_PERIODIC
-#    define J_RANGE Jstr,Jend
+#    define J_RANGE JstrO,JendO
 #   else
 #    define J_RANGE JstrR,JendR
 #   endif
