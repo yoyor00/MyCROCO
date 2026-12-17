@@ -132,9 +132,7 @@ do
             -e "s/<theta_s>/${ts}/g" -e "s/<theta_b>/${tb}/g" -e "s/<hc>/${hc}/g" \
             -e "s/<oce_nrst>/${OCE_NTIMES}/g" \
             -e "s|<oce_nhis>|$(( ${oce_his_sec}/${DT_OCE_2} ))|g" -e "s|<oce_navg>|$(( ${oce_avg_sec}/${DT_OCE_2} ))|g" \
-            -e "s/<ystart>/${YEAR_BEGIN_JOB}/g"  -e "s/<mstart>/${MONTH_BEGIN_JOB}/g" \
             -e "s/<rpd>/${rpd}/g" -e "s|<online_frc>|${online_frc}|g" \
-            -e "s/<yend>/${YEAR_BEGIN_JOBp1}/g"   -e "s/<mend>/${MONTH_BEGIN_JOBp1}/g" \
             -e "s/<dstart>/${START_DATE_RUN}/g" \
             -e "s/<dend>/${END_DATE_RUN}/g" \
             ${namfile} > namelist.tmp

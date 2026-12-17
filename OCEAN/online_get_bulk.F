@@ -43,8 +43,7 @@
 !  bulkfilename(X) and are repeated when necessary during the time evolution of
 !  the simulation.
 !
-      USE croco_namelist, only: dt, rho0,
-     &                          yearend, monthend, recordsperday
+      USE croco_namelist, only: dt, rho0, recordsperday
       USE tools_string, ONLY : to_uppercase
       use tools_calendar, only: tool_origindate, tool_sectodat
       implicit none
@@ -184,6 +183,12 @@
      &                       +blkO_origin_date_in_sec*sec2day
           bulkend=bulkend*blkO_secinunit*sec2day
      &                   +blkO_origin_date_in_sec*sec2day
+!
+! Error if the file has no record after the last one already read
+! (e.g. end of a dataset made of a single file)
+!
+          if (bulkend*day2sec.lt.
+     &        maxval(bulk_timeO(:,blkvar_id))+1.) goto 9  !--> ERROR
 !
 ! Length of time vector in seconds
 !
@@ -332,6 +337,11 @@
           if ((timestp-bulk_timeO(iblk,blkvar_id).gt.2*gap).and.
      &        (timestp-bulk_timeO(itbulkO(blkvar_id),
      &                            blkvar_id).gt.2*gap)) then
+!
+! Last record of the file: restart from the first record of the next file
+!
+            if (bulk_recO(blkvar_id).eq.ntbulkO(blkvar_id))
+     &        bulk_recO(blkvar_id)=0
 !
 ! Leap incrementation and go to to the next record without extraction
 !
@@ -598,15 +608,6 @@
 !
           if(bulk_recO(blkvar_id).eq.ntbulkO(blkvar_id)) then
              bulk_recO(blkvar_id)=0
-!
-! Error if no more available datasets
-!
-          if(((bulkmonthnum(blkvar_id).gt.monthend).and.
-     &          (bulkyearnum(blkvar_id).ge.yearend)).or.
-     &         ((bulkmonthnum(blkvar_id).eq.1).and.
-     &          (bulkyearnum(blkvar_id).gt.yearend))) then
-                 goto 9                !--> ERROR
-            endif
           endif
 !
 ! Free memory
@@ -674,11 +675,13 @@
      &       1x,'in forcing NetCDF file: ', a, /,   11x,'TDAYS = ',
      &               g12.4,2x,'last available bulk_timeO = ',g12.4)
       goto 99
-  9   write(stdout,11) bulkyearnum(blkvar_id), bulkmonthnum(blkvar_id),
-     &       blk_vname(1,blkvar_id)
+  9   lvar=lenstr(bulkfilename(blkvar_id))
+      write(stdout,11)
+     &       tool_sectodat(maxval(bulk_timeO(:,blkvar_id))),
+     &       bulkfilename(blkvar_id)(1:lvar)
   11  format(/,' ONLINE_GET_BULK - ',
-     &         'ERROR: The dataset for the year ',I4,
-     &       1x,'month ',I2,1x,'is missing: ',a)
+     &         'ERROR: no record after ',a,1x,
+     &         'in forcing NetCDF file: ',a)
       goto 99
   12  lvar=lenstr(bulkfilename(blkvar_id))
       write(stdout,13) bulkfilename(blkvar_id)(1:lvar)

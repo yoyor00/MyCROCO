@@ -248,11 +248,7 @@
 /
 
 &croco_online
-  yearnum = <ystart>
-  monthnum = <mstart>
   recordsperday = <rpd>
-  yearend = <yend>
-  monthend = <mend>
   pathbulk = "<online_frc>"
 /
 

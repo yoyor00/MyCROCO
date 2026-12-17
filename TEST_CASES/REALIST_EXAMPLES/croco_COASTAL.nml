@@ -91,11 +91,7 @@
 /
 
 &croco_online
-  yearnum = 2015
-  monthnum = 1
   recordsperday = 24
-  yearend = 2016
-  monthend = 1
   pathbulk = "./"
 /
 

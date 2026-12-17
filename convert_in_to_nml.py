@@ -163,11 +163,9 @@ MAPPINGS = [
     ("stations", 0, 2, "int", "&croco_stations", "nrpfsta"),
     ("stations", 1, 0, "str", "&croco_stations", "staposname"),
     ("stations", 2, 0, "str", "&croco_stations", "staname"),
-    ("online", 0, 0, "int", "&croco_online", "yearnum"),
-    ("online", 0, 1, "int", "&croco_online", "monthnum"),
+    # online: byear/bmonth (tokens 0, 1) and byearend/bmonthend (tokens 3, 4)
+    # are dropped, the bulk files now follow the model date
     ("online", 0, 2, "int", "&croco_online", "recordsperday"),
-    ("online", 0, 3, "int", "&croco_online", "yearend"),
-    ("online", 0, 4, "int", "&croco_online", "monthend"),
     ("online", 1, 0, "str", "&croco_online", "pathbulk"),
     ("diagnostics", 0, 0, "bool", "&croco_diagnostics_ts", "ldefdia"),
     ("diagnostics", 0, 1, "int", "&croco_diagnostics_ts", "nwrtdia"),

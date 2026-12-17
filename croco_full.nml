@@ -637,16 +637,8 @@
 
 &croco_online
   ! CPP: ONLINE
-  ! Start year for online bulk forcing data.
-  yearnum       = 2000
-  ! Start month for online bulk forcing data.
-  monthnum      = 1
   ! Number of forcing records per day.
   recordsperday = 4
-  ! End year for the forcing data series.
-  yearend       = 2000
-  ! End month for the forcing data series.
-  monthend      = 3
   ! Path to the directory containing bulk forcing data files.
   pathbulk      = "DATA/"
 /

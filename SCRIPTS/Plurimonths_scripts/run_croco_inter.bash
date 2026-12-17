@@ -372,10 +372,6 @@ while [ $NY != $NY_END ]; do
       echo "USING NUMHIS   = $NUMHIS"
       echo "USING NUMRST   = $NUMRST"
       echo "USING NUMRECINI = $NUMRECINI"
-      echo "USING NYONLINE = $NY"
-      echo "USING NMONLINE = $NM"
-      echo "USING ENDYONLINE = $NY_END"
-      echo "USING ENDMONLINE = $NM_END"
       echo "USING ONLINEFREQ = $ONLINEFREQ"
       echo "USING ONLINEPATH = $ONLINEPATH"
       echo "USING Ystart   = $NY"
@@ -397,10 +393,6 @@ while [ $NY != $NY_END ]; do
         -e "s/\bNUMHIS\b/${NUMHIS}/" \
         -e "s/\bNUMRST\b/${NUMRST}/" \
         -e "s/NUMRECINI/${NUMRECINI}/" \
-        -e "s/NYONLINE/${NY}/" \
-        -e "s/NMONLINE/${NM}/" \
-        -e "s/ENDYONLINE/${NY_END}/" \
-        -e "s/ENDMONLINE/${NM_END}/" \
         -e "s/ONLINEFREQ/${ONLINEFREQ}/" \
         -e "s|ONLINEPATH|${ONLINEPATH}|" \
         -e "s|<logfilename>|${MODEL}_${TIME}.out|" \

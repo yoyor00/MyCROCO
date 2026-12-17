@@ -38,18 +38,23 @@
 !  OUTPUT
 !  bulkfilename(bvar) (path and file name of the considered variable)
       USE tools_string, ONLY : to_uppercase
-      use croco_namelist, only: yearnum, monthnum, pathbulk
+      use croco_namelist, only: pathbulk
+      use tools_calendar, only: tool_sectodat
       implicit none
 #  include "param.h"
+#  include "scalars.h"
 #  include "online.h"
       integer, intent(in) :: bvar
       character bulkyear*4, bulkmonth1*1, bulkmonth2*2
       integer lenstr
+      character(len=19) :: cdate
       logical :: file_exists
-      ! If first iteration, Y and M from roms.in file
+      ! If first iteration, Y and M from the current model time
+      ! (start or restart date of the run)
       if(itbulkO(bvar).eq.0) then
-        bulkyearnum(bvar)=yearnum
-        bulkmonthnum(bvar)=monthnum
+        cdate=tool_sectodat(time)
+        read(cdate(1:4),fmt='(I4)') bulkyearnum(bvar)
+        read(cdate(6:7),fmt='(I2)') bulkmonthnum(bvar)
       endif
 
       ! Variable to add the year in the name

@@ -510,8 +510,7 @@ contains
 # endif
 #endif
 #ifdef ONLINE
-      namelist /croco_online/ yearnum, monthnum, recordsperday, &
-         yearend, monthend, pathbulk
+      namelist /croco_online/ recordsperday, pathbulk
 #endif
 #if defined WAVE_OFFLINE && defined MUSTANG
       namelist /croco_wave_offline/ wave_file

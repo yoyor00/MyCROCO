@@ -921,16 +921,8 @@ MODULE croco_namelist
 
 #ifdef ONLINE
    ! &croco_online
-   integer :: yearnum = 2000
-   !! Start year for online bulk forcing
-   integer :: monthnum = 1
-   !! Start month for online bulk forcing
    integer :: recordsperday = 4
    !! Number of forcing records per day
-   integer :: yearend = 2000
-   !! End year for online bulk forcing
-   integer :: monthend = 3
-   !! End month for online bulk forcing
    character(len=250) :: pathbulk = "DATA/"
    !! Path to bulk forcing data files
 #endif

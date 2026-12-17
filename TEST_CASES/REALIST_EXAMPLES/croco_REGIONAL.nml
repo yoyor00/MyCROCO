@@ -200,11 +200,7 @@
 /
 
 &croco_online
-  yearnum = 2000
-  monthnum = 1
   recordsperday = 4
-  yearend = 2000
-  monthend = 3
   pathbulk = "DATA/ERA5_Benguela_LR/"
 /
 

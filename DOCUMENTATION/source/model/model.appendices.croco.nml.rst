@@ -1235,29 +1235,9 @@ Optional modules
      - ``1.0e4``
    * - ``&croco_online``
      - ``ONLINE``
-     - ``yearnum``
-     - Start year for online bulk forcing data.
-     - ``2000``
-   * -
-     -
-     - ``monthnum``
-     - Start month for online bulk forcing data.
-     - ``1``
-   * -
-     -
      - ``recordsperday``
      - Number of forcing records per day.
      - ``4``
-   * -
-     -
-     - ``yearend``
-     - End year for the forcing data series.
-     - ``2000``
-   * -
-     -
-     - ``monthend``
-     - End month for the forcing data series.
-     - ``3``
    * -
      -
      - ``pathbulk``
