@@ -1,19 +1,13 @@
 #!/usr/bin/env python3
 """Run stage scripts in order on one preprocessed Fortran file.
 
-Makedefs calls this once per file, after cpp (and before mpc, which drops
-comments):
+Usage:
+  compile_stages.py [--fixed-form] [--no-clean] --stage-script NAME ... -i INPUT -o OUTPUT
 
-  compile_stages.py [--fixed-form] --stage-script NAME ... -i INPUT -o OUTPUT
-
-NAME is a script in the stage_scripts/ directory next to this file, or, if
-it contains a '/', a path used as given (absolute if it starts with '/',
-else relative to the current directory).  The scripts run in the order
-given, each with the same calling convention:
-
-  stage_scripts/NAME [--fixed-form] -i IN -o OUT
-
-Without --stage-script, INPUT is copied to OUTPUT.
+NAME is a script in stage_scripts/ next to this file, or a path if it
+contains '/'.  Scripts run in order as NAME [--fixed-form] -i IN -o OUT.
+Without --stage-script, INPUT is copied to OUTPUT.  After success, INPUT is
+removed unless it is OUTPUT or --no-clean is given.
 """
 
 import argparse
@@ -35,6 +29,9 @@ def main(argv=None):
         "--stage-script", action="append", default=[], metavar="NAME",
         help="stage script in stage_scripts/, repeat in run order",
     )
+    parser.add_argument(
+        "--no-clean", action="store_true", help="keep INPUT after a successful run",
+    )
     parser.add_argument("-i", dest="input", type=Path, required=True, metavar="INPUT")
     parser.add_argument("-o", dest="output", type=Path, required=True, metavar="OUTPUT")
     args = parser.parse_args(argv)
@@ -49,22 +46,27 @@ def main(argv=None):
     if not scripts:
         if args.input.resolve() != args.output.resolve():
             shutil.copyfile(str(args.input), str(args.output))
-        return 0
+    else:
+        # Each stage reads the previous output and writes the next file.
+        with tempfile.TemporaryDirectory(dir=str(args.output.resolve().parent)) as tmp:
+            current = args.input
+            for index, path in enumerate(scripts):
+                last = index == len(scripts) - 1
+                out = args.output if last else Path(tmp) / str(index)
+                command = [sys.executable, str(path)]
+                if args.fixed_form:
+                    command.append("--fixed-form")
+                command += ["-i", str(current), "-o", str(out)]
+                result = subprocess.run(command)
+                if result.returncode != 0:
+                    return result.returncode
+                current = out
 
-    # Each stage reads the previous output and writes the next file.
-    with tempfile.TemporaryDirectory(dir=str(args.output.resolve().parent)) as tmp:
-        current = args.input
-        for index, path in enumerate(scripts):
-            last = index == len(scripts) - 1
-            out = args.output if last else Path(tmp) / str(index)
-            command = [sys.executable, str(path)]
-            if args.fixed_form:
-                command.append("--fixed-form")
-            command += ["-i", str(current), "-o", str(out)]
-            result = subprocess.run(command)
-            if result.returncode != 0:
-                return result.returncode
-            current = out
+    if not args.no_clean and args.input.resolve() != args.output.resolve():
+        try:
+            args.input.unlink()
+        except FileNotFoundError:
+            pass
     return 0
 
 

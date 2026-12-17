@@ -15,6 +15,8 @@
 #======================================================================
 
 include Makedefs
+# Makedefs may define explicit object rules; keep 'all' as the default goal.
+.DEFAULT_GOAL := all
 #======================================================================
 # Model Configuration:
 #======================================================================

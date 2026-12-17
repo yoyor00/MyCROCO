@@ -9,14 +9,12 @@
 	$(CFT) -c $(FFLAGS) $*.f -o $*.o
 # rm -f $*.f
 .F.f:
-	$(CPP) -P $(CPPFLAGS) $*.F > $*_.f1
-	$(CROCO_STAGES_F) --fixed-form -i $*_.f1 -o $*_.tmp
-	cat $*_.tmp | ./mpc > $*.f && \rm -f $*_.tmp $*_.f1
+	$(CPP) -P $(CPPFLAGS) $*.F > $*_preproc.f
+	$(CROCO_STAGES_F) --fixed-form -i $*_preproc.f -o $*_.tmp
+	cat $*_.tmp | ./mpc > $*.f && \rm -f $*_.tmp
 
-# Python stages after cpp and before mpc (which drops comments), run by one
-# call of python/compile_stages.py, one --stage-script per stage.  Math and
-# timings follow the CPP flags of jobcomp --bit-identical-run and --timings,
-# so a later make keeps them.  Math must run before loops.
+# Stages run after cpp and before mpc (which drops comments).  The
+# -DCROCO_* CPPFLAGS select them; math must run before loops.
 CROCO_MATH_ENABLED = $(filter -DCROCO_BIT_IDENTICAL_RUN -DCROCO_BIT_IDENTICAL_RUN=%,$(CPPFLAGS))
 CROCO_TIMINGS_ENABLED = $(filter -DCROCO_TIMINGS -DCROCO_TIMINGS=%,$(CPPFLAGS))
 CROCO_STAGE_SCRIPTS = $(if $(CROCO_MATH_ENABLED),inject_math_bit_identical.py) \
@@ -27,19 +25,19 @@ CROCO_STAGES_F = $(PYTHON) ./python/compile_stages.py $(CROCO_STAGE_OPTIONS) \
 	--stage-script change_loops_gpu.py
 
 .F.o:
-	$(CPP) -P $(CPPFLAGS) $*.F > $*_.f1
-	$(CROCO_STAGES_F) --fixed-form -i $*_.f1 -o $*_.tmp
-	cat $*_.tmp | ./mpc > $*_.f && \rm -f $*_.tmp $*_.f1
+	$(CPP) -P $(CPPFLAGS) $*.F > $*_preproc.f
+	$(CROCO_STAGES_F) --fixed-form -i $*_preproc.f -o $*_.tmp
+	cat $*_.tmp | ./mpc > $*_.f && \rm -f $*_.tmp
 	$(CFT) -c $(FFLAGS) $*_.f -o $*.o
 
 .f90.o:
 	$(CFT) -c $(FFLAGS90) $*.f90 -o $*.o
 .F90.f90:
-	$(CPP) -P $(CPPFLAGS) $*.F90 > $*_.f1
-	$(CROCO_STAGES) -i $*_.f1 -o $*_.f90 && \rm -f $*_.f1
+	$(CPP) -P $(CPPFLAGS) $*.F90 > $*_preproc.f
+	$(CROCO_STAGES) -i $*_preproc.f -o $*_.f90
 .F90.o:
-	$(CPP) -P $(CPPFLAGS) $*.F90 > $*_.f1
-	$(CROCO_STAGES) -i $*_.f1 -o $*_.f90 && \rm -f $*_.f1
+	$(CPP) -P $(CPPFLAGS) $*.F90 > $*_preproc.f
+	$(CROCO_STAGES) -i $*_preproc.f -o $*_.f90
 	$(CFT) -c $(FFLAGS90) $*_.f90 -o $*.o
 
 .F:

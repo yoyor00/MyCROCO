@@ -48,23 +48,63 @@ class TestTimingsBuildMode(unittest.TestCase):
 
     def test_timings_module_is_built_first_only_when_enabled(self):
         # make depend scans the sources, where the annotations are comments
-        shutil.copyfile(OCEAN / "Makedefs.generic", self.tmp / "Makedefs")
-        for flags, enabled in (("", False), (FLAG, True)):
-            with self.subTest(flags=flags):
-                result = self.make(OCEAN / "Makefile", "step.o", "CPPFLAGS1=" + flags)
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual("timings.F90" in result.stdout, enabled)
+        for template in ("Makedefs.generic", "Makedefs.generic.AGRIF"):
+            shutil.copyfile(OCEAN / template, self.tmp / "Makedefs")
+            for flags, enabled in (("", False), (FLAG, True)):
+                with self.subTest(template=template, flags=flags):
+                    result = self.make(OCEAN / "Makefile", "step.o", "CPPFLAGS1=" + flags)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual("timings.F90" in result.stdout, enabled)
 
-    def test_agrif_build_refuses_timings(self):
-        result = self.make(OCEAN / "Makedefs.generic.AGRIF", "free.o", "CPPFLAGS1=")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        for flags in (FLAG, FLAG + "=1"):
-            with self.subTest(flags=flags):
+    def test_agrif_converts_timings_before_mpc_and_conv(self):
+        for target in ("fixed.o", "free.o"):
+            for flags, enabled in (
+                ("", False),
+                (FLAG, True),
+                (FLAG + "=1", True),
+                ("-DCROCO_TIMINGS_X", False),
+            ):
+                with self.subTest(target=target, flags=flags):
+                    result = self.make(
+                        OCEAN / "Makedefs.generic.AGRIF", target, "CPPFLAGS1=" + flags
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(STAGE in result.stdout, enabled)
+                    if enabled:
+                        stage = result.stdout.find(STAGE)
+                        conv = result.stdout.find("./conv")
+                        self.assertNotEqual(conv, -1, result.stdout)
+                        self.assertLess(stage, conv)
+                        mpc = result.stdout.find("./mpc")
+                        if mpc != -1:
+                            self.assertLess(stage, mpc)
+
+    def test_agrif_math_stage_runs_after_conv(self):
+        math = "--stage-script inject_math_bit_identical.py"
+        for target in ("fixed.o", "free.o"):
+            with self.subTest(target=target):
                 result = self.make(
-                    OCEAN / "Makedefs.generic.AGRIF", "free.o", "CPPFLAGS1=" + flags
+                    OCEAN / "Makedefs.generic.AGRIF", target,
+                    "CPPFLAGS1=" + FLAG + " -DCROCO_BIT_IDENTICAL_RUN",
                 )
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn("not supported with AGRIF", result.stderr)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                timings = result.stdout.find(STAGE)
+                conv = result.stdout.find("./conv")
+                inject = result.stdout.find(math)
+                self.assertNotIn(-1, (timings, conv, inject), result.stdout)
+                self.assertLess(timings, conv)
+                self.assertLess(conv, inject)
+
+    def test_agrif_timings_module_uses_own_rule(self):
+        result = self.make(
+            OCEAN / "Makedefs.generic.AGRIF", "timings.o", "CPPFLAGS1=" + FLAG
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("timings.F90", result.stdout)
+        self.assertIn("timings_preproc.f90", result.stdout)
+        self.assertIn("gfortran -c", result.stdout)
+        self.assertNotIn("./conv", result.stdout)
+        self.assertNotIn("compile_stages.py", result.stdout)
 
 
 if __name__ == "__main__":

@@ -5,25 +5,33 @@
 # add croco suffixes
 .SUFFIXES: .o .f .i .F .F90 .f90
 
-# Python stages after cpp and conv, run by one call of python/compile_stages.py,
-# one --stage-script per stage.  Math follows the CPP flag of jobcomp
-# --bit-identical-run; no loops stage, and -DCROCO_TIMINGS is refused below.
+# Stages are selected by the -DCROCO_* CPPFLAGS: timings convert before
+# mpc/conv, math after conv.  There is no loops stage.
 CROCO_MATH_ENABLED = $(filter -DCROCO_BIT_IDENTICAL_RUN -DCROCO_BIT_IDENTICAL_RUN=%,$(CPPFLAGS))
+CROCO_TIMINGS_ENABLED = $(filter -DCROCO_TIMINGS -DCROCO_TIMINGS=%,$(CPPFLAGS))
+CROCO_STAGE_SCRIPTS_PRE = $(if $(CROCO_TIMINGS_ENABLED),timings_convert.py)
+CROCO_STAGES_PRE = $(PYTHON) ./python/compile_stages.py \
+	$(foreach s,$(CROCO_STAGE_SCRIPTS_PRE),--stage-script $(s))
 CROCO_STAGE_SCRIPTS = $(if $(CROCO_MATH_ENABLED),inject_math_bit_identical.py)
-CROCO_STAGES = $(PYTHON) ./python/compile_stages.py $(foreach s,$(CROCO_STAGE_SCRIPTS),--stage-script $(s))
+CROCO_STAGES = $(PYTHON) ./python/compile_stages.py \
+	$(foreach s,$(CROCO_STAGE_SCRIPTS),--stage-script $(s))
 
 .f.o:
 	$(CFT) -c $(FFLAGS) $*_.f -o $*.o
 #	rm -f $*.f
 .F.f:
-	@$(CPP) -P $(CPPFLAGS) $*.F | ./mpc > CROCOFILES/$*.F
+	@$(CPP) -P $(CPPFLAGS) $*.F > $*_preproc.f
+	@$(CROCO_STAGES_PRE) --fixed-form -i $*_preproc.f -o $*_.tmp
+	@cat $*_.tmp | ./mpc > CROCOFILES/$*.F && \rm -f $*_.tmp
 	@(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F)
-	@$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F | ./mpc > $*_.f
+	@$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F > $*_.f
 	$(CROCO_STAGES) --fixed-form -i $*_.f -o $*_.f
 
 .F.o:
-	$(CPP) -P $(CPPFLAGS) $*.F | ./mpc > CROCOFILES/$*.F
+	$(CPP) -P $(CPPFLAGS) $*.F > $*_preproc.f
+	@$(CROCO_STAGES_PRE) --fixed-form -i $*_preproc.f -o $*_.tmp
+	@cat $*_.tmp | ./mpc > CROCOFILES/$*.F && \rm -f $*_.tmp
 	(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F)
 	$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F > $*_.f
@@ -35,19 +43,26 @@ CROCO_STAGES = $(PYTHON) ./python/compile_stages.py $(foreach s,$(CROCO_STAGE_SC
 	$(CFT) -c $(FFLAGS) $*_.f90 -o $*.o
 #	rm -f $*.f
 .F90.f90:
-	@$(CPP) -P $(CPPFLAGS) $*.F90 > CROCOFILES/$*.F90
+	@$(CPP) -P $(CPPFLAGS) $*.F90 > $*_preproc.f90
+	@$(CROCO_STAGES_PRE) -i $*_preproc.f90 -o CROCOFILES/$*.F90
 	@(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F90)
 	@$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F90 > $*_.f90
 	$(CROCO_STAGES) -i $*_.f90 -o $*_.f90
 .F90.o:
-	$(CPP) -P $(CPPFLAGS) $*.F90 > CROCOFILES/$*.F90
+	$(CPP) -P $(CPPFLAGS) $*.F90 > $*_preproc.f90
+	@$(CROCO_STAGES_PRE) -i $*_preproc.f90 -o CROCOFILES/$*.F90
 	(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F90)
 	$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F90 > $*_.f90
 	$(CROCO_STAGES) -i $*_.f90 -o $*_.f90
 	$(CFT) -c $(FFLAGS) $*_.f90 -o $*.o
 #	/bin/rm $*.f
+
+# AGRIF's conv pass does not handle the timing module.
+timings.o: timings.F90
+	$(CPP) -P $(CPPFLAGS) $< > timings_preproc.f90
+	$(CFT) -c $(FFLAGS) timings_preproc.f90 -o timings.o && \rm -f timings_preproc.f90
 
 .F:
 	$(LDR) -o $@ $(LDFLAGS) $<
@@ -72,11 +87,3 @@ CROCO_STAGES = $(PYTHON) ./python/compile_stages.py $(foreach s,$(CROCO_STAGE_SC
   LDFLAGS =
       LCDF = $(LDFLAGS1)
   PYTHON ?= python3
-
-# These rules do not convert timing annotations, so refuse -DCROCO_TIMINGS
-# (jobcomp --timings) instead of building without timings.  This check reads
-# CPPFLAGS while the file is parsed, so keep it after CPPFLAGS above.
-CROCO_TIMINGS_ENABLED = $(filter -DCROCO_TIMINGS -DCROCO_TIMINGS=%,$(CPPFLAGS))
-ifneq ($(CROCO_TIMINGS_ENABLED),)
-$(error Timings (-DCROCO_TIMINGS, jobcomp --timings) are not supported with AGRIF)
-endif

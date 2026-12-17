@@ -110,6 +110,60 @@ class TestCompileStages(unittest.TestCase):
         self.assertIn("timings_convert.py", result.stderr)
         self.assertIn("in.F:1:", result.stderr)
         self.assertIsNone(out)
+        self.assertTrue((self.tmp / "in.F").exists())
+
+    def test_input_is_removed_by_default(self):
+        cases = (
+            ("      subroutine s\n      end\n", ()),
+            (ANNOTATED, ("--stage-script", "timings_convert.py")),
+        )
+        for text, options in cases:
+            with self.subTest(options=options):
+                src = self.tmp / "in.F"
+                dst = self.tmp / "out.F"
+                if dst.exists():
+                    dst.unlink()
+                src.write_text(text)
+                result = subprocess.run(
+                    [sys.executable, str(self.script), *options,
+                     "-i", str(src), "-o", str(dst)],
+                    capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertTrue(dst.exists())
+                self.assertFalse(src.exists())
+
+    def test_no_clean_keeps_input(self):
+        cases = (
+            ("      subroutine s\n      end\n", ()),
+            (ANNOTATED, ("--stage-script", "timings_convert.py")),
+        )
+        for text, options in cases:
+            with self.subTest(options=options):
+                src = self.tmp / "in.F"
+                dst = self.tmp / "out.F"
+                if dst.exists():
+                    dst.unlink()
+                src.write_text(text)
+                result = subprocess.run(
+                    [sys.executable, str(self.script), "--no-clean", *options,
+                     "-i", str(src), "-o", str(dst)],
+                    capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertTrue(dst.exists())
+                self.assertTrue(src.exists())
+
+    def test_failed_stage_keeps_input(self):
+        src = self.tmp / "in.F"
+        dst = self.tmp / "out.F"
+        src.write_text("!$croco timings stopp\n")
+        result = subprocess.run(
+            [sys.executable, str(self.script),
+             "--stage-script", "timings_convert.py",
+             "-i", str(src), "-o", str(dst)],
+            capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse(dst.exists())
+        self.assertTrue(src.exists())
 
     def test_missing_stage_script(self):
         for name in ("nope.py", "nope/missing.py"):
