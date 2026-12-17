@@ -1456,6 +1456,7 @@ CONTAINS
       CHARACTER*(*), INTENT(IN) :: msg
 
       INTEGER :: imin, imax, jmin, jmax, start(3), count(3)
+      REAL, ALLOCATABLE :: buf(:, :)
 
       jmin = 0
       imin = 0
@@ -1491,7 +1492,13 @@ CONTAINS
       count(2) = jmax - jmin + 1
       count(3) = 1
 
-      CALL obst_nccheck(NF90_GET_VAR(ncid, varid, tmp(imin:imax, jmin:jmax), start, count), msg)
+      ! Read into a contiguous buffer: the target section is strided by the
+      ! halo padding of GLOBAL_2D_ARRAY.
+      tmp = 0.
+      ALLOCATE (buf(count(1), count(2)))
+      CALL obst_nccheck(NF90_GET_VAR(ncid, varid, buf, start, count), msg)
+      tmp(imin:imax, jmin:jmax) = buf
+      DEALLOCATE (buf)
 #ifdef MPI
 # define LOCALLM Lmmpi
 # define LOCALMM Mmmpi

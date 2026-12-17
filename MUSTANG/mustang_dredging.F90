@@ -957,6 +957,7 @@ CONTAINS
       REAL(KIND=rsh), INTENT(INOUT) ::  tmp(GLOBAL_2D_ARRAY)
 
       INTEGER :: imin, imax, jmin, jmax, start(2), count(2), status
+      REAL(KIND=rsh), ALLOCATABLE :: buf(:, :)
 
       jmin = 0
       imin = 0
@@ -990,13 +991,17 @@ CONTAINS
       count(1) = imax - imin + 1
       count(2) = jmax - jmin + 1
 
-      status = NF90_GET_VAR(ncid, varid, tmp(imin:imax, jmin:jmax), &
-                            start, count)
+      ! Read into a contiguous buffer: the target section is strided by the
+      ! halo padding of GLOBAL_2D_ARRAY.
+      ALLOCATE (buf(count(1), count(2)))
+      status = NF90_GET_VAR(ncid, varid, buf, start, count)
       IF (status /= NF90_NOERR) THEN
          WRITE (stdout, *) "Error NF90_GET_VAR in dredging"
          WRITE (stdout, *) TRIM(NF90_STRERROR(status))
          STOP 1
       END IF
+      tmp(imin:imax, jmin:jmax) = buf
+      DEALLOCATE (buf)
 
 #ifdef MPI
 # define LOCALLM Lmmpi
