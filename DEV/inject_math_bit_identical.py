@@ -673,6 +673,11 @@ def collect_files(paths: list[str]) -> list[Path]:
     return files
 
 
+def apply(text: str, fixed_form: bool = False, source: str = "<input>") -> str:
+    """compile_stages.py stage entry point."""
+    return transform(text, fixed_form=fixed_form)[0]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Inject 'use math_bit_identical' into Fortran units."

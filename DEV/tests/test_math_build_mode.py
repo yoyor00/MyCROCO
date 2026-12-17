@@ -29,9 +29,29 @@ class TestMathBuildMode(unittest.TestCase):
                                 cwd=tmp, check=True, text=True, capture_output=True,
                             )
                             self.assertEqual(
-                                "--math" in result.stdout,
+                                "--stage-script inject_math_bit_identical.py"
+                                in result.stdout,
                                 enabled,
                             )
+
+    def test_stages_run_in_order_math_timings_loops(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "fixed.F").touch()
+            result = subprocess.run(
+                [MAKE, "-n", "-f", str(OCEAN / "Makedefs.generic"), "fixed.o",
+                 "CPP1=cpp", "CFT1=gfortran",
+                 "CPPFLAGS=" + FLAG + " -DCROCO_TIMINGS"],
+                cwd=tmp, check=True, text=True, capture_output=True,
+            )
+            stages = [
+                "--stage-script inject_math_bit_identical.py",
+                "--stage-script timings_convert.py",
+                "--stage-script change_loops_gpu.py",
+            ]
+            positions = [result.stdout.find(stage) for stage in stages]
+            self.assertNotIn(-1, positions, result.stdout)
+            self.assertEqual(positions, sorted(positions))
 
     def test_module_is_only_in_the_enabled_object_list(self):
         with tempfile.TemporaryDirectory() as tmp:

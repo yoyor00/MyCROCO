@@ -252,7 +252,7 @@ ls "${ROOT_DIR}/"STOGEN/*        > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"STOGE
 
 # The deterministic math implementation and injector are developer tools;
 # copy them into the build directory only for an explicitly enabled run.
-# compile_stages.py imports the injector from its own directory.
+# compile_stages.py finds the injector in its stage_scripts/ directory.
 if [[ "$CROCO_BIT_IDENTICAL_RUN" == "1" ]] ; then
    for f in math_bit_identical.F90 inject_math_bit_identical.py; do
       if [[ ! -f "${ROOT_DIR}/DEV/$f" ]] ; then
@@ -261,7 +261,7 @@ if [[ "$CROCO_BIT_IDENTICAL_RUN" == "1" ]] ; then
       fi
    done
    \cp -f "${ROOT_DIR}/DEV/math_bit_identical.F90" "$SCRDIR" || exit 1
-   \cp -f "${ROOT_DIR}/DEV/inject_math_bit_identical.py" "$SCRDIR/python" || exit 1
+   \cp -f "${ROOT_DIR}/DEV/inject_math_bit_identical.py" "$SCRDIR/python/stage_scripts" || exit 1
 fi
 
 if [[ -e "namelist_sto" ]] ; then

@@ -1,4 +1,4 @@
-"""Tests for OCEAN/python/timings_convert.py, run by compile_stages.py --timings."""
+"""Tests for OCEAN/python/stage_scripts/timings_convert.py."""
 
 import re
 import subprocess
@@ -8,10 +8,10 @@ import unittest
 from pathlib import Path
 
 OCEAN = Path(__file__).resolve().parents[2] / "OCEAN"
-sys.path.insert(0, str(OCEAN / "python"))
+sys.path.insert(0, str(OCEAN / "python" / "stage_scripts"))
 import timings_convert as tc  # noqa: E402
 
-SCRIPT = OCEAN / "python" / "timings_convert.py"
+SCRIPT = OCEAN / "python" / "stage_scripts" / "timings_convert.py"
 
 
 def convert(line):

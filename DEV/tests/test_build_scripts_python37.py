@@ -23,8 +23,10 @@ ROOT = Path(__file__).resolve().parents[2]
 OCEAN = ROOT / "OCEAN"
 MAKEFILES = ("Makefile", "Makedefs.generic", "Makedefs.generic.AGRIF")
 # jobcomp copies OCEAN/*.py and OCEAN/python/ into Compile/, and
-# DEV/inject_math_bit_identical.py for --bit-identical-run.
-SCRIPT_DIRS = (OCEAN, OCEAN / "python", ROOT / "DEV")
+# DEV/inject_math_bit_identical.py into Compile/python/stage_scripts/ for
+# --bit-identical-run.
+SCRIPT_DIRS = (OCEAN, OCEAN / "python", OCEAN / "python" / "stage_scripts",
+               ROOT / "DEV")
 MINIMUM = (3, 7)
 MAKE = shutil.which("gmake") or shutil.which("make")
 
@@ -69,23 +71,37 @@ def make_lines():
                 yield "{0}:{1}".format(name, number), line
 
 
+def script_names():
+    """(entry, stage) names in the make files.
+
+    Entry scripts run as $(PYTHON) ./NAME; stage scripts are the names
+    passed to compile_stages.py as --stage-script arguments.
+    """
+    entry, stage = set(), set()
+    for _, line in make_lines():
+        for match in SCRIPT_NAME.finditer(line):
+            if line[:match.start()].endswith("$(PYTHON) ./"):
+                entry.add(match.group())
+            else:
+                stage.add(match.group())
+    return entry, stage
+
+
+def script_path(name):
+    for directory in SCRIPT_DIRS:
+        if (directory / name).is_file():
+            return directory / name
+    raise AssertionError("{0} is named by make but not found".format(name))
+
+
 def entry_scripts():
-    """Paths of the scripts named in the make files."""
-    names = {m.group() for _, line in make_lines()
-             for m in SCRIPT_NAME.finditer(line)}
-    paths = []
-    for name in sorted(names):
-        found = [d / name for d in SCRIPT_DIRS if (d / name).is_file()]
-        if not found:
-            raise AssertionError(
-                "{0} is run by make but not found under OCEAN/ or DEV/".format(name))
-        paths.append(found[0])
-    return paths
+    return [script_path(name) for name in sorted(script_names()[0])]
 
 
 def build_scripts():
-    """Entry scripts and the local modules they import."""
-    paths = entry_scripts()
+    """Entry and stage scripts, plus the local modules they import."""
+    entry, stage = script_names()
+    paths = [script_path(name) for name in sorted(entry | stage)]
     index = 0
     while index < len(paths):
         tree = ast.parse(paths[index].read_text(encoding="utf-8"))
@@ -233,14 +249,32 @@ class TestBuildScriptsPython37(unittest.TestCase):
         return found
 
     def test_make_runs_every_script_with_PYTHON(self):
+        entry, stage = script_names()
         for place, line in make_lines():
             for match in SCRIPT_NAME.finditer(line):
-                self.assertTrue(
-                    line[:match.start()].endswith("$(PYTHON) ./"),
-                    "{0}: run {1} as $(PYTHON) ./{1}".format(place, match.group()))
+                if not line[:match.start()].endswith("$(PYTHON) ./"):
+                    self.assertIn(
+                        match.group(), stage,
+                        "{0}: run {1} as $(PYTHON) ./{1}".format(place, match.group()))
             if not PYTHON_DEFINITION.match(line):
                 self.assertNotRegex(
                     line, r"(?<![\w/.$-])python3?(?![\w/])", place)
+        self.assertEqual(entry, {"gen_cppdefs_info.py", "make_depend.py",
+                                 "python/compile_stages.py"})
+        self.assertEqual(stage, {"inject_math_bit_identical.py",
+                                 "timings_convert.py", "change_loops_gpu.py"})
+        logical, pending = [], ""
+        for _, line in make_lines():
+            pending += line
+            if pending.rstrip().endswith("\\"):
+                pending = pending.rstrip()[:-1]
+                continue
+            logical.append(pending)
+            pending = ""
+        stage_lines = [line for line in logical
+                       if "--stage-script" in line or "STAGE_SCRIPTS" in line]
+        for name in stage:
+            self.assertTrue(any(name in line for line in stage_lines), name)
 
     def test_grammar(self):
         for path in build_scripts():

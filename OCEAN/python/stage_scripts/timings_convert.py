@@ -172,6 +172,11 @@ def convert_file(input_path: Path, output_path: Path) -> None:
         raise ConversionError(f"cannot write {output_path}: {exc}") from exc
 
 
+def apply(text: str, fixed_form: bool = False, source: str = "<input>") -> str:
+    """compile_stages.py stage entry point (fixed_form is ignored)."""
+    return convert_text(text, source=source)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Convert '!$croco timings ...' annotations to Fortran calls."

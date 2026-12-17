@@ -17,8 +17,8 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 - Compiling CROCO needs Python 3.7 or newer (`jobcomp` checks it), run as
   `$(PYTHON)` (default `python3`). The Python compile stages are now one call
-  of `OCEAN/python/compile_stages.py`; `change_loops_gpu.py` and
-  `timings_convert.py` moved to `OCEAN/python/`.
+  of `OCEAN/python/compile_stages.py --stage-script ...`; the stage scripts
+  are in `OCEAN/python/stage_scripts/`.
 
 ### Deprecated
 

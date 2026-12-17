@@ -5,12 +5,12 @@
 # add croco suffixes
 .SUFFIXES: .o .f .i .F .F90 .f90
 
-# Python stages after cpp and conv, run by one call of python/compile_stages.py.
-# Math follows the CPP flag of jobcomp --bit-identical-run; no --loops stage,
-# and -DCROCO_TIMINGS is refused below.
+# Python stages after cpp and conv, run by one call of python/compile_stages.py,
+# one --stage-script per stage.  Math follows the CPP flag of jobcomp
+# --bit-identical-run; no loops stage, and -DCROCO_TIMINGS is refused below.
 CROCO_MATH_ENABLED = $(filter -DCROCO_BIT_IDENTICAL_RUN -DCROCO_BIT_IDENTICAL_RUN=%,$(CPPFLAGS))
-CROCO_STAGE_OPTIONS = $(if $(CROCO_MATH_ENABLED),--math)
-CROCO_STAGES = $(if $(CROCO_STAGE_OPTIONS),$(PYTHON) ./python/compile_stages.py $(CROCO_STAGE_OPTIONS),:)
+CROCO_STAGE_SCRIPTS = $(if $(CROCO_MATH_ENABLED),inject_math_bit_identical.py)
+CROCO_STAGES = $(if $(CROCO_STAGE_SCRIPTS),$(PYTHON) ./python/compile_stages.py $(foreach s,$(CROCO_STAGE_SCRIPTS),--stage-script $(s)),:)
 
 .f.o:
 	$(CFT) -c $(FFLAGS) $*_.f -o $*.o

@@ -144,6 +144,10 @@ def change_loops(myfile):
 
 	return file_out_main.getvalue()
 
+def apply(text, fixed_form=False, source="<input>"):
+	"""compile_stages.py stage entry point (fixed_form is ignored)."""
+	return change_loops(text)
+
 if __name__=="__main__":
 	parser=argparse.ArgumentParser()
 	parser.add_argument('infile')
