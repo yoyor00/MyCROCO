@@ -37,7 +37,7 @@ class TestChangeLoops(unittest.TestCase):
             "        a(j)=0.\n"
             "      enddo\n"
             "      end\n"
-        ).encode("latin-1")
+        ).encode("utf-8")
         self.assertEqual(change_loops(src), src)
 
     def test_doloop2d_becomes_a_loop_nest_with_private_scratch_arrays(self):

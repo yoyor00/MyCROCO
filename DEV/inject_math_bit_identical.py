@@ -657,11 +657,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("-o", dest="output", type=Path, required=True, metavar="OUTPUT")
     args = parser.parse_args(argv)
 
-    # Some CROCO sources are Latin-1/ASCII rather than UTF-8 (a degree
-    # sign in PISCES/SED, for example).  Preserve every byte.
-    text = args.input.read_text(encoding="utf-8", errors="surrogateescape")
+    text = args.input.read_text(encoding="utf-8")
     new_text = inject_text(text, fixed_form=args.fixed_form)[0]
-    args.output.write_text(new_text, encoding="utf-8", errors="surrogateescape")
+    args.output.write_text(new_text, encoding="utf-8")
     return 0
 
 

@@ -153,7 +153,7 @@ if __name__=="__main__":
 	parser.add_argument('-i', dest='infile', required=True)
 	parser.add_argument('-o', dest='outfile', required=True)
 	args=parser.parse_args()
-	with open(args.infile,'r',encoding='iso-8859-1') as file:
+	with open(args.infile,'r',encoding='utf-8') as file:
 		text=file.read()
-	with open(args.outfile,'w',encoding='iso-8859-1') as file_out_main:
+	with open(args.outfile,'w',encoding='utf-8') as file_out_main:
 		file_out_main.write(change_loops(text))

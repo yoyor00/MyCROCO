@@ -158,16 +158,14 @@ def convert_text(text: str, *, source: str = "<input>") -> str:
 
 def convert_file(input_path: Path, output_path: Path) -> None:
     try:
-        text = input_path.read_text(encoding="utf-8", errors="surrogateescape")
+        text = input_path.read_text(encoding="utf-8")
     except OSError as exc:
         raise ConversionError(f"cannot read {input_path}: {exc}") from exc
 
     converted = convert_text(text, source=str(input_path))
 
     try:
-        output_path.write_text(
-            converted, encoding="utf-8", errors="surrogateescape"
-        )
+        output_path.write_text(converted, encoding="utf-8")
     except OSError as exc:
         raise ConversionError(f"cannot write {output_path}: {exc}") from exc
 

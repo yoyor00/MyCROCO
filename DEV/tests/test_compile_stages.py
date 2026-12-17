@@ -42,12 +42,12 @@ class TestCompileStages(unittest.TestCase):
     def run_stages(self, text, *options, output=True, cwd=None):
         src = self.tmp / "in.F"
         dst = self.tmp / "out.F"
-        src.write_bytes(text.encode("latin-1"))
+        src.write_bytes(text.encode("utf-8"))
         args = [sys.executable, str(self.script), *options,
                 "-i", str(src), "-o", str(dst if output else src)]
         result = subprocess.run(args, capture_output=True, text=True, cwd=cwd)
         out = dst if output else src
-        return result, out.read_bytes().decode("latin-1") if out.exists() else None
+        return result, out.read_bytes().decode("utf-8") if out.exists() else None
 
     def test_without_a_stage_script_the_file_is_copied(self):
         text = "C comment\n      subroutine s\n      end\n"

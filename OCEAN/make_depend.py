@@ -186,7 +186,7 @@ def _split_fixed_form(line):
 
 def iter_logical_lines(path):
     fixed = _is_fixed_form(path)
-    with path.open(encoding="latin-1") as fh:
+    with path.open(encoding="utf-8") as fh:
         raw_lines = fh.read().splitlines()
 
     buf = []

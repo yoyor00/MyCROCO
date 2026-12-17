@@ -1,7 +1,7 @@
 """Tests for DEV/inject_math_bit_identical.py.
 
 Pins continuation handling (free and fixed form), idempotency/interface/module
-skipping and non-UTF-8 sources; standard library only.
+skipping and real CROCO sources; standard library only.
 """
 
 import importlib.util
@@ -153,19 +153,6 @@ class TestInjection(unittest.TestCase):
         out, lines = injected("program main\n  print *, sin(1.0)\nend program main\n")
         self.assertEqual(lines, [2])
         self.assertIn("  use math_bit_identical\n", out)
-
-    def test_round_trips_non_utf8_bytes(self):
-        # A Latin-1 degree sign, as found in PISCES/SED sources.
-        original = b"subroutine foo\n! 33\xb0\nend subroutine foo\n"
-        with tempfile.TemporaryDirectory() as tmp:
-            source = Path(tmp) / "latin1.F90"
-            source.write_bytes(original)
-            text = source.read_text(encoding="utf-8", errors="surrogateescape")
-            new, _ = injected(text)
-            source.write_text(new, encoding="utf-8", errors="surrogateescape")
-            written = source.read_bytes()
-        self.assertIn(b"! 33\xb0\n", written)
-        self.assertIn(b"use math_bit_identical", written)
 
 
 class TestPowerRewrite(unittest.TestCase):
@@ -402,7 +389,7 @@ class TestRealCrocoSource(unittest.TestCase):
         sample = Path(__file__).resolve().parents[2] / "OCEAN" / "rhs3d.F"
         if not sample.is_file():
             self.skipTest("rhs3d.F not available")
-        text = sample.read_text(encoding="utf-8", errors="surrogateescape")
+        text = sample.read_text(encoding="utf-8")
         new, lines = inject.inject_text(text, fixed_form=True)
         self.assertTrue(lines, "rhs3d.F should receive at least one statement")
         out_lines = new.splitlines()

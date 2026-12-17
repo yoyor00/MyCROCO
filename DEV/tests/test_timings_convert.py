@@ -128,7 +128,7 @@ class TestOceanAnnotations(unittest.TestCase):
         paths = sorted(OCEAN.glob("*.F")) + sorted(OCEAN.glob("*.F90")) + sorted(OCEAN.glob("*.h"))
         checked = 0
         for path in paths:
-            text = path.read_text(encoding="latin-1")
+            text = path.read_text(encoding="utf-8")
             if "$croco timings" not in text.lower():
                 continue
             with self.subTest(source=path.name):
