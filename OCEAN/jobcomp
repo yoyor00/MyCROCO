@@ -200,14 +200,9 @@ MPIF90="${CROCO_MPIF90-$MPIF90}"
 MAKE=gmake
 which $MAKE > /dev/null 2>&1 || MAKE=make
 
-# Python 3.7 or newer runs the build scripts; make uses the same PYTHON.
+# Make uses the same PYTHON for the build scripts.
 PYTHON="${PYTHON:-python3}"
 export PYTHON
-if ! $PYTHON -c 'import sys; sys.exit(sys.version_info < (3, 7))' > /dev/null 2>&1 ; then
-   echo "ERROR: compiling CROCO needs Python 3.7 or newer; PYTHON=$PYTHON is missing or older." >&2
-   echo "       Set PYTHON to a suitable interpreter, e.g. PYTHON=python3.12 $0" >&2
-   exit 1
-fi
 
 #
 # clean scratch area
@@ -247,12 +242,6 @@ ls "${ROOT_DIR}/"STOGEN/*        > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"STOGE
 
 # compile_stages.py finds the injector in its stage_scripts/ directory.
 if [[ "$CROCO_BIT_IDENTICAL_RUN" == "1" ]] ; then
-   for f in math_bit_identical.F90 inject_math_bit_identical.py; do
-      if [[ ! -f "${ROOT_DIR}/DEV/$f" ]] ; then
-         echo "ERROR: missing ${ROOT_DIR}/DEV/$f" >&2
-         exit 1
-      fi
-   done
    \cp -f "${ROOT_DIR}/DEV/math_bit_identical.F90" "$SCRDIR" || exit 1
    \cp -f "${ROOT_DIR}/DEV/inject_math_bit_identical.py" "$SCRDIR/python/stage_scripts" || exit 1
 fi
