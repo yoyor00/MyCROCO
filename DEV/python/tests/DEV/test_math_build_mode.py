@@ -81,6 +81,7 @@ class TestMathBuildMode(unittest.TestCase):
             tmp = Path(tmp)
             for template in ("Makedefs.generic", "Makedefs.generic.AGRIF"):
                 shutil.copyfile(OCEAN / template, tmp / "Makedefs")
+                shutil.copyfile(OCEAN / "Makedefs.stages", tmp / "Makedefs.stages")
                 for flags, enabled in (("", False), (FLAG, True), (FLAG + "=1", True)):
                     with self.subTest(template=template, flags=flags):
                         result = subprocess.run(

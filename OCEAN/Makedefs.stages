@@ -1,0 +1,15 @@
+# Shared stage-script selection for Makedefs.generic and Makedefs.generic.AGRIF.
+
+CROCO_MATH_ENABLED = $(filter -DCROCO_BIT_IDENTICAL_RUN -DCROCO_BIT_IDENTICAL_RUN=%,$(CPPFLAGS))
+CROCO_TIMINGS_ENABLED = $(filter -DCROCO_TIMINGS -DCROCO_TIMINGS=%,$(CPPFLAGS))
+CROCO_OPENACC_ENABLED = $(filter -DCROCO_OPENACC -DCROCO_OPENACC=%,$(CPPFLAGS))
+
+CROCO_STAGE_OPTIONS_PRE = $(foreach s,$(CROCO_STAGE_SCRIPTS_PRE),--script $(s))
+CROCO_STAGE_OPTIONS_POST = $(foreach s,$(CROCO_STAGE_SCRIPTS_POST),--script $(s))
+
+COMPILE_CROCO_STAGES_PRE = $(PYTHON) ./python/compile_croco_stages.py \
+	$(CROCO_STAGE_OPTIONS_PRE)
+COMPILE_CROCO_STAGES_POST = $(PYTHON) ./python/compile_croco_stages.py \
+	$(CROCO_STAGE_OPTIONS_POST)
+COMPILE_CROCO_STAGES_ALL = $(PYTHON) ./python/compile_croco_stages.py \
+	$(CROCO_STAGE_OPTIONS_PRE) $(CROCO_STAGE_OPTIONS_POST)

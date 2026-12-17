@@ -362,7 +362,7 @@ and has to be rerun when ``*.h`` files are modified.
 ************************************************
 
 For GPU efficiency some 3D loops have to be reordered or variables expanded. 
-This is done by an additional preprocessing step (``compile_stages.py
+This is done by an additional preprocessing step (``compile_croco_stages.py
 --script change_loops_gpu.py``), which is added to the jobcomp compilation
 procedure. There are two kinds of transformations: 
 the first transforms 2D variables internal to loops into 3D variables, and the 

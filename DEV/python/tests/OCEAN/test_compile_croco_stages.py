@@ -1,4 +1,4 @@
-"""Tests for OCEAN/python/compile_stages.py, the one call Makedefs makes."""
+"""Tests for OCEAN/python/compile_croco_stages.py, the one call Makedefs makes."""
 
 import shutil
 import subprocess
@@ -33,11 +33,11 @@ class TestCompileStages(unittest.TestCase):
         ignore = shutil.ignore_patterns("__pycache__")
         python_dir = self.tmp / "python"
         shutil.copytree(str(STAGE_DIR), str(python_dir / "stage_scripts"), ignore=ignore)
-        shutil.copyfile(str(PYTHON_DIR / "compile_stages.py"),
-                        str(python_dir / "compile_stages.py"))
+        shutil.copyfile(str(PYTHON_DIR / "compile_croco_stages.py"),
+                        str(python_dir / "compile_croco_stages.py"))
         shutil.copyfile(str(INJECTOR),
                         str(python_dir / "stage_scripts" / "inject_math_bit_identical.py"))
-        self.script = python_dir / "compile_stages.py"
+        self.script = python_dir / "compile_croco_stages.py"
 
     def run_stages(self, text, *options, output=True, cwd=None):
         src = self.tmp / "in.F"

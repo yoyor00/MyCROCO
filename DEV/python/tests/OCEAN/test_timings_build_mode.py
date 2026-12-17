@@ -50,6 +50,7 @@ class TestTimingsBuildMode(unittest.TestCase):
         # make depend scans the sources, where the annotations are comments
         for template in ("Makedefs.generic", "Makedefs.generic.AGRIF"):
             shutil.copyfile(OCEAN / template, self.tmp / "Makedefs")
+            shutil.copyfile(OCEAN / "Makedefs.stages", self.tmp / "Makedefs.stages")
             for flags, enabled in (("", False), (FLAG, True)):
                 with self.subTest(template=template, flags=flags):
                     result = self.make(OCEAN / "Makefile", "step.o", "CPPFLAGS1=" + flags)
@@ -104,7 +105,7 @@ class TestTimingsBuildMode(unittest.TestCase):
         self.assertIn("timings_preproc.f90", result.stdout)
         self.assertIn("gfortran -c", result.stdout)
         self.assertNotIn("./conv", result.stdout)
-        self.assertNotIn("compile_stages.py", result.stdout)
+        self.assertNotIn("compile_croco_stages.py", result.stdout)
 
 
 if __name__ == "__main__":

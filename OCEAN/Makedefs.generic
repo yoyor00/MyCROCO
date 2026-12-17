@@ -5,31 +5,25 @@
 # add croco suffixes
 .SUFFIXES: .o .f .i .F .F90 .f90
 
+include $(dir $(lastword $(MAKEFILE_LIST)))Makedefs.stages
+
 .f.o:
 	$(CFT) -c $(FFLAGS) $*.f -o $*.o
 # rm -f $*.f
 .F.f:
 	$(CPP) -P $(CPPFLAGS) $*.F > $*_preproc.f
-	$(CROCO_STAGES_F) --fixed-form -i $*_preproc.f -o $*_.tmp
+	$(COMPILE_CROCO_STAGES_ALL) --fixed-form -i $*_preproc.f -o $*_.tmp
 	cat $*_.tmp | ./mpc > $*.f && \rm -f $*_.tmp
 
 # Stages run after cpp and before mpc (which drops comments).  The
 # -DCROCO_* CPPFLAGS select them; math must run before loops.
-CROCO_MATH_ENABLED = $(filter -DCROCO_BIT_IDENTICAL_RUN -DCROCO_BIT_IDENTICAL_RUN=%,$(CPPFLAGS))
-CROCO_TIMINGS_ENABLED = $(filter -DCROCO_TIMINGS -DCROCO_TIMINGS=%,$(CPPFLAGS))
-CROCO_OPENACC_ENABLED = $(filter -DCROCO_OPENACC -DCROCO_OPENACC=%,$(CPPFLAGS))
-CROCO_STAGE_SCRIPTS = $(if $(CROCO_MATH_ENABLED),inject_math_bit_identical.py) \
+CROCO_STAGE_SCRIPTS_PRE = $(if $(CROCO_MATH_ENABLED),inject_math_bit_identical.py) \
 	$(if $(CROCO_TIMINGS_ENABLED),timings_convert.py)
-CROCO_STAGE_SCRIPTS_F = $(CROCO_STAGE_SCRIPTS) \
-	$(if $(CROCO_OPENACC_ENABLED),change_loops_gpu.py)
-CROCO_STAGE_OPTIONS = $(foreach s,$(CROCO_STAGE_SCRIPTS),--script $(s))
-CROCO_STAGES = $(PYTHON) ./python/compile_stages.py $(CROCO_STAGE_OPTIONS)
-CROCO_STAGES_F = $(PYTHON) ./python/compile_stages.py \
-	$(foreach s,$(CROCO_STAGE_SCRIPTS_F),--script $(s))
+CROCO_STAGE_SCRIPTS_POST = $(if $(CROCO_OPENACC_ENABLED),change_loops_gpu.py)
 
 .F.o:
 	$(CPP) -P $(CPPFLAGS) $*.F > $*_preproc.f
-	$(CROCO_STAGES_F) --fixed-form -i $*_preproc.f -o $*_.tmp
+	$(COMPILE_CROCO_STAGES_ALL) --fixed-form -i $*_preproc.f -o $*_.tmp
 	cat $*_.tmp | ./mpc > $*_.f && \rm -f $*_.tmp
 	$(CFT) -c $(FFLAGS) $*_.f -o $*.o
 
@@ -37,10 +31,10 @@ CROCO_STAGES_F = $(PYTHON) ./python/compile_stages.py \
 	$(CFT) -c $(FFLAGS90) $*.f90 -o $*.o
 .F90.f90:
 	$(CPP) -P $(CPPFLAGS) $*.F90 > $*_preproc.f
-	$(CROCO_STAGES) -i $*_preproc.f -o $*_.f90
+	$(COMPILE_CROCO_STAGES_PRE) -i $*_preproc.f -o $*_.f90
 .F90.o:
 	$(CPP) -P $(CPPFLAGS) $*.F90 > $*_preproc.f
-	$(CROCO_STAGES) -i $*_preproc.f -o $*_.f90
+	$(COMPILE_CROCO_STAGES_PRE) -i $*_preproc.f -o $*_.f90
 	$(CFT) -c $(FFLAGS90) $*_.f90 -o $*.o
 
 .F:

@@ -240,7 +240,7 @@ ls "${ROOT_DIR}/"FOIL/*          > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"FOIL/
 ls "${SOURCE}/"croco_ascii.txt   > /dev/null  2>&1 && \cp "${SOURCE}/"croco_ascii.txt "$SCRDIR"
 ls "${ROOT_DIR}/"STOGEN/*        > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"STOGEN/* "$SCRDIR"
 
-# compile_stages.py finds the injector in its stage_scripts/ directory.
+# compile_croco_stages.py finds the injector in its stage_scripts/ directory.
 if [[ "$CROCO_BIT_IDENTICAL_RUN" == "1" ]] ; then
    \cp -f "${ROOT_DIR}/DEV/math_bit_identical.F90" "$SCRDIR" || exit 1
    \cp -f "${ROOT_DIR}/DEV/inject_math_bit_identical.py" "$SCRDIR/python/stage_scripts" || exit 1
