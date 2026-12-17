@@ -1,4 +1,4 @@
-"""Tests for OCEAN/python/change_loops.py, run by compile_stages.py --loops.
+"""Tests for OCEAN/python/change_loops_gpu.py, run by compile_stages.py --loops.
 
 Only the patterns the sources use today are pinned here.
 """
@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[2] / "OCEAN" / "python" / "change_loops.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "OCEAN" / "python" / "change_loops_gpu.py"
 
 
 def change_loops(data):

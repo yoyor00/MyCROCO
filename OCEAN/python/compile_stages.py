@@ -7,7 +7,7 @@ run in this order:
   --math     insert 'use math_bit_identical' (inject_math_bit_identical.py,
              which jobcomp --bit-identical-run copies next to this script)
   --timings  convert '!$croco timings' annotations (timings_convert.py)
-  --loops    rewrite DOLOOP2D/DOEXTEND loops for OpenACC (change_loops.py)
+  --loops    rewrite DOLOOP2D/DOEXTEND loops for OpenACC (change_loops_gpu.py)
 
 --fixed-form marks fixed-form source (for --math).  Without a stage the
 file is copied.  OUTPUT defaults to INPUT.
@@ -17,7 +17,7 @@ import argparse
 import sys
 from pathlib import Path
 
-import change_loops
+import change_loops_gpu
 import timings_convert
 
 
@@ -46,7 +46,7 @@ def main(argv=None):
             print("compile_stages.py: {0}".format(exc), file=sys.stderr)
             return 1
     if args.loops:
-        text = change_loops.change_loops(text)
+        text = change_loops_gpu.change_loops(text)
     (args.output or args.input).write_text(text, encoding="utf-8", errors="surrogateescape")
     return 0
 
