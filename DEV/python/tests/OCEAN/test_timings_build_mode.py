@@ -20,7 +20,7 @@ class TestTimingsBuildMode(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name)
-        for name in ("fixed.F", "free.F90", "step.F", "timings.F90", "mpc.F"):
+        for name in ("fixed.F", "free.F90", "step.F", "timings.F90"):
             (self.tmp / name).touch()
 
     def make(self, makefile, *args):

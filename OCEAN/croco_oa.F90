@@ -11,7 +11,7 @@
 !! - Stand-alone version + Namelists + optimization : B. Lemieux-Dudon
 !! - Preliminary Croco version : F. Auclair, B. Lemieux-D., C. Nguyen
 !> @todo BLXD Optimize the Ocean model / OnlineAnalysis interface for Croco.
-!> @todo BLXD hdle intel/gnu dble prec. real, complex (-r8, croco mpc.F preproc)
+!> @todo BLXD hdle intel/gnu dble prec. real, complex (-r8, croco mpc preproc)
 !------------------------------------------------------------------------------
 
 

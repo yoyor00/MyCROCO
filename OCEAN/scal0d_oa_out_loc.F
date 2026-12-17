@@ -155,7 +155,7 @@
         if_oa_re_im : if ( swt_wfpf_oa(iv)==4 ) then
 
       ! #BLXD 2020 REAL/DIMAG for real/imag part of dble prec scal0d_oa 
-      ! Warning mpc.F parser REAL -> REAL real_type
+      ! Warning mpc.py parser REAL -> REAL real_type
       ! Warning : different gnu, intel standards 
 
         ! If one single variable is imag all MUST be

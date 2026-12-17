@@ -115,7 +115,7 @@
 !!   using reduced dimension range arrays with memory duplication.
 !> @todo BLXD 2020 general requirement to organize precision consistency
 !!   beyond the use of the double precision compilation option.
-!!    (ifort, gfortran jobcomp -r8 + mpc.F preproc not applied to F90)
+!!    (ifort, gfortran jobcomp -r8 + mpc preproc not applied to F90)
 !!    Module with wp declaration and use of KIND(wp) instruction
 !!    to get rid of double precision type (obsolete), properly define 
 !!    the cplx type precision,... etc.

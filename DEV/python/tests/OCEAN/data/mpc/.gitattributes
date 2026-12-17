@@ -1,0 +1,2 @@
+# Byte-exact mpc golden files: keep trailing blanks and line endings.
+*.f -whitespace -text

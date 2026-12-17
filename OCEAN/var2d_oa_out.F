@@ -173,7 +173,7 @@ C$    trd=omp_get_thread_num()
 
         if_oa_re_im_rho_2D : if ( swt_wfpf_oa(iv)==4 ) then
       ! #BLXD 2020 REAL/DIMAG for real/imag part of dble prec var2d_oa 
-      ! Warning mpc.F parser REAL -> REAL real_type
+      ! Warning mpc.py parser REAL -> REAL real_type
       ! Warning : different gnu, intel standards 
 !            do k=1,N
 !                do j=Jstr,Jend
@@ -231,7 +231,7 @@ C$    trd=omp_get_thread_num()
        
         if_oa_re_im_u_2D : if ( swt_wfpf_oa(iv)==4 ) then
 ! #BLXD REAL/DIMAG for real/imag part of dble prec var2d_oa 
-! Warning mpc.F parser REAL -> REAL real_type
+! Warning mpc.py parser REAL -> REAL real_type
 ! Warning : different gnu, intel standards 
       
 !            do k=1,N
@@ -280,7 +280,7 @@ C$    trd=omp_get_thread_num()
        
         if_oa_re_im_v_2D : if ( swt_wfpf_oa(iv)==4 ) then
 ! #BLXD REAL/DIMAG for real/imag part of dble prec var2d_oa 
-! Warning mpc.F parser REAL -> REAL real_type
+! Warning mpc.py parser REAL -> REAL real_type
 ! Warning : different gnu, intel standards 
 !            do k=1,N
 !                do j=Jstr,Jend
@@ -329,7 +329,7 @@ C$    trd=omp_get_thread_num()
 
         if_oa_re_im_f_2D : if ( swt_wfpf_oa(iv)==4 ) then
 ! #BLXD REAL/DIMAG for real/imag part of dble prec var2d_oa 
-! Warning mpc.F parser REAL -> REAL real_type
+! Warning mpc.py parser REAL -> REAL real_type
 ! Warning : different gnu, intel standards 
 !            do k=1,N
 !                do j=Jstr,Jend

@@ -189,7 +189,7 @@ AMRDIR = AGRIF/AGRIF_YOURFILES
 
 #======================================================================
 
-TOOLS = mpc partit ncjoin ncrename
+TOOLS = partit ncjoin ncrename
 
 
 RCS = $(SRCS:.F=.f)
@@ -245,12 +245,6 @@ $(SBIN):   $(OBJS90) $(OBJS)
 
 tools: $(TOOLS)
 
-mpc: mpc.F
-	$(CPP) -P $(CPPFLAGS) mpc.F > mpc_.f
-	$(LDR) $(FFLAGS) $(LDFLAGS) -o mpc mpc_.f
-
-$(OBJS): mpc
-
 # cppdefs_info.F90 bakes in inputs make cannot see as prerequisites: the
 # git state (code_version, --dirty) and the md5 of the files listed in
 # local_files.txt by jobcomp.  The generator therefore runs on every
@@ -273,14 +267,14 @@ partit: partit.F insert_node.o lenstr.o
 	$(CFT) -c $(FFLAGS) partit._.f -o partit.o
 	$(LDR) $(FFLAGS) $(LDFLAGS) -o partit partit.o insert_node.o  lenstr.o $(LCDF)
 
-ncjoin: ncjoin.F lenstr.o mpc
-	$(CPP) -P $(CPPFLAGS) ncjoin.F | ./mpc  > ncjoin._.f
+ncjoin: ncjoin.F lenstr.o python/stage_scripts/mpc.py
+	$(CPP) -P $(CPPFLAGS) ncjoin.F | ./python/stage_scripts/mpc.py > ncjoin._.f
 	$(CFT) -c $(FFLAGS) ncjoin._.f -o ncjoin.o
 	$(LDR) $(FFLAGS) $(LDFLAGS) -o ncjoin ncjoin.o lenstr.o $(LCDF)
 
 
-ncrename: ncrename.F lenstr.o mpc
-	$(CPP) -P $(CPPFLAGS) ncrename.F | ./mpc > ncrename._.f
+ncrename: ncrename.F lenstr.o python/stage_scripts/mpc.py
+	$(CPP) -P $(CPPFLAGS) ncrename.F | ./python/stage_scripts/mpc.py > ncrename._.f
 	$(CFT) -c $(FFLAGS) ncrename._.f -o ncrename.o
 	$(LDR) $(FFLAGS) $(LDFLAGS) -o ncrename ncrename.o lenstr.o $(LCDF)
 
