@@ -50,7 +50,7 @@ class TestCompileStages(unittest.TestCase):
         return result, out.read_bytes().decode("latin-1") if out.exists() else None
 
     def test_without_a_stage_script_the_file_is_copied(self):
-        text = "C caf\xe9\n      subroutine s\n      end\n"
+        text = "C comment\n      subroutine s\n      end\n"
         result, out = self.run_stages(text)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(out, text)

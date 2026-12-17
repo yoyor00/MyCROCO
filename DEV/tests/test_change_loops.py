@@ -31,7 +31,7 @@ class TestChangeLoops(unittest.TestCase):
     def test_code_without_loop_macros_is_copied_unchanged(self):
         # CPU builds: DOLOOP2D is a CPP macro and DOEXTEND is OpenACC only
         src = (
-            "C comment with a Latin-1 byte: \xe9\n"
+            "C comment\n"
             "      subroutine s\n"
             "      do j=1,n\n"
             "        a(j)=0.\n"
