@@ -41,8 +41,8 @@ Pipeline:
      generator on every build (git state and local files are not make
      prerequisites), and an unchanged module must keep its timestamp.
 
-Runs on Python 3.4 and later; DEV/tests/test_build_scripts_python34.py
-checks it.
+Needs Python 3.7 or later, like every script run by make;
+DEV/tests/test_build_scripts_python37.py checks it.
 """
 
 import argparse

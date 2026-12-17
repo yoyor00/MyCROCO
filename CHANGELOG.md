@@ -8,7 +8,17 @@ Release changelog are available here : https://gitlab.inria.fr/croco-ocean/croco
 
 ### Fixed
 
+- `jobcomp --timings`: a later `make` in `Compile/` keeps converting the
+  timing annotations (the mode now follows `-DCROCO_TIMINGS` in `CPPFLAGS`),
+  and `--timings` with AGRIF stops with an error instead of building without
+  timings.
+
 ### Changed
+
+- Compiling CROCO needs Python 3.7 or newer (`jobcomp` checks it), run as
+  `$(PYTHON)` (default `python3`). The Python compile stages are now one call
+  of `OCEAN/python/compile_stages.py`; `change_loops.py` and
+  `timings_convert.py` moved to `OCEAN/python/`.
 
 ### Deprecated
 

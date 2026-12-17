@@ -21,6 +21,7 @@ therefore requires:
 * a Fortran compiler
 * a NetCDF library
 * MPI libraries and compilers if running in parallel
+* Python 3.7 or newer (``python3``, or the ``PYTHON`` environment variable)
 
 CROCO_TOOLS uses MATLAB and Python scripts. 
 

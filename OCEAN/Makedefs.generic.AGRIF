@@ -5,10 +5,12 @@
 # add croco suffixes
 .SUFFIXES: .o .f .i .F .F90 .f90
 
-# Match the module's CPP flag: ordinary AGRIF builds are not instrumented.
+# Python stages after cpp and conv, run by one call of python/compile_stages.py.
+# Math follows the CPP flag of jobcomp --bit-identical-run; no --loops stage,
+# and -DCROCO_TIMINGS is refused below.
 CROCO_MATH_ENABLED = $(filter -DCROCO_BIT_IDENTICAL_RUN -DCROCO_BIT_IDENTICAL_RUN=%,$(CPPFLAGS))
-CROCO_MATH_INJECT_FIXED = $(if $(CROCO_MATH_ENABLED),python3 ./inject_math_bit_identical.py --fixed-form,:)
-CROCO_MATH_INJECT_FREE = $(if $(CROCO_MATH_ENABLED),python3 ./inject_math_bit_identical.py,:)
+CROCO_STAGE_OPTIONS = $(if $(CROCO_MATH_ENABLED),--math)
+CROCO_STAGES = $(if $(CROCO_STAGE_OPTIONS),$(PYTHON) ./python/compile_stages.py $(CROCO_STAGE_OPTIONS),:)
 
 .f.o:
 	$(CFT) -c $(FFLAGS) $*_.f -o $*.o
@@ -18,14 +20,14 @@ CROCO_MATH_INJECT_FREE = $(if $(CROCO_MATH_ENABLED),python3 ./inject_math_bit_id
 	@(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F)
 	@$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F | ./mpc > $*_.f
-	$(CROCO_MATH_INJECT_FIXED) $*_.f
+	$(CROCO_STAGES) --fixed-form $*_.f
 
 .F.o:
 	$(CPP) -P $(CPPFLAGS) $*.F | ./mpc > CROCOFILES/$*.F
 	(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F)
 	$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F > $*_.f
-	$(CROCO_MATH_INJECT_FIXED) $*_.f
+	$(CROCO_STAGES) --fixed-form $*_.f
 	$(CFT) -c $(FFLAGS) $*_.f -o $*.o
 #	/bin/rm $*.f
 
@@ -37,13 +39,13 @@ CROCO_MATH_INJECT_FREE = $(if $(CROCO_MATH_ENABLED),python3 ./inject_math_bit_id
 	@(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F90)
 	@$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F90 > $*_.f90
-	$(CROCO_MATH_INJECT_FREE) $*_.f90
+	$(CROCO_STAGES) $*_.f90
 .F90.o:
 	$(CPP) -P $(CPPFLAGS) $*.F90 > CROCOFILES/$*.F90
 	(cd CROCOFILES ; ./conv amr.scrum -rm \
 		-comdirin ./ -comdirout AGRIF_MODELFILES/. -convfile $*.F90)
 	$(CPP) -P $(CPPFLAGS) -ICROCOFILES/AGRIF_INC CROCOFILES/AGRIF_MODELFILES/$*.F90 > $*_.f90
-	$(CROCO_MATH_INJECT_FREE) $*_.f90
+	$(CROCO_STAGES) $*_.f90
 	$(CFT) -c $(FFLAGS) $*_.f90 -o $*.o
 #	/bin/rm $*.f
 
@@ -60,6 +62,7 @@ CROCO_MATH_INJECT_FREE = $(if $(CROCO_MATH_ENABLED),python3 ./inject_math_bit_id
 # FFLAGS        Flags to the fortran compiler
 # LDR           Program to load the objects into an executable
 # LDFLAGS       Flags to the loader
+# PYTHON        Python 3.7 or newer, runs the build scripts
 #
       CPP = $(CPP1)
  CPPFLAGS = $(CPPFLAGS1)
@@ -68,3 +71,12 @@ CROCO_MATH_INJECT_FREE = $(if $(CROCO_MATH_ENABLED),python3 ./inject_math_bit_id
    FFLAGS = $(FFLAGS1)
   LDFLAGS =
       LCDF = $(LDFLAGS1)
+  PYTHON ?= python3
+
+# These rules do not convert timing annotations, so refuse -DCROCO_TIMINGS
+# (jobcomp --timings) instead of building without timings.  This check reads
+# CPPFLAGS while the file is parsed, so keep it after CPPFLAGS above.
+CROCO_TIMINGS_ENABLED = $(filter -DCROCO_TIMINGS -DCROCO_TIMINGS=%,$(CPPFLAGS))
+ifneq ($(CROCO_TIMINGS_ENABLED),)
+$(error Timings (-DCROCO_TIMINGS, jobcomp --timings) are not supported with AGRIF)
+endif

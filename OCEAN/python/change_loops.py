@@ -1,3 +1,5 @@
+"""Rewrite DOLOOP2D and DOEXTEND loops for OpenACC (compile_stages.py --loops)."""
+import io
 import os
 import re
 import sys
@@ -90,17 +92,9 @@ def doextend_treat(result,lines,file_out_main):
 
 #	print('lines = ',lines)
 	(lines,cd1d) = re.subn(r"CD\(i,([^)]*)\)",r"CD1D(\1)",lines)
-if __name__=="__main__":
-	parser=argparse.ArgumentParser()
-	parser.add_argument('infile')
-	parser.add_argument('outfile')
-	args=parser.parse_args()
-	file = open(args.infile,'r',encoding='iso-8859-1')
-	file_out_main=open(args.outfile,'w',encoding='iso-8859-1')
-	insubroutine=False
-	listoflines=[]
-	listofuses=[]
-	myfile=''.join(file.readlines())
+def change_loops(myfile):
+	"""Return the source text myfile with its loop blocks rewritten."""
+	file_out_main=io.StringIO()
 	doloop2ddeclare=re.compile(r"^[ \t]*DOLOOP2D\((.*),(.*),(.*),(.*)\).*\n")
 	enddoloop2ddecalre=re.compile(r"[ \t]*ENDDOLOOP2D.*\n")
 	doextenddeclare=re.compile(r"^[ \t]*DOEXTEND\(([^,]*),([^,])*,([^,])*,(.*)\).*\n")
@@ -148,5 +142,14 @@ if __name__=="__main__":
                         ibegin=nextline.end()
                         myfile=myfile[ibegin:len(myfile)]
 
-	file.close()
-	file_out_main.close()
+	return file_out_main.getvalue()
+
+if __name__=="__main__":
+	parser=argparse.ArgumentParser()
+	parser.add_argument('infile')
+	parser.add_argument('outfile')
+	args=parser.parse_args()
+	with open(args.infile,'r',encoding='iso-8859-1') as file:
+		text=file.read()
+	with open(args.outfile,'w',encoding='iso-8859-1') as file_out_main:
+		file_out_main.write(change_loops(text))

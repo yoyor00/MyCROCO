@@ -259,7 +259,7 @@ LOCAL_FILES = local_files.txt
 checkdefs: cppdefs_info.F90
 
 cppdefs_info.F90: FORCE
-	python3 gen_cppdefs_info.py --cpp="$(CPP)" --cppflags="$(CPPFLAGS)" \
+	$(PYTHON) ./gen_cppdefs_info.py --cpp="$(CPP)" --cppflags="$(CPPFLAGS)" \
 		--srcdir="$(CROCO_SRC_DIR)" --local-files=$(LOCAL_FILES) -o $@
 
 .PHONY: FORCE
@@ -283,7 +283,7 @@ ncrename: ncrename.F lenstr.o mpc
 	$(LDR) $(FFLAGS) $(LDFLAGS) -o ncrename ncrename.o lenstr.o $(LCDF)
 
 depend: checkdefs
-	./make_depend.py -o $(DEPFILE) *.F90 *.F
+	$(PYTHON) ./make_depend.py -o $(DEPFILE) *.F90 *.F
 
 mymodules: $(MOBJS) $(AMROBJS)
 #
@@ -319,7 +319,7 @@ my_barrier.o: my_barrier.f
 #
 # When timings are enabled, `make depend` scans the original *.F/*.F90
 # sources, where the timing annotations are still comments.
-ifeq ($(CROCO_TIMINGS),1)
+ifneq ($(CROCO_TIMINGS_ENABLED),)
 $(filter-out timings.o math_bit_identical.o,$(OBJS) $(OBJS90)): timings.o
 endif
 

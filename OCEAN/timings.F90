@@ -16,7 +16,7 @@
 !     !$croco timings stop  my_region
 !     !$croco timings finalize
 !
-!  They are converted to calls to this module by timings_convert.py.
+!  They are converted by python/compile_stages.py --timings.
 !  Without -DCROCO_TIMINGS the complete module is compiled away.
 !
 !======================================================================

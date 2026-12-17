@@ -65,9 +65,8 @@ Known limitations:
   parallel `make -j` pass) is not implemented.
 """
 
-# Runs on Python 3.4 and later: no f-string, annotation, dataclass,
-# typing, enum.auto or reliance on dict insertion order;
-# DEV/tests/test_build_scripts_python34.py checks it.
+# Needs Python 3.7 or later, like every script run by make;
+# DEV/tests/test_build_scripts_python37.py checks it.
 import sys
 from collections import OrderedDict, deque
 from enum import Enum

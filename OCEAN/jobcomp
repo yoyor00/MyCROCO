@@ -20,6 +20,8 @@
 # CROCO_CFT1           : compiler
 # CROCO_FFLAGS1        : compilation options
 # NPROCS               : number of process at compilation
+# PYTHON               : Python 3.7 or newer for the build scripts
+#                        (default: python3)
 #
 # Note that environment or commande line
 # variables overwrite hard-coded options
@@ -102,7 +104,8 @@ function show_help() {
    echo "                              (default: if fc=gfortran: '-O2 -mcmodel=medium -fdefault-real-8 -fdefault-double-8 -std=legacy' )."
    echo "                              (default: if fc=nvfortran or pgfortran: '-g -fast -r8 -i4 -mcmodel=medium -Mbackslash' )."
    echo "  --jobs <flags>              Number of processes for compilation (default: 1)"
-   echo "  --timings                   Enable wall-clock timing regions (Experimental feature)."
+   echo "  --timings                   Enable wall-clock timing regions (Experimental feature,"
+   echo "                              not available with AGRIF)."
    echo "  --bit-identical-run         Use the deterministic pure-Fortran math module and"
    echo "                              strict IEEE flags, so a CPU build and a GPU build of"
    echo "                              the same model are bit-identical."
@@ -200,6 +203,18 @@ MAKE=gmake
 which $MAKE > /dev/null 2>&1 || MAKE=make
 
 #
+# Python 3.7 or newer runs the build scripts; make uses the same PYTHON
+# (unquoted, as in the make recipes, so it may carry options)
+#
+PYTHON="${PYTHON:-python3}"
+export PYTHON
+if ! $PYTHON -c 'import sys; sys.exit(sys.version_info < (3, 7))' > /dev/null 2>&1 ; then
+   echo "ERROR: compiling CROCO needs Python 3.7 or newer; PYTHON=$PYTHON is missing or older." >&2
+   echo "       Set PYTHON to a suitable interpreter, e.g. PYTHON=python3.12 $0" >&2
+   exit 1
+fi
+
+#
 # clean scratch area
 #
 rm -rf "$SCRDIR"
@@ -218,6 +233,7 @@ ls "${SOURCE}/"*.F               > /dev/null  2>&1 && \cp "${SOURCE}/"*.F   "$SC
 ls "${SOURCE}/"*.F90             > /dev/null  2>&1 && \cp "${SOURCE}/"*.F90 "$SCRDIR"
 ls "${SOURCE}/"*.h               > /dev/null  2>&1 && \cp "${SOURCE}/"*.h   "$SCRDIR"
 ls "${SOURCE}/"*.py              > /dev/null  2>&1 && \cp "${SOURCE}/"*.py   "$SCRDIR"
+ls "${SOURCE}/"python            > /dev/null  2>&1 && \cp -r "${SOURCE}/"python "$SCRDIR"
 ls "${SOURCE}/"Make*             > /dev/null  2>&1 && \cp "${SOURCE}/"Make* "$SCRDIR"
 ls "${SOURCE}/"amr.in            > /dev/null  2>&1 && \cp "${SOURCE}/"amr.in "$SCRDIR"
 ls "${AGRIF_SRC}"                > /dev/null  2>&1 && \cp -r "${AGRIF_SRC}" "$SCRDIR"
@@ -236,14 +252,16 @@ ls "${ROOT_DIR}/"STOGEN/*        > /dev/null  2>&1 && \cp -r "${ROOT_DIR}/"STOGE
 
 # The deterministic math implementation and injector are developer tools;
 # copy them into the build directory only for an explicitly enabled run.
+# compile_stages.py imports the injector from its own directory.
 if [[ "$CROCO_BIT_IDENTICAL_RUN" == "1" ]] ; then
    for f in math_bit_identical.F90 inject_math_bit_identical.py; do
       if [[ ! -f "${ROOT_DIR}/DEV/$f" ]] ; then
          echo "ERROR: missing ${ROOT_DIR}/DEV/$f" >&2
          exit 1
       fi
-      \cp -f "${ROOT_DIR}/DEV/$f" "$SCRDIR" || exit 1
    done
+   \cp -f "${ROOT_DIR}/DEV/math_bit_identical.F90" "$SCRDIR" || exit 1
+   \cp -f "${ROOT_DIR}/DEV/inject_math_bit_identical.py" "$SCRDIR/python" || exit 1
 fi
 
 if [[ -e "namelist_sto" ]] ; then
@@ -408,6 +426,11 @@ if $($CPP1 testkeys.F | grep -i -q agrifisdefined) ; then
    LDFLAGS1="-LAGRIF -lagrif $LDFLAGS1"
 # we use the AGRIF Makedefs.generic definition
    cp -f Makedefs.generic.AGRIF Makedefs.generic
+fi
+# Makedefs.generic.AGRIF does not convert timing annotations
+if [[ -n "$COMPILEAGRIF" && "$CROCO_TIMINGS" == "1" ]] ; then
+   echo "ERROR: --timings is not supported with AGRIF" >&2
+   exit 1
 fi
 
 #
@@ -594,7 +617,8 @@ else
 fi
 
 #
-# wall-clock timing regions
+# wall-clock timing regions: Makedefs converts the annotations whenever
+# CPPFLAGS has -DCROCO_TIMINGS, so later runs of make keep the mode
 #
 if [[ "$CROCO_TIMINGS" == "1" ]] ; then
    CPPFLAGS1="$CPPFLAGS1 -DCROCO_TIMINGS"
@@ -619,8 +643,8 @@ rm -f flags.tmp
 #
 # compile croco
 #
-$MAKE CROCO_TIMINGS="$CROCO_TIMINGS" depend
-$MAKE CROCO_TIMINGS="$CROCO_TIMINGS" -j ${NPROCS} || exit 1
+$MAKE depend
+$MAKE -j ${NPROCS} || exit 1
 
 
 [[ -f croco  ]] && mv croco "$RUNDIR"

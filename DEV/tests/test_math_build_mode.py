@@ -29,7 +29,7 @@ class TestMathBuildMode(unittest.TestCase):
                                 cwd=tmp, check=True, text=True, capture_output=True,
                             )
                             self.assertEqual(
-                                "python3 ./inject_math_bit_identical.py" in result.stdout,
+                                "--math" in result.stdout,
                                 enabled,
                             )
 

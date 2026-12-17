@@ -9,42 +9,33 @@
 	$(CFT) -c $(FFLAGS) $*.f -o $*.o
 # rm -f $*.f
 .F.f:
-	$(CPP) -P $(CPPFLAGS) $*.F | ./mpc > $*.f
-	$(CROCO_MATH_INJECT_FIXED) $*.f
+	$(CPP) -P $(CPPFLAGS) $*.F > $*_.f1
+	$(CROCO_STAGES) --fixed-form --loops $*_.f1 $*_.tmp
+	cat $*_.tmp | ./mpc > $*.f && \rm -f $*_.tmp $*_.f1
 
-# When timings are enabled the annotations are converted to plain Fortran.
-# Without CROCO_TIMINGS=1 the converter step is a no-op copy, so annotations stay
-# comments and no timing code is generated.
-ifeq ($(CROCO_TIMINGS),1)
-CROCO_TIMINGS_CONVERT = python3 ./timings_convert.py
-else
-CROCO_TIMINGS_CONVERT = cp
-endif
-
-# Only instrument builds which opt in to deterministic math.  Use the CPP
-# flag so a later invocation of make uses the same mode as the module build.
+# Python stages after cpp and before mpc (which drops comments), run by one
+# call of python/compile_stages.py.  Math and timings follow the CPP flags of
+# jobcomp --bit-identical-run and --timings, so a later make keeps them.
 CROCO_MATH_ENABLED = $(filter -DCROCO_BIT_IDENTICAL_RUN -DCROCO_BIT_IDENTICAL_RUN=%,$(CPPFLAGS))
-CROCO_MATH_INJECT_FIXED = $(if $(CROCO_MATH_ENABLED),python3 ./inject_math_bit_identical.py --fixed-form,:)
-CROCO_MATH_INJECT_FREE = $(if $(CROCO_MATH_ENABLED),python3 ./inject_math_bit_identical.py,:)
+CROCO_TIMINGS_ENABLED = $(filter -DCROCO_TIMINGS -DCROCO_TIMINGS=%,$(CPPFLAGS))
+CROCO_STAGE_OPTIONS = $(strip $(if $(CROCO_MATH_ENABLED),--math) $(if $(CROCO_TIMINGS_ENABLED),--timings))
+CROCO_STAGES = $(PYTHON) ./python/compile_stages.py $(CROCO_STAGE_OPTIONS)
+CROCO_STAGES_F90 = $(if $(CROCO_STAGE_OPTIONS),$(CROCO_STAGES),cp)
 
 .F.o:
 	$(CPP) -P $(CPPFLAGS) $*.F > $*_.f1
-	$(CROCO_MATH_INJECT_FIXED) $*_.f1
-	$(CROCO_TIMINGS_CONVERT) $*_.f1 $*_.f2
-	python3 ./change_loops.py $*_.f2 $*_.tmp
-	cat $*_.tmp | ./mpc > $*_.f && \rm -f $*_.tmp $*_.f1 $*_.f2
+	$(CROCO_STAGES) --fixed-form --loops $*_.f1 $*_.tmp
+	cat $*_.tmp | ./mpc > $*_.f && \rm -f $*_.tmp $*_.f1
 	$(CFT) -c $(FFLAGS) $*_.f -o $*.o
 
 .f90.o:
 	$(CFT) -c $(FFLAGS90) $*.f90 -o $*.o
 .F90.f90:
 	$(CPP) -P $(CPPFLAGS) $*.F90 > $*_.f1
-	$(CROCO_MATH_INJECT_FREE) $*_.f1
-	$(CROCO_TIMINGS_CONVERT) $*_.f1 $*_.f90 && \rm -f $*_.f1
+	$(CROCO_STAGES_F90) $*_.f1 $*_.f90 && \rm -f $*_.f1
 .F90.o:
 	$(CPP) -P $(CPPFLAGS) $*.F90 > $*_.f1
-	$(CROCO_MATH_INJECT_FREE) $*_.f1
-	$(CROCO_TIMINGS_CONVERT) $*_.f1 $*_.f90 && \rm -f $*_.f1
+	$(CROCO_STAGES_F90) $*_.f1 $*_.f90 && \rm -f $*_.f1
 	$(CFT) -c $(FFLAGS90) $*_.f90 -o $*.o
 
 .F:
@@ -60,6 +51,7 @@ CROCO_MATH_INJECT_FREE = $(if $(CROCO_MATH_ENABLED),python3 ./inject_math_bit_id
 # FFLAGS        Flags to the fortran compiler
 # LDR           Program to load the objects into an executable
 # LDFLAGS       Flags to the loader
+# PYTHON        Python 3.7 or newer for the build scripts
 #
       CPP = $(CPP1)
  CPPFLAGS = $(CPPFLAGS1)
@@ -69,3 +61,4 @@ CROCO_MATH_INJECT_FREE = $(if $(CROCO_MATH_ENABLED),python3 ./inject_math_bit_id
  FFLAGS90 = $(FFLAGS1)
   LDFLAGS =
      LCDF = $(LDFLAGS1)
+  PYTHON ?= python3

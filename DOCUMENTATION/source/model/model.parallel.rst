@@ -362,8 +362,9 @@ and has to be rerun when ``*.h`` files are modified.
 ************************************************
 
 For GPU efficiency some 3D loops have to be reordered or variables expanded. 
-This is done by an additional preprocessing step (in Python), which is added 
-to the jobcomp compilation procedure. There are two kinds of transformations: 
+This is done by an additional preprocessing step (``OCEAN/python/compile_stages.py
+--loops``), which is added to the jobcomp compilation procedure. There are two
+kinds of transformations: 
 the first transforms 2D variables internal to loops into 3D variables, and the 
 second restructures loops with z dependencies. 
     
