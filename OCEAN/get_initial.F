@@ -332,6 +332,28 @@
               ibuffdg(idgc)=ibuff(3)
               ibuffdg(idgc+1)=ibuff(4)
             enddo
+            if (tindx.eq.1 .and. .not.lresetrec) then
+              MPI_master_only write(stdout,'(/1x,A)')
+     &        'GET_INITIAL ERROR: restart file has no ''time_step_dg'''//
+     &        ' variable.'
+              MPI_master_only write(stdout,'(1x,A,I6,A,I6,A)')
+     &        'Diagnostics record counters would be set equal to '//
+     &        'history/averages: nrechis=', ibuff(3),
+     &        ' nrecavg=', ibuff(4), '.'
+              MPI_master_only write(stdout,'(1x,A)')
+     &        'which is only correct if diagnostics share the same '//
+     &        'output frequency as history/averages.'
+              MPI_master_only write(stdout,'(1x,A)')
+     &        'Add a ''time_step_dg'' variable to the restart file, '//
+     &        'with the actual current record count of each '//
+     &        'diagnostics file set in the namelist (dianame, '//
+     &        'dianameM, diags_*name, ablname, dianamebio, ...),'
+              MPI_master_only write(stdout,'(1x,A/)')
+     &        'or set lresetrec=.true. to start new output files '//
+     &        '(his/avg/diag), but existing his/avg files will also '//
+     &        'be new files.'
+              goto 99                                         !--> ERROR
+            endif
           endif
 
 # ifdef DIAGNOSTICS_TS
@@ -558,16 +580,7 @@
 !
           if (tindx.eq.1) then
             if (ntstart.lt.1) ntstart=1
-            ntimes=ntstart+ntimes-1
           endif
-
-!          write(*,*)'==============='
-!          write(*,*)'FORW_START=',forw_start
-!          write(*,*)'==============='
-!          write(*,*)'==============='
-!          write(*,*)'RECORD=',record
-!          write(*,*)'==============='
-
 !
 !
 ! Free-surface.

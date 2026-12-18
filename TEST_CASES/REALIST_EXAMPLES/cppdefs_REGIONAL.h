@@ -55,8 +55,6 @@
 # undef  XIOS
                      /* Custion IO */
 # undef  FILLVAL
-                      /* Calendar */
-# undef  USE_CALENDAR
                       /* dedicated croco.log file */
 # undef  LOGFILE
 /*
@@ -272,9 +270,6 @@
 # ifdef DIAGNOSTICS_TS
 #  undef  DIAGNOSTICS_TS_ADV
 #  undef  DIAGNOSTICS_TS_MLD
-#  ifdef DIAGNOSTICS_TS_MLD
-#   undef  DIAGNOSTICS_TS_MLD_DENS
-#  endif
 # endif
 
 # undef DIAGNOSTICS_TSVAR

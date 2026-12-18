@@ -21,7 +21,6 @@ MODULE foil_ibmmove
 
 #ifdef FOIL
 
-   USE, INTRINSIC :: IEEE_ARITHMETIC, ONLY: IEEE_IS_NAN
    USE foil_hydro_interface         ! time,h,om_r,on_r
    USE lagr_comtraj, ONLY: imin, imax, jmin, jmax, kmax, &
                            rsh, rlg, lchain, valmanq, type_particle
@@ -191,8 +190,9 @@ CONTAINS
       !&E       !  2024     (M. Huret, D. Gourves) Coupled with CROCO
       !&E---------------------------------------------------------------------
       !! * Modules used
-      USE lagr_trajectools, ONLY: define_pos
+      USE lagr_trajectools, ONLY: define_pos, lag_random_number
       USE lagr_comtraj, ONLY: type_position
+      USE lagr_comtraj, ONLY: reproducibility
       USE lagr_comtraj, ONLY: sizemin_anc, sizemin_sar, nbSizeClass_anc, nbSizeClass_sar
 #ifdef MPI
       USE lagr_comtraj, ONLY: down_give, up_give, right_give, left_give
@@ -214,9 +214,17 @@ CONTAINS
       INTEGER              :: ierr_mpi
       TYPE(type_position)  :: pos, pos_n
       REAL(KIND=rsh)       :: sizemin
+      ! Local draw counter for lag_random_number: fish_move is called at most
+      ! once per particle per time step (from the mutually exclusive stage-5
+      ! and stage-6 branches of ibm_3d), so resetting it on entry here plays
+      ! the same role as the per-time-step reset LAGRANGIAN_update does for
+      ! its own draw_id before its diffusion draws.
+      INTEGER              :: draw_id
 
       !!----------------------------------------------------------------------
       !! * Executable part
+
+      draw_id = 0
 
       IF (ind_species == 1) THEN
          sizemin = sizemin_anc
@@ -266,14 +274,18 @@ CONTAINS
       ! Juveniles and adults no longer undergo passive horizontal transport,
       ! so a fish starting in such a cell cannot leave it. Remove every fish
       ! subject to active movement whose current-cell probability is missing.
-      IF (IEEE_IS_NAN(Pi)) THEN
+      !
+      ! The test is the plain 'x /= x' idiom rather than IEEE_IS_NAN from
+      ! IEEE_ARITHMETIC: it needs no intrinsic module (which some ifx builds
+      ! cannot open) and is true only for a NaN operand.
+      IF (Pi /= Pi) THEN
          particle%flag = -valmanq
          particle%super = 0.0_rsh
          RETURN
       END IF
 
       !Select a neighbouring cell j at random among the 4 neighbouring cells
-      CALL random_number(v1)
+      CALL lag_random_number(reproducibility, particle%num, draw_id, v1)
       !CALL random_number(v2)
       !icell = icells+(2*NINT(v1)-1) ! -1 or 1
       !jcell = jcells+(2*NINT(v2)-1)
@@ -303,7 +315,7 @@ CONTAINS
       IF (ind_species == 2) Pj = fish_sar(icell, jcell, index, saison)
 
       ! Metropolis algorithm to decide on whether to move or not
-      CALL random_number(harvest)
+      CALL lag_random_number(reproducibility, particle%num, draw_id, harvest)
       move = .FALSE.
       IF (Pi == 0.0_rsh) move = .TRUE. ! adapted
       IF (Pi > 0.0_rsh) move = ((Pj >= Pi) .or. (harvest < Pj/Pi))
@@ -339,9 +351,9 @@ CONTAINS
             ypos_n = particle%ypos
             xpos_n = particle%xpos + 1
          ELSE
-            CALL random_number(harvest)
+            CALL lag_random_number(reproducibility, particle%num, draw_id, harvest)
             xpos_n = min(real(fpos_x, kind=rsh) + harvest - 0.49_rsh, real(fpos_x, kind=rsh) + 0.49_rsh) ! to have it randomly within new cell
-            CALL random_number(harvest)
+            CALL lag_random_number(reproducibility, particle%num, draw_id, harvest)
             ypos_n = min(real(fpos_y, kind=rsh) + harvest - 0.49_rsh, real(fpos_y, kind=rsh) + 0.49_rsh)
          END IF
 

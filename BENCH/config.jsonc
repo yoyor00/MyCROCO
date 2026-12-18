@@ -28,7 +28,7 @@
         "nvfortran": {
           "extra": "-tp=native",
           "standard": "-O2 -fast -g -r8 -i4 -mcmodel=medium",
-          "debug": "-O0 -fast -g -r8 -i4 -mcmodel=medium",
+          "debug": "-O0 -g -r8 -i4 -mcmodel=medium -Kieee",
           "mpi_options": "",
         },
         "environ": {
@@ -134,10 +134,19 @@
       "BENGUELA_LR_CFBBULKONLINE",
       "BENGUELA_LR_CFBBULKONLINERUNOFF",
       "BENGUELA_LR_DIAGS_ALL",
+      "BENGUELA_LR_BULK_DIAG_MLD_DENS",
+      "BENGUELA_LR_BULK_DIAG_MLD_TURB",
+      "BENGUELA_LR_BULK_DIAG_MLD_TEMP",
+      "BENGUELA_LR_BULK_DIAG_MLD_HBL",
       "BENGUELA_LR_BSTRESS_FASTGLS",
       "BENGUELA_LR_BSTRESS_FASTKPP",
       "BENGUELA_LR_NBQ",
+      "BENGUELA_LR_LAGRANGIAN",
+      "BENGUELA_LR_FOIL",
+      "BENGUELA_LR_LAGRANGIAN_RESTART",
+      "BENGUELA_LR_FOIL_RESTART",
       "VILAINE",
+      "VILAINE_VANDERA",
     ],
     "@nbq": [
       "GRAV_ADJ_NBQ", 
@@ -182,7 +191,6 @@
       "ANA_DUNE_SEDIMENT",
       "ANA_DUNE_MUSTANG",
       "DUNE3D_SEDIMENT",
-      "FLASH_RIP",
       //"MOVING_BATHY", // repro-mpi issue
     ],
     "@complement_sequential_only": [
@@ -204,7 +212,6 @@
       "BENGUELA_LR_AGRIF_2WAY",
     ],
     "@agrif_realist_complement": [
-      "BENGUELA_LR_AGRIF_2WAY_MLD_DENS",
       "BENGUELA_LR_AGRIF_2WAY_DIAGS_ALL",
     ],
   },
