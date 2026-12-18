@@ -748,9 +748,6 @@
 !  Set-up all boundary forcing fields
 !--------------------------------------------------------------------
 !
-# ifdef SUBSTANCE
-      use comsubstance, ONLY : obc_cv_name
-# endif
       use croco_namelist, only: dt, rho0
 # ifdef SUBSTANCE
       use substance_com, ONLY : obc_cv_name, cobc_wat
