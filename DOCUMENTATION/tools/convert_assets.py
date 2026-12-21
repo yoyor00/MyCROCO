@@ -126,6 +126,9 @@ def do_vector(path, dry_run):
         return
     if dry_run:
         print(f"  would update manifest {asset}: converted -> {rel_source(out)}")
+        for sib in sorted(path.parent.glob(path.stem + ".*")):
+            if sib != path and sib.suffix.lower() in BITMAP_EXTS:
+                print(f"  would update bitmap sibling manifest {rel_source(sib)}: converted -> {rel_source(out)}")
         return
     if not out.exists() or out.stat().st_size == 0:
         print(f"ERROR {asset}: converter produced no output")
@@ -136,6 +139,15 @@ def do_vector(path, dry_run):
     if prev:
         note = prev + "; " + note
     update_manifest(asset, "converted", rel_source(out), note)
+    for sib in sorted(path.parent.glob(path.stem + ".*")):
+        if sib == path or sib.suffix.lower() not in BITMAP_EXTS:
+            continue
+        sib_asset = rel_source(sib)
+        sib_prev = load_manifest().get(sib_asset, {}).get("notes", "")
+        sib_note = f"candidate replacement {rel_source(out)} generated from {asset}; {note}"
+        if sib_prev:
+            sib_note = sib_prev + "; " + sib_note
+        update_manifest(sib_asset, "converted", rel_source(out), sib_note)
     print(f"  wrote {out} and updated manifest")
 
 

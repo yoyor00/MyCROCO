@@ -29,6 +29,12 @@
     "replacement": "model/figures/cpl_scheme_pour_doc.svg",
     "notes": "unreferenced vector original; candidate replacement for tutos/figures/cpl_workflow.png \u2014 verify visually before swapping; generated with pdftocairo -svg model/figures/cpl_scheme_pour_doc.pdf model/figures/cpl_scheme_pour_doc.svg"
   },
+  "model/figures/cpl_scheme_pour_doc.png": {
+    "kind": "schematic",
+    "status": "converted",
+    "replacement": "model/figures/cpl_scheme_pour_doc.svg",
+    "notes": "candidate replacement model/figures/cpl_scheme_pour_doc.svg generated from model/figures/cpl_scheme_pour_doc.pdf; unreferenced vector original; candidate replacement for tutos/figures/cpl_workflow.png \u2014 verify visually before swapping; generated with pdftocairo -svg model/figures/cpl_scheme_pour_doc.pdf model/figures/cpl_scheme_pour_doc.svg"
+  },
   "model/figures/mld_from_various_criteria.png": {
     "kind": "plot",
     "status": "optimized",

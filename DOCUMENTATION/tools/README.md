@@ -104,7 +104,8 @@ this branch require opening an MR or running a web pipeline.
 - Plots: `not-convertible` for now — no generating scripts (`savefig`) exist in
   the repo; requires original simulation output/scripts.
 - Schematics: `pending` except `model/figures/cpl_scheme_pour_doc.pdf`
-  (converted to SVG; verify visually before swapping for `cpl_workflow.png`);
+  (converted to SVG; verify visually before swapping for `cpl_workflow.png`;
+  note that LaTeX rasterizes SVG at 150 dpi, which will cap detail in PDF);
   no vector sources for the rest.
 - JPEG advection figures: `jpeg2png` was pixel-identical but produced larger
   PNGs, so marked `not-convertible` and the JPEGs are kept.

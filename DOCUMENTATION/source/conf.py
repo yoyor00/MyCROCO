@@ -64,7 +64,7 @@ extensions = [
     "sphinx.ext.mathjax",
     "sphinx_tabs.tabs",
     "sphinxcontrib.bibtex",
-    # HTML renders SVG natively; LaTeX builds convert SVG to PDF through ImageMagick.
+    # HTML renders SVG natively; LaTeX builds rasterize SVG to PNG (150 dpi) through ImageMagick.
     "sphinx.ext.imgconverter",
 ]
 

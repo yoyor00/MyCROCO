@@ -33,7 +33,10 @@ make html      # -> build/html/index.html
 make latexpdf  # -> build/latex/crocodoc.pdf (needs a LaTeX distribution)
 ```
 
-PDF builds need `imagemagick` installed for SVG to PDF conversion (`sphinx.ext.imgconverter`).
+PDF builds need `imagemagick` installed: `sphinx.ext.imgconverter` rasterizes SVG
+to PNG (capped at 150 dpi by `image_conversion_dpi`) for the LaTeX builder rather
+than embedding vector SVG. Detailed schematics such as `cpl_scheme_pour_doc.svg`
+will lose sharpness in PDF output at that resolution.
 
 `make help` lists the other available builders (epub, texinfo, man pages...).
 To build in the exact same environment as CI, use the
