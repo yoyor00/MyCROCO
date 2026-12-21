@@ -1849,22 +1849,17 @@ CONTAINS
       !&E              decompositions, without the per-call RANDOM_SEED cost --
       !&E              see lag_random_number's description.
       !&E
-      !&E ** Reference : the mixing step below (from "x = x + golden-ratio
-      !&E              constant" down to the final IEOR) is the finalizer of
-      !&E              SplitMix64, a public-domain PRNG by Sebastiano Vigna and
-      !&E              Guy Steele ("Fast Splittable Pseudorandom Number
-      !&E              Generators", OOPSLA 2014; reference C code at
-      !&E              https://prng.di.unimi.it/splitmix64.c). Reused here only
-      !&E              for its finalizer (the well-tested xorshift/multiply
-      !&E              mixing that turns a plain integer into a well-scrambled
-      !&E              64-bit value), not the full generator. The combination of
-      !&E              key1/key2/key3 into a single x beforehand, and the
-      !&E              rescale to [0,1) afterwards, are local to this routine.
+      !&E ** Note : the active implementation uses overflow-safe 32-bit mixing.
+      !&E          Define ORIGINAL_LAGRANGIAN_HASH to build the former
+      !&E          SplitMix64 implementation (which relied on signed 64-bit
+      !&E          overflow, undefined in Fortran).
       !&E---------------------------------------------------------------------
       IMPLICIT NONE
       INTEGER, INTENT(in) :: key1, key2, key3
       REAL(KIND=rsh)       :: u
 
+#if defined(ORIGINAL_LAGRANGIAN_HASH)
+      ! Original implementation (SplitMix64 finalizer).
       INTEGER(KIND=8) :: x
       REAL(KIND=8)    :: r8
 
@@ -1880,7 +1875,7 @@ CONTAINS
       ! any two distinct odd primes here would work equally well.
       x = INT(key1, KIND=8)*1000003_8 + INT(key2, KIND=8)*9973_8 + INT(key3, KIND=8)
 
-      ! SplitMix64 finalizer (Vigna & Steele, see Reference above)
+      ! SplitMix64 finalizer (Vigna & Steele)
       x = x + INT(Z'9E3779B97F4A7C15', KIND=8)
       x = IEOR(x, ISHFT(x, -30)); x = x*INT(Z'BF58476D1CE4E5B9', KIND=8)
       x = IEOR(x, ISHFT(x, -27)); x = x*INT(Z'94D049BB133111EB', KIND=8)
@@ -1889,6 +1884,26 @@ CONTAINS
       ! x spans the full signed 64-bit range ~uniformly; rescale to [0,1)
       r8 = 0.5_8 + 0.5_8*(REAL(x, KIND=8)/REAL(HUGE(1_8), KIND=8))
       u = REAL(MIN(MAX(r8, 0.0_8), 0.999999_8), KIND=rsh)
+#else
+      ! Overflow-safe 32-bit mixing: all intermediate products stay below
+      ! 2**63, so there is no signed-overflow undefined behaviour.
+      INTEGER(KIND=8) :: x
+      INTEGER(KIND=8), PARAMETER :: mask32 = 4294967295_8
+
+      ! Combine the three keys into a 32-bit value.
+      x = IAND(INT(key1, KIND=8)*1000003_8 + INT(key2, KIND=8)*9973_8 &
+     &       + INT(key3, KIND=8), mask32)
+
+      ! 32-bit LCG/xorshift finalizer.
+      x = IAND(x*1664525_8 + 1013904223_8, mask32)
+      x = IEOR(x, ISHFT(x, -13))
+      x = IAND(x*1274126177_8, mask32)
+      x = IEOR(x, ISHFT(x, -16))
+
+      ! Map to [0,1).
+      u = REAL(MIN(MAX(REAL(x, KIND=8)/4294967296.0_8, 0.0_8), &
+     &             0.999999_8), KIND=rsh)
+#endif
 
    END FUNCTION lag_hash_unit
 
