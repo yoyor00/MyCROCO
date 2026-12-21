@@ -33,6 +33,8 @@ make html      # -> build/html/index.html
 make latexpdf  # -> build/latex/crocodoc.pdf (needs a LaTeX distribution)
 ```
 
+PDF builds need `imagemagick` installed for SVG to PDF conversion (`sphinx.ext.imgconverter`).
+
 `make help` lists the other available builders (epub, texinfo, man pages...).
 To build in the exact same environment as CI, use the
 `registry.gitlab.inria.fr/croco-ocean/croco_docker/sphinx_pdf` image instead

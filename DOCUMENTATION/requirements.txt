@@ -3,3 +3,7 @@ sphinx-tabs
 sphinxcontrib.bibtex
 sphinx-book-theme
 matplotlib
+
+# SVG to PDF for `make latexpdf` uses the system `imagemagick` package through
+# the bundled sphinx.ext.imgconverter extension. If the CI image ImageMagick
+# policy blocks PDF output, fall back to sphinxcontrib-svg2pdfconverter + cairosvg.

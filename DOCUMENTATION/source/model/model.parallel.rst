@@ -428,3 +428,8 @@ And becomes in GPU version :
 
   
 
+
+.. IMAGE-REVIEW-SVG-TEST: temporary probe for CI SVG-to-PDF conversion
+
+.. image:: ../_static/svg_pdf_test.svg
+   :width: 200px
