@@ -97,8 +97,24 @@ Below are some examples of different vertical choices (Courtesy of `ROMS-RUTGERS
 .. |ex1| image:: figures/grid/vcoord_ex4.png
                 :scale: 60 %
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. |ex1-svg| image:: figures/grid/vcoord_ex4_opt.png
+   :scale: 60 %
+
+Review image: |ex1-svg|
+
 .. |ex2| image:: figures/grid/vcoord_ex6.png
                 :scale: 60 %
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. |ex2-svg| image:: figures/grid/vcoord_ex6_opt.png
+   :scale: 60 %
+
+Review image: |ex2-svg|
 
 
 .. warning::
@@ -159,6 +175,12 @@ non-negative.
   Example of section reduction at u-faces along a river channel: full faces
   (``reduc_u`` not set, i.e. ``=1``), faces reduced by half (``reduc_u=0.5``)
   and faces reduced to a quarter (``reduc_u=0.25``).
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/river_reducsection.svg
+   :scale: 60 %
 
 .. note::
 

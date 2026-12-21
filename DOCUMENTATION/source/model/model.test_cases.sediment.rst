@@ -112,6 +112,12 @@ Then compile and run the test case in it:
 
    Fine sand fraction after 10 days in the seabed. The red line indicates the initial position of the dune.
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/MUSTANG_CHANNEL_opt.png
+   :align: center
+
 
 DUNE3D case
 ***********
@@ -146,11 +152,25 @@ Then compile and run the test case in it:
 
    Sand bump at initialization
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/MUSTANG_BOSSE_J0_opt.png
+   :align: center
+   :scale: 80 %
+
 .. figure:: figures/test_cases/MUSTANG_BOSSE_J20.png
    :align: center
    :scale: 80 %
 
    Sand bump after 20 days
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/MUSTANG_BOSSE_J20_opt.png
+   :align: center
+   :scale: 80 %
 
 
 ANA_DUNE case
@@ -208,6 +228,13 @@ Then compile and run the test case in it:
 
    Comparison between dune propagation (every 30 mins) simulated 
    with CROCO/MUSTANG and computed using the analytical solution 
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/MUSTANG_ANA_opt.png
+   :align: center
+   :scale: 80 %
 
 .. raw:: latex
 
@@ -302,6 +329,13 @@ Then compile and run the test case in it:
 
    Comparison between suspended concentration and analytical Rouse profiles for 6 different settling velocities 
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/MUSTANG_1DV_opt.png
+   :align: center
+   :scale: 80 %
+
 
 SED_TOY/CONSOLID case
 *********************
@@ -349,6 +383,13 @@ Then compile and run the test case in it:
    Evolution of equilibrium bulk critical stress profile for 
    erosion (red solid line) and the instantaneous profile of 
    bulk critical stress for erosion (blue solid line)
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/consolid_usgs_opt.jpg
+   :align: center
+   :scale: 60 %
 
 
 SED_TOY/RESUSP case
@@ -398,6 +439,13 @@ Then compile and run the test case in it:
 
    Double surface stress event and response on stratigraphy 5 days later    
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/resusp_usgs_opt.jpg
+   :align: center
+   :scale: 60 %
+
 
 .. raw:: latex
 
@@ -418,6 +466,13 @@ from 1 s-1 (around slack periods) to 12 s-1 (during flood/ebb periods). Floc siz
 using a CCD camera, and PSD were extracted from image processing routines. 
 
 .. figure:: figures/test_cases/flocmod/flocmod_Figure0D.png
+   :align: center
+   :scale: 80 %
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/flocmod/flocmod_Figure0D_opt.png
    :align: center
    :scale: 80 %
 
@@ -461,6 +516,12 @@ the 0D model.
 .. figure:: figures/test_cases/flocmod/flocmod_0D_ref.png
    :align: center
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/flocmod/flocmod_0D_ref_opt.png
+   :align: center
+
 *Shear aggregation, binary shear fragmentation and floc erosion*
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
@@ -471,6 +532,12 @@ FLOCMOD reference is the shear aggregation/fragmentation test detailed above.
 .. figure:: figures/test_cases/flocmod/flocmod_0D_erosion.png
    :align: center
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/flocmod/flocmod_0D_erosion_opt.png
+   :align: center
+
 
 The median floc size dynamics is globally similar to the reference, however flocculation is more 
 intense as part of shear fragmentation is attributed to floc erosion, hence flocs are less fragmented 
@@ -478,6 +545,12 @@ globally. We can also notice that erosion mode maintains a bimodal distribution,
 population (due to erosion) and macrofloc population varying in time with turbulence.
 
 .. figure:: figures/test_cases/flocmod/flocmod_0D_comparison.png
+   :align: center
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/flocmod/flocmod_0D_comparison_opt.png
    :align: center
 
 .. raw:: latex
@@ -506,6 +579,12 @@ velocities.
 .. figure:: figures/test_cases/flocmod/flocmod_1DV.png
       :align: center
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/flocmod/flocmod_1DV_opt.png
+   :align: center
+
 
 This tidal forcing induces resuspension during high shear stress periods, and SSC reaches up to 0.5 g/L close to the bed. 
 Floc size distribution strongly varies along the tide, with the smallest floc sizes (:math:`~50 \mu m`) close to the bed 
@@ -517,8 +596,20 @@ Next flocs settle and accumulate close to the bed before settling in the sedimen
 .. figure:: figures/test_cases/flocmod/flocmod_1DV_2.png
       :align: center
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/flocmod/flocmod_1DV_2_opt.png
+   :align: center
+
 .. figure:: figures/test_cases/flocmod/flocmod_1DV_3.png
             :align: center
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/flocmod/flocmod_1DV_3_opt.png
+   :align: center
 
 
 To compile and run the test case, create its configuration with
@@ -548,6 +639,12 @@ As a consequence, large floc sizes imply lower SSC especially in the upper part 
 .. figure:: figures/test_cases/flocmod/flocmod_ASH_ASH+ADS_comp.png
                 :align: center
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/flocmod/flocmod_ASH_ASH+ADS_comp_opt.png
+   :align: center
+
 .. raw:: latex
 
     \clearpage
@@ -567,6 +664,12 @@ improve computation time. For this 1DV configuration, activating this option dec
 .. figure:: figures/test_cases/flocmod/flocmod_mneg_mneg1_comp.png
          :align: center
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/flocmod/flocmod_mneg_mneg1_comp_opt.png
+   :align: center
+
 .. raw:: latex
 
     \clearpage
@@ -585,6 +688,12 @@ diffusion induced by small size classes (aggregating with the largest).
 .. figure:: figures/test_cases/flocmod/flocmod_15classes_8classes_comp.png
             :align: center
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/flocmod/flocmod_15classes_8classes_comp_opt.png
+   :align: center
+
 .. raw:: latex
 
     \clearpage
@@ -594,6 +703,12 @@ Very similar results compared with our reference (15 classes) can be obtained wh
 
 .. figure:: figures/test_cases/flocmod/flocmod_15classes_8classes_adjust_comp.png
             :align: center
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/flocmod/flocmod_15classes_8classes_adjust_comp_opt.png
+   :align: center
 
 Switching from 15 to 8 classes is crucial in terms of computation time, saving up to 85% of computation time.
 
@@ -680,6 +795,13 @@ Then compile and run the test case in it:
 
    Bottom mud concentration evolution over several tidal cycles
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/MUSTANG_TFLAT2DV_opt.png
+   :align: center
+   :scale: 80 %
+
 
 .. raw:: latex
 
@@ -722,10 +844,22 @@ selected by setting ``testcase_name = 'ESTUARY_SQUARE'`` in a copy of
 
          Schematic bathymetry of the ESTUARY test case
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/test_cases_estuary_bathy_opt.png
+   :align: center
+
 .. figure:: figures/test_cases/test_cases_estuary_dredgingzone.png
          :align: center
 
          Location of dredging and dumping areas (in black) in the ESTUARY test case
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/test_cases_estuary_dredgingzone_opt.png
+   :align: center
 
 
 To compile and run the test case, create its configuration with
@@ -803,3 +937,9 @@ the estuary and the dredging/dumping effect.
          :align: center
 
          Evolution of estuary mouth after one month
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/test_cases_estuary_morpho_1month_opt.png
+   :align: center

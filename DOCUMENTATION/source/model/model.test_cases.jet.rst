@@ -101,6 +101,12 @@ Then compile and run the test case in it:
 
             JET results : initial state
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/test_cases_jet_init_opt.png
+            :scale: 50 %
+
 .. figure:: figures/test_cases/test_cases_jet.png
             :scale: 50 %
 
@@ -116,6 +122,12 @@ Then compile and run the test case in it:
             :scale: 50 %
 
             JET results : vorticity evolution
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/test_cases_jet_multivor_opt.png
+   :scale: 50 %
  
 
 .. raw:: latex

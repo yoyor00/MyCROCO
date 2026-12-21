@@ -53,6 +53,12 @@ Then compile and run the test case in it:
 
             SEAMOUNT results : bottom speed
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/test_cases_seamount_opt.png
+   :scale: 50 %
+
 .. raw:: latex
 
     \clearpage

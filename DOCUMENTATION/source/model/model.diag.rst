@@ -228,6 +228,12 @@ From density MLD (``dens_mld_depth``) and temperature MLD (``temp_mld_depth``), 
    Fig: schematic view of the calculation of the MLD based on the
    density and temperature criteria, and the calculation of the BLT (when existing, right panel).
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/schema_MLD_BLT_opt.png
+   :align: center
+
 
 Mixing layer calculation
 ~~~~~~~~~~~~~~~~~~~~~~~~~

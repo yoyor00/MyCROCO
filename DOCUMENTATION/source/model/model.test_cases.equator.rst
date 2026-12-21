@@ -66,6 +66,12 @@ Then compile and run the test case in it:
 
             EQUATOR results : speed (up) and sea surface elevation (down)
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/test_cases_equator_speed_opt.png
+   :scale: 50 %
+
 
 .. raw:: latex
 

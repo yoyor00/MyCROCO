@@ -729,6 +729,13 @@ For west and east segments, the 3 indices are i j_start j_end.
     :width: 16cm
     :align: center
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/substance/submassbalance_lines_def_opt.png
+   :width: 16cm
+   :align: center
+
 Open boundaries are assigned FIRST and closed boundaries next.
 
 For an open boundary, E,W,S,N give the direction of flow.
@@ -741,6 +748,13 @@ surrounded by closed boundaries.
 .. figure:: figures/substance/submassbalance_ex.png
     :width: 16cm
     :align: center
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/substance/submassbalance_ex_opt.png
+   :width: 16cm
+   :align: center
 
 
 You can verify your domains masks in the output file, see

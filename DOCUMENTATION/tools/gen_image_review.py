@@ -53,6 +53,41 @@ def collect_bitmaps():
     return assets
 
 
+CODE_BLOCK_RE = re.compile(r"^(?P<indent>\s*)\.\.\s+code-block::\s*(?P<lang>\S+)\s*$")
+
+
+def extract_code_block(lines, start):
+    """Extract the code-block following the review marker at/after `start`."""
+    cb_idx = None
+    lang = "text"
+    for i in range(start, min(len(lines), start + 30)):
+        m = CODE_BLOCK_RE.match(lines[i])
+        if m:
+            cb_idx = i
+            lang = m.group("lang")
+            break
+    if cb_idx is None:
+        return None
+    body = []
+    content_indent = None
+    for line in lines[cb_idx + 1 :]:
+        if not line.strip():
+            if body:
+                body.append("")
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        if content_indent is None:
+            if indent == 0:
+                break
+            content_indent = indent
+        if indent < content_indent:
+            break
+        body.append(line[content_indent:])
+    while body and not body[-1].strip():
+        body.pop()
+    return {"line": cb_idx + 1, "lang": lang, "text": "\n".join(body)}
+
+
 def parse_rst_refs(assets):
     refs = defaultdict(list)  # asset -> list of dicts
     unresolved = []
@@ -69,6 +104,11 @@ def parse_rst_refs(assets):
         for idx, line in enumerate(lines):
             m = DIRECTIVE_RE.match(line)
             if not m:
+                continue
+            # Skip directives added as temporary review replacements directly
+            # after an IMAGE-REVIEW marker (they are new representations, not
+            # original page references).
+            if any("IMAGE-REVIEW-" in l for l in lines[max(0, idx - 4) : idx]):
                 continue
             target = m.group("target")
             # strip quotes if any
@@ -87,6 +127,7 @@ def parse_rst_refs(assets):
             dir_indent = len(m.group("indent").expandtabs(8))
             # Look within 30 lines after the directive, stopping at the next
             # structural element (directive/comment/heading) that is not the marker.
+            code_block = None
             window = lines[idx + 1 : idx + 31]
             for wi, wline in enumerate(window):
                 stripped = wline.strip()
@@ -107,6 +148,7 @@ def parse_rst_refs(assets):
                     if "code-block::" in text:
                         stacked = True
                         replacement = "code-block"
+                        code_block = extract_code_block(lines, idx + 1 + wi)
                     else:
                         for fl in follow:
                             dm = DIRECTIVE_RE.match(fl)
@@ -133,6 +175,7 @@ def parse_rst_refs(assets):
                     "subst": bool(m.group("subst")),
                     "stacked": stacked,
                     "stacked_replacement": replacement,
+                    "code_block": code_block,
                     "exists": exists,
                 }
             )
@@ -289,7 +332,24 @@ def build_body(assets, refs, conf_assets, manifest, unresolved):
         lines.append("")
         lines.append(f".. image:: {quote_uri(e['asset'])}")
         lines.append("")
-        if e["replacement"]:
+        if e["replacement"] == "code-block":
+            code = next((r["code_block"] for r in e["refs"] if r.get("code_block")), None)
+            lines.append("**New (transcribed code block):**")
+            lines.append("")
+            if code:
+                src_ref = next((r for r in e["refs"] if r.get("code_block")), None)
+                if src_ref:
+                    lines.append(f"Source: :doc:`{src_ref['doc']}` (line {code['line']})")
+                    lines.append("")
+                lines.append(f".. code-block:: {code['lang']}")
+                lines.append("")
+                for cl in code["text"].splitlines():
+                    lines.append(("   " + cl) if cl else "")
+                lines.append("")
+            else:
+                lines.append("*(code block not found next to review marker)*")
+                lines.append("")
+        elif e["replacement"]:
             lines.append("**New:**")
             lines.append("")
             lines.append(f".. image:: {quote_uri(e['replacement'])}")

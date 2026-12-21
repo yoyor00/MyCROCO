@@ -85,6 +85,12 @@ Then compile and run the test case in it:
 
             GRAV_ADJ results : density front evolution for a medium resolution of 500m.
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/test_cases_gravadj_opt.png
+   :scale: 50 %
+
 
 .. raw:: latex
 

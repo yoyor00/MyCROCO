@@ -77,6 +77,12 @@ required.
 .. image:: figures/river_riverposition.jpg
 	:scale: 75 %
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/river_riverposition.svg
+   :scale: 75 %
+
 When using **PSOURCE_MASS**,  Isrc and Jsrc refer to the i,j index of the rho cell it flows into. 
 In this case there is no need to be along land/sea boundary
 
@@ -166,6 +172,12 @@ meaning differs between **PSOURCE** and **PSOURCE_MASS**:
   crossing direction), as shown below:
 
   .. image:: figures/river_dsrc_qbardir.png
+     :width: 50%
+
+  ..
+     IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+  .. image:: figures/river_dsrc_qbardir.svg
      :width: 50%
 
   .. warning::

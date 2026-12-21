@@ -15,6 +15,11 @@ and an arbitrary number of embedding levels.
 
 .. image:: figures/nesting_timestepping.png
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/nesting_timestepping.svg
+
 A recursive integration procedure manages the time evolution for the child grids during the time step of 
 the parent grids (Fig. 2). In order to preserve the CFL criterion, for a typical coefficient of refinement 
 (say, a factor of 3 for a 5 km resolution grid embedded in a 15 km grid), for each parent time step the 

@@ -52,6 +52,12 @@ Then compile and run the test case in it:
 
             OVERFLOW results : initial state (up) and density evolution (down)
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/test_cases_overflow_opt.png
+   :scale: 50 %
+
 .. raw:: latex
 
     \clearpage

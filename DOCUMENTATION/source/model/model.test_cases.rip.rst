@@ -126,6 +126,12 @@ Then compile and run the test case in it:
 
             RIP results : velocity
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/test_cases_rip_opt.png
+   :scale: 50 %
+
 
 .. raw:: latex
 

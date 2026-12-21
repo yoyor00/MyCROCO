@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 407" width="630" height="407">
+<g font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<rect x="91.0" y="8.0" width="535.0" height="8.0" fill="#0000ff"/>
+<rect x="91.0" y="343.0" width="535.0" height="8.0" fill="#0000ff"/>
+<rect x="91.0" y="8.0" width="8.0" height="343.0" fill="#0000ff"/>
+<rect x="618.0" y="8.0" width="8.0" height="343.0" fill="#0000ff"/>
+<rect x="181.3" y="12.0" width="3.0" height="335.0" fill="#000000"/>
+<rect x="269.2" y="12.0" width="3.0" height="335.0" fill="#000000"/>
+<rect x="357.0" y="12.0" width="3.0" height="335.0" fill="#000000"/>
+<rect x="444.8" y="12.0" width="3.0" height="335.0" fill="#000000"/>
+<rect x="532.7" y="12.0" width="3.0" height="335.0" fill="#000000"/>
+<rect x="95.0" y="94.2" width="527.0" height="3.0" fill="#000000"/>
+<rect x="95.0" y="178.0" width="527.0" height="3.0" fill="#000000"/>
+<rect x="95.0" y="261.8" width="527.0" height="3.0" fill="#000000"/>
+<rect x="270.7" y="263.2" width="87.8" height="83.8" fill="#808080"/>
+<polygon points="78.0,23.5 60.0,23.5 60.0,26.5 78.0,26.5" fill="#000000"/><polygon points="58.5,25.0 58.5,347.0 61.5,347.0 61.5,25.0" fill="#000000"/><polygon points="60.0,348.5 78.0,348.5 78.0,345.5 60.0,345.5" fill="#000000"/>
+<text x="6.0" y="397.0" font-size="20" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">Total domain</text>
+<text x="370.0" y="397.0" font-size="20" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">Sub domain</text>
+<polygon points="350.8,346.4 315.3,304.5 313.8,305.8 349.2,347.6" fill="#000000"/>
+</g>
+</svg>

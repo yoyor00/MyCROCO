@@ -14,6 +14,13 @@ step algorithm is described in :cite:t:`shchepetkin_regional_2005` and is summar
    
    Fig: schematic view of the Croco predictor-corrector hydrostatic kernel 
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/timestepping_opt.png
+   :scale: 37 %
+   :align: center
+
 **General structure of the time-stepping:**
 
 ::
@@ -32,6 +39,13 @@ This scheme is used to integrate 3D advection, the pressure gradient term, the c
 which are all contained in the :math:`{\rm RHS}` operator (the time tendencies). 
 
 .. figure:: figures/timestepping_3Dequations.png
+   :scale: 30 %
+   :align: center
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/timestepping_3Dequations_opt.png
    :scale: 30 %
    :align: center
 
@@ -66,6 +80,13 @@ Tracers-momentum coupling
 -------------------------
 
 .. figure:: figures/timestepping_veltra_cpl.png
+   :scale: 30 %
+   :align: center
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/timestepping_veltra_cpl_opt.png
    :scale: 30 %
    :align: center
 
@@ -114,6 +135,13 @@ Barotropic mode
    :scale: 30 %
    :align: center
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/timestepping_barotropic_opt.png
+   :scale: 30 %
+   :align: center
+
 **Generalized forward-backward (predictor-corrector)**
 
 1. AB3-type extrapolation
@@ -152,6 +180,13 @@ Baroclinic-barotropic coupling
    :scale: 30 %
    :align: center
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/timestepping_baro_cpl_opt.png
+   :scale: 30 %
+   :align: center
+
 Slow forcing term of the barotropic by the baroclinic is extrapolated
 
 .. math::
@@ -166,6 +201,13 @@ Barotropic integration from :math:`n` to :math:`n+M^{*} \Delta \tau`  (:math:`M^
    :scale: 50 %
    :align: center
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/Shortstep.svg
+   :scale: 50 %
+   :align: center
+
 Because of predictor-corrector integration two barotropic filters are needed
 
 * :math:`\left< \zeta \right>^{n+1} \rightarrow \;` update of the vertical grid 
@@ -173,6 +215,13 @@ Because of predictor-corrector integration two barotropic filters are needed
 * :math:`\left<\left< U \right>\right>^{n+\frac{1}{2}} \rightarrow \;` correction of baroclinic velocities at time :math:`n+\frac{1}{2}` 
 
 .. figure:: figures/filters.png
+   :scale: 50 %
+   :align: center
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/filters_opt.png
    :scale: 50 %
    :align: center
 

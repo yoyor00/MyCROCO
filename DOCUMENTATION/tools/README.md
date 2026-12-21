@@ -2,22 +2,91 @@
 
 Temporary infrastructure used to track the conversion of documentation bitmaps
 to SVG / code blocks / optimised PNGs. It is meant to be removed at final cleanup.
+Old bitmaps, review markers, `image_review.rst` and this tooling are intentionally
+left in place for user approval; no commit/push or final cleanup is done here.
 
 ## Files
 
 - `gen_image_review.py` — scans `DOCUMENTATION/source/**/*.rst` and `conf.py`,
-  collects bitmap assets and page references, and generates the temporary
-  `DOCUMENTATION/source/image_review.rst` review page. `--check` exits non-zero
-  when the generated page is stale (timestamps ignored).
+  collects bitmap assets (including `*_opt.*` siblings) and page references, and
+  generates the temporary `DOCUMENTATION/source/image_review.rst` review page.
+  Supports `replacement: "code-block"` by extracting the transcribed code block
+  after the `IMAGE-REVIEW-CODE` marker. `--check` exits non-zero when the
+  generated page is stale (timestamps ignored).
+- `verify_images.py` — strict manifest/reference verification: no pending/unknown
+  assets, every bitmap (including `*_opt.*`) has a manifest entry, every
+  replacement target exists, every page reference for an asset with a
+  replacement is stacked, and stacked code blocks are present. Prints a compact
+  per-asset table (asset, kind, status, replacement, refs, stacked).
 - `convert_assets.py` — mechanical conversions, dry-run by default:
-  - `--mode vector` (`.pdf`/`.eps` -> `<stem>.svg` via `pdftocairo`, fallback `gs`/`inkscape`)
-  - `--mode recompress` (bitmap -> `<stem>_opt.<ext>`, pixel-lossless only unless `--max-width`)
+  - `--mode vector` (`.pdf`/`.eps` -> `<stem>.svg`; requires `--only`)
+  - `--mode recompress` (bitmap -> `<stem>_opt.<ext>`; pixel-lossless unless
+    `--max-width` or `--jpeg-quality` is supplied, in which case pixel-identity
+    is not enforced and visual legibility must be checked)
   - `--mode jpeg2png` (`.jpeg`/`.jpg` -> `.png`, pixel-identical and only kept if smaller)
-  - `--only <asset>`, `--apply` to write outputs and update the manifest.
+  - `--only <asset>`, `--apply`, `--list` (list matching inputs with manifest
+    kind/status; without `--mode` it scans all modes), `--max-width`,
+    `--jpeg-quality`.
+  - Excludes `*_opt.*` inputs to prevent recursion, auto-adds manifest entries
+    for generated `_opt` siblings, and skips recompress on assets already
+    converted to SVG or marked converted.
+- `triage_images.py` — inventory/triage report (`path, dimensions, mode, bytes,
+  kind, status, refs, stacked`); `--pending`, `--unstacked`, `--markdown`.
+- `check_svg.py` — validates every new SVG: XML parse, `viewBox` or
+  width/height, no `<image>` raster embeds, no scripts/external URLs, reports
+  text/fonts/size; `--render` rasterizes with ImageMagick at 150 dpi to `/tmp`
+  and checks non-empty output.
+- `svg_src/generate_schematics.py` — reproducible generator for the
+  hand-authored schematic/logo SVGs.
 - `image_review_status.json` — manifest keyed by source-relative asset path.
   Allowed `kind`: `code | branding | plot | schematic | raster | site-asset`.
   Allowed `status`: `pending | converted | optimized | not-convertible | dead | site-asset`.
   Unknown assets default to `kind: unknown`, `status: pending`.
+
+## Repeatable workflow commands
+
+```bash
+# Inventory / pending / unstacked worklist
+python3 DOCUMENTATION/tools/triage_images.py --pending
+python3 DOCUMENTATION/tools/triage_images.py --unstacked
+
+# Mechanical recompress for one asset (lossless first, then explicit lossy/downscale if needed)
+python3 DOCUMENTATION/tools/convert_assets.py --mode recompress --only <asset> --apply
+python3 DOCUMENTATION/tools/convert_assets.py --mode recompress --only <asset> --max-width 900 --apply
+python3 DOCUMENTATION/tools/convert_assets.py --mode recompress --only <asset> --jpeg-quality 85 --apply
+python3 DOCUMENTATION/tools/convert_assets.py --mode jpeg2png --only <asset> --apply
+
+# Regenerate schematic/logo SVGs and validate all SVGs
+python3 DOCUMENTATION/tools/svg_src/generate_schematics.py
+python3 DOCUMENTATION/tools/check_svg.py --render
+
+# Regenerate review page, staleness check, strict verification
+python3 DOCUMENTATION/tools/gen_image_review.py
+python3 DOCUMENTATION/tools/gen_image_review.py --check
+python3 DOCUMENTATION/tools/verify_images.py
+
+# Local Sphinx validation
+/tmp/croco_doc_venv/bin/sphinx-build -b html DOCUMENTATION/source /tmp/croco_doc_html
+/tmp/croco_doc_venv/bin/sphinx-build -b latex DOCUMENTATION/source /tmp/croco_doc_latex
+# optional PDF smoke test (latexmk absent): pdflatex -interaction=nonstopmode crocodoc.tex
+```
+
+## SVG quality standard
+
+- Clean explicit `viewBox` plus width/height; transparent background.
+- Generic font stack `DejaVu Sans, Helvetica, Arial, sans-serif`; text is
+  verified through `check_svg.py --render` (ImageMagick 150 dpi) and through the
+  LaTeX build, which rasterizes SVG via `sphinx.ext.imgconverter`/ImageMagick.
+- Shapes use **solid fills only** (rectangles/polygons/paths, filled rings and
+  ribbons for lines/curves). ImageMagick's built-in SVG renderer (used when
+  `rsvg-convert` is unavailable, as in CI) does not render SVG `stroke`
+  attributes reliably and ignores `<pattern>` fills, so fill-only SVG is
+  required for predictable PDF output.
+- No embedded raster `<image>`, external CSS/fonts/URLs, or scripts.
+- Palette/stroke widths/arrows consistent with the original documentation
+  diagrams; labels readable at the original `:scale:`/`:width:` display size.
+- Programmatic diagrams are regenerated from `tools/svg_src/`; hand-authored
+  SVGs are minimal and checked with `check_svg.py`.
 
 ## Review markup conventions (temporary)
 
@@ -37,7 +106,6 @@ Code screenshot replaced by a code block:
 
 ```rst
 .. image:: figures/parallel/parallel_mpi_routine.png
-  :scale: 50 %
 
 ..
    IMAGE-REVIEW-CODE: temporary transcription of the screenshot above
@@ -52,72 +120,114 @@ Insertion rules:
 - Place the marker + new directive **after the complete original directive
   block** (all options and caption paragraph), at the same indentation.
 - Use plain `.. image::` (not `.. figure::`) for the new image so captions and
-  numbering are not duplicated; copy `:scale:`/`:width:`/`:align:` options.
+  numbering are not duplicated; copy `:scale:`/`:width:`/`:align:`/`:height:`.
 - For substitutions (`|ex1|`, `|ex2|`, `|foo|`) add a parallel substitution
-  name (`|ex1-svg|`) and reference it from a temporary row/paragraph with the
-  same markers.
+  name (`|ex1-svg|`, `|foo-opt|`) and reference it from a temporary row/paragraph
+  with the same markers.
 - Only add review references for assets that actually have a replacement;
-  pending assets stay untouched in the pages and are listed on the review page.
+  `not-convertible` assets stay untouched and are listed on the review page.
 
-## Per-batch loop
+## Batch outcomes (this pass)
 
-1. Pick a batch class (code screenshots / branding / plots / schematics /
-   remaining raster).
-2. Run `python3 DOCUMENTATION/tools/convert_assets.py --mode <mode> --dry-run`,
-   review, then `--apply`. For non-mechanical assets add a hand-authored SVG or
-   `code-block` and set the manifest entry to `converted` with a note.
-3. Stack the new reference in the `.rst` with the `IMAGE-REVIEW-*` marker
-   following the insertion rules above. Hot spots: `model/model.modules.sediment_mustang.rst`
-   (17 refs), `model/model.test_cases.sediment.rst` (29 refs),
-   `model/model.numerics.timestepping.rst` (7), `model/model.numerics.advec.rst`
-   (4), `model/model.grid.rst` substitutions, `model/model.river.rst:168` indented.
-4. Run `python3 DOCUMENTATION/tools/gen_image_review.py` and confirm the
-   `stacked refs` counter increased.
-5. Update `image_review_status.json` (`status`, `replacement`, `notes`) and
-   commit per batch.
+Generator/manifest source of truth: **213 bitmap assets** (126 original bitmap
+assets plus generated `_opt`/converted siblings), **115 page references**,
+**108 stacked refs** (the 7 remaining unstacked refs are the `not-convertible`
+assets, which have no replacement). Manifest status counts: `converted: 22`
+(includes SVG targets and code-block assets), `optimized: 187`, `not-convertible: 7`.
+(The previous README's `sediment_mustang 17 / sediment 29` counts were stale;
+generator output is authoritative.)
+
+- **Code screenshots (3 assets, `code` / `converted` / `code-block`)**:
+  `parallel_mpi_routine.png`, `parallel_openmp_region1.png`,
+  `parallel_openmp_region2.png` transcribed into `fortran` code blocks in
+  `model/model.parallel.rst`; old screenshots retained above; review page
+  renders both old image and extracted code block.
+- **Schematics / diagrams (15 SVG conversions + optimized fallback)**:
+  14 clean fill-only SVGs generated by `tools/svg_src/generate_schematics.py`
+  (`parallel_mpi`, `parallel_mpi_example1/2`, `parallel_openmp_example1/2`,
+  `parallel_openmp`, `grid_adv`, `Shortstep`, `river_riverposition`,
+  `foil/Metropolis_3`, `weno5z`, `river_dsrc_qbardir`, `river_reducsection`,
+  `nesting_timestepping`), plus `cpl_scheme_pour_doc.svg` re-authored as a
+  full clean fill-only vector reconstruction because `pdftocairo` output
+  embedded 24 raster images and failed ImageMagick rendering. The reconstruction
+  retains the complete diagram content (OCE timeline row numbers 1-6, the
+  "OASIS time lines for ocean and wave fields" legend, `wave_ini`, `oce_ini`,
+  and all coupling markers) and matches the original 720x540 layout.
+  `cpl_workflow.png` is visually a
+  different workflow diagram and stays stacked as `cpl_workflow_opt.png`.
+  Remaining complex schematics (MUSTANG diagrams, timestepping, obstruction,
+  FOIL, STOGEN, cpl_in_ww3, etc.) were losslessly recompressed where smaller;
+  `timestepping.png` and `timestepping_barotropic.png` were additionally
+  downscaled (750px/800px max width) with visual legibility checked.
+- **Branding / site assets (`_static`)**:
+  `logo_CROCO_2.svg` is a clean fill-only vector candidate beside
+  `logo_CROCO_2.png` (crocodile silhouette traced from the original PNG,
+  recreated waves/wordmark/tagline); `conf.py html_logo` wiring is intentionally
+  left on PNG pending theme verification. `croco_index.jpg` is losslessly optimized to
+  `croco_index_opt.jpg`; `index.rst` keeps `|foo|` on the original and adds a
+  temporary `|foo-opt|` review reference. `favicon_CROCO.png` and
+  `bandeau_tutelles.png` have pixel-identical optimized `_opt` copies, but
+  `conf.py html_favicon` / `latex_logo` wiring deliberately remains on the
+  original PNGs (browser/LaTeX reliability; multi-institution logo strip has no
+  clean vector reconstruction).
+- **Plots (matplotlib-style, ~61 original assets)**:
+  no generating scripts/data exist in the repository, so plots were not
+  silently reconstructed. Lossless `magick -strip` recompression succeeded and
+  was stacked as `*_opt.png` for the large majority (pixel-identical, smaller).
+  JPEGs were optimized via `convert_assets.py` (pixel-identical strip/optimize
+  where smaller); `jpeg2png` remains `not-convertible` for the two advection
+  JPEGs because the PNG is pixel-identical but larger.
+- **Remaining rasters/maps/photos**: `parallel_mpi_noland_benguela.png`
+  (bathymetry screenshot) and large PNG/JPEG rasters were losslessly optimized
+  with `*_opt.*` siblings; `fig_bioturb_Db1.jpg` used explicit JPEG quality 85
+  with visual legibility checked.
+- **Not-convertible (7 assets, original kept and referenced)**:
+  - `model/figures/cpl_in_ww3.png` — lossless and 900px downscale both larger.
+  - `model/figures/mustang/diffusion_sed11.jpg` — lossless and quality-85 both larger.
+  - `model/figures/test_cases/test_cases_equator_sections.png` — lossless and 700px downscale larger.
+  - `model/figures/test_cases/test_cases_tank_series.png` — lossless and 600px downscale larger.
+  - `tutos/figures/tuto_littoral_bathy.png` — lossless recompress larger.
+  - `tutos/figures/Non_monotonic_advection_schemes.jpeg` — jpeg2png pixel-identical but larger.
+  - `tutos/figures/monotonic_or_quasi_monotonic_advection_schemes.jpeg` — jpeg2png pixel-identical but larger.
+
+## WebP / AVIF decision
+
+WebP/AVIF are intentionally **not** adopted for replacements. The LaTeX builder
+rasterizes/converts SVG and image formats through ImageMagick, and CI codec
+support is not guaranteed; the review workflow requires predictable Sphinx HTML
+and PDF handling across the local and CI toolchains.
 
 ## CI SVG finding
 
 CI builds from the `croco_docker_REPOS/sphinx_pdf` image (which installs its own
 requirements, not `DOCUMENTATION/requirements.txt`) and has `imagemagick` but no
 `inkscape`/`rsvg-convert`/`cairosvg`. `sphinx.ext.imgconverter` is enabled in
-`conf.py`; a local probe with `svg_pdf_test.svg` showed Sphinx converts SVG to a
-raster image through ImageMagick for the LaTeX builder without policy errors,
-and the HTML build embeds the SVG natively. `image_conversion_dpi = 150` controls
-only that raster fallback. If the CI ImageMagick policy blocks conversion, the
-documented fallback is `sphinxcontrib-svg2pdfconverter` + `cairosvg` in
-`DOCUMENTATION/requirements.txt` and `pip install sphinxcontrib-svg2pdfconverter cairosvg`
-in the `.docs` job of `.gitlab-ci.yml`, switching the extension name in `conf.py`.
+`conf.py`; a local probe showed Sphinx converts SVG to a raster image through
+ImageMagick for the LaTeX builder, and the HTML build embeds the SVG natively.
+`image_conversion_dpi = 150` controls only that raster fallback. All new SVGs
+are fill-only and were checked with `check_svg.py --render` so they rasterize
+correctly with ImageMagick's internal SVG renderer. If the CI ImageMagick policy
+blocks conversion, the documented fallback is `sphinxcontrib-svg2pdfconverter`
++ `cairosvg` in `DOCUMENTATION/requirements.txt` and
+`pip install sphinxcontrib-svg2pdfconverter cairosvg` in the `.docs` job of
+`.gitlab-ci.yml`, switching the extension name in `conf.py`.
 
 Note: a branch push alone does not trigger a GitLab pipeline with the current
 `workflow:rules` (only default branch / MR / web / api / schedule); CI logs for
 this branch require opening an MR or running a web pipeline.
 
-## Known batch outcomes
-
-- Code screenshots: `pending` — transcription needs visual reading (first one,
-  `parallel_mpi_routine.png`, transcribed in the first batch).
-- Branding (`_static/logo_CROCO_2.png`, `favicon_CROCO.png`,
-  `bandeau_tutelles.png`, `croco_index.jpg`): `site-asset` — keep current
-  `conf.py` wiring; favicon and `latex_logo` must stay PNG unless a vector
-  source is supplied.
-- Plots: `not-convertible` for now — no generating scripts (`savefig`) exist in
-  the repo; requires original simulation output/scripts.
-- Schematics: `pending` except `model/figures/cpl_scheme_pour_doc.pdf`
-  (converted to SVG; verify visually before swapping for `cpl_workflow.png`;
-  note that LaTeX rasterizes SVG at 150 dpi, which will cap detail in PDF);
-  no vector sources for the rest.
-- JPEG advection figures: `jpeg2png` was pixel-identical but produced larger
-  PNGs, so marked `not-convertible` and the JPEGs are kept.
-
 ## Deferred final-cleanup checklist (do not run yet)
 
-1. `grep -rn "IMAGE-REVIEW-" DOCUMENTATION/source` and remove every temporary
-   marker plus the old directive/image it pairs with.
+1. `grep -rn "IMAGE-REVIEW-" DOCUMENTATION/source` and
+   `grep -rn "Review image:" DOCUMENTATION/source` and remove every temporary
+   marker, the old directive/image it pairs with, and the visible
+   `Review image: |...|` paragraphs (`index.rst:60`, `model.grid.rst:106,117`).
 2. Delete `DOCUMENTATION/source/image_review.rst` and the `IMAGE-REVIEW-BEGIN/END`
-   block in `DOCUMENTATION/source/index.rst`.
-3. Delete `DOCUMENTATION/tools/gen_image_review.py`,
-   `convert_assets.py`, `image_review_status.json`, `README.md`.
+   block in `DOCUMENTATION/source/index.rst` (including the temporary `|foo-opt|`
+   review row/paragraph if added).
+3. Delete `DOCUMENTATION/tools/gen_image_review.py`, `convert_assets.py`,
+   `triage_images.py`, `check_svg.py`, `verify_images.py`, `svg_src/`,
+   `image_review_status.json`, `README.md`.
 4. Remove old bitmaps that have an accepted replacement (including
    `model/figures/cpl_scheme_pour_doc.pdf` once its SVG is accepted, and any
    JPEG originals superseded by a PNG).

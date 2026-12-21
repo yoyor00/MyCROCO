@@ -73,6 +73,13 @@ depending on their bending angle.
 
     Description of the effect of flexibility on obstructions
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/obstruction_flexibility_opt.png
+   :width: 12cm
+   :align: center
+
 .. _OBST_equations:
 
 The main formulations (cylinder case) of the module are :

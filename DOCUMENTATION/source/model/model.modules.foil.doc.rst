@@ -27,6 +27,14 @@ equations and parameter values.
 
     Main components and environmental forcing of the FOIL model.
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/foil/figure_FOIL_opt.png
+   :width: 20cm
+   :align: center
+   :alt: Main components and environmental forcing of the FOIL model
+
 The individual-based model (IBM) describes life-history trajectories in time
 and three-dimensional space. Each numerical particle represents a group of
 individuals that share the same properties, following a super-individual
@@ -288,6 +296,14 @@ distribution.
     :alt: Illustration of active movement for juvenile and adult fish
 
     Illustration of active movement for juvenile and adult fish.
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/foil/Metropolis_3.svg
+   :width: 10cm
+   :align: center
+   :alt: Illustration of active movement for juvenile and adult fish
 
 After an accepted move, the particle is placed randomly within the destination
 cell. Movement attempts are scheduled according to fish length and the CROCO
@@ -1142,4 +1158,4 @@ In summary, if you want to do a restart:
     may not be very robust.
     The documentation will be extended in future releases to describe the 
     automatic management of save and restart configurations together 
-    with their associated input files. 
+    with their associated input files.

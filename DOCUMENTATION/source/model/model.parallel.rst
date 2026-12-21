@@ -51,6 +51,11 @@ OpenMP (``#define OPENMP``)
 
 .. image:: figures/parallel/parallel_openmp.png
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/parallel/parallel_openmp.svg
+
 
 **Variables in param.h:**
 
@@ -67,6 +72,11 @@ NPP=8, NSUB_X=2, NSUB_E=4
 
 .. image:: figures/parallel/parallel_openmp_example1.png
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/parallel/parallel_openmp_example1.svg
+
 Each thread computes **one** sub-domain.
 
 **Example 2:**
@@ -75,6 +85,11 @@ Still one node with 8 cores:
 NPP=8, NSUB_X=2, NSUB_E=8
 
 .. image:: figures/parallel/parallel_openmp_example2.png
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/parallel/parallel_openmp_example2.svg
 
 Each thread computes **two** sub-domains.
 
@@ -90,11 +105,39 @@ Each thread computes **two** sub-domains.
 
   Example of a parallel region
 
+..
+   IMAGE-REVIEW-CODE: temporary transcription of the screenshot above
+
+.. code-block:: fortran
+
+   C$OMP PARALLEL
+       Call step3D_t_thread()
+   C$OMP END PARALLEL
+
 
 .. figure:: figures/parallel/parallel_openmp_region2.png
   :scale: 50 %    
 
   Inside a parallel region
+
+..
+   IMAGE-REVIEW-CODE: temporary transcription of the screenshot above
+
+.. code-block:: fortran
+
+   Do tile=my_first,my_last  ! Loop on the tiles computed
+                              ! by the current thread
+       Call compute_1(tile)  ! No Synchronisation needed
+       Call compute_2(tile)  ! by these procedures
+   Enddo
+   C$OMP BARRIER ! synchronisation
+
+   Do tile=my_first,my_last  ! Loop on the tiles computed
+                              ! by the current thread
+       Call compute_3(tile)  ! No Synchronisation needed
+       Call compute_4(tile)  !
+   Enddo
+   C$OMP BARRIER ! synchronisation
 
 Here Compute_1 and Compute_2 cannot write to the same index of a global array.
 
@@ -112,6 +155,12 @@ MPI (``#define MPI``)
 .. image:: figures/parallel/parallel_mpi.png
   :scale: 66 %    
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/parallel/parallel_mpi.svg
+   :scale: 66 %
+
 
 **Example 1:**
 
@@ -123,6 +172,12 @@ MPI (``#define MPI``)
 .. image:: figures/parallel/parallel_mpi_example1.png
   :scale: 50 %    
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/parallel/parallel_mpi_example1.svg
+   :scale: 50 %
+
 **Example 2:**
 
 8 cores:
@@ -132,6 +187,12 @@ MPI (``#define MPI``)
 
 .. image:: figures/parallel/parallel_mpi_example2.png
   :scale: 50 %
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/parallel/parallel_mpi_example2.svg
+   :scale: 50 %
 
 
 .. _parallel_mpi_noland:
@@ -150,6 +211,12 @@ ocean point are assigned a CPU.
 
   Example of a regular decomposition (left) compared to the same decomposition with
   land-only processors excluded (right, white subdomains).
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/parallel/parallel_mpi_noland_atlantic_opt.png
+   :scale: 60 %
 
 With this option, the relation ``NNODES = NP_XI x NP_ETA`` no longer holds: ``NNODES``
 is the (smaller) number of CPUs actually used, once land-only subdomains have been
@@ -189,6 +256,12 @@ visualize the decomposition:
   Visualization of a decomposition for the Benguela test case: each number is a CPU
   rank assigned to a subdomain containing ocean points; land-only subdomains (shaded)
   are excluded.
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/parallel/parallel_mpi_noland_benguela_opt.png
+   :scale: 60 %
 
 **2. Using the decomposition in CROCO**
 
@@ -230,6 +303,12 @@ Parallel/sequential correspondence:
 .. figure:: figures/parallel/parallel_local_global.png
   :scale: 50 %
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/parallel/parallel_local_global_opt.png
+   :scale: 50 %
+
 The top image depicts a decomposition of the domain into 2 sub-domains.
 
 The bottom image shows the indices for the total (sequential) domain.
@@ -242,6 +321,12 @@ Example : 2 MPI domains, with 2 sub-domains for each MPI rank (with or without O
 
 .. image:: figures/parallel/parallel_mpi_decomp.png
   :scale: 50 %
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/parallel/parallel_mpi_decomp_opt.png
+   :scale: 50 %
 
 ``Istr``, ``Iend`` are the limits of the sub-domains (without overlap).
 They are calculated at the beginning of the subroutine by including
@@ -278,6 +363,12 @@ CROCO makes use of 2 or 3 ghost cells depending on the chosen numerical schemes.
 .. image:: figures/parallel/parallel_mpi_exchange1.png
   :scale: 50 %
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/parallel/parallel_mpi_exchange1_opt.png
+   :scale: 50 %
+
 
 In the example above (2 ghost cells), for correct exchanges, after computation:
 
@@ -286,6 +377,12 @@ In the example above (2 ghost cells), for correct exchanges, after computation:
    
 .. image:: figures/parallel/parallel_mpi_index.png
   :scale: 50 %
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/parallel/parallel_mpi_index_opt.png
+   :scale: 50 %
 
 ``IstrU`` is the lower limit of validity of the ``U`` points.
 

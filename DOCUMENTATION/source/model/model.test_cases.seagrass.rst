@@ -16,6 +16,12 @@ measured 0.45 m downstream of the leading edge of the vegetation patch.
 
             Description of the experiment modelled with SEAGRASS test case
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/test_cases_seagrass_description_opt.png
+   :align: center
+
 All the necessary files to run the test case are provided in the `TEST_CASES/SEAGRASS` 
 directory (``cppdefs_SEAGRASS.h``, ``param_SEAGRASS.h``, ``croco_SEAGRASS.nml``).
 
@@ -112,6 +118,12 @@ for details for the others configurations.
             leading edge of the vegetation patch for 4 speed values (V1 to V4) 
             for T4 seagrass characteristics (modelled in blue, measured in grey) 
             and modelled canopy (green).
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/test_cases_seagrass_results_opt.png
+   :align: center
 
 .. raw:: latex
 

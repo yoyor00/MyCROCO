@@ -50,3 +50,11 @@ in the following years.
 
 .. |foo| image:: _static/croco_index.jpg
          :scale: 15 %
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. |foo-opt| image:: _static/croco_index_opt.jpg
+         :scale: 15 %
+
+Review image: |foo-opt|

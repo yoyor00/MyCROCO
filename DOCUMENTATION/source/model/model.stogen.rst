@@ -118,6 +118,12 @@ interfacing.
    
    Fig: schematic of the interfacing of STOGEN with CROCO 
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/stogen_diag_opt.png
+   :align: center
+
 .. _stochastic-modules:
 
 Stochastic modules

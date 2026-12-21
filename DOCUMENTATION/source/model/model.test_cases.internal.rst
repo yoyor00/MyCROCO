@@ -72,6 +72,12 @@ Then compile and run the test case in it:
 
       INTERNAL results : generation of an internal wave
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/test_cases_internal_rho_opt.png
+   :scale: 50 %
+
 .. raw:: latex
 
     \clearpage

@@ -95,6 +95,12 @@ The ``croco.nml`` file contains the following parameters to set up the two river
 
             RIVER results : river plume
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/test_cases_river_salt_opt.png
+   :scale: 40 %
+
 .. raw:: latex
 
     \clearpage
