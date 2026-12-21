@@ -104,6 +104,12 @@ Then compile and run the test case in it:
 
             KH_INST results : instability generation
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/test_cases_khinst_opt.png
+            :scale: 50 %
+
 
 .. raw:: latex
 

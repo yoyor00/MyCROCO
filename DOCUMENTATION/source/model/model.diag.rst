@@ -283,6 +283,12 @@ The thresholds are defined and can be modified in the **croco.nml** file (or **c
 
    Fig: Example of mixing and mixed layer depth from various criteria (hbl from mixing scheme KPP, temperature vertical diffusion coefficient AKt, and density) on a Pacific configuration. The right panels display the vertical profiles of temperature, salinity and AKt, at the position of the red cross on maps. The different mixing and mixed layer depth are indicated by dotted lines, showing the variability of those depth depending on the chosen criterion.
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/mld_from_various_criteria_opt.png
+   :align: center
+
 
 Budget terms outputs
 ~~~~~~~~~~~~~~~~~~~~

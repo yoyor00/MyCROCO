@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+"""Generate DOCUMENTATION/source/image_review.rst (temporary image review page).
+
+Stdlib only, Python 3.8+. Runnable from the repository root or DOCUMENTATION/.
+"""
+import argparse
+import difflib
+import json
+import os
+import re
+import sys
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+TOOLS_DIR = Path(__file__).resolve().parent
+DOC_DIR = TOOLS_DIR.parent
+SOURCE_DIR = DOC_DIR / "source"
+MANIFEST = TOOLS_DIR / "image_review_status.json"
+OUTPUT = SOURCE_DIR / "image_review.rst"
+
+BITMAP_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff"}
+SKIP_PARTS = {("tutos", "old"), ("_build",)}
+
+DIRECTIVE_RE = re.compile(
+    r"^(?P<indent>\s*)\.\.\s+(?:\|(?P<subst>[^|]+)\|\s+)?(?P<kind>image|figure)::\s+(?P<target>\S+)\s*$"
+)
+CONF_ASSET_RE = re.compile(r"^\s*(html_logo|html_favicon|latex_logo)\s*=\s*['\"]([^'\"]+)['\"]", re.M)
+
+
+def rel_posix(path, base):
+    return Path(os.path.relpath(str(path), str(base))).as_posix()
+
+
+def skipped(path):
+    parts = Path(path).parts
+    for i in range(len(parts) - 1):
+        if (parts[i], parts[i + 1]) in SKIP_PARTS:
+            return True
+    return "_build" in parts
+
+
+def collect_bitmaps():
+    assets = {}
+    for p in SOURCE_DIR.rglob("*"):
+        if not p.is_file():
+            continue
+        if p.suffix.lower() not in BITMAP_EXTS:
+            continue
+        if skipped(p):
+            continue
+        assets[rel_posix(p, SOURCE_DIR)] = p
+    return assets
+
+
+def parse_rst_refs(assets):
+    refs = defaultdict(list)  # asset -> list of dicts
+    unresolved = []
+    for rst in sorted(SOURCE_DIR.rglob("*.rst")):
+        if rst.name == "image_review.rst":
+            continue
+        if skipped(rst):
+            continue
+        try:
+            lines = rst.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        rst_rel = rel_posix(rst, SOURCE_DIR)
+        for idx, line in enumerate(lines):
+            m = DIRECTIVE_RE.match(line)
+            if not m:
+                continue
+            target = m.group("target")
+            # strip quotes if any
+            if len(target) >= 2 and target[0] == target[-1] and target[0] in "'\"":
+                target = target[1:-1]
+            resolved = (rst.parent / target).resolve()
+            try:
+                asset_rel = rel_posix(resolved, SOURCE_DIR.resolve())
+            except ValueError:
+                asset_rel = target
+            exists = resolved.is_file()
+            if not exists:
+                unresolved.append((rst_rel, idx + 1, target))
+            stacked = False
+            replacement = None
+            dir_indent = len(m.group("indent").expandtabs(8))
+            # Look within 30 lines after the directive, stopping at the next
+            # structural element (directive/comment/heading) that is not the marker.
+            window = lines[idx + 1 : idx + 31]
+            for wi, wline in enumerate(window):
+                stripped = wline.strip()
+                if not stripped:
+                    continue
+                indent = len(wline) - len(wline.lstrip(" \t"))
+                if indent > dir_indent:
+                    continue
+                is_marker_start = "IMAGE-REVIEW-" in wline
+                if stripped == "..":
+                    # RST comment block; marker text is on the following indented line
+                    look = window[wi + 1 : wi + 3]
+                    if any("IMAGE-REVIEW-" in l for l in look):
+                        is_marker_start = True
+                if is_marker_start:
+                    follow = window[wi : wi + 12]
+                    text = "\n".join(follow)
+                    if "code-block::" in text:
+                        stacked = True
+                        replacement = "code-block"
+                    else:
+                        for fl in follow:
+                            dm = DIRECTIVE_RE.match(fl)
+                            if dm:
+                                rtarget = dm.group("target")
+                                rres = (rst.parent / rtarget).resolve()
+                                try:
+                                    replacement = rel_posix(rres, SOURCE_DIR.resolve())
+                                except ValueError:
+                                    replacement = rtarget
+                                stacked = True
+                                break
+                    break
+                # heading underline or new directive/comment ends the block
+                if re.match(r"^[=\-~^*#+`]{3,}\s*$", stripped) or stripped.startswith(".. "):
+                    break
+                # otherwise a plain paragraph continuation (caption/body text)
+            refs[asset_rel].append(
+                {
+                    "rst": rst_rel,
+                    "doc": rst_rel[:-4] if rst_rel.endswith(".rst") else rst_rel,
+                    "line": idx + 1,
+                    "indent": len(m.group("indent").expandtabs(8)),
+                    "subst": bool(m.group("subst")),
+                    "stacked": stacked,
+                    "stacked_replacement": replacement,
+                    "exists": exists,
+                }
+            )
+    return refs, unresolved
+
+
+def parse_conf_assets():
+    conf = SOURCE_DIR / "conf.py"
+    result = defaultdict(list)
+    if not conf.is_file():
+        return result
+    text = conf.read_text(encoding="utf-8", errors="replace")
+    for m in CONF_ASSET_RE.finditer(text):
+        name, value = m.group(1), m.group(2)
+        rel = rel_posix((SOURCE_DIR / value).resolve(), SOURCE_DIR.resolve())
+        result[rel].append({"source": "conf.py", "name": name})
+    return result
+
+
+def load_manifest():
+    if MANIFEST.is_file():
+        with MANIFEST.open(encoding="utf-8") as f:
+            return json.load(f)
+    return {}
+
+
+def detect_replacement(asset_rel, manifest_entry, assets):
+    repl = manifest_entry.get("replacement")
+    if repl:
+        return repl
+    p = Path(asset_rel)
+    candidates = []
+    # same stem .svg
+    candidates.append(p.with_suffix(".svg"))
+    # <stem>_opt.<same ext>
+    candidates.append(p.with_name(p.stem + "_opt" + p.suffix))
+    # .png for .jpeg sources
+    if p.suffix.lower() in (".jpeg", ".jpg"):
+        candidates.append(p.with_suffix(".png"))
+    for cand in candidates:
+        if cand.as_posix() in assets or (SOURCE_DIR / cand).is_file():
+            return cand.as_posix()
+    return None
+
+
+def quote_uri(path):
+    if " " in path:
+        return '"' + path + '"'
+    return path
+
+
+def escape_cell(text):
+    return str(text).replace("|", "\\|")
+
+
+def build_body(assets, refs, conf_assets, manifest, unresolved):
+    entries = []
+    for asset in sorted(assets):
+        meta = manifest.get(asset, {})
+        kind = meta.get("kind", "unknown")
+        status = meta.get("status", "pending")
+        notes = meta.get("notes", "")
+        replacement = detect_replacement(asset, meta, assets)
+        asset_refs = refs.get(asset, [])
+        entries.append(
+            {
+                "asset": asset,
+                "kind": kind,
+                "status": status,
+                "notes": notes,
+                "replacement": replacement,
+                "refs": asset_refs,
+                "conf": conf_assets.get(asset, []),
+            }
+        )
+
+    # Also include assets referenced but not present as bitmaps? only if in assets.
+    total = len(entries)
+    status_counts = Counter(e["status"] for e in entries)
+    all_refs = [r for e in entries for r in e["refs"]]
+    stacked_refs = sum(1 for r in all_refs if r["stacked"])
+    total_refs = len(all_refs)
+
+    lines = []
+    lines.append(".. image_review.rst")
+    lines.append("   Generated by DOCUMENTATION/tools/gen_image_review.py on " + datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"))
+    lines.append("   Temporary image conversion review page -- do not edit by hand.")
+    lines.append("")
+    lines.append("Image conversion review")
+    lines.append("=======================")
+    lines.append("")
+    status_summary = ", ".join(f"{k}: {v}" for k, v in sorted(status_counts.items()))
+    lines.append(f"Total assets: {total}. Status counts: {status_summary}. stacked refs: {stacked_refs} / {total_refs}.")
+    lines.append("")
+    if unresolved:
+        items = ", ".join(f"{rst}:{ln} ({t})" for rst, ln, t in unresolved)
+        lines.append(f"Unresolved image targets: {items}")
+        lines.append("")
+    lines.append(".. list-table::")
+    lines.append("   :header-rows: 1")
+    lines.append("")
+    lines.append("   * - Asset")
+    lines.append("     - Kind")
+    lines.append("     - Status")
+    lines.append("     - Replacement")
+    lines.append("     - Pages")
+    for e in entries:
+        docs = sorted({r["doc"] for r in e["refs"]})
+        pages = ", ".join(f":doc:`{d}`" for d in docs) if docs else "-"
+        if e["conf"]:
+            conf_desc = ", ".join(f"conf.py ({c['name']})" for c in e["conf"])
+            pages = (pages + ", " if pages != "-" else "") + conf_desc
+        repl = e["replacement"] or "-"
+        lines.append(f"   * - {escape_cell(e['asset'])}")
+        lines.append(f"     - {escape_cell(e['kind'])}")
+        lines.append(f"     - {escape_cell(e['status'])}")
+        lines.append(f"     - {escape_cell(repl)}")
+        lines.append(f"     - {escape_cell(pages)}")
+    lines.append("")
+
+    for e in entries:
+        title = e["asset"]
+        lines.append(title)
+        lines.append("=" * len(title))
+        lines.append("")
+        lines.append(f"**Kind:** {e['kind']}")
+        lines.append("")
+        lines.append(f"**Status:** {e['status']}")
+        lines.append("")
+        lines.append(f"**Replacement:** {e['replacement'] if e['replacement'] else '*(none)*'}")
+        lines.append("")
+        lines.append(f"**Notes:** {e['notes'] if e['notes'] else '*(none)*'}")
+        lines.append("")
+        lines.append("**Used in:**")
+        lines.append("")
+        if e["refs"]:
+            for r in e["refs"]:
+                bits = [f":doc:`{r['doc']}` (line {r['line']}"]
+                if r["subst"]:
+                    bits.append(", substitution")
+                if r["stacked"]:
+                    if r["stacked_replacement"] == "code-block":
+                        bits.append(", review code-block stacked")
+                    else:
+                        bits.append(", review ref stacked")
+                bits.append(")")
+                lines.append("- " + "".join(bits))
+        else:
+            lines.append("- *(no page references)*")
+        for c in e["conf"]:
+            lines.append(f"- conf.py `{c['name']}`")
+        lines.append("")
+        lines.append("**Old:**")
+        lines.append("")
+        lines.append(f".. image:: {quote_uri(e['asset'])}")
+        lines.append("")
+        if e["replacement"]:
+            lines.append("**New:**")
+            lines.append("")
+            lines.append(f".. image:: {quote_uri(e['replacement'])}")
+            lines.append("")
+        else:
+            lines.append("*(no replacement yet)*")
+            lines.append("")
+
+    return lines
+
+
+def wrap_only_html(body_lines):
+    out = [":orphan:", "", ".. only:: html", ""]
+    for line in body_lines:
+        if line.strip():
+            out.append("   " + line)
+        else:
+            out.append("")
+    return "\n".join(out).rstrip() + "\n"
+
+
+def generate_text():
+    assets = collect_bitmaps()
+    refs, unresolved = parse_rst_refs(assets)
+    conf_assets = parse_conf_assets()
+    manifest = load_manifest()
+    body = build_body(assets, refs, conf_assets, manifest, unresolved)
+    return wrap_only_html(body)
+
+
+def strip_timestamp(text):
+    return "\n".join(
+        line for line in text.splitlines()
+        if "Generated by DOCUMENTATION/tools/gen_image_review.py on " not in line
+    )
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--check", action="store_true", help="check that image_review.rst is up to date")
+    args = ap.parse_args()
+
+    new_text = generate_text()
+    if args.check:
+        if not OUTPUT.is_file():
+            print(f"{OUTPUT} is missing; run gen_image_review.py")
+            return 1
+        old_text = OUTPUT.read_text(encoding="utf-8")
+        if strip_timestamp(old_text) == strip_timestamp(new_text):
+            print("image_review.rst is up to date")
+            return 0
+        diff = list(
+            difflib.unified_diff(
+                strip_timestamp(old_text).splitlines(),
+                strip_timestamp(new_text).splitlines(),
+                fromfile="image_review.rst (on disk)",
+                tofile="image_review.rst (generated)",
+                lineterm="",
+            )
+        )
+        print(f"{OUTPUT} is stale. Diff summary ({len(diff)} diff lines):")
+        for line in diff[:60]:
+            print(line)
+        if len(diff) > 60:
+            print(f"... ({len(diff) - 60} more diff lines)")
+        return 1
+
+    OUTPUT.write_text(new_text, encoding="utf-8")
+    print(f"Wrote {OUTPUT}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

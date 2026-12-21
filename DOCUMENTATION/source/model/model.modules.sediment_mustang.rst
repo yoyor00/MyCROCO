@@ -2211,6 +2211,13 @@ The following options are available:
     :width: 14cm
     :align: center
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/mustang/tauskin_opt.png
+    :width: 14cm
+    :align: center
+
 
 .. _mustang_waveskinfriction:
 
@@ -2586,6 +2593,13 @@ l_ADS and l_COLLFRAG respectively from the namelist.
     :align: center
 
     Flocmod processes
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/mustang/flocmod/flocmod_opt.png
+    :width: 17cm
+    :align: center
 
 
 Floc fractal approach

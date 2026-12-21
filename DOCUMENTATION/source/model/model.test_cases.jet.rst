@@ -106,6 +106,12 @@ Then compile and run the test case in it:
 
             JET results : results after 180 days
 
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
+.. image:: figures/test_cases/test_cases_jet_opt.png
+            :scale: 50 %
+
 .. figure:: figures/test_cases/test_cases_jet_multivor.png
             :scale: 50 %
 

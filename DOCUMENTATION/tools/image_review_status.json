@@ -1,0 +1,146 @@
+{
+  "_static/bandeau_tutelles.png": {
+    "kind": "site-asset",
+    "status": "site-asset",
+    "replacement": null,
+    "notes": "conf.py latex_logo; keep PNG wiring unless a vector source is supplied"
+  },
+  "_static/croco_index.jpg": {
+    "kind": "site-asset",
+    "status": "site-asset",
+    "replacement": null,
+    "notes": "index.rst substitution image; keep current wiring"
+  },
+  "_static/favicon_CROCO.png": {
+    "kind": "site-asset",
+    "status": "site-asset",
+    "replacement": null,
+    "notes": "conf.py html_favicon; must stay PNG unless a vector source is supplied"
+  },
+  "_static/logo_CROCO_2.png": {
+    "kind": "site-asset",
+    "status": "site-asset",
+    "replacement": null,
+    "notes": "conf.py html_logo; keep current wiring"
+  },
+  "model/figures/cpl_scheme_pour_doc.pdf": {
+    "kind": "schematic",
+    "status": "converted",
+    "replacement": "model/figures/cpl_scheme_pour_doc.svg",
+    "notes": "unreferenced vector original; candidate replacement for tutos/figures/cpl_workflow.png \u2014 verify visually before swapping; generated with pdftocairo -svg model/figures/cpl_scheme_pour_doc.pdf model/figures/cpl_scheme_pour_doc.svg"
+  },
+  "model/figures/mld_from_various_criteria.png": {
+    "kind": "plot",
+    "status": "optimized",
+    "replacement": "model/figures/mld_from_various_criteria_opt.png",
+    "notes": "generated with magick model/figures/mld_from_various_criteria.png -strip -define png:compression-level=9 model/figures/mld_from_various_criteria_opt.png; 229222 -> 224749 bytes"
+  },
+  "model/figures/mld_from_various_criteria_opt.png": {
+    "kind": "plot",
+    "status": "optimized",
+    "replacement": null,
+    "notes": "optimized copy of model/figures/mld_from_various_criteria.png; see that entry for tool command"
+  },
+  "model/figures/mustang/flocmod/flocmod.png": {
+    "kind": "plot",
+    "status": "optimized",
+    "replacement": "model/figures/mustang/flocmod/flocmod_opt.png",
+    "notes": "generated with magick model/figures/mustang/flocmod/flocmod.png -strip -define png:compression-level=9 model/figures/mustang/flocmod/flocmod_opt.png; 1083133 -> 1055077 bytes"
+  },
+  "model/figures/mustang/flocmod/flocmod_opt.png": {
+    "kind": "plot",
+    "status": "optimized",
+    "replacement": null,
+    "notes": "optimized copy of model/figures/mustang/flocmod/flocmod.png; see that entry for tool command"
+  },
+  "model/figures/mustang/tauskin.png": {
+    "kind": "plot",
+    "status": "optimized",
+    "replacement": "model/figures/mustang/tauskin_opt.png",
+    "notes": "generated with magick model/figures/mustang/tauskin.png -strip -define png:compression-level=9 model/figures/mustang/tauskin_opt.png; 933614 -> 925724 bytes"
+  },
+  "model/figures/mustang/tauskin_opt.png": {
+    "kind": "plot",
+    "status": "optimized",
+    "replacement": null,
+    "notes": "optimized copy of model/figures/mustang/tauskin.png; see that entry for tool command"
+  },
+  "model/figures/obstruction_intro.png": {
+    "kind": "schematic",
+    "status": "optimized",
+    "replacement": "model/figures/obstruction_intro_opt.png",
+    "notes": "generated with magick model/figures/obstruction_intro.png -strip -define png:compression-level=9 model/figures/obstruction_intro_opt.png; 4864210 -> 4167104 bytes"
+  },
+  "model/figures/obstruction_intro_opt.png": {
+    "kind": "schematic",
+    "status": "optimized",
+    "replacement": null,
+    "notes": "optimized copy of model/figures/obstruction_intro.png; see that entry for tool command"
+  },
+  "model/figures/parallel/parallel_mpi_routine.png": {
+    "kind": "code",
+    "status": "converted",
+    "replacement": null,
+    "notes": "transcribed into a fortran code-block in model/model.parallel.rst; no image replacement"
+  },
+  "model/figures/parallel/parallel_openmp.png": {
+    "kind": "schematic",
+    "status": "pending",
+    "replacement": null,
+    "notes": "hand-drawn schematic; no vector source in repo"
+  },
+  "model/figures/test_cases/test_cases_jet.png": {
+    "kind": "plot",
+    "status": "optimized",
+    "replacement": "model/figures/test_cases/test_cases_jet_opt.png",
+    "notes": "generated with magick model/figures/test_cases/test_cases_jet.png -strip -define png:compression-level=9 model/figures/test_cases/test_cases_jet_opt.png; 1114849 -> 894040 bytes"
+  },
+  "model/figures/test_cases/test_cases_jet_opt.png": {
+    "kind": "plot",
+    "status": "optimized",
+    "replacement": null,
+    "notes": "optimized copy of model/figures/test_cases/test_cases_jet.png; see that entry for tool command"
+  },
+  "model/figures/test_cases/test_cases_khinst.png": {
+    "kind": "plot",
+    "status": "optimized",
+    "replacement": "model/figures/test_cases/test_cases_khinst_opt.png",
+    "notes": "generated with magick model/figures/test_cases/test_cases_khinst.png -strip -define png:compression-level=9 model/figures/test_cases/test_cases_khinst_opt.png; 701146 -> 586968 bytes"
+  },
+  "model/figures/test_cases/test_cases_khinst_opt.png": {
+    "kind": "plot",
+    "status": "optimized",
+    "replacement": null,
+    "notes": "optimized copy of model/figures/test_cases/test_cases_khinst.png; see that entry for tool command"
+  },
+  "tutos/figures/Non_monotonic_advection_schemes.jpeg": {
+    "kind": "plot",
+    "status": "not-convertible",
+    "replacement": null,
+    "notes": "jpeg2png was pixel-identical but larger (332070 vs 112184 bytes)"
+  },
+  "tutos/figures/cpl_workflow.png": {
+    "kind": "schematic",
+    "status": "optimized",
+    "replacement": "tutos/figures/cpl_workflow_opt.png",
+    "notes": "generated with magick tutos/figures/cpl_workflow.png -strip -define png:compression-level=9 tutos/figures/cpl_workflow_opt.png; 96598 -> 48143 bytes"
+  },
+  "tutos/figures/cpl_workflow_opt.png": {
+    "kind": "schematic",
+    "status": "optimized",
+    "replacement": null,
+    "notes": "optimized copy of tutos/figures/cpl_workflow.png; see that entry for tool command"
+  },
+  "tutos/figures/monotonic_or_quasi_monotonic_advection_schemes.jpeg": {
+    "kind": "plot",
+    "status": "not-convertible",
+    "replacement": null,
+    "notes": "jpeg2png was pixel-identical but larger (325684 vs 110205 bytes)"
+  },
+  "tutos/figures/tuto_littoral_bathy.png": {
+    "kind": "plot",
+    "status": "not-convertible",
+    "replacement": null,
+    "notes": "recompress did not reduce size (231761 vs 172399)"
+  }
+}

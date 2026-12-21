@@ -252,6 +252,23 @@ They are calculated at the beginning of the subroutine by including
 
 Computation of ``Istr``, ``Iend`` and use of working arrays.
 
+..
+   IMAGE-REVIEW-CODE: temporary transcription of the screenshot above
+
+.. code-block:: fortran
+
+   Subroutine compute_1(tile)
+   Integer tile, trd
+   #include « private_scratch.h » ! Private work arrays
+                             ! A2d, A3d
+   #include « compute_tile_bounds.h » Compute Istr, Iend
+
+   trd=0
+   C$    trd=omp_get_thread_num()
+   Call compute_1_tile(Istr,Iend,Jstr,Jend,A2d(1,1,trd),A3d(1,1,trd))
+   Return
+   end
+
 
 Halo layer exchanges
 ####################
@@ -427,9 +444,3 @@ And becomes in GPU version :
       ENDDO
 
   
-
-
-.. IMAGE-REVIEW-SVG-TEST: temporary probe for CI SVG-to-PDF conversion
-
-.. image:: ../_static/svg_pdf_test.svg
-   :width: 200px

@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""Mechanical image conversion helper for the temporary review workflow.
+
+Default is dry-run; pass --apply to write outputs and update the manifest.
+Modes: vector (.pdf/.eps -> .svg), recompress (bitmap -> <stem>_opt.<ext>),
+jpeg2png (.jpeg/.jpg -> .png).
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageChops
+
+TOOLS_DIR = Path(__file__).resolve().parent
+DOC_DIR = TOOLS_DIR.parent
+SOURCE_DIR = DOC_DIR / "source"
+MANIFEST = TOOLS_DIR / "image_review_status.json"
+BITMAP_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff"}
+
+
+def rel_source(path):
+    return Path(os.path.relpath(str(Path(path).resolve()), str(SOURCE_DIR.resolve()))).as_posix()
+
+
+def load_manifest():
+    if MANIFEST.is_file():
+        with MANIFEST.open(encoding="utf-8") as f:
+            return json.load(f)
+    return {}
+
+
+def save_manifest(data):
+    with MANIFEST.open("w", encoding="utf-8") as f:
+        json.dump(dict(sorted(data.items())), f, indent=2)
+        f.write("\n")
+
+
+def update_manifest(asset, status, replacement, notes):
+    data = load_manifest()
+    entry = data.get(asset, {"kind": "unknown", "status": "pending", "replacement": None, "notes": ""})
+    entry["status"] = status
+    entry["replacement"] = replacement
+    entry["notes"] = notes
+    data[asset] = entry
+    save_manifest(data)
+
+
+def resolve_only(only):
+    p = Path(only)
+    candidates = [p, SOURCE_DIR / p, DOC_DIR / p, Path.cwd() / p]
+    for c in candidates:
+        if c.is_file():
+            return c.resolve()
+    raise SystemExit(f"--only path not found: {only}")
+
+
+def find_inputs(mode, only):
+    if only:
+        return [resolve_only(only)]
+    out = []
+    for p in sorted(SOURCE_DIR.rglob("*")):
+        if not p.is_file():
+            continue
+        parts = p.parts
+        if "old" in parts or "_build" in parts:
+            continue
+        ext = p.suffix.lower()
+        if mode == "vector" and ext in (".pdf", ".eps"):
+            out.append(p)
+        elif mode == "recompress" and ext in BITMAP_EXTS:
+            out.append(p)
+        elif mode == "jpeg2png" and ext in (".jpeg", ".jpg"):
+            out.append(p)
+    return out
+
+
+def cmd_display(cmd):
+    prefix = str(SOURCE_DIR) + os.sep
+    return " ".join(str(c).replace(prefix, "") for c in cmd)
+
+
+def run_cmd(cmd, dry_run):
+    print(("DRY-RUN: " if dry_run else "RUN: ") + " ".join(str(c) for c in cmd))
+    if dry_run:
+        return True
+    try:
+        subprocess.run(cmd, check=True)
+        return True
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print(f"  command failed: {exc}")
+        return False
+
+
+def pixels_equal(a, b):
+    with Image.open(a) as ia, Image.open(b) as ib:
+        ia = ia.convert("RGBA")
+        ib = ib.convert("RGBA")
+        if ia.size != ib.size:
+            return False
+        return ImageChops.difference(ia, ib).getbbox() is None
+
+
+def do_vector(path, dry_run):
+    out = path.with_suffix(".svg")
+    asset = rel_source(path)
+    if out.exists():
+        print(f"SKIP {asset}: output {out.name} already exists")
+        return
+    if shutil.which("pdftocairo"):
+        cmd = ["pdftocairo", "-svg", str(path), str(out)]
+        tool = "pdftocairo"
+    elif shutil.which("gs"):
+        cmd = ["gs", "-q", "-dNOPAUSE", "-dBATCH", "-sDEVICE=svg", f"-sOutputFile={out}", str(path)]
+        tool = "gs"
+    elif shutil.which("inkscape"):
+        cmd = ["inkscape", str(path), "--export-type=svg", f"--export-filename={out}"]
+        tool = "inkscape"
+    else:
+        print(f"ERROR {asset}: no vector conversion tool available")
+        return
+    if not run_cmd(cmd, dry_run):
+        return
+    if dry_run:
+        print(f"  would update manifest {asset}: converted -> {rel_source(out)}")
+        return
+    if not out.exists() or out.stat().st_size == 0:
+        print(f"ERROR {asset}: converter produced no output")
+        return
+    data = load_manifest()
+    prev = data.get(asset, {}).get("notes", "")
+    note = f"generated with {cmd_display(cmd)}"
+    if prev:
+        note = prev + "; " + note
+    update_manifest(asset, "converted", rel_source(out), note)
+    print(f"  wrote {out} and updated manifest")
+
+
+def do_jpeg2png(path, dry_run):
+    out = path.with_suffix(".png")
+    asset = rel_source(path)
+    if out.exists():
+        print(f"SKIP {asset}: output {out.name} already exists")
+        return
+    if shutil.which("magick"):
+        cmd = ["magick", str(path), str(out)]
+    elif shutil.which("convert"):
+        cmd = ["convert", str(path), str(out)]
+    else:
+        print(f"ERROR {asset}: ImageMagick not available")
+        return
+    if not run_cmd(cmd, dry_run):
+        return
+    if dry_run:
+        print(f"  would verify pixels and keep if smaller, update manifest {asset}: converted -> {rel_source(out)}")
+        return
+    if not out.exists():
+        print(f"ERROR {asset}: conversion produced no output")
+        return
+    if not pixels_equal(path, out):
+        print(f"  pixel mismatch for {asset}; removing {out.name}")
+        out.unlink()
+        update_manifest(asset, "not-convertible", None, "jpeg2png conversion was not pixel-identical")
+        return
+    if out.stat().st_size >= path.stat().st_size:
+        png_size = out.stat().st_size
+        jpeg_size = path.stat().st_size
+        print(f"  PNG ({png_size}) is not smaller than JPEG ({jpeg_size}); removing")
+        out.unlink()
+        update_manifest(
+            asset,
+            "not-convertible",
+            None,
+            f"jpeg2png was pixel-identical but larger ({png_size} vs {jpeg_size} bytes)",
+        )
+        return
+    update_manifest(asset, "converted", rel_source(out), f"generated with {cmd_display(cmd)}; pixel-identical")
+    print(f"  wrote {out} and updated manifest")
+
+
+def do_recompress(path, dry_run, max_width):
+    out = path.with_name(path.stem + "_opt" + path.suffix)
+    asset = rel_source(path)
+    if out.exists():
+        print(f"SKIP {asset}: output {out.name} already exists")
+        return
+    if not shutil.which("magick"):
+        print(f"ERROR {asset}: ImageMagick (magick) not available")
+        return
+    cmd = ["magick", str(path), "-strip"]
+    if max_width:
+        cmd += ["-resize", f"{max_width}x"]
+    if path.suffix.lower() == ".png":
+        cmd += ["-define", "png:compression-level=9"]
+    cmd += [str(out)]
+    if not run_cmd(cmd, dry_run):
+        return
+    if dry_run:
+        print(f"  would verify pixels and keep if smaller, update manifest {asset}: optimized -> {rel_source(out)}")
+        return
+    if not out.exists():
+        print(f"ERROR {asset}: recompress produced no output")
+        return
+    if not max_width and not pixels_equal(path, out):
+        print(f"  pixel mismatch for {asset}; removing {out.name}")
+        out.unlink()
+        update_manifest(asset, "not-convertible", None, "lossless recompression was not pixel-identical")
+        return
+    old_size = path.stat().st_size
+    new_size = out.stat().st_size
+    if new_size >= old_size:
+        print(f"  output not smaller ({new_size} >= {old_size}); removing {out.name}")
+        out.unlink()
+        update_manifest(asset, "not-convertible", None, f"recompress did not reduce size ({new_size} vs {old_size})")
+        return
+    note = f"generated with {cmd_display(cmd)}; {old_size} -> {new_size} bytes"
+    if max_width:
+        note += "; downscaled, needs visual legibility check"
+    update_manifest(asset, "optimized", rel_source(out), note)
+    print(f"  wrote {out} ({old_size} -> {new_size} bytes) and updated manifest")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--mode", required=True, choices=["vector", "recompress", "jpeg2png"])
+    ap.add_argument("--only", help="restrict to one asset (path relative to source/ or repo root)")
+    ap.add_argument("--dry-run", action="store_true", help="print planned commands (default unless --apply)")
+    ap.add_argument("--apply", action="store_true", help="write outputs and update manifest")
+    ap.add_argument("--max-width", type=int, default=None, help="optional downscale width for recompress")
+    args = ap.parse_args()
+    dry_run = not args.apply
+
+    inputs = find_inputs(args.mode, args.only)
+    if not inputs:
+        print("No matching inputs found.")
+        return 1
+    for p in inputs:
+        if args.mode == "vector":
+            do_vector(p, dry_run)
+        elif args.mode == "recompress":
+            do_recompress(p, dry_run, args.max_width)
+        elif args.mode == "jpeg2png":
+            do_jpeg2png(p, dry_run)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
