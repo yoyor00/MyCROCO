@@ -462,7 +462,9 @@ def build():
     out["model/figures/parallel/parallel_openmp.svg"] = svg(630, 407, g)
 
     # --- grid_adv: 1D Arakawa-C stencil --------------------------------
-    b = [rect_outline(15, 55, 1250, 200, "#404040", 2)]
+    # horizontal box lines only: the left/right boundary ellipses must not
+    # have a vertical line running through their centre
+    b = [line(15, 55, 1265, 55, "#404040", 2), line(15, 255, 1265, 255, "#404040", 2)]
     xs = [15 + i * 1250 / 6.0 for i in range(7)]
     for x in xs:
         b.append(ellipse_ring(x, 155, 10, 98, "#404040", 2))
