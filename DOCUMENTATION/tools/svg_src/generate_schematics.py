@@ -559,9 +559,9 @@ def build():
           '<ellipse cx="320" cy="208" rx="17" ry="14" fill="#ffd966"/>',
           '<ellipse cx="418" cy="305" rx="17" ry="14" fill="#9900ff"/>',
           '<ellipse cx="530" cy="55" rx="18" ry="14" fill="#ffd966"/>',
-          text(560, 62, "initial position of the fish", 18),
+          text(560, 62, "Initial position of the fish", 18),
           '<ellipse cx="530" cy="100" rx="18" ry="14" fill="#9900ff"/>',
-          text(560, 107, "final position of the fish", 18)]
+          text(560, 107, "Final position of the fish", 18)]
     out["model/figures/foil/Metropolis_3.svg"] = svg(798, 371, "\n".join(b))
 
     # --- weno5z stencil -------------------------------------------------
@@ -785,11 +785,13 @@ def build():
         (1204, 1216, 208),
     ]
     for x0, x1, top, bot in left_bars:
-        b.append(rect(x0, top, x1 - x0 + 1, bot - top, "#4d4d4d"))
-        b.append(rect(x0 + 1, top + 1, max(1, x1 - x0 - 1), max(1, bot - top - 2), "#999999"))
+        w = max(2, x1 - x0 - 1)
+        b.append(rect(x0 + 1, top, w, bot - top, "#4d4d4d"))
+        b.append(rect(x0 + 2, top + 1, max(1, w - 2), max(1, bot - top - 2), "#999999"))
     for x0, x1, top in right_bars:
-        b.append(rect(x0, top, x1 - x0 + 1, 212 - top, "#4d4d4d"))
-        b.append(rect(x0 + 1, top + 1, max(1, x1 - x0 - 1), max(1, 212 - top - 2), "#e89294"))
+        w = max(2, x1 - x0 - 1)
+        b.append(rect(x0 + 1, top, w, 212 - top, "#4d4d4d"))
+        b.append(rect(x0 + 2, top + 1, max(1, w - 2), max(1, 212 - top - 2), "#e89294"))
     # angle-bracket expectation symbols (drawn as lines; font may lack glyphs)
     b.append(line(338, 6, 324, 24, BLACK, 2.5))
     b.append(line(324, 24, 338, 42, BLACK, 2.5))

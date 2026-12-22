@@ -30,8 +30,8 @@
 <ellipse cx="320" cy="208" rx="17" ry="14" fill="#ffd966"/>
 <ellipse cx="418" cy="305" rx="17" ry="14" fill="#9900ff"/>
 <ellipse cx="530" cy="55" rx="18" ry="14" fill="#ffd966"/>
-<text x="560.0" y="62.0" font-size="18" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">initial position of the fish</text>
+<text x="560.0" y="62.0" font-size="18" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">Initial position of the fish</text>
 <ellipse cx="530" cy="100" rx="18" ry="14" fill="#9900ff"/>
-<text x="560.0" y="107.0" font-size="18" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">final position of the fish</text>
+<text x="560.0" y="107.0" font-size="18" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">Final position of the fish</text>
 </g>
 </svg>
