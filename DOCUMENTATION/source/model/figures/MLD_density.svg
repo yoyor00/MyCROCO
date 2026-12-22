@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 454 398" width="454" height="398">
+<g font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<polygon points="58.5,375.0 58.5,24.0 55.5,24.0 55.5,375.0" fill="#000000"/>
+<polygon points="57.0,12.0 51.0,26.0 63.0,26.0" fill="#000000"/>
+<polygon points="57.0,57.5 286.0,57.5 286.0,54.5 57.0,54.5" fill="#000000"/>
+<polygon points="298.0,56.0 284.0,50.0 284.0,62.0" fill="#000000"/>
+<text x="15.0" y="20.0" font-size="20" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">Levels</text>
+<text x="304.0" y="65.0" font-size="20" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">Density</text>
+<polygon points="42.0,57.5 57.0,57.5 57.0,54.5 42.0,54.5" fill="#000000"/>
+<text x="35.0" y="63.0" font-size="20" text-anchor="end" fill="#000000" font-style="normal" font-weight="normal">N</text>
+<polygon points="42.0,113.5 57.0,113.5 57.0,110.5 42.0,110.5" fill="#000000"/>
+<text x="35.0" y="119.0" font-size="20" text-anchor="end" fill="#000000" font-style="normal" font-weight="normal">N-1</text>
+<polygon points="42.0,170.5 57.0,170.5 57.0,167.5 42.0,167.5" fill="#000000"/>
+<text x="35.0" y="176.0" font-size="20" text-anchor="end" fill="#000000" font-style="normal" font-weight="normal">N-2</text>
+<polygon points="42.0,227.5 57.0,227.5 57.0,224.5 42.0,224.5" fill="#000000"/>
+<text x="35.0" y="233.0" font-size="20" text-anchor="end" fill="#000000" font-style="normal" font-weight="normal">N-3</text>
+<polygon points="42.0,286.5 57.0,286.5 57.0,283.5 42.0,283.5" fill="#000000"/>
+<text x="35.0" y="292.0" font-size="20" text-anchor="end" fill="#000000" font-style="normal" font-weight="normal">N-4</text>
+<polygon points="57.0,170.0 220.0,170.0 220.0,168.0 57.0,168.0" fill="#7f7f7f"/>
+<polygon points="57.0,227.0 220.0,227.0 220.0,225.0 57.0,225.0" fill="#7f7f7f"/>
+<circle cx="105.0" cy="56.0" r="1.2" fill="#ed7d31"/>
+<polygon points="103.8,56.0 103.8,112.0 106.2,112.0 106.2,56.0" fill="#ed7d31"/>
+<circle cx="105.0" cy="112.0" r="1.2" fill="#ed7d31"/>
+
+<circle cx="105.0" cy="112.0" r="1.2" fill="#ed7d31"/>
+<polygon points="103.8,112.1 104.3,118.4 106.8,118.2 106.2,111.9" fill="#ed7d31"/>
+<circle cx="105.6" cy="118.3" r="1.2" fill="#ed7d31"/>
+<polygon points="104.3,118.5 105.1,124.7 107.6,124.4 106.8,118.2" fill="#ed7d31"/>
+<circle cx="106.3" cy="124.5" r="1.2" fill="#ed7d31"/>
+<polygon points="105.1,124.7 106.0,130.9 108.5,130.5 107.6,124.4" fill="#ed7d31"/>
+<circle cx="107.3" cy="130.7" r="1.2" fill="#ed7d31"/>
+<polygon points="106.0,130.9 107.1,137.0 109.6,136.6 108.5,130.5" fill="#ed7d31"/>
+<circle cx="108.4" cy="136.8" r="1.2" fill="#ed7d31"/>
+<polygon points="107.2,137.1 108.4,143.1 110.9,142.6 109.6,136.5" fill="#ed7d31"/>
+<circle cx="109.7" cy="142.8" r="1.2" fill="#ed7d31"/>
+<polygon points="108.5,143.1 109.9,149.0 112.4,148.4 110.9,142.5" fill="#ed7d31"/>
+<circle cx="111.1" cy="148.7" r="1.2" fill="#ed7d31"/>
+<polygon points="109.9,149.1 111.6,154.9 114.0,154.2 112.3,148.4" fill="#ed7d31"/>
+<circle cx="112.8" cy="154.6" r="1.2" fill="#ed7d31"/>
+<polygon points="111.6,154.9 113.5,160.7 115.9,159.9 114.0,154.2" fill="#ed7d31"/>
+<circle cx="114.7" cy="160.3" r="1.2" fill="#ed7d31"/>
+<polygon points="113.5,160.7 115.6,166.3 117.9,165.4 115.9,159.8" fill="#ed7d31"/>
+<circle cx="116.8" cy="165.9" r="1.2" fill="#ed7d31"/>
+<polygon points="115.6,166.4 117.9,171.8 120.2,170.9 117.9,165.4" fill="#ed7d31"/>
+<circle cx="119.0" cy="171.4" r="1.2" fill="#ed7d31"/>
+<polygon points="117.9,171.9 120.4,177.2 122.6,176.2 120.2,170.8" fill="#ed7d31"/>
+<circle cx="121.5" cy="176.7" r="1.2" fill="#ed7d31"/>
+<polygon points="120.4,177.3 123.1,182.5 125.3,181.4 122.6,176.1" fill="#ed7d31"/>
+<circle cx="124.2" cy="181.9" r="1.2" fill="#ed7d31"/>
+<polygon points="123.1,182.5 126.0,187.6 128.2,186.4 125.3,181.3" fill="#ed7d31"/>
+<circle cx="127.1" cy="187.0" r="1.2" fill="#ed7d31"/>
+<polygon points="126.0,187.7 129.2,192.6 131.3,191.3 128.1,186.3" fill="#ed7d31"/>
+<circle cx="130.2" cy="191.9" r="1.2" fill="#ed7d31"/>
+<polygon points="129.2,192.6 132.5,197.4 134.6,196.0 131.2,191.2" fill="#ed7d31"/>
+<circle cx="133.6" cy="196.7" r="1.2" fill="#ed7d31"/>
+<polygon points="132.6,197.5 136.2,202.1 138.1,200.5 134.6,195.9" fill="#ed7d31"/>
+<circle cx="137.1" cy="201.3" r="1.2" fill="#ed7d31"/>
+<polygon points="136.2,202.1 140.0,206.6 141.9,204.9 138.1,200.5" fill="#ed7d31"/>
+<circle cx="141.0" cy="205.7" r="1.2" fill="#ed7d31"/>
+<polygon points="140.0,206.6 144.1,210.9 145.9,209.1 141.9,204.9" fill="#ed7d31"/>
+<circle cx="145.0" cy="210.0" r="1.2" fill="#ed7d31"/>
+
+<circle cx="145.0" cy="210.0" r="1.2" fill="#ed7d31"/>
+<polygon points="144.2,210.9 147.6,213.9 149.2,212.0 145.8,209.1" fill="#ed7d31"/>
+<circle cx="148.4" cy="212.9" r="1.2" fill="#ed7d31"/>
+<polygon points="147.6,213.9 151.0,216.8 152.6,214.8 149.2,212.0" fill="#ed7d31"/>
+<circle cx="151.8" cy="215.8" r="1.2" fill="#ed7d31"/>
+<polygon points="151.1,216.8 154.6,219.5 156.1,217.6 152.6,214.8" fill="#ed7d31"/>
+<circle cx="155.3" cy="218.6" r="1.2" fill="#ed7d31"/>
+<polygon points="154.6,219.6 158.2,222.3 159.7,220.3 156.1,217.6" fill="#ed7d31"/>
+<circle cx="158.9" cy="221.3" r="1.2" fill="#ed7d31"/>
+<polygon points="158.2,222.3 161.8,224.9 163.2,222.9 159.7,220.3" fill="#ed7d31"/>
+<circle cx="162.5" cy="223.9" r="1.2" fill="#ed7d31"/>
+<polygon points="161.8,224.9 165.4,227.5 166.8,225.5 163.2,222.9" fill="#ed7d31"/>
+<circle cx="166.1" cy="226.5" r="1.2" fill="#ed7d31"/>
+<polygon points="165.4,227.5 169.0,230.1 170.4,228.1 166.8,225.5" fill="#ed7d31"/>
+<circle cx="169.7" cy="229.1" r="1.2" fill="#ed7d31"/>
+<polygon points="169.0,230.1 172.6,232.7 174.0,230.7 170.4,228.1" fill="#ed7d31"/>
+<circle cx="173.3" cy="231.7" r="1.2" fill="#ed7d31"/>
+<polygon points="172.6,232.7 176.1,235.3 177.6,233.2 174.0,230.7" fill="#ed7d31"/>
+<circle cx="176.9" cy="234.2" r="1.2" fill="#ed7d31"/>
+<polygon points="176.1,235.3 179.6,237.9 181.1,235.8 177.6,233.2" fill="#ed7d31"/>
+<circle cx="180.4" cy="236.8" r="1.2" fill="#ed7d31"/>
+<polygon points="179.6,237.8 183.1,240.5 184.6,238.5 181.1,235.9" fill="#ed7d31"/>
+<circle cx="183.8" cy="239.5" r="1.2" fill="#ed7d31"/>
+<polygon points="183.1,240.5 186.4,243.1 188.0,241.2 184.6,238.5" fill="#ed7d31"/>
+<circle cx="187.2" cy="242.1" r="1.2" fill="#ed7d31"/>
+<polygon points="186.4,243.1 189.7,245.8 191.3,243.9 188.0,241.2" fill="#ed7d31"/>
+<circle cx="190.5" cy="244.9" r="1.2" fill="#ed7d31"/>
+<polygon points="189.7,245.8 192.9,248.6 194.5,246.8 191.3,243.9" fill="#ed7d31"/>
+<circle cx="193.7" cy="247.7" r="1.2" fill="#ed7d31"/>
+<polygon points="192.8,248.6 195.9,251.5 197.6,249.7 194.5,246.8" fill="#ed7d31"/>
+<circle cx="196.7" cy="250.6" r="1.2" fill="#ed7d31"/>
+<polygon points="195.8,251.5 198.8,254.5 200.5,252.7 197.6,249.7" fill="#ed7d31"/>
+<circle cx="199.7" cy="253.6" r="1.2" fill="#ed7d31"/>
+<polygon points="198.7,254.4 201.5,257.6 203.3,255.9 200.6,252.8" fill="#ed7d31"/>
+<circle cx="202.4" cy="256.7" r="1.2" fill="#ed7d31"/>
+<polygon points="201.4,257.5 204.0,260.8 206.0,259.2 203.4,256.0" fill="#ed7d31"/>
+<circle cx="205.0" cy="260.0" r="1.2" fill="#ed7d31"/>
+
+<circle cx="205.0" cy="260.0" r="1.2" fill="#ed7d31"/>
+<polygon points="204.0,260.7 207.2,265.0 209.2,263.5 206.0,259.3" fill="#ed7d31"/>
+<circle cx="208.2" cy="264.3" r="1.2" fill="#ed7d31"/>
+<polygon points="207.1,264.9 210.0,269.4 212.1,268.1 209.2,263.6" fill="#ed7d31"/>
+<circle cx="211.1" cy="268.7" r="1.2" fill="#ed7d31"/>
+<polygon points="210.0,269.3 212.6,274.1 214.7,272.8 212.2,268.1" fill="#ed7d31"/>
+<circle cx="213.6" cy="273.4" r="1.2" fill="#ed7d31"/>
+<polygon points="212.5,274.0 214.8,279.0 217.1,277.9 214.8,272.9" fill="#ed7d31"/>
+<circle cx="216.0" cy="278.4" r="1.2" fill="#ed7d31"/>
+<polygon points="214.8,278.9 216.9,284.1 219.2,283.2 217.1,278.0" fill="#ed7d31"/>
+<circle cx="218.0" cy="283.7" r="1.2" fill="#ed7d31"/>
+<polygon points="216.8,284.1 218.7,289.6 221.0,288.9 219.2,283.3" fill="#ed7d31"/>
+<circle cx="219.9" cy="289.3" r="1.2" fill="#ed7d31"/>
+<polygon points="218.6,289.6 220.2,295.5 222.7,294.8 221.1,288.9" fill="#ed7d31"/>
+<circle cx="221.4" cy="295.2" r="1.2" fill="#ed7d31"/>
+<polygon points="220.2,295.4 221.6,301.7 224.0,301.2 222.7,294.9" fill="#ed7d31"/>
+<circle cx="222.8" cy="301.5" r="1.2" fill="#ed7d31"/>
+<polygon points="221.6,301.7 222.8,308.3 225.2,307.9 224.1,301.2" fill="#ed7d31"/>
+<circle cx="224.0" cy="308.1" r="1.2" fill="#ed7d31"/>
+<polygon points="222.8,308.3 223.8,315.4 226.2,315.0 225.2,308.0" fill="#ed7d31"/>
+<circle cx="225.0" cy="315.2" r="1.2" fill="#ed7d31"/>
+<polygon points="223.8,315.3 224.6,322.9 227.1,322.6 226.2,315.1" fill="#ed7d31"/>
+<circle cx="225.8" cy="322.7" r="1.2" fill="#ed7d31"/>
+<polygon points="224.6,322.8 225.2,330.8 227.7,330.6 227.1,322.6" fill="#ed7d31"/>
+<circle cx="226.5" cy="330.7" r="1.2" fill="#ed7d31"/>
+<polygon points="225.2,330.8 225.8,339.3 228.3,339.2 227.7,330.7" fill="#ed7d31"/>
+<circle cx="227.0" cy="339.2" r="1.2" fill="#ed7d31"/>
+<polygon points="225.8,339.3 226.2,348.3 228.7,348.2 228.3,339.2" fill="#ed7d31"/>
+<circle cx="227.4" cy="348.2" r="1.2" fill="#ed7d31"/>
+<polygon points="226.2,348.3 226.4,357.8 228.9,357.8 228.7,348.2" fill="#ed7d31"/>
+<circle cx="227.7" cy="357.8" r="1.2" fill="#ed7d31"/>
+<polygon points="226.4,357.8 226.6,368.0 229.1,367.9 228.9,357.8" fill="#ed7d31"/>
+<circle cx="227.9" cy="367.9" r="1.2" fill="#ed7d31"/>
+<polygon points="226.6,367.9 226.7,378.7 229.2,378.6 229.1,367.9" fill="#ed7d31"/>
+<circle cx="228.0" cy="378.7" r="1.2" fill="#ed7d31"/>
+<polygon points="226.7,378.7 226.8,390.0 229.2,390.0 229.2,378.6" fill="#ed7d31"/>
+<circle cx="228.0" cy="390.0" r="1.2" fill="#ed7d31"/>
+<polygon points="119.0,56.0 119.0,64.0 121.0,64.0 121.0,56.0" fill="#ed7d31"/>
+<polygon points="119.0,70.0 119.0,78.0 121.0,78.0 121.0,70.0" fill="#ed7d31"/>
+<polygon points="119.0,84.0 119.0,92.0 121.0,92.0 121.0,84.0" fill="#ed7d31"/>
+<polygon points="119.0,98.0 119.0,106.0 121.0,106.0 121.0,98.0" fill="#ed7d31"/>
+<polygon points="119.0,112.0 119.0,120.0 121.0,120.0 121.0,112.0" fill="#ed7d31"/>
+<polygon points="119.0,126.0 119.0,134.0 121.0,134.0 121.0,126.0" fill="#ed7d31"/>
+<polygon points="119.0,140.0 119.0,148.0 121.0,148.0 121.0,140.0" fill="#ed7d31"/>
+<polygon points="119.0,154.0 119.0,162.0 121.0,162.0 121.0,154.0" fill="#ed7d31"/>
+<polygon points="119.0,168.0 119.0,176.0 121.0,176.0 121.0,168.0" fill="#ed7d31"/>
+<polygon points="119.0,182.0 119.0,190.0 121.0,190.0 121.0,182.0" fill="#ed7d31"/>
+<polygon points="119.0,196.0 119.0,204.0 121.0,204.0 121.0,196.0" fill="#ed7d31"/>
+<polygon points="119.0,210.0 119.0,218.0 121.0,218.0 121.0,210.0" fill="#ed7d31"/>
+<polygon points="119.0,224.0 119.0,232.0 121.0,232.0 121.0,224.0" fill="#ed7d31"/>
+<polygon points="119.0,238.0 119.0,246.0 121.0,246.0 121.0,238.0" fill="#ed7d31"/>
+<polygon points="119.0,252.0 119.0,260.0 121.0,260.0 121.0,252.0" fill="#ed7d31"/>
+<polygon points="119.0,266.0 119.0,274.0 121.0,274.0 121.0,266.0" fill="#ed7d31"/>
+<polygon points="119.0,280.0 119.0,288.0 121.0,288.0 121.0,280.0" fill="#ed7d31"/>
+<polygon points="119.0,294.0 119.0,302.0 121.0,302.0 121.0,294.0" fill="#ed7d31"/>
+<polygon points="119.0,308.0 119.0,316.0 121.0,316.0 121.0,308.0" fill="#ed7d31"/>
+<polygon points="119.0,322.0 119.0,330.0 121.0,330.0 121.0,322.0" fill="#ed7d31"/>
+<polygon points="119.0,336.0 119.0,338.0 121.0,338.0 121.0,336.0" fill="#ed7d31"/>
+<polygon points="93.3,106.7 105.3,118.7 106.7,117.3 94.7,105.3" fill="#000000"/>
+<polygon points="94.7,118.7 106.7,106.7 105.3,105.3 93.3,117.3" fill="#000000"/>
+<text x="112.0" y="140.0" font-size="20" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">D</text>
+<text x="127.0" y="148.0" font-size="14" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">ref</text>
+<text x="220.0" y="100.0" font-size="10" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal"></text>
+<rect x="219.0" y="99.0" width="227.0" height="2.0" fill="#000000"/>
+<rect x="219.0" y="144.0" width="227.0" height="2.0" fill="#000000"/>
+<rect x="219.0" y="99.0" width="2.0" height="47.0" fill="#000000"/>
+<rect x="444.0" y="99.0" width="2.0" height="47.0" fill="#000000"/>
+<text x="232.0" y="130.0" font-size="20" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">depth</text>
+<text x="282.0" y="136.0" font-size="14" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">MLD</text>
+<text x="318.0" y="130.0" font-size="20" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">= depth</text>
+<text x="405.0" y="136.0" font-size="14" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">N-2</text>
+<text x="225.0" y="165.0" font-size="20" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">D</text>
+<text x="240.0" y="172.0" font-size="14" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">N-2</text>
+<text x="280.0" y="165.0" font-size="20" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">&lt; D</text>
+<text x="312.0" y="172.0" font-size="14" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">ref</text>
+<text x="336.0" y="165.0" font-size="20" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">+ dD</text>
+<text x="378.0" y="172.0" font-size="14" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">threshold</text>
+<text x="225.0" y="230.0" font-size="20" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">D</text>
+<text x="240.0" y="237.0" font-size="14" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">N-3</text>
+<text x="280.0" y="230.0" font-size="20" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">&gt; D</text>
+<text x="312.0" y="237.0" font-size="14" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">ref</text>
+<text x="336.0" y="230.0" font-size="20" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">+ dD</text>
+<text x="378.0" y="237.0" font-size="14" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">threshold</text>
+<text x="70.0" y="350.0" font-size="20" text-anchor="start" fill="#c00000" font-style="italic" font-weight="normal">D</text>
+<text x="85.0" y="357.0" font-size="14" text-anchor="start" fill="#c00000" font-style="normal" font-weight="normal">ref</text>
+<text x="103.0" y="350.0" font-size="20" text-anchor="start" fill="#c00000" font-style="normal" font-weight="normal">+ dD</text>
+<text x="145.0" y="357.0" font-size="14" text-anchor="start" fill="#c00000" font-style="normal" font-weight="normal">threshold</text>
+</g>
+</svg>

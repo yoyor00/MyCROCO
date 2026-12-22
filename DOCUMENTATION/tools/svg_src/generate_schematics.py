@@ -598,6 +598,112 @@ def build():
     b.append(text(398, 513, "OASIS time lines for ocean and wave fields", 10))
     out["model/figures/cpl_scheme_pour_doc.svg"] = svg(720, 540, "\n".join(b))
 
+
+    # --- MLD_density / MLD_temperature diagrams -------------------------
+    red = "#c00000"
+    # MLD_density.svg (454x398)
+    b = []
+    b.append(line(57, 375, 57, 24, BLACK, 3))
+    b.append(arrow_poly([(57, 12), (51, 26), (63, 26)], BLACK))
+    b.append(line(57, 56, 286, 56, BLACK, 3))
+    b.append(arrow_poly([(298, 56), (284, 50), (284, 62)], BLACK))
+    b.append(text(15, 20, "Levels", 20))
+    b.append(text(304, 65, "Density", 20))
+    for y, lab in [(56, "N"), (112, "N-1"), (169, "N-2"), (226, "N-3"), (285, "N-4")]:
+        b.append(line(42, y, 57, y, BLACK, 3))
+        b.append(text(35, y + 7, lab, 20, "end"))
+    b.append(line(57, 169, 220, 169, "#7f7f7f", 2))
+    b.append(line(57, 226, 220, 226, "#7f7f7f", 2))
+    # density profile
+    pts = [(105, 56), (105, 112)]
+    pts += sample_cubic((105, 112), (108, 150), (120, 185), (145, 210), 18)
+    pts += sample_cubic((145, 210), (165, 228), (190, 240), (205, 260), 18)
+    pts += sample_cubic((205, 260), (225, 285), (228, 320), (228, 390), 18)
+    b.append(curve_ribbon(pts, ORANGE, 2.5))
+    yy = 56
+    while yy < 338:
+        b.append(line(120, yy, 120, min(yy + 8, 338), ORANGE, 2))
+        yy += 14
+    b.append(line(94, 106, 106, 118, BLACK, 2))
+    b.append(line(94, 118, 106, 106, BLACK, 2))
+    b.append(text(112, 140, "D", 20, style="italic"))
+    b.append(text(127, 148, "ref", 14))
+    b.append(text(220, 100, "", 10))
+    b.append(rect_outline(220, 100, 225, 45, BLACK, 2))
+    b.append(text(232, 130, "depth", 20))
+    b.append(text(282, 136, "MLD", 14))
+    b.append(text(318, 130, "= depth", 20))
+    b.append(text(405, 136, "N-2", 14))
+    # inequality labels
+    b.append(text(225, 165, "D", 20, style="italic"))
+    b.append(text(240, 172, "N-2", 14))
+    b.append(text(280, 165, "< D", 20, style="italic"))
+    b.append(text(312, 172, "ref", 14))
+    b.append(text(336, 165, "+ dD", 20))
+    b.append(text(378, 172, "threshold", 14))
+    b.append(text(225, 230, "D", 20, style="italic"))
+    b.append(text(240, 237, "N-3", 14))
+    b.append(text(280, 230, "> D", 20, style="italic"))
+    b.append(text(312, 237, "ref", 14))
+    b.append(text(336, 230, "+ dD", 20))
+    b.append(text(378, 237, "threshold", 14))
+    # red threshold label
+    b.append(text(70, 350, "D", 20, fill=red, style="italic"))
+    b.append(text(85, 357, "ref", 14, fill=red))
+    b.append(text(103, 350, "+ dD", 20, fill=red))
+    b.append(text(145, 357, "threshold", 14, fill=red))
+    out["model/figures/MLD_density.svg"] = svg(454, 398, "\n".join(b))
+
+    # MLD_temperature.svg (466x390)
+    b = []
+    b.append(line(80, 375, 80, 24, BLACK, 3))
+    b.append(arrow_poly([(80, 12), (74, 26), (86, 26)], BLACK))
+    b.append(line(80, 53, 238, 53, BLACK, 3))
+    b.append(arrow_poly([(250, 53), (236, 47), (236, 59)], BLACK))
+    b.append(text(15, 20, "Levels", 20))
+    b.append(text(255, 65, "Temperature", 20))
+    for y, lab in [(53, "N"), (109, "N-1"), (166, "N-2"), (223, "N-3"), (282, "N-4")]:
+        b.append(line(65, y, 80, y, BLACK, 3))
+        b.append(text(58, y + 7, lab, 20, "end"))
+    b.append(line(80, 223, 230, 223, "#7f7f7f", 2))
+    b.append(line(80, 282, 230, 282, "#7f7f7f", 2))
+    # temperature profile
+    pts = [(205, 53), (205, 140)]
+    pts += sample_cubic((205, 140), (204, 180), (195, 215), (175, 240), 18)
+    pts += sample_cubic((175, 240), (160, 260), (145, 275), (135, 295), 18)
+    pts += sample_cubic((135, 295), (120, 320), (112, 345), (110, 375), 18)
+    b.append(curve_ribbon(pts, ORANGE, 2.5))
+    yy = 53
+    while yy < 330:
+        b.append(line(190, yy, 190, min(yy + 8, 330), ORANGE, 2))
+        yy += 14
+    b.append(line(199, 103, 211, 115, BLACK, 2))
+    b.append(line(199, 115, 211, 103, BLACK, 2))
+    b.append(text(218, 136, "T", 20, style="italic"))
+    b.append(text(233, 144, "ref", 14))
+    b.append(rect_outline(230, 158, 225, 45, BLACK, 2))
+    b.append(text(242, 188, "depth", 20))
+    b.append(text(292, 194, "MLD", 14))
+    b.append(text(328, 188, "= depth", 20))
+    b.append(text(415, 194, "N-3", 14))
+    b.append(text(235, 216, "T", 20, style="italic"))
+    b.append(text(250, 223, "N-3", 14))
+    b.append(text(290, 216, "> T", 20, style="italic"))
+    b.append(text(322, 223, "ref", 14))
+    b.append(text(346, 216, "- dT", 20))
+    b.append(text(388, 223, "threshold", 14))
+    b.append(text(235, 275, "T", 20, style="italic"))
+    b.append(text(250, 282, "N-4", 14))
+    b.append(text(290, 275, "< T", 20, style="italic"))
+    b.append(text(322, 282, "ref", 14))
+    b.append(text(346, 275, "- dT", 20))
+    b.append(text(388, 282, "threshold", 14))
+    b.append(text(150, 350, "T", 20, fill=red, style="italic"))
+    b.append(text(165, 357, "ref", 14, fill=red))
+    b.append(text(183, 350, "- dT", 20, fill=red))
+    b.append(text(225, 357, "threshold", 14, fill=red))
+    out["model/figures/MLD_temperature.svg"] = svg(466, 390, "\n".join(b))
+
     return out
 
 

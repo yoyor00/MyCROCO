@@ -146,7 +146,7 @@ Generator/manifest source of truth: **104 bitmap assets** (82 original bitmap
 assets including restored old images plus 22 generated `_opt` siblings), **60
 page references**, **56 stacked refs** (the 4 remaining unstacked refs are the
 `not-convertible` assets, which have no replacement). Manifest status counts:
-`converted: 39`, `optimized: 44`, `not-convertible: 4`, `dead: 19`.
+`converted: 41`, `optimized: 44`, `not-convertible: 4`, `dead: 17`.
 (The previous README's `sediment_mustang 17 / sediment 29` counts were stale;
 generator output is authoritative.)
 
