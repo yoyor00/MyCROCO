@@ -197,6 +197,13 @@ M2\_FILTER\_POWER option
 
 Barotropic integration from :math:`n` to :math:`n+M^{*} \Delta \tau`  (:math:`M^{*} \le 1.5 M`)
 
+.. figure:: figures/Shortstep.png
+   :scale: 50 %
+   :align: center
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
 .. figure:: figures/Shortstep.svg
    :scale: 50 %
    :align: center

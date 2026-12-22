@@ -20,7 +20,7 @@ MANIFEST = TOOLS_DIR / "image_review_status.json"
 OUTPUT = SOURCE_DIR / "image_review.rst"
 
 BITMAP_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff"}
-SKIP_PARTS = {("tutos", "old"), ("_build",)}
+SKIP_PARTS = {("_build",)}
 # Directories/assets excluded from the image review/conversion workflow.
 EXCLUDE_PREFIXES = ("model/figures/test_cases/",)
 EXCLUDE_ASSETS = {
@@ -113,6 +113,8 @@ def parse_rst_refs(assets):
         if rst.name == "image_review.rst":
             continue
         if skipped(rst):
+            continue
+        if rel_posix(rst, SOURCE_DIR).startswith("tutos/old/"):
             continue
         try:
             lines = rst.read_text(encoding="utf-8", errors="replace").splitlines()

@@ -49,6 +49,11 @@ CROCO does not currently support MPI+OpenMP hybrid parallelization: the CPP keys
 OpenMP (``#define OPENMP``)
 ***************************
 
+.. image:: figures/parallel/parallel_openmp.png
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
 .. image:: figures/parallel/parallel_openmp.svg
 
 
@@ -65,6 +70,11 @@ OpenMP (``#define OPENMP``)
 One node with 8 cores:
 NPP=8, NSUB_X=2, NSUB_E=4
 
+.. image:: figures/parallel/parallel_openmp_example1.png
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
 .. image:: figures/parallel/parallel_openmp_example1.svg
 
 Each thread computes **one** sub-domain.
@@ -73,6 +83,11 @@ Each thread computes **one** sub-domain.
 
 Still one node with 8 cores:
 NPP=8, NSUB_X=2, NSUB_E=8
+
+.. image:: figures/parallel/parallel_openmp_example2.png
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
 .. image:: figures/parallel/parallel_openmp_example2.svg
 
@@ -85,7 +100,13 @@ Each thread computes **two** sub-domains.
 * use of *First touch initialisation* so working arrays are attached to the same thread
 * working arrays have the size of the sub-domain only 
 
-Example of a parallel region:
+.. figure:: figures/parallel/parallel_openmp_region1.png
+  :scale: 50 %
+
+  Example of a parallel region
+
+..
+   IMAGE-REVIEW-CODE: temporary transcription of the screenshot above
 
 .. code-block:: fortran
 
@@ -94,7 +115,13 @@ Example of a parallel region:
    C$OMP END PARALLEL
 
 
-Inside a parallel region:
+.. figure:: figures/parallel/parallel_openmp_region2.png
+  :scale: 50 %
+
+  Inside a parallel region
+
+..
+   IMAGE-REVIEW-CODE: temporary transcription of the screenshot above
 
 .. code-block:: fortran
 
@@ -125,6 +152,12 @@ MPI (``#define MPI``)
 * ``NPP = 1``
 * ``NSUB_X`` and ``NSUB_E``, number of sub-tiles (almost always =1)
 
+.. image:: figures/parallel/parallel_mpi.png
+  :scale: 66 %
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
 .. image:: figures/parallel/parallel_mpi.svg
    :scale: 66 %
 
@@ -136,6 +169,12 @@ MPI (``#define MPI``)
 * NP_XI=2, NP_ETA=4, NNODES=8
 * NPP=1, NSUB_X=1, NSUB_E=1
 
+.. image:: figures/parallel/parallel_mpi_example1.png
+  :scale: 50 %
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
 .. image:: figures/parallel/parallel_mpi_example1.svg
    :scale: 50 %
 
@@ -145,6 +184,12 @@ MPI (``#define MPI``)
 
 * ``NP_XI=2``, ``NP_ETA=4``, ``NNODES=8``
 * ``NPP=1``, ``NSUB_X=1``, ``NSUB_E=2``
+
+.. image:: figures/parallel/parallel_mpi_example2.png
+  :scale: 50 %
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
 .. image:: figures/parallel/parallel_mpi_example2.svg
    :scale: 50 %
@@ -160,6 +205,15 @@ land points still allocate memory and take part in the global communications, wi
 doing any useful computation. The **MPI_NOLAND** option removes these land-only
 processors from the decomposition, so that only subdomains containing at least one
 ocean point are assigned a CPU.
+
+.. figure:: figures/parallel/parallel_mpi_noland_atlantic.png
+  :scale: 60 %
+
+  Example of a regular decomposition (left) compared to the same decomposition with
+  land-only processors excluded (right, white subdomains).
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
 .. figure:: figures/parallel/parallel_mpi_noland_atlantic.svg
   :scale: 60 %
@@ -198,6 +252,16 @@ visualize the decomposition:
 .. code-block:: bash
 
    ./mpp_plot.py croco_grd.nc benguela-008x005_033
+
+.. figure:: figures/parallel/parallel_mpi_noland_benguela.png
+  :scale: 60 %
+
+  Visualization of a decomposition for the Benguela test case: each number is a CPU
+  rank assigned to a subdomain containing ocean points; land-only subdomains (shaded)
+  are excluded.
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
 .. figure:: figures/parallel/parallel_mpi_noland_benguela.svg
   :scale: 60 %
@@ -243,6 +307,12 @@ Loops and indexes for staggered grids
 Parallel/sequential correspondence:
 ***********************************
 
+.. figure:: figures/parallel/parallel_local_global.png
+  :scale: 50 %
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
 .. figure:: figures/parallel/parallel_local_global.svg
   :scale: 50 %
 
@@ -256,6 +326,12 @@ Decomposition:
 
 Example : 2 MPI domains, with 2 sub-domains for each MPI rank (with or without OpenMP)
 
+.. image:: figures/parallel/parallel_mpi_decomp.png
+  :scale: 50 %
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
 .. image:: figures/parallel/parallel_mpi_decomp.svg
    :scale: 50 %
 
@@ -263,7 +339,13 @@ Example : 2 MPI domains, with 2 sub-domains for each MPI rank (with or without O
 They are calculated at the beginning of the subroutine by including
 
 
-Computation of ``Istr``, ``Iend`` and use of working arrays:
+.. figure:: figures/parallel/parallel_mpi_routine.png
+  :scale: 50 %
+
+Computation of ``Istr``, ``Iend`` and use of working arrays.
+
+..
+   IMAGE-REVIEW-CODE: temporary transcription of the screenshot above
 
 .. code-block:: fortran
 
@@ -285,6 +367,12 @@ Halo layer exchanges
 
 CROCO makes use of 2 or 3 ghost cells depending on the chosen numerical schemes.
 
+.. image:: figures/parallel/parallel_mpi_exchange1.png
+  :scale: 50 %
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
 .. image:: figures/parallel/parallel_mpi_exchange1.svg
    :scale: 50 %
 
@@ -294,6 +382,12 @@ In the example above (2 ghost cells), for correct exchanges, after computation:
  * :math:`\eta` has to be valid on ``(1:Iend)``
  * :math:`u` has to be valid on ``(1:Iend)`` except on the left domain ``(2:Iend)``
    
+.. image:: figures/parallel/parallel_mpi_index.png
+  :scale: 50 %
+
+..
+   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
+
 .. image:: figures/parallel/parallel_mpi_index.svg
    :scale: 50 %
 
