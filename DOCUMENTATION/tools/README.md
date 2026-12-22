@@ -144,8 +144,8 @@ Insertion rules:
 
 ## Batch outcomes (this pass)
 
-Generator/manifest source of truth: **100 bitmap assets** (78 original bitmap
-assets including restored old images plus 22 generated `_opt` siblings), **57
+Generator/manifest source of truth: **100 bitmap assets** (79 original bitmap
+assets including restored old images plus 21 generated `_opt` siblings), **57
 page references**, **53 stacked refs** (the 4 remaining unstacked refs are the
 `not-convertible` assets, which have no replacement). Manifest status counts:
 `converted: 37`, `optimized: 42`, `not-convertible: 4`, `dead: 17`.
