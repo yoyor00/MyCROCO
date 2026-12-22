@@ -588,6 +588,75 @@ def build():
     b.append(text(225, 357, "threshold", 14, fill=red))
     out["model/figures/MLD_temperature.svg"] = svg(466, 390, "\n".join(b))
 
+
+    # --- filters: clean two-panel bar plot -------------------------------
+    b = []
+    b.append(rect(5, 4, 627, 252, "#dedede"))
+    b.append(rect(649, 4, 627, 252, "#dedede"))
+    # axes
+    b.append(line(21, 4, 21, 212, BLACK, 2))
+    b.append(line(21, 212, 631, 212, BLACK, 2))
+    b.append(line(669, 4, 669, 212, BLACK, 2))
+    b.append(line(669, 212, 1276, 212, BLACK, 2))
+    for x in (431, 613):
+        b.append(line(x, 212, x, 218, BLACK, 2))
+    for x in (1080, 1245):
+        b.append(line(x, 212, x, 218, BLACK, 2))
+    # left bars: (x0, x1, top, bottom)
+    left_bars = [
+        (31, 44, 212, 217), (48, 61, 212, 219), (65, 78, 212, 220),
+        (82, 95, 212, 219), (99, 112, 212, 215), (116, 129, 209, 212),
+        (129, 143, 208, 212), (146, 159, 202, 212), (163, 176, 195, 212),
+        (179, 192, 187, 212), (196, 208, 178, 212), (212, 225, 168, 212),
+        (228, 241, 158, 212), (244, 258, 146, 212), (261, 274, 134, 212),
+        (278, 290, 121, 212), (294, 307, 108, 212), (310, 323, 94, 212),
+        (327, 340, 80, 212), (343, 356, 67, 212), (359, 372, 54, 212),
+        (376, 388, 42, 212), (392, 405, 31, 212), (408, 421, 22, 212),
+        (424, 438, 15, 212), (441, 454, 10, 212), (457, 471, 8, 212),
+        (474, 487, 11, 212), (490, 503, 17, 212), (506, 520, 30, 212),
+        (523, 536, 48, 212), (540, 552, 74, 212), (556, 568, 109, 212),
+        (572, 585, 154, 212), (588, 601, 209, 212),
+    ]
+    right_bars = [
+        (679, 692, 83), (696, 709, 83), (713, 725, 83), (728, 742, 83),
+        (745, 758, 82), (762, 774, 82), (778, 791, 82), (795, 807, 82),
+        (811, 824, 82), (827, 840, 84), (843, 856, 85), (860, 873, 86),
+        (876, 889, 88), (893, 906, 91), (909, 922, 93), (925, 938, 96),
+        (942, 955, 100), (958, 971, 105), (975, 987, 109), (991, 1004, 114),
+        (1008, 1020, 120), (1024, 1036, 127), (1040, 1053, 134), (1056, 1069, 141),
+        (1072, 1086, 149), (1089, 1102, 157), (1105, 1118, 165), (1122, 1135, 172),
+        (1138, 1151, 181), (1154, 1168, 189), (1171, 1184, 197), (1188, 1200, 203),
+        (1204, 1216, 208),
+    ]
+    for x0, x1, top, bot in left_bars:
+        b.append(rect(x0, top, x1 - x0 + 1, bot - top, "#4d4d4d"))
+        b.append(rect(x0 + 1, top + 1, max(1, x1 - x0 - 1), max(1, bot - top - 2), "#999999"))
+    for x0, x1, top in right_bars:
+        b.append(rect(x0, top, x1 - x0 + 1, 212 - top, "#4d4d4d"))
+        b.append(rect(x0 + 1, top + 1, max(1, x1 - x0 - 1), max(1, 212 - top - 2), "#e89294"))
+    # angle-bracket expectation symbols (drawn as lines; font may lack glyphs)
+    b.append(line(338, 6, 324, 24, BLACK, 2.5))
+    b.append(line(324, 24, 338, 42, BLACK, 2.5))
+    b.append(line(378, 6, 392, 24, BLACK, 2.5))
+    b.append(line(392, 24, 378, 42, BLACK, 2.5))
+    b.append(f'<circle cx="358" cy="25" r="3" fill="{BLACK}"/>')
+    b.append(line(985, 54, 978, 68, BLACK, 2))
+    b.append(line(978, 68, 985, 82, BLACK, 2))
+    b.append(line(992, 56, 986, 68, BLACK, 2))
+    b.append(line(986, 68, 992, 80, BLACK, 2))
+    b.append(line(1017, 54, 1024, 68, BLACK, 2))
+    b.append(line(1024, 68, 1017, 82, BLACK, 2))
+    b.append(line(1010, 56, 1016, 68, BLACK, 2))
+    b.append(line(1016, 68, 1010, 80, BLACK, 2))
+    b.append(f'<circle cx="1001" cy="68" r="2.5" fill="{BLACK}"/>')
+    b.append(text(24, 244, "m=0", 20, "middle", style="italic"))
+    b.append(text(431, 244, "m=M", 20, "middle", style="italic"))
+    b.append(text(613, 244, "m=M*", 20, "middle", style="italic"))
+    b.append(text(671, 244, "m=0", 20, "middle", style="italic"))
+    b.append(text(1080, 244, "m=M", 20, "middle", style="italic"))
+    b.append(text(1245, 244, "m=M*", 20, "middle", style="italic"))
+    out["model/figures/filters.svg"] = svg(1280, 261, "\n".join(b))
+
     return out
 
 
