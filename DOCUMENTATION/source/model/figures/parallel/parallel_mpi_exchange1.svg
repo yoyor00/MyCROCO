@@ -49,7 +49,7 @@
 <ellipse cx="642.0" cy="177.5" rx="11" ry="17" fill="#0000ff"/>
 <ellipse cx="782.0" cy="177.5" rx="11" ry="17" fill="#0000ff"/>
 <ellipse cx="926.0" cy="177.5" rx="11" ry="17" fill="#0000ff"/>
-<circle cx="23.0" cy="177.5" r="24" fill="#dc2300"/>
+<circle cx="23.0" cy="177.5" r="23" fill="#dc2300"/>
 <ellipse cx="78" cy="177" rx="11" ry="17" fill="#dc2300"/>
 <rect x="497.0" y="394.0" width="998.0" height="6.0" fill="#3465a4"/>
 <rect x="497.0" y="545.0" width="998.0" height="6.0" fill="#3465a4"/>
@@ -74,7 +74,7 @@
 <ellipse cx="1067.0" cy="472.5" rx="11" ry="17" fill="#0000ff"/>
 <ellipse cx="1210.0" cy="472.5" rx="11" ry="17" fill="#0000ff"/>
 <ellipse cx="1351.0" cy="472.5" rx="11" ry="17" fill="#0000ff"/>
-<circle cx="1543.0" cy="472.5" r="24" fill="#dc2300"/>
+<circle cx="1543.0" cy="472.5" r="23" fill="#dc2300"/>
 <ellipse cx="1490" cy="472" rx="11" ry="17" fill="#dc2300"/>
 <rect x="500.5" y="270.0" width="3.0" height="109.0" fill="#0000ff"/>
 <polygon points="502.0,390.0 495.9,379.0 508.1,379.0" fill="#0000ff"/>

@@ -85,7 +85,7 @@ def v_arrow(x, y1, y2, color, width=3, head=10):
 
 
 def draw_cell_row(b, boundaries, y0, y1, circle_centers, blue_ellipses, red_left=None, red_right=None,
-                  left_blue=False, right_blue=False, ellipse_ry=17):
+                  left_blue=False, right_blue=False, ellipse_ry=17, red_r=24):
     """Draw a blue grid row with black circles, blue ellipses and red end markers."""
     cy = (y0 + y1) / 2
     b.append(rect_outline(boundaries[0], y0, boundaries[-1] - boundaries[0], y1 - y0, BLUE, 6))
@@ -98,13 +98,13 @@ def draw_cell_row(b, boundaries, y0, y1, circle_centers, blue_ellipses, red_left
     if red_left:
         cx, is_circle = red_left
         if is_circle:
-            b.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="24" fill="{RED}"/>')
+            b.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{red_r}" fill="{RED}"/>')
         else:
             b.append(f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="11" ry="{ellipse_ry}" fill="{RED}"/>')
     if red_right:
         cx, is_circle = red_right
         if is_circle:
-            b.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="24" fill="{RED}"/>')
+            b.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{red_r}" fill="{RED}"/>')
         else:
             b.append(f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="11" ry="{ellipse_ry}" fill="{RED}"/>')
 
@@ -204,7 +204,7 @@ def build_exchange():
         b, [74, 218, 358, 500, 642, 782, 926, 1062], 102, 253,
         [154, 290, 438, 574, 710, 851, 987],
         [218, 358, 500, 642, 782, 926],
-        red_left=(23, True), ellipse_ry=17,
+        red_left=(23, True), ellipse_ry=17, red_r=23,
     )
     b.append(f'<ellipse cx="78" cy="177" rx="11" ry="17" fill="{RED}"/>')
     # bottom row
@@ -212,7 +212,7 @@ def build_exchange():
         b, [500, 642, 782, 926, 1067, 1210, 1351, 1492], 397, 548,
         [558, 694, 842, 978, 1113, 1255, 1391],
         [642, 782, 926, 1067, 1210, 1351],
-        red_right=(1543, True), ellipse_ry=17,
+        red_right=(1543, True), ellipse_ry=17, red_r=23,
     )
     b.append(f'<ellipse cx="1490" cy="472" rx="11" ry="17" fill="{RED}"/>')
     # arrows
@@ -241,14 +241,14 @@ def build_exchange_final():
         b, [74, 218, 358, 500, 642, 782, 926, 1062], 102, 253,
         [154, 290, 438, 574, 710, 851, 987],
         [218, 358, 500, 642, 782, 926],
-        red_left=(23, True), ellipse_ry=17,
+        red_left=(23, True), ellipse_ry=17, red_r=23,
     )
     b.append(f'<ellipse cx="78" cy="177" rx="11" ry="17" fill="{RED}"/>')
     draw_cell_row(
         b, [500, 642, 782, 926, 1067, 1210, 1351, 1492], 397, 548,
         [558, 694, 842, 978, 1113, 1255, 1391],
         [642, 782, 926, 1067, 1210, 1351],
-        red_right=(1543, True), ellipse_ry=17,
+        red_right=(1543, True), ellipse_ry=17, red_r=23,
     )
     b.append(f'<ellipse cx="1490" cy="472" rx="11" ry="17" fill="{RED}"/>')
     # down arrows left of dashed line, up arrows right

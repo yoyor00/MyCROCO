@@ -331,15 +331,14 @@ Computation of ``Istr``, ``Iend`` and use of working arrays.
 .. code-block:: fortran
 
    SUBROUTINE compute_1(tile)
-   INTEGER tile, trd
-   #include "private_scratch.h"  ! Private work arrays
-                             ! A2d, A3d
+       INTEGER tile, trd
+   #include "private_scratch.h"  ! Private work arrays A2d, A3d
    #include "compute_tile_bounds.h"  ! Compute Istr, Iend
 
-   trd=0
-   C$    trd=omp_get_thread_num()
-   CALL compute_1_tile(Istr,Iend,Jstr,Jend,A2d(1,1,trd),A3d(1,1,trd))
-   RETURN
+       trd = 0
+   C$  trd = omp_get_thread_num()
+       CALL compute_1_tile(Istr, Iend, Jstr, Jend, A2d(1, 1, trd), A3d(1, 1, trd))
+       RETURN
    END
 
 
