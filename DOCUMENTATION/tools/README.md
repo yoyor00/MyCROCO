@@ -157,12 +157,19 @@ Insertion rules:
 
 ## Batch outcomes (this pass)
 
-Generator/manifest source of truth: **76 bitmap assets** in the manifest
-(74 listed in the review page; 2 `*_opt` artifacts), **52 page references**,
-**35 stacked refs**. Manifest status counts: `converted: 36`,
+Generator/manifest source of truth: **60 bitmap assets** in the manifest
+(58 listed in the review page; 2 `*_opt` artifacts), **52 page references**,
+**35 stacked refs**. Manifest status counts: `converted: 34`,
 `optimized: 4` (2 originals + 2 `_opt` artifacts), `not-convertible: 19`,
-`dead: 17`. The review page is split into three sections: "Converted to SVG",
+`dead: 3`. The review page is split into three sections: "Converted to SVG",
 "Compressed images (optimized)", and "Not converted".
+
+Unreferenced figures (no reference in any `.rst` or `conf.py`) were removed:
+`_static/logo_CROCO.png`, `model/figures/MLD_density.*`,
+`model/figures/MLD_temperature.*`, `model/figures/cpl_scheme_pour_doc.pdf`,
+the six unreferenced `parallel/` diagrams, `test_cases/test_cases_sandbar_u.png`,
+`tutos/figures/cpl_workflow.png_old`, and the eight unreferenced
+`tutos/old/datarmor/FIG/FORMATION/` images.
 
 - **Parallel images and Shortstep converted to SVG**: all images in
   `model/figures/parallel/` have SVG replacements and `Shortstep.png` has
