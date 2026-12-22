@@ -38,10 +38,10 @@
 <circle cx="1235.0" cy="281.0" r="23" fill="#000000"/>
 <circle cx="1354.5" cy="281.0" r="23" fill="#000000"/>
 <circle cx="1474.0" cy="281.0" r="23" fill="#000000"/>
-<circle cx="21" cy="281.0" r="24" fill="#dc2300"/>
-<ellipse cx="68" cy="281.0" rx="11" ry="17" fill="#dc2300"/>
-<ellipse cx="1533" cy="281.0" rx="11" ry="17" fill="#dc2300"/>
-<circle cx="1580" cy="281.0" r="24" fill="#dc2300"/>
+<circle cx="21" cy="281.0" r="20" fill="#dc2300"/>
+<ellipse cx="68" cy="281.0" rx="10" ry="17" fill="#dc2300"/>
+<ellipse cx="1533" cy="281.0" rx="10" ry="17" fill="#dc2300"/>
+<circle cx="1580" cy="281.0" r="20" fill="#dc2300"/>
 <rect x="436.0" y="150.0" width="3.0" height="270.0" fill="#606060"/>
 <rect x="1174.0" y="150.0" width="3.0" height="270.0" fill="#606060"/>
 <rect x="801.0" y="170.0" width="8.0" height="250.0" fill="#000000"/>

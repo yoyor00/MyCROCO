@@ -168,10 +168,10 @@ def build_decomp():
     for cx in centers:
         b.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="23" fill="{BLACK}"/>')
     # red ends
-    b.append(f'<circle cx="21" cy="{cy:.1f}" r="24" fill="{RED}"/>')
-    b.append(f'<ellipse cx="68" cy="{cy:.1f}" rx="11" ry="17" fill="{RED}"/>')
-    b.append(f'<ellipse cx="1533" cy="{cy:.1f}" rx="11" ry="17" fill="{RED}"/>')
-    b.append(f'<circle cx="1580" cy="{cy:.1f}" r="24" fill="{RED}"/>')
+    b.append(f'<circle cx="21" cy="{cy:.1f}" r="20" fill="{RED}"/>')
+    b.append(f'<ellipse cx="68" cy="{cy:.1f}" rx="10" ry="17" fill="{RED}"/>')
+    b.append(f'<ellipse cx="1533" cy="{cy:.1f}" rx="10" ry="17" fill="{RED}"/>')
+    b.append(f'<circle cx="1580" cy="{cy:.1f}" r="20" fill="{RED}"/>')
     # subdomain separators and MPI boundary
     b.append(rect(436, 150, 3, 270, "#606060"))
     b.append(rect(1174, 150, 3, 270, "#606060"))
