@@ -493,27 +493,33 @@ def build():
     out["model/figures/grid_adv.svg"] = svg(1280, 290, "\n".join(b))
 
     # --- Shortstep timeline --------------------------------------------
-    b = [line(8, 140, 486, 140, BLACK, 3), arrow_poly([(478, 132), (492, 140), (478, 148)], BLACK)]
-    for i in range(28):
-        x = 85 + i * (350.0 / 27)
-        b.append(line(x, 112, x, 140, BLACK, 1.5))
-    for x in (85, 365):
-        b.append(line(x, 70, x, 140, BLACK, 1.5))
-    # Curly over-brace pointing up to "Barotropic steps".
+    b = []
+    # axis with open arrowhead
+    b.append(line(2, 120, 480, 120, BLACK, 2.5))
+    b.append(line(478, 112, 492, 120, BLACK, 2.5))
+    b.append(line(492, 120, 478, 128, BLACK, 2.5))
+    # 36 ticks from m=0 to m=M* (x=82..432, spacing 10)
+    for i in range(36):
+        x = 82 + i * 10
+        b.append(line(x, 100, x, 120, BLACK, 1.4))
+    # taller vertical lines at m=0 and m=M (extend below the axis)
+    for x in (82, 362):
+        b.append(line(x, 70, x, 139, BLACK, 1.8))
+    # curly over-brace pointing up to "Barotropic steps"
     brace_pts = []
-    brace_pts += sample_cubic((85, 78), (89, 66), (101, 56), (120, 54), 20)
-    brace_pts += sample_cubic((120, 54), (155, 50), (215, 52), (246, 58), 24)
-    brace_pts += sample_cubic((246, 58), (255, 59), (263, 54), (267, 44), 16)
-    brace_pts += sample_cubic((267, 44), (271, 54), (279, 59), (288, 58), 16)
-    brace_pts += sample_cubic((288, 58), (320, 52), (380, 50), (414, 54), 24)
-    brace_pts += sample_cubic((414, 54), (433, 56), (445, 66), (450, 78), 20)
-    b.append(curve_ribbon(brace_pts, BLACK, 1.8))
-    b.append(text(267, 28, "Barotropic steps", 24, "middle"))
-    b.append(text(85, 168, "m=0", 20, "middle", style="italic"))
-    b.append(text(85, 190, "n", 20, "middle", style="italic"))
-    b.append(text(365, 168, "m=M", 20, "middle", style="italic"))
-    b.append(text(365, 190, "n+1", 20, "middle", style="italic"))
-    b.append(text(450, 168, "m=M*", 20, "middle", style="italic"))
+    brace_pts += sample_cubic((82, 90), (88, 74), (110, 63), (140, 60), 20)
+    brace_pts += sample_cubic((140, 60), (160, 58), (182, 61), (202, 65), 20)
+    brace_pts += sample_cubic((202, 65), (222, 64), (245, 56), (257, 47), 18)
+    brace_pts += sample_cubic((257, 47), (269, 56), (292, 63), (312, 65), 18)
+    brace_pts += sample_cubic((312, 65), (330, 64), (360, 58), (382, 61), 20)
+    brace_pts += sample_cubic((382, 61), (408, 62), (426, 74), (432, 93), 20)
+    b.append(curve_ribbon(brace_pts, BLACK, 1.6))
+    b.append(text(257, 36, "Barotropic steps", 24, "middle"))
+    b.append(text(82, 158, "m=0", 20, "middle", style="italic"))
+    b.append(text(82, 180, "n", 20, "middle", style="italic"))
+    b.append(text(372, 158, "m=M", 20, "middle", style="italic"))
+    b.append(text(372, 180, "n+1", 20, "middle", style="italic"))
+    b.append(text(431, 158, "m=M*", 20, "middle", style="italic"))
     out["model/figures/Shortstep.svg"] = svg(497, 200, "\n".join(b))
 
     # --- river_riverposition: land/water grid diagram ------------------
