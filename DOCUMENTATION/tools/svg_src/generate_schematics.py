@@ -259,13 +259,15 @@ def build():
         b.append(line(x, 112, x, 140, BLACK, 1.5))
     for x in (85, 365):
         b.append(line(x, 70, x, 140, BLACK, 1.5))
-    # Horizontal over-brace with sharp centre cusp (two humps).
-    left = sample_cubic((85, 75), (120, 48), (205, 50), (250, 58), 28)
-    right = sample_cubic((284, 58), (330, 50), (410, 48), (450, 75), 28)
-    b.append(curve_ribbon(left, BLACK, 1.5))
-    b.append(line(250, 58, 267, 42, BLACK, 1.5))
-    b.append(line(267, 42, 284, 58, BLACK, 1.5))
-    b.append(curve_ribbon(right, BLACK, 1.5))
+    # Curly over-brace pointing up to "Barotropic steps".
+    brace_pts = []
+    brace_pts += sample_cubic((85, 78), (89, 66), (101, 56), (120, 54), 20)
+    brace_pts += sample_cubic((120, 54), (155, 50), (215, 52), (246, 58), 24)
+    brace_pts += sample_cubic((246, 58), (255, 59), (263, 54), (267, 44), 16)
+    brace_pts += sample_cubic((267, 44), (271, 54), (279, 59), (288, 58), 16)
+    brace_pts += sample_cubic((288, 58), (320, 52), (380, 50), (414, 54), 24)
+    brace_pts += sample_cubic((414, 54), (433, 56), (445, 66), (450, 78), 20)
+    b.append(curve_ribbon(brace_pts, BLACK, 1.8))
     b.append(text(267, 28, "Barotropic steps", 24, "middle"))
     b.append(text(85, 168, "m=0", 20, "middle", style="italic"))
     b.append(text(85, 190, "n", 20, "middle", style="italic"))
