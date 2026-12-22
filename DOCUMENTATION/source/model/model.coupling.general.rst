@@ -70,11 +70,6 @@ defined for each model at the same value as its own time step. For instance:
 
 .. image:: figures/cpl_scheme_pour_doc.png
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/cpl_scheme_pour_doc.svg
-
 Therefore, ``receive`` and ``send`` functions must be set simultaneously in the 
 model codes. OASIS will send the fields at the appropriate time, thanks to the lag 
 defined in the namcouple.

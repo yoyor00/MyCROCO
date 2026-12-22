@@ -10,8 +10,9 @@ stacked above their SVGs; unreferenced restored assets marked `dead`).
 
 **Exclusion:** `model/figures/test_cases/`, `model/figures/mld_from_various_criteria.png`,
 `model/figures/obstruction_flexibility.png`, `model/figures/obstruction_intro.png`,
-`_static/logo_CROCO.png`, `_static/logo_CROCO_2.png`, and
-`model/figures/cpl_in_ww3.png` are excluded from the image review/conversion workflow. They are left untouched,
+`_static/logo_CROCO.png`, `_static/logo_CROCO_2.png`,
+`model/figures/cpl_in_ww3.png`, and `model/figures/cpl_scheme_pour_doc.png`
+are excluded from the image review/conversion workflow. They are left untouched,
 removed from the review page/manifest, and skipped by `gen_image_review.py`,
 `convert_assets.py`, `triage_images.py`, and `verify_images.py`.
 
@@ -142,11 +143,11 @@ Insertion rules:
 
 ## Batch outcomes (this pass)
 
-Generator/manifest source of truth: **103 bitmap assets** (81 original bitmap
-assets including restored old images plus 22 generated `_opt` siblings), **59
-page references**, **55 stacked refs** (the 4 remaining unstacked refs are the
+Generator/manifest source of truth: **102 bitmap assets** (80 original bitmap
+assets including restored old images plus 22 generated `_opt` siblings), **58
+page references**, **54 stacked refs** (the 4 remaining unstacked refs are the
 `not-convertible` assets, which have no replacement). Manifest status counts:
-`converted: 40`, `optimized: 44`, `not-convertible: 4`, `dead: 17`.
+`converted: 37`, `optimized: 44`, `not-convertible: 4`, `dead: 17`.
 (The previous README's `sediment_mustang 17 / sediment 29` counts were stale;
 generator output is authoritative.)
 
@@ -161,14 +162,9 @@ generator output is authoritative.)
   (`parallel_mpi`, `parallel_mpi_example1/2`, `parallel_openmp_example1/2`,
   `parallel_openmp`, `grid_adv`, `Shortstep`, `river_riverposition`,
   `foil/Metropolis_3`, `weno5z`, `river_dsrc_qbardir`, `river_reducsection`,
-  `nesting_timestepping`), plus `cpl_scheme_pour_doc.svg` re-authored as a
-  full clean fill-only vector reconstruction because `pdftocairo` output
-  embedded 24 raster images and failed ImageMagick rendering. The reconstruction
-  retains the complete diagram content (OCE timeline row numbers 1-6, the
-  "OASIS time lines for ocean and wave fields" legend, `wave_ini`, `oce_ini`,
-  and all coupling markers) and matches the original 720x540 layout.
-  `cpl_workflow.png` is visually a
-  different workflow diagram and stays stacked as `cpl_workflow_opt.png`.
+  `nesting_timestepping`). `cpl_scheme_pour_doc.png` is excluded/untouched.
+  `cpl_workflow.png` is visually a different workflow diagram and stays stacked
+  as `cpl_workflow_opt.png`.
 - **Top-level figures and substance diagrams vectorized**:
   `filters`, `linearADV`, `linearADV_Co4`, `schema_MLD_BLT`, `stogen_diag`,
   the five `timestepping*` variants, and both `substance/*` figures now have
@@ -242,8 +238,7 @@ this branch require opening an MR or running a web pipeline.
 3. Delete `DOCUMENTATION/tools/gen_image_review.py`, `convert_assets.py`,
    `triage_images.py`, `check_svg.py`, `verify_images.py`, `svg_src/`,
    `image_review_status.json`, `README.md`.
-4. Remove old bitmaps that have an accepted replacement (including
-   `model/figures/cpl_scheme_pour_doc.pdf` once its SVG is accepted, and any
-   JPEG originals superseded by a PNG).
+4. Remove old bitmaps that have an accepted replacement (and any JPEG originals
+   superseded by a PNG).
 5. Re-run `make -C DOCUMENTATION html` and `make -C DOCUMENTATION latexpdf` and
    check for broken image references.
