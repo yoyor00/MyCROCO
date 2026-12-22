@@ -1,4 +1,4 @@
-% svg-size: 582x166
+% svg-size: 650x166
 % Nesting time stepping: baroclinic time steps Delta t0 (top) and nested
 % barotropic steps Delta t1 (bottom), with interpolation (solid arrows) and
 % update (dashed arrow) exchanges between the two time levels.
@@ -6,8 +6,8 @@
 \input{preamble.tex}
 \begin{document}
 \begin{tikzpicture}[x=1pt,y=1pt]
-  % nominal canvas: original bitmap 582x166 px (1 unit = 1 px, y up)
-  \useasboundingbox (0,0) rectangle (582,166);
+  % nominal canvas: 650x166 px (1 unit = 1 px, y up)
+  \useasboundingbox (0,0) rectangle (650,166);
 
   % time-level lines
   \draw[line width=1.2pt] (0,145) -- (384.5,145);
@@ -20,7 +20,7 @@
 
   % interpolation arrows (solid, smooth cubic Beziers)
   \tikzset{interp/.style={line width=0.9pt,
-    -{Stealth[length=5pt, width=3.5pt]}}}
+    -{Stealth[length=8pt, width=5.5pt]}}}
   % left -> first nested node (steep)
   \draw[interp] (0,131) .. controls (50.3,109.6) and (88.4,70.8) .. (111,21);
   % left -> second nested node (shallow)
@@ -32,7 +32,7 @@
 
   % update arrow (dashed) from last nested node up to the top node
   \draw[line width=0.9pt, dash pattern=on 4pt off 3.5pt,
-    -{Stealth[length=5pt, width=3.5pt]}]
+    -{Stealth[length=8pt, width=5.5pt]}]
     (392,16) .. controls (412.0,65.7) and (433.5,84.7) .. (394,138);
 
   % time-step labels
@@ -42,12 +42,12 @@
   \node[anchor=base] at (321,20) {\fontsize{12.5}{15}\selectfont$\Delta t_1$};
 
   % legend
-  \draw[line width=0.9pt, -{Stealth[length=5pt, width=3.5pt]}]
+  \draw[line width=0.9pt, -{Stealth[length=8pt, width=5.5pt]}]
     (462,123) -- (532,123);
   \node[anchor=base west, inner sep=0pt] at (539,122.5)
     {\fontsize{13.5}{16}\selectfont\rmfamily Interpolation};
   \draw[line width=0.9pt, dash pattern=on 4pt off 3.5pt,
-    -{Stealth[length=5pt, width=3.5pt]}]
+    -{Stealth[length=8pt, width=5.5pt]}]
     (462,55) -- (532,55);
   \node[anchor=base west, inner sep=0pt] at (539,55)
     {\fontsize{13.5}{16}\selectfont\rmfamily Update};
