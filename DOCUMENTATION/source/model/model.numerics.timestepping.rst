@@ -17,7 +17,7 @@ step algorithm is described in :cite:t:`shchepetkin_regional_2005` and is summar
 ..
    IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
-.. image:: figures/timestepping_opt.png
+.. image:: figures/timestepping.svg
    :scale: 37 %
    :align: center
 
@@ -45,7 +45,7 @@ which are all contained in the :math:`{\rm RHS}` operator (the time tendencies).
 ..
    IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
-.. image:: figures/timestepping_3Dequations_opt.png
+.. image:: figures/timestepping_3Dequations.svg
    :scale: 30 %
    :align: center
 
@@ -86,7 +86,7 @@ Tracers-momentum coupling
 ..
    IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
-.. image:: figures/timestepping_veltra_cpl_opt.png
+.. image:: figures/timestepping_veltra_cpl.svg
    :scale: 30 %
    :align: center
 
@@ -138,7 +138,7 @@ Barotropic mode
 ..
    IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
-.. image:: figures/timestepping_barotropic_opt.png
+.. image:: figures/timestepping_barotropic.svg
    :scale: 30 %
    :align: center
 
@@ -183,7 +183,7 @@ Baroclinic-barotropic coupling
 ..
    IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
-.. image:: figures/timestepping_baro_cpl_opt.png
+.. image:: figures/timestepping_baro_cpl.svg
    :scale: 30 %
    :align: center
 
@@ -214,7 +214,7 @@ Because of predictor-corrector integration two barotropic filters are needed
 ..
    IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
-.. image:: figures/filters_opt.png
+.. image:: figures/filters.svg
    :scale: 50 %
    :align: center
 

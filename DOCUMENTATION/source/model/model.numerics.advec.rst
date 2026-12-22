@@ -201,7 +201,7 @@ Linear advection schemes
 ..
    IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
-.. image:: figures/linearADV_opt.png
+.. image:: figures/linearADV.svg
    :scale: 35 %
    :align: center
 
@@ -235,7 +235,7 @@ where :math:`\overline{q}_{k}` values should be understood in a finite-volume se
 ..
    IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
-.. image:: figures/linearADV_Co4_opt.png
+.. image:: figures/linearADV_Co4.svg
    :scale: 35 %
    :align: center
 

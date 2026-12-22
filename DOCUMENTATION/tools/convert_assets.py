@@ -21,7 +21,11 @@ SOURCE_DIR = DOC_DIR / "source"
 MANIFEST = TOOLS_DIR / "image_review_status.json"
 BITMAP_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff"}
 EXCLUDE_PREFIXES = ("model/figures/test_cases/",)
-EXCLUDE_ASSETS = {"model/figures/mld_from_various_criteria.png"}
+EXCLUDE_ASSETS = {
+    "model/figures/mld_from_various_criteria.png",
+    "model/figures/obstruction_flexibility.png",
+    "model/figures/obstruction_intro.png",
+}
 
 
 def rel_source(path):

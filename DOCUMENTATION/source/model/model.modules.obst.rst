@@ -50,13 +50,6 @@ Currently three generic obstruction types can be taken into account:
 
     Description of 3 types of obstructions
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/obstruction_intro_opt.png
-    :width: 12cm
-    :align: center
-
 Each obstruction element can be described in two ways depending on its geometry: 
 
 * **cylinder-like** (e.g. reeds or mussel ropes)
@@ -72,13 +65,6 @@ depending on their bending angle.
     :align: center
 
     Description of the effect of flexibility on obstructions
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/obstruction_flexibility_opt.png
-   :width: 12cm
-   :align: center
 
 .. _OBST_equations:
 

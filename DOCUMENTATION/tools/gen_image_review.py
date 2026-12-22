@@ -23,7 +23,11 @@ BITMAP_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff"}
 SKIP_PARTS = {("tutos", "old"), ("_build",)}
 # Directories/assets excluded from the image review/conversion workflow.
 EXCLUDE_PREFIXES = ("model/figures/test_cases/",)
-EXCLUDE_ASSETS = {"model/figures/mld_from_various_criteria.png"}
+EXCLUDE_ASSETS = {
+    "model/figures/mld_from_various_criteria.png",
+    "model/figures/obstruction_flexibility.png",
+    "model/figures/obstruction_intro.png",
+}
 
 DIRECTIVE_RE = re.compile(
     r"^(?P<indent>\s*)\.\.\s+(?:\|(?P<subst>[^|]+)\|\s+)?(?P<kind>image|figure)::\s+(?P<target>\S+)\s*$"
