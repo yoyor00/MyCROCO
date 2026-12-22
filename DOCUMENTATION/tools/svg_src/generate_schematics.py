@@ -506,23 +506,24 @@ def build():
 
     # parallel_openmp: 6x4 grid, shaded bottom-row third cell, curly brace + labels.
     gx0, gy0, gx1, gy1 = 99, 12, 625, 344
-    # rotated label must come before other elements for ImageMagick's SVG renderer
-    g = rotated_text(18, 180, "Total domain", 20, -90) + "\n" + grid(630, 407, 6, 4, BLUE, BLACK, 8, 3, x0=gx0, y0=gy0, x1=gx1, y1=gy1)
     cw = (gx1 - gx0) / 6.0
     ch = (gy1 - gy0) / 4.0
     sx = gx0 + 2 * cw
     sy = gy0 + 3 * ch
+    # rotated label must come before other elements for ImageMagick's SVG renderer;
+    # the gray sub-domain cell goes behind the grid lines and borders.
+    g = rotated_text(18, 180, "Total domain", 20, -90)
     g += "\n" + rect(sx, sy, cw, ch, "#808080")
-    # curly bracket left of the grid
+    g += "\n" + grid(630, 407, 6, 4, BLUE, BLACK, 8, 3, x0=gx0, y0=gy0, x1=gx1, y1=gy1)
+    # smooth curly bracket left of the grid (hooks + vertical + centre cusp)
     brace = []
-    brace += sample_cubic((75, 2), (64, 3), (58, 5), (57, 10), 10)
-    brace += [(57, 171)]
-    brace += [(57, 185)]
-    brace += [(57, 346)]
-    brace += sample_cubic((57, 346), (58, 351), (64, 353), (75, 355), 10)
+    brace += sample_cubic((78, 4), (65, 4), (57, 11), (57, 24), 14)
+    brace += [(57, 164)]
+    brace += sample_cubic((57, 164), (57, 172), (51, 176), (42, 178), 12)
+    brace += sample_cubic((42, 178), (51, 180), (57, 184), (57, 192), 12)
+    brace += [(57, 332)]
+    brace += sample_cubic((57, 332), (57, 345), (65, 352), (78, 352), 14)
     g += "\n" + curve_ribbon(brace, BLACK, 3)
-    # centre cusp of the curly bracket
-    g += "\n" + line(57, 172, 40, 178, BLACK, 3) + line(40, 178, 57, 184, BLACK, 3)
     g += "\n" + text(384, 397, "Sub domain", 20)
     # arrow from "Sub domain" label into the gray cell
     g += "\n" + line(388, 380, 333, 322, BLACK, 1.6)
