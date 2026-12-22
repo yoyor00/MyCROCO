@@ -100,14 +100,6 @@ Below are some examples of different vertical choices (Courtesy of `ROMS-RUTGERS
 .. |ex2| image:: figures/grid/vcoord_ex6.png
                 :scale: 60 %
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. |ex2-svg| image:: figures/grid/vcoord_ex6_opt.png
-   :scale: 60 %
-
-Review image: |ex2-svg|
-
 
 .. warning::
 

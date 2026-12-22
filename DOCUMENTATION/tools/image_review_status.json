@@ -77,18 +77,6 @@
     "replacement": null,
     "notes": "optimized copy of model/figures/foil/figure_FOIL.png; see that entry for tool command"
   },
-  "model/figures/grid/vcoord_ex6.png": {
-    "kind": "schematic",
-    "status": "optimized",
-    "replacement": "model/figures/grid/vcoord_ex6_opt.png",
-    "notes": "generated with magick model/figures/grid/vcoord_ex6.png -strip -define png:compression-level=9 model/figures/grid/vcoord_ex6_opt.png; 69401 -> 69286 bytes; pixel-identical"
-  },
-  "model/figures/grid/vcoord_ex6_opt.png": {
-    "kind": "schematic",
-    "status": "optimized",
-    "replacement": null,
-    "notes": "optimized copy of model/figures/grid/vcoord_ex6.png; see that entry for tool command"
-  },
   "model/figures/grid_adv.png": {
     "kind": "schematic",
     "status": "converted",

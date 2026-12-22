@@ -30,6 +30,9 @@ EXCLUDE_ASSETS = {
     "model/figures/cpl_in_ww3.png",
     "model/figures/cpl_scheme_pour_doc.png",
     "model/figures/grid/vcoord_ex4.png",
+    "model/figures/grid/vcoord_ex4_opt.png",
+    "model/figures/grid/vcoord_ex6.png",
+    "model/figures/grid/vcoord_ex6_opt.png",
 }
 
 
