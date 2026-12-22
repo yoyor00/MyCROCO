@@ -198,13 +198,6 @@ Linear advection schemes
   
    Fig: amplification errors (left) and phase errors (right) for linear advection of order 2 to 6.
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/linearADV.svg
-   :scale: 35 %
-   :align: center
-
 
 Split upwind schemes
 ^^^^^^^^^^^^^^^^^^^^

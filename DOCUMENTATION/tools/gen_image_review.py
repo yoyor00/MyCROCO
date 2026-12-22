@@ -35,6 +35,7 @@ EXCLUDE_ASSETS = {
     "model/figures/grid/vcoord_ex4_opt.png",
     "model/figures/grid/vcoord_ex6.png",
     "model/figures/grid/vcoord_ex6_opt.png",
+    "model/figures/linearADV.png",
 }
 
 DIRECTIVE_RE = re.compile(

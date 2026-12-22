@@ -13,8 +13,9 @@ stacked above their SVGs; unreferenced restored assets marked `dead`).
 `_static/logo_CROCO.png`, `_static/logo_CROCO_2.png`,
 `model/figures/cpl_in_ww3.png`, `model/figures/cpl_scheme_pour_doc.png`, and
 `model/figures/grid/vcoord_ex4.png`, `model/figures/grid/vcoord_ex4_opt.png`,
-`model/figures/grid/vcoord_ex6.png`, and `model/figures/grid/vcoord_ex6_opt.png`
-are excluded from the image review/conversion workflow. They are left untouched,
+`model/figures/grid/vcoord_ex6.png`, `model/figures/grid/vcoord_ex6_opt.png`,
+and `model/figures/linearADV.png` are excluded from the image
+review/conversion workflow. They are left untouched,
 removed from the review page/manifest, and skipped by `gen_image_review.py`,
 `convert_assets.py`, `triage_images.py`, and `verify_images.py`.
 
@@ -145,11 +146,11 @@ Insertion rules:
 
 ## Batch outcomes (this pass)
 
-Generator/manifest source of truth: **98 bitmap assets** (78 original bitmap
-assets including restored old images plus 20 generated `_opt` siblings), **56
-page references**, **52 stacked refs** (the 4 remaining unstacked refs are the
+Generator/manifest source of truth: **97 bitmap assets** (77 original bitmap
+assets including restored old images plus 20 generated `_opt` siblings), **55
+page references**, **51 stacked refs** (the 4 remaining unstacked refs are the
 `not-convertible` assets, which have no replacement). Manifest status counts:
-`converted: 37`, `optimized: 40`, `not-convertible: 4`, `dead: 17`.
+`converted: 36`, `optimized: 40`, `not-convertible: 4`, `dead: 17`.
 (The previous README's `sediment_mustang 17 / sediment 29` counts were stale;
 generator output is authoritative.)
 
