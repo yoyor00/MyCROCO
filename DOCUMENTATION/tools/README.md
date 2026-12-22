@@ -30,6 +30,10 @@ markup are removed and the original is listed under "Not converted".
 - `gen_image_review.py` — scans `DOCUMENTATION/source/**/*.rst` and `conf.py`,
   collects bitmap assets (including `*_opt.*` siblings) and page references, and
   generates the temporary `DOCUMENTATION/source/image_review.rst` review page.
+  The page is split into "Converted to SVG", "Compressed images (optimized)" and
+  "Not converted" sections, shows a compression-ratio box, old/new file names,
+  formats and sizes before/after, and links old/new files directly to the files
+  via `:download:`. The "Converted to SVG" table uses a smaller CSS font size.
   Supports `replacement: "code-block"` by extracting the transcribed code block
   after the `IMAGE-REVIEW-CODE` marker. `--check` exits non-zero when the
   generated page is stale (timestamps ignored).
