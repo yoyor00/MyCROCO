@@ -25,6 +25,8 @@ EXCLUDE_ASSETS = {
     "model/figures/mld_from_various_criteria.png",
     "model/figures/obstruction_flexibility.png",
     "model/figures/obstruction_intro.png",
+    "_static/logo_CROCO.png",
+    "_static/logo_CROCO_2.png",
 }
 
 

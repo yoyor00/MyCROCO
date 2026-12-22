@@ -9,7 +9,8 @@ restored and are listed in the review page (finalized parallel/Shortstep PNGs
 stacked above their SVGs; unreferenced restored assets marked `dead`).
 
 **Exclusion:** `model/figures/test_cases/`, `model/figures/mld_from_various_criteria.png`,
-`model/figures/obstruction_flexibility.png`, and `model/figures/obstruction_intro.png`
+`model/figures/obstruction_flexibility.png`, `model/figures/obstruction_intro.png`,
+`_static/logo_CROCO.png`, and `_static/logo_CROCO_2.png`
 are excluded from the image review/conversion workflow. They are left untouched,
 removed from the review page/manifest, and skipped by `gen_image_review.py`,
 `convert_assets.py`, `triage_images.py`, and `verify_images.py`.
@@ -141,12 +142,11 @@ Insertion rules:
 
 ## Batch outcomes (this pass)
 
-Generator/manifest source of truth: **107 bitmap assets** (84 original bitmap
-assets including restored old images plus 23 generated `_opt` siblings), **60
+Generator/manifest source of truth: **104 bitmap assets** (82 original bitmap
+assets including restored old images plus 22 generated `_opt` siblings), **60
 page references**, **56 stacked refs** (the 4 remaining unstacked refs are the
 `not-convertible` assets, which have no replacement). Manifest status counts:
-`converted: 41`, `optimized: 45`, `not-convertible: 4`, `dead: 19`,
-`site-asset: 1`.
+`converted: 39`, `optimized: 44`, `not-convertible: 4`, `dead: 19`.
 (The previous README's `sediment_mustang 17 / sediment 29` counts were stale;
 generator output is authoritative.)
 
@@ -179,10 +179,9 @@ generator output is authoritative.)
 - **Remaining complex schematics** (MUSTANG diagrams, FOIL, etc.) were
   losslessly recompressed where smaller.
 - **Branding / site assets (`_static`)**:
-  `logo_CROCO_2.svg` is a clean fill-only vector candidate beside
-  `logo_CROCO_2.png` (crocodile silhouette traced from the original PNG,
-  recreated waves/wordmark/tagline); `conf.py html_logo` wiring is intentionally
-  left on PNG pending theme verification. `croco_index.jpg` is losslessly optimized to
+  `logo_CROCO_2.png` and `logo_CROCO.png` are excluded and never shown in the
+  review page; `conf.py html_logo` wiring stays on the original PNG.
+  `croco_index.jpg` is losslessly optimized to
   `croco_index_opt.jpg`; `index.rst` keeps `|foo|` on the original and adds a
   temporary `|foo-opt|` review reference. `favicon_CROCO.png` and
   `bandeau_tutelles.png` have pixel-identical optimized `_opt` copies, but

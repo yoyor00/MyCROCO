@@ -598,47 +598,6 @@ def build():
     b.append(text(398, 513, "OASIS time lines for ocean and wave fields", 10))
     out["model/figures/cpl_scheme_pour_doc.svg"] = svg(720, 540, "\n".join(b))
 
-    # --- CROCO logo reconstruction (candidate SVG beside PNG) -----------
-    teal = "#1f7a99"
-    # Crocodile silhouette traced from the original PNG (includes eye hole).
-    croc = (
-        "M 72 80 L 130 81 L 130 90 L 128 94 L 118 101 L 95 101 L 94 107 "
-        "L 90 111 L 80 110 L 80 108 L 78 107 L 78 103 L 76 102 L 70 105 "
-        "L 64 111 L 63 115 L 68 117 L 71 122 L 70 128 L 66 132 L 62 132 "
-        "L 64 139 L 69 144 L 71 144 L 74 139 L 82 138 L 87 142 L 88 149 "
-        "L 102 149 L 103 142 L 109 138 L 115 139 L 118 142 L 119 149 "
-        "L 134 149 L 136 141 L 142 138 L 147 139 L 150 142 L 151 149 "
-        "L 162 149 L 164 148 L 164 145 L 161 142 L 161 132 L 163 131 "
-        "L 163 129 L 169 125 L 177 125 L 182 127 L 205 104 L 205 101 "
-        "L 202 97 L 202 92 L 204 88 L 210 84 L 218 86 L 226 94 L 228 98 "
-        "L 228 108 L 225 111 L 227 119 L 225 121 L 221 121 L 218 119 "
-        "L 209 128 L 212 133 L 211 136 L 207 137 L 205 135 L 202 135 "
-        "L 195 142 L 197 150 L 187 150 L 179 158 L 178 163 L 181 167 "
-        "L 183 167 L 186 163 L 191 163 L 191 171 L 201 176 L 203 176 "
-        "L 206 172 L 210 172 L 212 174 L 211 180 L 217 182 L 218 184 "
-        "L 222 185 L 225 181 L 229 181 L 232 194 L 224 200 L 216 200 "
-        "L 203 193 L 193 190 L 192 188 L 189 188 L 184 185 L 179 185 "
-        "L 172 188 L 168 193 L 162 196 L 166 206 L 166 214 L 164 215 "
-        "L 146 215 L 144 213 L 143 205 L 140 200 L 73 199 L 66 199 "
-        "L 61 214 L 43 215 L 40 212 L 40 207 L 43 198 L 48 190 L 36 181 "
-        "L 36 179 L 32 176 L 32 174 L 28 170 L 28 167 L 25 164 L 21 150 "
-        "L 22 125 L 29 109 L 43 93 L 45 93 L 47 90 L 51 89 L 52 87 L 58 84 Z "
-        "M 173 132 L 170 134 L 170 138 L 172 140 L 175 140 L 178 136 L 176 132 Z"
-    )
-    lb = [f'<path fill-rule="evenodd" fill="{teal}" d="{croc}"/>']
-    lb.append(f'<text x="242" y="180" font-size="120" font-weight="bold" fill="{teal}">CROCO</text>')
-    # waves over the left portion of the logo
-    for k in range(2):
-        y0 = 36 + k * 24
-        pts = []
-        for i in range(61):
-            x = 55 + i * (355 / 60.0)
-            y = y0 + 9 * math.sin(i / 60.0 * 3 * 2 * math.pi)
-            pts.append((x, y))
-        lb.append(curve_ribbon(pts, teal, 9))
-    lb.append(text(22, 258, "Coastal and Regional Ocean COmmunity model", 25, "start", "#333333"))
-    out["_static/logo_CROCO_2.svg"] = svg(700, 280, "\n".join(lb))
-
     return out
 
 
