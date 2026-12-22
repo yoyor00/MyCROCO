@@ -610,8 +610,8 @@ def build():
     for y in (97.5, 319.5):
         b.append(line(48, y, 262, y, "#404040", 1.8))
         b.append(line(339, y, 553, y, "#404040", 1.8))
-    b.append(rich_text(278, 112, [("v", "n"), ("i,j+1", "sub")], 28, italic=True))
-    b.append(rich_text(278, 333, [("v", "n"), ("i,j", "sub")], 28, italic=True))
+    b.append(rich_text(278, 106, [("v", "n"), ("i,j+1", "sub")], 28, italic=True))
+    b.append(rich_text(278, 327, [("v", "n"), ("i,j", "sub")], 28, italic=True))
     b.append(rich_text(281, 220, [("\u03c1", "n"), ("i,j", "sub")], 26, italic=True))
     b.append(block_arrow_h(138, 197, 182, 18, 17, 31, "#5b9bd5"))
     b.append(block_arrow_h(460, 400, 180.5, 17, 18, 31, "#5b9bd5"))
@@ -776,12 +776,20 @@ def build():
     b.append(rect(112, 425, 1999, 10, STEEL))
     for xc in (178, 434, 695, 946, 1207, 1452, 1698, 1943):
         b.append(rect(xc - 8, 104, 16, 388, STEEL))
-    # brackets
-    for x1, x2, xc in [(430, 1206, 810), (1235, 1704, 1461)]:
-        b.append(rect(x1, 521, 10, 43, BLACK))
-        b.append(rect(x2 - 10, 521, 10, 43, BLACK))
-        b.append(rect(x1, 553, x2 - x1, 11, BLACK))
-        b.append(rect(xc, 553, 14, 37, BLACK))
+    # horizontal curly braces under the reduced-section groups
+    def h_brace(x1, x2, y_top, y_bar, xc, y_cusp, width=10):
+        pts = []
+        pts += sample_cubic((x1, y_top), (x1, y_bar - 9), (x1 + 5, y_bar), (x1 + 14, y_bar), 10)
+        pts += [(xc - 12, y_bar)]
+        pts += sample_cubic((xc - 12, y_bar), (xc - 4, y_bar), (xc - 2, y_bar + 4), (xc - 1, y_bar + 9), 8)
+        pts += [(xc, y_cusp)]
+        pts += [(xc + 1, y_bar + 9)]
+        pts += sample_cubic((xc + 2, y_bar + 4), (xc + 4, y_bar), (xc + 12, y_bar), (xc + 14, y_bar), 8)
+        pts += [(x2 - 14, y_bar)]
+        pts += sample_cubic((x2 - 14, y_bar), (x2 - 5, y_bar), (x2, y_bar - 9), (x2, y_top), 10)
+        b.append(curve_ribbon(pts, BLACK, width))
+    h_brace(435, 1201, 521, 559, 818, 604, 10)
+    h_brace(1238, 1697, 528, 563, 1468, 607, 10)
     b.append(text(376, 685, "Reduc_u = 0.5", 68))
     b.append(text(1158, 685, "Reduc_u = 0.25", 68))
     out["model/figures/river_reducsection.svg"] = svg(W, H, "\n".join(b))

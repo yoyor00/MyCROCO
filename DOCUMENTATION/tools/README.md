@@ -71,6 +71,8 @@ markup are removed and the original is listed under "Not converted".
 - `svg_src/generate_diagram_svgs.py` — hand-authored SUBMASSBALANCE grids.
 - `svg_src/generate_parallel_svgs.py` — generator for the parallel diagrams.
 - `svg_src/generate_figure_svgs.py` — reserved (all figures now hand-authored).
+- `TIKZ_PLAN.md` — plan for migrating math-heavy diagrams (starting with
+  `weno5z`) to TikZ sources under `tools/tikz/`.
 - `image_review_status.json` — manifest keyed by source-relative asset path.
   Allowed `kind`: `code | branding | plot | schematic | raster | site-asset`.
   Allowed `status`: `pending | converted | optimized | not-convertible | dead | site-asset`.

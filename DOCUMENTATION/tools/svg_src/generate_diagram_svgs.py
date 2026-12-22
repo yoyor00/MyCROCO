@@ -8,9 +8,9 @@ import math
 from pathlib import Path
 
 from generate_schematics import (
-    BLACK, WHITE, ORANGE, angle_label, arrow_poly, bracket_text, circle_ring, curve_ribbon,
-    dashed_line, ellipse_ring, h_arrow, line, overline_label, rect, rect_outline,
-    ribbon_arrow, sample_cubic, svg, text, v_arrow,
+    BLACK, WHITE, ORANGE, _measure, angle_label, arrow_poly, bracket_text, circle_ring,
+    curve_ribbon, dashed_line, ellipse_ring, h_arrow, line, overline_label, rect,
+    rect_outline, ribbon_arrow, sample_cubic, svg, text, v_arrow,
 )
 
 TOOLS_DIR = Path(__file__).resolve().parent
@@ -52,7 +52,8 @@ def double_arrow(x1, y1, x2, y2, color, sw=3.5, hw=10, hl=10):
 def sub_label(x, y, main, sub, size=20, color=NAVY, anchor="start"):
     out = text(x, y, main, size, anchor, color, style="italic")
     sub_size = 0.65 * size
-    out += "\n" + text(x + 0.6 * size * len(main), y + 0.28 * size, sub, sub_size, anchor, color)
+    w = _measure(main, size, True)
+    out += "\n" + text(x + w + 0.5, y + 0.28 * size, sub, sub_size, anchor, color)
     return out
 
 
@@ -95,7 +96,7 @@ def submassbalance_ex():
         b.append(text(85, y, lab, 24, "middle", NAVY))
     for x, lab in [(128, "2"), (182, "3"), (232, "4"), (288, "5")]:
         b.append(text(x, 394, lab, 24, "middle", NAVY))
-    for x, y in [(74, 132), (74, 404), (340, 404)]:
+    for x, y in [(83, 138), (86, 384), (339, 384)]:
         b.append(text(x, y, "...", 20, "middle", NAVY))
     # orange examples left
     b.append(text(394, 197, "2 5 5 N", 20, "start", ORANGE_TEXT))
@@ -128,7 +129,7 @@ def submassbalance_ex():
         b.append(text(572, y, lab, 24, "middle", NAVY))
     for x, lab in [(616, "2"), (669, "3"), (720, "4"), (775, "5")]:
         b.append(text(x, 387, lab, 24, "middle", NAVY))
-    for x, y in [(565, 132), (565, 404), (832, 404)]:
+    for x, y in [(570, 131), (573, 377), (826, 377)]:
         b.append(text(x, y, "...", 20, "middle", NAVY))
     # orange list right
     for i, lab in enumerate(["3 5 3 S", "5 3 4 E", "5 4 4 N", "4 4 5 E", "4 3 5 N", "3 5 3 W"]):
@@ -154,7 +155,7 @@ def submassbalance_lines_def():
         b.append(text(85, y, lab, 24, "middle", NAVY))
     for x, lab in [(131, "2"), (185, "3"), (235, "4"), (291, "5")]:
         b.append(text(x, 371, lab, 24, "middle", NAVY))
-    for x, y in [(76, 112), (76, 374), (334, 374)]:
+    for x, y in [(84, 118), (86, 363), (342, 361)]:
         b.append(text(x, y, "...", 20, "middle", NAVY))
     b.append(text(58, 219, "j", 22, "middle", ARROW_RED, style="italic"))
     b.append(sub_label(116, 264, "i", "start", 22, ARROW_RED))
@@ -165,10 +166,10 @@ def submassbalance_lines_def():
     b.append(text(362, 173, "2 5 4 N", 20, "start", ORANGE_TEXT))
     b.append(text(362, 240, "or", 20, "start", ORANGE_TEXT))
     b.append(text(362, 307, "2 5 4 S", 20, "start", ORANGE_TEXT))
-    b.append(v_arrow(515, 160, 205, ORANGE_TEXT, 4, 14))
-    b.append(text(530, 185, ">0", 18, "start", ORANGE_TEXT))
-    b.append(v_arrow(515, 311, 272, ORANGE_TEXT, 4, 14))
-    b.append(text(530, 295, ">0", 18, "start", ORANGE_TEXT))
+    b.append(v_arrow(515, 150, 200, ORANGE_TEXT, 4, 14))
+    b.append(text(537, 172, ">0", 18, "start", ORANGE_TEXT))
+    b.append(v_arrow(515, 331, 272, ORANGE_TEXT, 4, 14))
+    b.append(text(536, 307, ">0", 18, "start", ORANGE_TEXT))
 
     # right grid
     rxs = [644, 694, 747, 800, 853]
@@ -183,7 +184,7 @@ def submassbalance_lines_def():
         b.append(text(622, y, lab, 24, "middle", NAVY))
     for x, lab in [(666, "2"), (720, "3"), (771, "4"), (826, "5")]:
         b.append(text(x, 374, lab, 24, "middle", NAVY))
-    for x, y in [(613, 112), (613, 374), (872, 374)]:
+    for x, y in [(621, 118), (623, 363), (877, 364)]:
         b.append(text(x, y, "...", 20, "middle", NAVY))
     b.append(sub_label(805, 170, "j", "end", 22, ARROW_RED))
     b.append(sub_label(808, 329, "j", "start", 22, ARROW_RED))
@@ -194,10 +195,10 @@ def submassbalance_lines_def():
     b.append(text(903, 178, "4 2 5 E", 20, "start", ORANGE_TEXT))
     b.append(text(904, 245, "or", 20, "start", ORANGE_TEXT))
     b.append(text(903, 312, "4 2 5 W", 20, "start", ORANGE_TEXT))
-    b.append(h_arrow(1104, 1058, 170, ORANGE_TEXT, 4, 14))
-    b.append(text(1118, 178, ">0", 18, "start", ORANGE_TEXT))
-    b.append(h_arrow(1000, 1048, 302, ORANGE_TEXT, 4, 14))
-    b.append(text(1064, 310, ">0", 18, "start", ORANGE_TEXT))
+    b.append(h_arrow(1068, 1009, 170, ORANGE_TEXT, 4, 14))
+    b.append(text(1078, 178, ">0", 18, "start", ORANGE_TEXT))
+    b.append(h_arrow(1013, 1072, 303, ORANGE_TEXT, 4, 14))
+    b.append(text(1085, 311, ">0", 18, "start", ORANGE_TEXT))
     return svg(1187, 441, "\n".join(b))
 
 

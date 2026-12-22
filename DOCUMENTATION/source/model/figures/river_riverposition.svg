@@ -11,10 +11,10 @@
 <polygon points="339.0,98.4 553.0,98.4 553.0,96.6 339.0,96.6" fill="#404040"/>
 <polygon points="48.0,320.4 262.0,320.4 262.0,318.6 48.0,318.6" fill="#404040"/>
 <polygon points="339.0,320.4 553.0,320.4 553.0,318.6 339.0,318.6" fill="#404040"/>
-<text x="278.0" y="112.0" font-size="28" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">v</text>
-<text x="294.6" y="120.4" font-size="19.040000000000003" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">i,j+1</text>
-<text x="278.0" y="333.0" font-size="28" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">v</text>
-<text x="294.6" y="341.4" font-size="19.040000000000003" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">i,j</text>
+<text x="278.0" y="106.0" font-size="28" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">v</text>
+<text x="294.6" y="114.4" font-size="19.040000000000003" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">i,j+1</text>
+<text x="278.0" y="327.0" font-size="28" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">v</text>
+<text x="294.6" y="335.4" font-size="19.040000000000003" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">i,j</text>
 <text x="281.0" y="220.0" font-size="26" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">ρ</text>
 <text x="297.5" y="227.8" font-size="17.68" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">i,j</text>
 <polygon points="138.0,173.0 180.0,173.0 180.0,166.5 197.0,182.0 180.0,197.5 180.0,191.0 138.0,191.0" fill="#5b9bd5"/>
