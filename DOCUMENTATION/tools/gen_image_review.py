@@ -253,6 +253,39 @@ def escape_cell(text):
     return str(text).replace("|", "\\|")
 
 
+def file_size(path):
+    p = Path(path)
+    try:
+        return p.stat().st_size if p.is_file() else None
+    except OSError:
+        return None
+
+
+def fmt_size(n):
+    if n is None:
+        return "-"
+    if n >= 1024:
+        return f"{n:,} B ({n/1024:.1f} KB)"
+    return f"{n:,} B"
+
+
+def fmt_delta(old, new):
+    if old is None or new is None:
+        return "-"
+    d = new - old
+    if old:
+        pct = d / old * 100.0
+        return f"{d:+,} B ({pct:+.1f}%)"
+    return f"{d:+,} B"
+
+
+def fmt_format(path):
+    if not path or path == "code-block":
+        return "reST code-block" if path == "code-block" else "-"
+    suf = Path(path).suffix.lstrip(".")
+    return suf.upper() if suf else "?"
+
+
 def build_body(assets, refs, conf_assets, manifest, unresolved):
     entries = []
     for asset in sorted(assets):
@@ -262,6 +295,18 @@ def build_body(assets, refs, conf_assets, manifest, unresolved):
         notes = meta.get("notes", "")
         replacement = detect_replacement(asset, meta, assets)
         asset_refs = refs.get(asset, [])
+        old_size = file_size(SOURCE_DIR / asset)
+        old_format = fmt_format(asset)
+        new_size = None
+        new_format = "-"
+        if replacement == "code-block":
+            code = next((r["code_block"] for r in asset_refs if r.get("code_block")), None)
+            if code:
+                new_size = len(code["text"].encode("utf-8"))
+            new_format = "reST code-block"
+        elif replacement:
+            new_size = file_size(SOURCE_DIR / replacement)
+            new_format = fmt_format(replacement)
         entries.append(
             {
                 "asset": asset,
@@ -271,6 +316,10 @@ def build_body(assets, refs, conf_assets, manifest, unresolved):
                 "replacement": replacement,
                 "refs": asset_refs,
                 "conf": conf_assets.get(asset, []),
+                "old_format": old_format,
+                "old_size": old_size,
+                "new_format": new_format,
+                "new_size": new_size,
             }
         )
 
@@ -299,10 +348,15 @@ def build_body(assets, refs, conf_assets, manifest, unresolved):
     lines.append(".. list-table::")
     lines.append("   :header-rows: 1")
     lines.append("")
-    lines.append("   * - Asset")
+    lines.append("   * - Old file")
+    lines.append("     - Old format")
+    lines.append("     - Size before")
+    lines.append("     - New file")
+    lines.append("     - New format")
+    lines.append("     - Size after")
+    lines.append("     - Change")
     lines.append("     - Kind")
     lines.append("     - Status")
-    lines.append("     - Replacement")
     lines.append("     - Pages")
     for e in entries:
         docs = sorted({r["doc"] for r in e["refs"]})
@@ -312,9 +366,14 @@ def build_body(assets, refs, conf_assets, manifest, unresolved):
             pages = (pages + ", " if pages != "-" else "") + conf_desc
         repl = e["replacement"] or "-"
         lines.append(f"   * - {escape_cell(e['asset'])}")
+        lines.append(f"     - {escape_cell(e['old_format'])}")
+        lines.append(f"     - {escape_cell(fmt_size(e['old_size']))}")
+        lines.append(f"     - {escape_cell(repl)}")
+        lines.append(f"     - {escape_cell(e['new_format'])}")
+        lines.append(f"     - {escape_cell(fmt_size(e['new_size']))}")
+        lines.append(f"     - {escape_cell(fmt_delta(e['old_size'], e['new_size']))}")
         lines.append(f"     - {escape_cell(e['kind'])}")
         lines.append(f"     - {escape_cell(e['status'])}")
-        lines.append(f"     - {escape_cell(repl)}")
         lines.append(f"     - {escape_cell(pages)}")
     lines.append("")
 
@@ -327,7 +386,16 @@ def build_body(assets, refs, conf_assets, manifest, unresolved):
         lines.append("")
         lines.append(f"**Status:** {e['status']}")
         lines.append("")
-        lines.append(f"**Replacement:** {e['replacement'] if e['replacement'] else '*(none)*'}")
+        lines.append(f"**Old file:** `{e['asset']}` — format **{e['old_format']}**, size **{fmt_size(e['old_size'])}**")
+        lines.append("")
+        if e["replacement"] == "code-block":
+            lines.append(f"**New file:** transcribed code block (format **reST code-block**, size **{fmt_size(e['new_size'])}**)")
+        elif e["replacement"]:
+            lines.append(f"**New file:** `{e['replacement']}` — format **{e['new_format']}**, size **{fmt_size(e['new_size'])}**")
+        else:
+            lines.append("**New file:** *(none)* — format **-**, size **-**")
+        lines.append("")
+        lines.append(f"**Size change:** {fmt_size(e['old_size'])} → {fmt_size(e['new_size'])} ({fmt_delta(e['old_size'], e['new_size'])})")
         lines.append("")
         lines.append(f"**Notes:** {e['notes'] if e['notes'] else '*(none)*'}")
         lines.append("")
