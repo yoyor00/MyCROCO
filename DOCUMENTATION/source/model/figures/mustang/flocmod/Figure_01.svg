@@ -266,13 +266,13 @@
 <polygon points="620.0,178.0 612.8,174.2 620.0,169.8" fill="#000000"/>
 <text x="465.0" y="18.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(i)+m(j)</text>
 <text x="315.0" y="168.0" font-size="12" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">(m(i)+m(j))*</text>
-<text x="443.0" y="157.0" font-size="12" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(i)+m(j)-m(k)</text>
-<polygon points="396.0,163.7 490.0,163.7 490.0,162.3 396.0,162.3" fill="#000000"/>
-<text x="443.0" y="179.0" font-size="12" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(k+1)-m(k)</text>
-<text x="622.0" y="168.0" font-size="9" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">(m(i)+m(j))*</text>
-<text x="742.0" y="156.0" font-size="9" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(k+1)-m(i)+m(j)</text>
-<polygon points="700.0,162.6 792.0,162.6 792.0,161.4 700.0,161.4" fill="#000000"/>
-<text x="746.0" y="178.0" font-size="9" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(k+1)-m(k)</text>
+<polygon points="393.2,163.7 488.4,163.7 488.4,162.3 393.2,162.3" fill="#000000"/>
+<text x="440.8" y="157.0" font-size="12" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(i)+m(j)-m(k)</text>
+<text x="440.8" y="179.0" font-size="12" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(k+1)-m(k)</text>
+<text x="639.7" y="168.0" font-size="9" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">(m(i)+m(j))*</text>
+<polygon points="699.3,163.6 785.0,163.6 785.0,162.4 699.3,162.4" fill="#000000"/>
+<text x="742.2" y="157.0" font-size="9" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(k+1)-m(i)+m(j)</text>
+<text x="742.2" y="179.0" font-size="9" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(k+1)-m(k)</text>
 <text x="110.0" y="220.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">class i</text>
 <text x="110.0" y="242.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">D(i)</text>
 <text x="110.0" y="264.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">V(i)</text>

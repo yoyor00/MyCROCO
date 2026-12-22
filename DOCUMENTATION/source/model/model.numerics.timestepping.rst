@@ -14,13 +14,6 @@ step algorithm is described in :cite:t:`shchepetkin_regional_2005` and is summar
    
    Fig: schematic view of the Croco predictor-corrector hydrostatic kernel 
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/timestepping.svg
-   :scale: 37 %
-   :align: center
-
 **General structure of the time-stepping:**
 
 ::
@@ -39,13 +32,6 @@ This scheme is used to integrate 3D advection, the pressure gradient term, the c
 which are all contained in the :math:`{\rm RHS}` operator (the time tendencies). 
 
 .. figure:: figures/timestepping_3Dequations.png
-   :scale: 30 %
-   :align: center
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/timestepping_3Dequations.svg
    :scale: 30 %
    :align: center
 
@@ -80,13 +66,6 @@ Tracers-momentum coupling
 -------------------------
 
 .. figure:: figures/timestepping_veltra_cpl.png
-   :scale: 30 %
-   :align: center
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/timestepping_veltra_cpl.svg
    :scale: 30 %
    :align: center
 
@@ -135,13 +114,6 @@ Barotropic mode
    :scale: 30 %
    :align: center
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/timestepping_barotropic.svg
-   :scale: 30 %
-   :align: center
-
 **Generalized forward-backward (predictor-corrector)**
 
 1. AB3-type extrapolation
@@ -177,13 +149,6 @@ Baroclinic-barotropic coupling
 ------------------------------
 
 .. figure:: figures/timestepping_baro_cpl.png
-   :scale: 30 %
-   :align: center
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/timestepping_baro_cpl.svg
    :scale: 30 %
    :align: center
 

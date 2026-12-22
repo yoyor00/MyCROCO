@@ -380,6 +380,47 @@ def bracket_text(x, y, s, n, size=24, color=BLACK, bars=()):
     return "\n".join(out)
 
 
+def rich_text(x, y, parts, size=15, color=BLACK, italic=False):
+    """Sequential text with sub/superscript parts. parts: (text, kind) tuples
+    where kind is 'n' (normal), 'sub', 'sup' or 'sp' (small space)."""
+    cx = x
+    out = []
+    for txt, kind in parts:
+        if kind == "n":
+            out.append(text(cx, y, txt, size, "start", color, style="italic" if italic else "normal"))
+            cx += _measure(txt, size, italic)
+        elif kind == "sub":
+            sz = size * 0.68
+            out.append(text(cx, y + size * 0.30, txt, sz, "start", color))
+            cx += _measure(txt, sz)
+        elif kind == "sup":
+            sz = size * 0.68
+            out.append(text(cx, y - size * 0.35, txt, sz, "start", color))
+            cx += _measure(txt, sz)
+        elif kind == "sp":
+            cx += size * 0.25
+    return "\n".join(out)
+
+
+def rotated_text(x, y, s, size=20, angle=-90, color=BLACK, anchor="middle"):
+    # ImageMagick's SVG renderer ignores rotate() on <text>; use a rotated group.
+    return (
+        f'<g transform="translate({x:.1f},{y:.1f}) rotate({angle})">'
+        f'<text x="0" y="0" font-size="{size}" text-anchor="{anchor}" '
+        f'fill="{color}">{escape(s)}</text></g>'
+    )
+
+
+def block_arrow_h(x0, x1, cy, shaft_h, head_w, head_h, fill):
+    sgn = 1 if x1 > x0 else -1
+    xh = x1 - sgn * head_w
+    pts = [
+        (x0, cy - shaft_h / 2), (xh, cy - shaft_h / 2), (xh, cy - head_h / 2),
+        (x1, cy), (xh, cy + head_h / 2), (xh, cy + shaft_h / 2), (x0, cy + shaft_h / 2),
+    ]
+    return arrow_poly(pts, fill)
+
+
 def build():
     out = {}
 
@@ -390,17 +431,34 @@ def build():
     out["model/figures/parallel/parallel_openmp_example1.svg"] = svg(402, 256, grid(402, 256, 2, 4, BLUE, BLACK, 9, 3))
     out["model/figures/parallel/parallel_openmp_example2.svg"] = svg(402, 256, grid(402, 256, 2, 8, BLUE, BLACK, 9, 3))
 
-    # parallel_openmp: 6x4 grid, shaded bottom-row third cell, bracket + labels.
-    g = grid(630, 407, 6, 4, BLUE, BLACK, 8, 3, x0=95, y0=12, x1=622, y1=347)
-    cw = (622 - 95) / 6.0
-    ch = (347 - 12) / 4.0
-    sx = 95 + 2 * cw
-    sy = 12 + 3 * ch
+    # parallel_openmp: 6x4 grid, shaded bottom-row third cell, curly brace + labels.
+    gx0, gy0, gx1, gy1 = 99, 12, 625, 344
+    # rotated label must come before other elements for ImageMagick's SVG renderer
+    g = rotated_text(18, 180, "Total domain", 20, -90) + "\n" + grid(630, 407, 6, 4, BLUE, BLACK, 8, 3, x0=gx0, y0=gy0, x1=gx1, y1=gy1)
+    cw = (gx1 - gx0) / 6.0
+    ch = (gy1 - gy0) / 4.0
+    sx = gx0 + 2 * cw
+    sy = gy0 + 3 * ch
     g += "\n" + rect(sx, sy, cw, ch, "#808080")
-    g += "\n" + line(78, 25, 60, 25, BLACK, 3) + line(60, 25, 60, 347, BLACK, 3) + line(60, 347, 78, 347, BLACK, 3)
-    g += "\n" + text(6, 397, "Total domain", 20)
-    g += "\n" + text(370, 397, "Sub domain", 20)
-    g += "\n" + line(350, 347, sx + cw / 2, sy + ch / 2, BLACK, 2)
+    # curly bracket left of the grid
+    brace = []
+    brace += sample_cubic((75, 2), (64, 3), (58, 5), (57, 10), 10)
+    brace += [(57, 171)]
+    brace += [(57, 185)]
+    brace += [(57, 346)]
+    brace += sample_cubic((57, 346), (58, 351), (64, 353), (75, 355), 10)
+    g += "\n" + curve_ribbon(brace, BLACK, 3)
+    # centre cusp of the curly bracket
+    g += "\n" + line(57, 172, 40, 178, BLACK, 3) + line(40, 178, 57, 184, BLACK, 3)
+    g += "\n" + text(384, 397, "Sub domain", 20)
+    # arrow from "Sub domain" label into the gray cell
+    g += "\n" + line(388, 380, 333, 322, BLACK, 1.6)
+    dx, dy = 326 - 388, 315 - 380
+    L = math.hypot(dx, dy)
+    ux, uy = dx / L, dy / L
+    px, py = -uy, ux
+    bx, by = 326 - ux * 13, 315 - uy * 13
+    g += "\n" + arrow_poly([(326, 315), (bx + px * 5, by + py * 5), (bx - px * 5, by - py * 5)], BLACK)
     out["model/figures/parallel/parallel_openmp.svg"] = svg(630, 407, g)
 
     # --- grid_adv: 1D Arakawa-C stencil --------------------------------
@@ -459,32 +517,26 @@ def build():
     out["model/figures/Shortstep.svg"] = svg(497, 200, "\n".join(b))
 
     # --- river_riverposition: land/water grid diagram ------------------
-    b = [rect(10, 20, 162, 365, "#d9d9d9"), rect(425, 20, 162, 365, "#d9d9d9")]
-    b.append(text(110, 62, "land", 22, "middle"))
-    b.append(text(300, 62, "water", 22, "middle"))
-    b.append(text(500, 62, "land", 22, "middle"))
+    b = [rect(10, 15, 164, 359, "#d9d9d9"), rect(422, 15, 165, 359, "#d9d9d9")]
+    # vertical separating lines at the land/water boundaries
+    b.append(line(175.5, 15, 175.5, 374, "#404040", 1.8))
+    b.append(line(420.5, 15, 420.5, 374, "#404040", 1.8))
+    b.append(text(121, 64, "land", 18, "middle"))
+    b.append(text(301, 64, "water", 18, "middle"))
+    b.append(text(478, 64, "land", 18, "middle"))
     # horizontal grid lines interrupted by the v labels
-    for y in (103, 322):
-        b.append(line(48, y, 248, y, "#404040", 2))
-        b.append(line(348, y, 552, y, "#404040", 2))
-    b.append(mlabel(297, 96, "v", "i,j+1", 30))
-    b.append(mlabel(297, 322, "v", "i,j", 30))
-    b.append(mlabel(295, 225, "\u03c1", "i,j", 32))
-    # block arrows (a) right, (b) left
-    def block_arrow(x0, x1, cy, shaft_h, head_w, head_h, fill):
-        sgn = 1 if x1 > x0 else -1
-        xh = x1 - sgn * head_w
-        pts = [
-            (x0, cy - shaft_h / 2), (xh, cy - shaft_h / 2), (xh, cy - head_h / 2),
-            (x1, cy), (xh, cy + head_h / 2), (xh, cy + shaft_h / 2), (x0, cy + shaft_h / 2),
-        ]
-        return arrow_poly(pts, fill)
-    b.append(block_arrow(140, 200, 177, 20, 26, 46, "#5b9bd5"))
-    b.append(block_arrow(460, 400, 177, 20, 26, 46, "#5b9bd5"))
-    b.append(text(105, 185, "(a)", 22, "middle", "#1f4e79"))
-    b.append(text(495, 185, "(b)", 22, "middle", "#1f4e79"))
-    b.append(mlabel(178, 222, "u", "i,j", 30))
-    b.append(mlabel(392, 222, "u", "i+1,j", 30))
+    for y in (97.5, 319.5):
+        b.append(line(48, y, 262, y, "#404040", 1.8))
+        b.append(line(339, y, 553, y, "#404040", 1.8))
+    b.append(rich_text(278, 112, [("v", "n"), ("i,j+1", "sub")], 28, italic=True))
+    b.append(rich_text(278, 333, [("v", "n"), ("i,j", "sub")], 28, italic=True))
+    b.append(rich_text(281, 220, [("\u03c1", "n"), ("i,j", "sub")], 26, italic=True))
+    b.append(block_arrow_h(138, 197, 182, 18, 17, 31, "#5b9bd5"))
+    b.append(block_arrow_h(460, 400, 180.5, 17, 18, 31, "#5b9bd5"))
+    b.append(text(104, 190, "(a)", 18, "start", "#1f4e79"))
+    b.append(text(471, 190, "(b)", 18, "start", "#1f4e79"))
+    b.append(rich_text(169, 220, [("u", "n"), ("i,j", "sub")], 26, italic=True))
+    b.append(rich_text(395, 220, [("u", "n"), ("i+1,j", "sub")], 26, italic=True))
     out["model/figures/river_riverposition.svg"] = svg(600, 396, "\n".join(b))
 
     # --- Metropolis_3 fish move cross ----------------------------------
@@ -657,18 +709,24 @@ def build():
     b += [circle_ring(392, 21, 8, BLACK, 2), circle_ring(111, 157, 8, BLACK, 2),
           circle_ring(254, 157, 8, BLACK, 2), circle_ring(392, 157, 8, BLACK, 2)]
     curves = [
-        ((0, 21), (30, 85), (75, 138), (102, 149)),
-        ((0, 21), (95, 80), (175, 133), (245, 151)),
-        ((392, 21), (320, 80), (282, 133), (263, 151)),
-        ((392, 21), (420, 85), (410, 138), (401, 149)),
+        ((0, 21), (20, 95), (65, 140), (105, 150)),
+        ((0, 21), (75, 75), (175, 133), (247, 151)),
+        ((384, 23), (300, 55), (165, 118), (118, 150)),
+        ((384, 23), (350, 60), (300, 118), (262, 151)),
     ]
     for p0, p1, p2, p3 in curves:
-        b.append(curve_with_arrow(sample_cubic(p0, p1, p2, p3, 24), BLACK, 1.6, 6))
+        b.append(curve_with_arrow(sample_cubic(p0, p1, p2, p3, 26), BLACK, 1.6, 7))
     # dashed update arrow from bottom-right circle up to top-right circle
-    dashed = sample_cubic((402, 150), (430, 115), (428, 65), (402, 31), 24)
+    dashed = sample_cubic((393, 149), (428, 112), (428, 62), (400, 29), 26)
     for i in range(0, len(dashed) - 1, 2):
         b.append(line(dashed[i][0], dashed[i][1], dashed[i + 1][0], dashed[i + 1][1], BLACK, 1.5))
-    b.append(arrow_poly([(400, 29), (395, 40), (407, 37)], BLACK))
+    (x1, y1), (x2, y2) = dashed[-2], dashed[-1]
+    dx, dy = x2 - x1, y2 - y1
+    L = math.hypot(dx, dy) or 1.0
+    ux, uy = dx / L, dy / L
+    px, py = -uy, ux
+    bx, by = x2 - ux * 9, y2 - uy * 9
+    b.append(arrow_poly([(x2, y2), (bx + px * 4.5, by + py * 4.5), (bx - px * 4.5, by - py * 4.5)], BLACK))
     b.append(text(190, 15, "\u0394t0", 15, "middle", style="italic"))
     for x in (60, 200, 335):
         b.append(text(x, 150, "\u0394t1", 15, "middle", style="italic"))
@@ -787,15 +845,31 @@ def build():
     # labels
     b.append(text(465, 18, "m(i)+m(j)", 20, "middle"))
     # left formula
-    b.append(text(315, 168, "(m(i)+m(j))*", 12, "start"))
-    b.append(text(443, 157, "m(i)+m(j)-m(k)", 12, "middle"))
-    b.append(line(396, 163, 490, 163, BLACK, 1.3))
-    b.append(text(443, 179, "m(k+1)-m(k)", 12, "middle"))
-    # right formula
-    b.append(text(622, 168, "(m(i)+m(j))*", 9, "start"))
-    b.append(text(742, 156, "m(k+1)-m(i)+m(j)", 9, "middle"))
-    b.append(line(700, 162, 792, 162, BLACK, 1.1))
-    b.append(text(746, 178, "m(k+1)-m(k)", 9, "middle"))
+    lsize = 12
+    lnum = "m(i)+m(j)-m(k)"
+    lden = "m(k+1)-m(k)"
+    lw = _measure("(m(i)+m(j))*", lsize)
+    lfw = max(_measure(lnum, lsize), _measure(lden, lsize)) + 4
+    lx = 315
+    b.append(text(lx, 168, "(m(i)+m(j))*", lsize, "start"))
+    lb0 = lx + lw + 4
+    lb1 = lb0 + lfw
+    b.append(line(lb0, 163, lb1, 163, BLACK, 1.3))
+    b.append(text((lb0 + lb1) / 2, 157, lnum, lsize, "middle"))
+    b.append(text((lb0 + lb1) / 2, 179, lden, lsize, "middle"))
+    # right formula (kept inside the 793-px canvas)
+    rsize = 9
+    rnum = "m(k+1)-m(i)+m(j)"
+    rden = "m(k+1)-m(k)"
+    rw = _measure("(m(i)+m(j))*", rsize)
+    rfw = max(_measure(rnum, rsize), _measure(rden, rsize)) + 4
+    rx = 793 - 8 - (rw + 4 + rfw)
+    b.append(text(rx, 168, "(m(i)+m(j))*", rsize, "start"))
+    rb0 = rx + rw + 4
+    rb1 = rb0 + rfw
+    b.append(line(rb0, 163, rb1, 163, BLACK, 1.1))
+    b.append(text((rb0 + rb1) / 2, 157, rnum, rsize, "middle"))
+    b.append(text((rb0 + rb1) / 2, 179, rden, rsize, "middle"))
     for cx, name, d, v, m in [
         (110, "class i", "D(i)", "V(i)", "m(i)"),
         (310, "class j", "D(j)", "V(j)", "m(j)"),
@@ -834,48 +908,31 @@ def build():
     ]:
         b.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="white"/>')
         b.append(ellipse_ring(cx, cy, r, r, BLACK, 2))
-    # right: light gray primary circles inside big floc
-    for cx, cy in [
-        (340, 150), (300, 162), (325, 185), (385, 165), (410, 180),
-        (370, 200), (345, 215), (330, 240), (405, 245), (270, 250),
-        (300, 245), (355, 265), (380, 285), (295, 285), (340, 300),
-        (430, 270), (415, 215), (390, 240), (312, 212), (368, 168),
+    # right: light gray primary circles fully inside the big floc
+    for dx, dy in [
+        (-17, -66), (-52, -42), (13, -57), (-30, -25), (32, -28), (-72, 28),
+        (2, -12), (-28, 12), (18, 15), (52, 8), (-45, 36), (-5, 36),
+        (34, 38), (66, -12), (-20, 74), (20, 74), (72, 38), (-76, 5),
     ]:
+        cx, cy = 357 + dx, 220 + dy
         b.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="white"/>')
         b.append(ellipse_ring(cx, cy, r, r, "#c8c8c8", 2))
     # big floc outline
     b.append(ellipse_ring(357, 220, 90, 90, BLACK, 2.5))
     # bottom-left legend
-    b.append(text(20, 362, "N number of primary particles D", 15, "start"))
-    b.append(text(239, 369, "p", 10, "start"))
+    b.append(rich_text(20, 362, [("N number of primary particles D", "n"), ("p", "sub")], 15))
     b.append(text(20, 378, "Mass M", 15, "start"))
     b.append(text(20, 394, "Volume V", 15, "start"))
     b.append(text(20, 410, "Diameter D", 15, "start"))
     b.append(text(20, 426, "Fractal dimension nf", 15, "start"))
     # bottom-right formulas
-    b.append(text(295, 362, "N=(D/D", 15, "start"))
-    b.append(text(366, 369, "p", 10, "start"))
-    b.append(text(373, 362, ")", 15, "start"))
-    b.append(text(381, 353, "nf", 10, "start"))
-    b.append(text(295, 390, "M=\u03c1", 15, "start"))
-    b.append(text(327, 397, "s", 10, "start"))
-    b.append(text(334, 390, " \u03c0/6 D", 15, "start"))
-    b.append(text(398, 397, "p", 10, "start"))
-    b.append(text(405, 383, "3", 10, "start"))
-    b.append(text(413, 390, " (D/D", 15, "start"))
-    b.append(text(459, 397, "p", 10, "start"))
-    b.append(text(466, 390, ")", 15, "start"))
-    b.append(text(474, 381, "nf", 10, "start"))
-    b.append(text(295, 418, "\u03c1-\u03c1", 15, "start"))
-    b.append(text(337, 425, "w", 10, "start"))
-    b.append(text(345, 418, "=(\u03c1", 15, "start"))
-    b.append(text(381, 425, "s", 10, "start"))
-    b.append(text(388, 418, "-\u03c1", 15, "start"))
-    b.append(text(409, 425, "w", 10, "start"))
-    b.append(text(417, 418, ") (D", 15, "start"))
-    b.append(text(447, 425, "p", 10, "start"))
-    b.append(text(454, 418, "/D)", 15, "start"))
-    b.append(text(483, 409, "3-nf", 10, "start"))
+    b.append(rich_text(295, 362, [("N=(D/D", "n"), ("p", "sub"), (")", "n"), ("nf", "sup")], 15))
+    b.append(rich_text(295, 390, [("M=\u03c1", "n"), ("s", "sub"), (" \u03c0/6 D", "n"),
+                                  ("p", "sub"), ("3", "sup"), (" (D/D", "n"), ("p", "sub"),
+                                  (")", "n"), ("nf", "sup")], 15))
+    b.append(rich_text(295, 418, [("\u03c1-\u03c1", "n"), ("w", "sub"), ("=(\u03c1", "n"),
+                                  ("s", "sub"), ("-\u03c1", "n"), ("w", "sub"), (") (D", "n"),
+                                  ("p", "sub"), ("/D)", "n"), ("3-nf", "sup")], 15))
     out["model/figures/mustang/flocmod/Figure_02.svg"] = svg(491, 429, "\n".join(b))
 
     return out

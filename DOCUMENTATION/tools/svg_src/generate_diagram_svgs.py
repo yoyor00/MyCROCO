@@ -72,9 +72,9 @@ def _dot(cx, cy, r=8):
 def submassbalance_ex():
     b = []
     b.append(rect_outline(20, 52, 976, 391, BLACK, 4))
-    b.append(text(22, 38, "SUBMASSBALANCE examples", 26))
-    b.append(text(211, 108, "OPEN LINE", 20, "middle"))
-    b.append(text(712, 108, "CLOSED SUB-DOMAIN", 20, "middle"))
+    b.append(text(31, 38, "SUBMASSBALANCE examples", 26))
+    b.append(text(224, 108, "OPEN LINE", 20, "middle"))
+    b.append(text(719, 108, "CLOSED SUB-DOMAIN", 20, "middle"))
     # left grid
     lxs = [106, 157, 210, 262, 316]
     lys = [150, 202, 253, 306, 359]
@@ -86,20 +86,20 @@ def submassbalance_ex():
     b.append(rect(106, 193, 262 - 106 + 5, 10, ORANGE_LINE))
     b.append(rect(257, 193, 10, 359 - 193, ORANGE_LINE))
     # arrows
-    for x in (134, 186, 239):
-        b.append(thin_arrow(x, 202, x, 222, ARROW_RED))
-    for y in (230, 284, 337):
-        b.append(thin_arrow(286, y, 246, y, ARROW_RED))
+    for x in (133, 184, 238):
+        b.append(thin_arrow(x, 192, x, 218, ARROW_RED))
+    for y in (230, 284, 336):
+        b.append(thin_arrow(272, y, 246, y, ARROW_RED))
     # numbers
     for y, lab in [(184, "5"), (236, "4"), (289, "3"), (344, "2")]:
         b.append(text(85, y, lab, 24, "middle", NAVY))
     for x, lab in [(128, "2"), (182, "3"), (232, "4"), (288, "5")]:
         b.append(text(x, 394, lab, 24, "middle", NAVY))
-    for x, y in [(74, 132), (74, 404), (340, 404), (340, 132)]:
+    for x, y in [(74, 132), (74, 404), (340, 404)]:
         b.append(text(x, y, "...", 20, "middle", NAVY))
     # orange examples left
-    b.append(text(420, 186, "2 5 5 N", 20, "start", ORANGE_TEXT))
-    b.append(text(420, 222, "5 5 2 E", 20, "start", ORANGE_TEXT))
+    b.append(text(394, 197, "2 5 5 N", 20, "start", ORANGE_TEXT))
+    b.append(text(394, 230, "5 5 2 E", 20, "start", ORANGE_TEXT))
 
     # right grid
     rxs = [593, 644, 697, 750, 803]
@@ -116,33 +116,33 @@ def submassbalance_ex():
     b.append(rect(644, 296, 750 - 644 + 5, 9, ORANGE_LINE))
     b.append(rect(640, 190, 9, 300 - 190 + 5, ORANGE_LINE))
     # arrows right panel
-    b.append(thin_arrow(724, 247, 724, 231, ARROW_RED))
-    b.append(thin_arrow(670, 194, 670, 209, ARROW_RED))
-    b.append(thin_arrow(645, 222, 658, 222, ARROW_RED))
-    b.append(thin_arrow(696, 222, 683, 222, ARROW_RED))
-    b.append(thin_arrow(645, 273, 658, 273, ARROW_RED))
-    b.append(thin_arrow(671, 300, 671, 286, ARROW_RED))
-    b.append(thin_arrow(724, 300, 724, 288, ARROW_RED))
-    b.append(thin_arrow(749, 275, 736, 275, ARROW_RED))
+    b.append(thin_arrow(724, 239, 724, 267, ARROW_RED))
+    b.append(thin_arrow(670, 185, 670, 213, ARROW_RED))
+    b.append(thin_arrow(634, 220, 663, 220, ARROW_RED))
+    b.append(thin_arrow(707, 220, 679, 220, ARROW_RED))
+    b.append(thin_arrow(635, 273, 664, 273, ARROW_RED))
+    b.append(thin_arrow(672, 310, 672, 281, ARROW_RED))
+    b.append(thin_arrow(722, 310, 722, 281, ARROW_RED))
+    b.append(thin_arrow(759, 274, 731, 274, ARROW_RED))
     for y, lab in [(176, "5"), (228, "4"), (281, "3"), (336, "2")]:
         b.append(text(572, y, lab, 24, "middle", NAVY))
     for x, lab in [(616, "2"), (669, "3"), (720, "4"), (775, "5")]:
         b.append(text(x, 387, lab, 24, "middle", NAVY))
-    for x, y in [(565, 132), (565, 404), (832, 404), (832, 132)]:
+    for x, y in [(565, 132), (565, 404), (832, 404)]:
         b.append(text(x, y, "...", 20, "middle", NAVY))
     # orange list right
     for i, lab in enumerate(["3 5 3 S", "5 3 4 E", "5 4 4 N", "4 4 5 E", "4 3 5 N", "3 5 3 W"]):
-        b.append(text(872, 186 + i * 27, lab, 20, "start", ORANGE_TEXT))
+        b.append(text(855, 178 + i * 33, lab, 20, "start", ORANGE_TEXT))
     return svg(1015, 462, "\n".join(b))
 
 
 def submassbalance_lines_def():
     b = []
     b.append(rect_outline(18, 52, 1145, 368, BLACK, 4))
-    b.append(text(20, 38, "SUBMASSBALANCE lines definitions", 24))
+    b.append(text(26, 37, "SUBMASSBALANCE lines definitions", 24))
     # left grid
     lxs = [107, 158, 211, 263, 316]
-    lys = [130, 181, 233, 286, 339]
+    lys = [130, 180, 234, 286, 339]
     b.append(_grid(lxs, lys))
     for cx in (132, 184, 237, 290):
         b.append(_dot(cx, 207))
@@ -154,21 +154,21 @@ def submassbalance_lines_def():
         b.append(text(85, y, lab, 24, "middle", NAVY))
     for x, lab in [(131, "2"), (185, "3"), (235, "4"), (291, "5")]:
         b.append(text(x, 371, lab, 24, "middle", NAVY))
-    for x, y in [(76, 112), (76, 374), (334, 374), (334, 112)]:
+    for x, y in [(76, 112), (76, 374), (334, 374)]:
         b.append(text(x, y, "...", 20, "middle", NAVY))
-    b.append(text(55, 218, "j", 22, "middle", ARROW_RED, style="italic"))
-    b.append(sub_label(138, 258, "i", "start", 22, ARROW_RED))
-    b.append(sub_label(278, 258, "i", "end", 22, ARROW_RED))
+    b.append(text(58, 219, "j", 22, "middle", ARROW_RED, style="italic"))
+    b.append(sub_label(116, 264, "i", "start", 22, ARROW_RED))
+    b.append(sub_label(280, 264, "i", "end", 22, ARROW_RED))
     # headers and direction examples left
-    b.append(text(340, 117, "Example", 20))
-    b.append(text(440, 117, "Direction", 20))
-    b.append(text(352, 192, "2 5 4 N", 20, "start", ORANGE_TEXT))
-    b.append(text(352, 244, "or", 20, "start", ORANGE_TEXT))
-    b.append(text(352, 310, "2 5 4 S", 20, "start", ORANGE_TEXT))
-    b.append(v_arrow(505, 160, 205, ORANGE_TEXT, 4, 14))
-    b.append(text(520, 185, ">0", 18, "start", ORANGE_TEXT))
-    b.append(v_arrow(505, 315, 270, ORANGE_TEXT, 4, 14))
-    b.append(text(520, 295, ">0", 18, "start", ORANGE_TEXT))
+    b.append(text(330, 127, "Example", 20))
+    b.append(text(476, 127, "Direction", 20))
+    b.append(text(362, 173, "2 5 4 N", 20, "start", ORANGE_TEXT))
+    b.append(text(362, 240, "or", 20, "start", ORANGE_TEXT))
+    b.append(text(362, 307, "2 5 4 S", 20, "start", ORANGE_TEXT))
+    b.append(v_arrow(515, 160, 205, ORANGE_TEXT, 4, 14))
+    b.append(text(530, 185, ">0", 18, "start", ORANGE_TEXT))
+    b.append(v_arrow(515, 311, 272, ORANGE_TEXT, 4, 14))
+    b.append(text(530, 295, ">0", 18, "start", ORANGE_TEXT))
 
     # right grid
     rxs = [644, 694, 747, 800, 853]
@@ -183,21 +183,21 @@ def submassbalance_lines_def():
         b.append(text(622, y, lab, 24, "middle", NAVY))
     for x, lab in [(666, "2"), (720, "3"), (771, "4"), (826, "5")]:
         b.append(text(x, 374, lab, 24, "middle", NAVY))
-    for x, y in [(613, 112), (613, 374), (872, 374), (872, 112)]:
+    for x, y in [(613, 112), (613, 374), (872, 374)]:
         b.append(text(x, y, "...", 20, "middle", NAVY))
-    b.append(sub_label(800, 168, "j", "end", 22, ARROW_RED))
-    b.append(sub_label(800, 325, "j", "start", 22, ARROW_RED))
-    b.append(text(748, 398, "i", 22, "middle", ARROW_RED, style="italic"))
+    b.append(sub_label(805, 170, "j", "end", 22, ARROW_RED))
+    b.append(sub_label(808, 329, "j", "start", 22, ARROW_RED))
+    b.append(text(772, 402, "i", 22, "middle", ARROW_RED, style="italic"))
     # headers and direction examples right
-    b.append(text(870, 117, "Example", 20))
-    b.append(text(1000, 117, "Direction", 20))
-    b.append(text(880, 192, "4 2 5 E", 20, "start", ORANGE_TEXT))
-    b.append(text(880, 244, "or", 20, "start", ORANGE_TEXT))
-    b.append(text(880, 310, "4 2 5 W", 20, "start", ORANGE_TEXT))
-    b.append(h_arrow(1052, 1008, 178, ORANGE_TEXT, 4, 14))
-    b.append(text(1068, 185, ">0", 18, "start", ORANGE_TEXT))
-    b.append(h_arrow(1008, 1052, 302, ORANGE_TEXT, 4, 14))
-    b.append(text(1068, 310, ">0", 18, "start", ORANGE_TEXT))
+    b.append(text(860, 127, "Example", 20))
+    b.append(text(1024, 127, "Direction", 20))
+    b.append(text(903, 178, "4 2 5 E", 20, "start", ORANGE_TEXT))
+    b.append(text(904, 245, "or", 20, "start", ORANGE_TEXT))
+    b.append(text(903, 312, "4 2 5 W", 20, "start", ORANGE_TEXT))
+    b.append(h_arrow(1104, 1058, 170, ORANGE_TEXT, 4, 14))
+    b.append(text(1118, 178, ">0", 18, "start", ORANGE_TEXT))
+    b.append(h_arrow(1000, 1048, 302, ORANGE_TEXT, 4, 14))
+    b.append(text(1064, 310, ">0", 18, "start", ORANGE_TEXT))
     return svg(1187, 441, "\n".join(b))
 
 
@@ -352,37 +352,8 @@ def _red_ellipse(cx, cy, rx, ry, lines, size=20):
 
 
 def build():
-    base = "\n".join(_timestepping_base())
     out = {}
-    out["model/figures/timestepping.svg"] = svg(1017, 960, base)
-
-    # 3 equations: red boxes around momentum and tracer equations
-    b = [base,
-         rect_outline(20, 490, 980, 200, RED, 4),
-         rect_outline(20, 700, 980, 205, RED, 4),
-         _red_ellipse(1150, 580, 115, 70, ["Momentum", "equation"], 22),
-         _red_ellipse(1150, 790, 110, 70, ["Tracer", "equation"], 22)]
-    out["model/figures/timestepping_3Dequations.svg"] = svg(1281, 958, "\n".join(b))
-
-    # barotropic mode: red box around AB3 extrapolation
-    b = [base,
-         rect_outline(20, 385, 980, 110, RED, 4),
-         _red_ellipse(1150, 430, 95, 65, ["Barotropic", "mode"], 22)]
-    out["model/figures/timestepping_barotropic.svg"] = svg(1240, 960, "\n".join(b))
-
-    # baroclinic/barotropic coupling: big red ellipse
-    b = [base,
-         ellipse_ring(520, 380, 510, 355, RED, 5),
-         _red_ellipse(1150, 80, 130, 75, ["Baroclinic/", "barotropic", "coupling"], 20)]
-    out["model/figures/timestepping_baro_cpl.svg"] = svg(1240, 960, "\n".join(b))
-
-    # momentum/tracers coupling: red ellipse around coupling arrows
-    b = [base,
-         ellipse_ring(720, 680, 120, 140, RED, 5),
-         _red_ellipse(1150, 700, 115, 75, ["momentum/", "tracers", "coupling"], 20)]
-    out["model/figures/timestepping_veltra_cpl.svg"] = svg(1240, 960, "\n".join(b))
-
-    # substance diagrams
+    # timestepping schematics are excluded from conversion; keep original PNGs.
     out["model/figures/substance/submassbalance_ex.svg"] = submassbalance_ex()
     out["model/figures/substance/submassbalance_lines_def.svg"] = submassbalance_lines_def()
     return out

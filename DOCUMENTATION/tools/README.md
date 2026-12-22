@@ -8,18 +8,23 @@ Old images are never deleted during review: previously removed originals were
 restored and are listed in the review page (finalized parallel/Shortstep PNGs
 stacked above their SVGs; unreferenced restored assets marked `dead`).
 
-**Exclusion:** `model/figures/test_cases/`, `model/figures/mld_from_various_criteria.png`,
-`model/figures/obstruction_flexibility.png`, `model/figures/obstruction_intro.png`,
-`_static/logo_CROCO.png`, `_static/logo_CROCO_2.png`,
-`model/figures/cpl_in_ww3.png`, `model/figures/cpl_scheme_pour_doc.png`,
-`model/figures/schema_MLD_BLT.png`, `model/figures/grid/vcoord_ex4.png`,
-`model/figures/grid/vcoord_ex4_opt.png`, `model/figures/grid/vcoord_ex6.png`,
-`model/figures/grid/vcoord_ex6_opt.png`, `model/figures/linearADV.png`,
-`model/figures/linearADV_Co4.png`, `model/figures/mustang/fig_bioturb_Db1.jpg`,
-and `model/figures/mustang/fig_bioturb_Db1_opt.jpg` are excluded from the image
-review/conversion workflow. They are left untouched, removed from the review
-page/manifest, and skipped by `gen_image_review.py`, `convert_assets.py`,
-`triage_images.py`, and `verify_images.py`.
+**Exclusion:** the following assets are excluded from the image review/conversion
+workflow (left untouched, removed from the review page/manifest, skipped by
+`gen_image_review.py`, `convert_assets.py`, `triage_images.py`, and
+`verify_images.py`):
+
+- `model/figures/test_cases/`
+- `model/figures/mld_from_various_criteria.png`
+- `model/figures/obstruction_flexibility.png`, `model/figures/obstruction_intro.png`
+- `_static/logo_CROCO.png`, `_static/logo_CROCO_2.png`, `_static/bandeau_tutelles.png`
+- `model/figures/cpl_in_ww3.png`, `model/figures/cpl_scheme_pour_doc.png`
+- `model/figures/schema_MLD_BLT.png`, `model/figures/stogen_diag.png`
+- `model/figures/linearADV.png`, `model/figures/linearADV_Co4.png`
+- `model/figures/grid/vcoord_ex4*.png`, `model/figures/grid/vcoord_ex6*.png`
+- `model/figures/timestepping*.png` (all five variants)
+- `model/figures/parallel/parallel_mpi_noland_atlantic.png`,
+  `model/figures/parallel/parallel_mpi_noland_benguela.png`
+- `model/figures/mustang/fig_bioturb_Db1.jpg`, `fig_bioturb_Db1_opt.jpg`
 
 **10% compression rule:** a compressed `*_opt.*` copy is only kept if it is at
 least 10% smaller than the original. Otherwise the `_opt` file and its review
@@ -61,15 +66,11 @@ markup are removed and the original is listed under "Not converted".
   text/fonts/size; `--render` rasterizes with ImageMagick at 150 dpi to `/tmp`
   and checks non-empty output.
 - `svg_src/generate_schematics.py` — reproducible generator for the
-  hand-authored schematic/logo SVGs (MLD, Shortstep, filters, river, weno5z,
-  nesting, grid_adv, Metropolis_3, parallel grids, flocmod figures).
-- `svg_src/generate_diagram_svgs.py` — hand-authored SUBMASSBALANCE grids and
-  timestepping schematics (base + 4 annotated variants).
-- `svg_src/generate_parallel_svgs.py` — generator for the parallel diagrams
-  (and one-time vectorization of the two MPI_NOLAND maps while their original
-  PNGs are still present).
-- `svg_src/generate_figure_svgs.py` — vectorized top-level figures
-  (`stogen_diag`).
+  hand-authored SVGs (Shortstep, filters, river, weno5z, nesting, grid_adv,
+  Metropolis_3, parallel grids/diagrams, flocmod figures).
+- `svg_src/generate_diagram_svgs.py` — hand-authored SUBMASSBALANCE grids.
+- `svg_src/generate_parallel_svgs.py` — generator for the parallel diagrams.
+- `svg_src/generate_figure_svgs.py` — reserved (all figures now hand-authored).
 - `image_review_status.json` — manifest keyed by source-relative asset path.
   Allowed `kind`: `code | branding | plot | schematic | raster | site-asset`.
   Allowed `status`: `pending | converted | optimized | not-convertible | dead | site-asset`.
@@ -161,67 +162,30 @@ Insertion rules:
 
 ## Batch outcomes (this pass)
 
-Generator/manifest source of truth: **60 bitmap assets** in the manifest
-(58 listed in the review page; 2 `*_opt` artifacts), **52 page references**,
-**35 stacked refs**. Manifest status counts: `converted: 34`,
-`optimized: 4` (2 originals + 2 `_opt` artifacts), `not-convertible: 19`,
-`dead: 3`. The review page is split into three sections: "Converted to SVG",
-"Compressed images (optimized)", and "Not converted".
+Generator/manifest source of truth: **50 bitmap assets** in the manifest
+(49 listed in the review page; 1 `*_opt` artifact), **44 page references**,
+**27 stacked refs**. Manifest status counts: `converted: 26`,
+`optimized: 2` (1 original + 1 `_opt` artifact), `not-convertible: 19`,
+`dead: 3`. The review page is split into "Converted to SVG", "Compressed images
+(optimized)" and "Not converted".
 
-Unreferenced figures (no reference in any `.rst` or `conf.py`) were removed:
-`_static/logo_CROCO.png`, `model/figures/MLD_density.*`,
-`model/figures/MLD_temperature.*`, `model/figures/cpl_scheme_pour_doc.pdf`,
-the six unreferenced `parallel/` diagrams, `test_cases/test_cases_sandbar_u.png`,
-`tutos/figures/cpl_workflow.png_old`, and the eight unreferenced
-`tutos/old/datarmor/FIG/FORMATION/` images.
-
-- **Parallel images and Shortstep converted to SVG**: all images in
-  `model/figures/parallel/` have SVG replacements and `Shortstep.png` has
-  `Shortstep.svg`; old PNGs were restored for review and are stacked above the
-  SVGs/code blocks in `model.parallel.rst` and
-  `model.numerics.timestepping.rst` with `IMAGE-REVIEW-*` markers. The parallel
-  code screenshots are replaced by native `fortran` code blocks.
-- **Schematics / diagrams (15 SVG conversions + optimized fallback)**:
-  14 clean fill-only SVGs generated by `tools/svg_src/generate_schematics.py`
-  (`parallel_mpi`, `parallel_mpi_example1/2`, `parallel_openmp_example1/2`,
-  `parallel_openmp`, `grid_adv`, `Shortstep`, `river_riverposition`,
-  `foil/Metropolis_3`, `weno5z`, `river_dsrc_qbardir`, `river_reducsection`,
-  `nesting_timestepping`). `cpl_scheme_pour_doc.png` is excluded/untouched.
-  `cpl_workflow.png` is visually a different workflow diagram and stays stacked
-  as `cpl_workflow_opt.png`.
-- **Top-level figures and substance diagrams vectorized**:
-  `filters` (hand-drawn bar plot), `stogen_diag`, the five `timestepping*`
-  variants (hand-drawn schematics), both `substance/*` figures (hand-drawn
-  grids), `MLD_density`, `MLD_temperature`, and `mustang/flocmod/Figure_01`,
-  `Figure_02` now have fill-only SVG replacements. `obstruction_flexibility.png`,
-  `obstruction_intro.png`, `schema_MLD_BLT.png`, `linearADV*.png` remain
-  excluded/untouched.
-- **Remaining complex schematics** (MUSTANG diagrams, FOIL, etc.) were
-  losslessly recompressed where smaller.
-- **Branding / site assets (`_static`)**:
-  `logo_CROCO_2.png` and `logo_CROCO.png` are excluded and never shown in the
-  review page; `conf.py html_logo` wiring stays on the original PNG.
-  `croco_index.jpg` is losslessly optimized to
-  `croco_index_opt.jpg`; `index.rst` keeps `|foo|` on the original and adds a
-  temporary `|foo-opt|` review reference. `favicon_CROCO.png` and
-  `bandeau_tutelles.png` have pixel-identical optimized `_opt` copies, but
-  `conf.py html_favicon` / `latex_logo` wiring deliberately remains on the
-  original PNGs (browser/LaTeX reliability; multi-institution logo strip has no
-  clean vector reconstruction).
-- **Plots (matplotlib-style, outside the excluded `test_cases/` directory)**:
-  no generating scripts/data exist in the repository, so plots were not
-  silently reconstructed. Lossless `magick -strip` recompression succeeded and
-  was stacked as `*_opt.png` for the large majority (pixel-identical, smaller).
-  JPEGs were optimized via `convert_assets.py` (pixel-identical strip/optimize
-  where smaller); `jpeg2png` remains `not-convertible` for the two advection
-  JPEGs because the PNG is pixel-identical but larger.
-- **Remaining rasters/maps/photos**: large PNG/JPEG rasters were losslessly
-  optimized with `*_opt.*` siblings.
-- **Not-convertible (4 assets, original kept and referenced)**:
-  - `model/figures/mustang/diffusion_sed11.jpg` — lossless and quality-85 both larger.
-  - `tutos/figures/tuto_littoral_bathy.png` — lossless recompress larger.
-  - `tutos/figures/Non_monotonic_advection_schemes.jpeg` — jpeg2png pixel-identical but larger.
-  - `tutos/figures/monotonic_or_quasi_monotonic_advection_schemes.jpeg` — jpeg2png pixel-identical but larger.
+- **Parallel images and Shortstep converted to SVG**: the parallel diagrams and
+  `Shortstep.png` have SVG replacements stacked above/below the original PNGs in
+  the RST pages. The parallel code screenshots are replaced by native `fortran`
+  code blocks. The two MPI_NOLAND maps are excluded/untouched.
+- **Hand-authored SVGs**: `filters` (bar plot), `river_*`, `weno5z`,
+  `nesting_timestepping`, `grid_adv`, `Shortstep`, `Metropolis_3`, parallel
+  grids/diagrams, `mustang/flocmod/Figure_01`/`Figure_02`, and both
+  `substance/*` figures are clean fill-only SVGs drawn from scratch.
+- **Excluded assets** are listed above; `timestepping*`, `stogen_diag`,
+  `schema_MLD_BLT`, `linearADV*`, `cpl_in_ww3`, `cpl_scheme_pour_doc`,
+  `parallel_mpi_noland_*`, the logos, `bandeau_tutelles.png`, and
+  `fig_bioturb_Db1*` are not converted.
+- **10% rule**: compressed `*_opt` copies below the 10% threshold were removed
+  and their originals listed under "Not converted". Only
+  `tutos/figures/cpl_workflow_opt.png` remains as a compressed replacement.
+- **Remaining rasters/maps/photos**: kept as original PNG/JPEG; unreferenced
+  figures were deleted.
 
 ## WebP / AVIF decision
 

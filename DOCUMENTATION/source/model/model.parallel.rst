@@ -111,7 +111,7 @@ Each thread computes **two** sub-domains.
 .. code-block:: fortran
 
    C$OMP PARALLEL
-       Call step3D_t_thread()
+       CALL step3D_t_thread()
    C$OMP END PARALLEL
 
 
@@ -125,18 +125,18 @@ Each thread computes **two** sub-domains.
 
 .. code-block:: fortran
 
-   Do tile=my_first,my_last  ! Loop on the tiles computed
-                              ! by the current thread
-       Call compute_1(tile)  ! No Synchronisation needed
-       Call compute_2(tile)  ! by these procedures
-   Enddo
+   DO tile=my_first,my_last  ! Loop on the tiles computed
+                             ! by the current thread
+       CALL compute_1(tile)  ! No Synchronisation needed
+       CALL compute_2(tile)  ! by these procedures
+   ENDDO
    C$OMP BARRIER ! synchronisation
 
-   Do tile=my_first,my_last  ! Loop on the tiles computed
-                              ! by the current thread
-       Call compute_3(tile)  ! No Synchronisation needed
-       Call compute_4(tile)  !
-   Enddo
+   DO tile=my_first,my_last  ! Loop on the tiles computed
+                             ! by the current thread
+       CALL compute_3(tile)  ! No Synchronisation needed
+       CALL compute_4(tile)  !
+   ENDDO
    C$OMP BARRIER ! synchronisation
 
 Here Compute_1 and Compute_2 cannot write to the same index of a global array.
@@ -212,15 +212,6 @@ ocean point are assigned a CPU.
   Example of a regular decomposition (left) compared to the same decomposition with
   land-only processors excluded (right, white subdomains).
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. figure:: figures/parallel/parallel_mpi_noland_atlantic.svg
-  :scale: 60 %
-
-  Example of a regular decomposition (left) compared to the same decomposition with
-  land-only processors excluded (right, white subdomains).
-
 With this option, the relation ``NNODES = NP_XI x NP_ETA`` no longer holds: ``NNODES``
 is the (smaller) number of CPUs actually used, once land-only subdomains have been
 discarded from the ``NP_XI x NP_ETA`` grid.
@@ -254,16 +245,6 @@ visualize the decomposition:
    ./mpp_plot.py croco_grd.nc benguela-008x005_033
 
 .. figure:: figures/parallel/parallel_mpi_noland_benguela.png
-  :scale: 60 %
-
-  Visualization of a decomposition for the Benguela test case: each number is a CPU
-  rank assigned to a subdomain containing ocean points; land-only subdomains (shaded)
-  are excluded.
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. figure:: figures/parallel/parallel_mpi_noland_benguela.svg
   :scale: 60 %
 
   Visualization of a decomposition for the Benguela test case: each number is a CPU
@@ -349,17 +330,17 @@ Computation of ``Istr``, ``Iend`` and use of working arrays.
 
 .. code-block:: fortran
 
-   Subroutine compute_1(tile)
-   Integer tile, trd
-   #include « private_scratch.h » ! Private work arrays
+   SUBROUTINE compute_1(tile)
+   INTEGER tile, trd
+   #include "private_scratch.h"  ! Private work arrays
                              ! A2d, A3d
-   #include « compute_tile_bounds.h » Compute Istr, Iend
+   #include "compute_tile_bounds.h"  ! Compute Istr, Iend
 
    trd=0
    C$    trd=omp_get_thread_num()
-   Call compute_1_tile(Istr,Iend,Jstr,Jend,A2d(1,1,trd),A3d(1,1,trd))
-   Return
-   end
+   CALL compute_1_tile(Istr,Iend,Jstr,Jend,A2d(1,1,trd),A3d(1,1,trd))
+   RETURN
+   END
 
 
 Halo layer exchanges

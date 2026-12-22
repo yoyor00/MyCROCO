@@ -40,6 +40,15 @@ EXCLUDE_ASSETS = {
     "model/figures/mustang/fig_bioturb_Db1.jpg",
     "model/figures/mustang/fig_bioturb_Db1_opt.jpg",
     "model/figures/schema_MLD_BLT.png",
+    "model/figures/parallel/parallel_mpi_noland_atlantic.png",
+    "model/figures/parallel/parallel_mpi_noland_benguela.png",
+    "model/figures/stogen_diag.png",
+    "model/figures/timestepping.png",
+    "model/figures/timestepping_3Dequations.png",
+    "model/figures/timestepping_baro_cpl.png",
+    "model/figures/timestepping_barotropic.png",
+    "model/figures/timestepping_veltra_cpl.png",
+    "_static/bandeau_tutelles.png",
 }
 
 DIRECTIVE_RE = re.compile(

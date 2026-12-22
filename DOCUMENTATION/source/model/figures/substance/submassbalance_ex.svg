@@ -4,9 +4,9 @@
 <rect x="18.0" y="441.0" width="980.0" height="4.0" fill="#000000"/>
 <rect x="18.0" y="50.0" width="4.0" height="395.0" fill="#000000"/>
 <rect x="994.0" y="50.0" width="4.0" height="395.0" fill="#000000"/>
-<text x="22.0" y="38.0" font-size="26" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">SUBMASSBALANCE examples</text>
-<text x="211.0" y="108.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">OPEN LINE</text>
-<text x="712.0" y="108.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">CLOSED SUB-DOMAIN</text>
+<text x="31.0" y="38.0" font-size="26" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">SUBMASSBALANCE examples</text>
+<text x="224.0" y="108.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">OPEN LINE</text>
+<text x="719.0" y="108.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">CLOSED SUB-DOMAIN</text>
 <polygon points="105.3,150.0 105.3,359.0 106.7,359.0 106.7,150.0" fill="#595959"/>
 <polygon points="156.3,150.0 156.3,359.0 157.7,359.0 157.7,150.0" fill="#595959"/>
 <polygon points="209.3,150.0 209.3,359.0 210.7,359.0 210.7,150.0" fill="#595959"/>
@@ -26,18 +26,18 @@
 <circle cx="290" cy="337" r="8" fill="#000080"/>
 <rect x="106.0" y="193.0" width="161.0" height="10.0" fill="#ff8500"/>
 <rect x="257.0" y="193.0" width="10.0" height="166.0" fill="#ff8500"/>
-<polygon points="132.2,202.0 132.2,211.0 135.8,211.0 135.8,202.0" fill="#b8412c"/>
-<polygon points="134.0,222.0 129.0,211.0 139.0,211.0" fill="#b8412c"/>
-<polygon points="184.2,202.0 184.2,211.0 187.8,211.0 187.8,202.0" fill="#b8412c"/>
-<polygon points="186.0,222.0 181.0,211.0 191.0,211.0" fill="#b8412c"/>
-<polygon points="237.2,202.0 237.2,211.0 240.8,211.0 240.8,202.0" fill="#b8412c"/>
-<polygon points="239.0,222.0 234.0,211.0 244.0,211.0" fill="#b8412c"/>
-<polygon points="286.0,228.2 257.0,228.2 257.0,231.8 286.0,231.8" fill="#b8412c"/>
+<polygon points="131.2,192.0 131.2,207.0 134.8,207.0 134.8,192.0" fill="#b8412c"/>
+<polygon points="133.0,218.0 128.0,207.0 138.0,207.0" fill="#b8412c"/>
+<polygon points="182.2,192.0 182.2,207.0 185.8,207.0 185.8,192.0" fill="#b8412c"/>
+<polygon points="184.0,218.0 179.0,207.0 189.0,207.0" fill="#b8412c"/>
+<polygon points="236.2,192.0 236.2,207.0 239.8,207.0 239.8,192.0" fill="#b8412c"/>
+<polygon points="238.0,218.0 233.0,207.0 243.0,207.0" fill="#b8412c"/>
+<polygon points="272.0,228.2 257.0,228.2 257.0,231.8 272.0,231.8" fill="#b8412c"/>
 <polygon points="246.0,230.0 257.0,225.0 257.0,235.0" fill="#b8412c"/>
-<polygon points="286.0,282.2 257.0,282.2 257.0,285.8 286.0,285.8" fill="#b8412c"/>
+<polygon points="272.0,282.2 257.0,282.2 257.0,285.8 272.0,285.8" fill="#b8412c"/>
 <polygon points="246.0,284.0 257.0,279.0 257.0,289.0" fill="#b8412c"/>
-<polygon points="286.0,335.2 257.0,335.2 257.0,338.8 286.0,338.8" fill="#b8412c"/>
-<polygon points="246.0,337.0 257.0,332.0 257.0,342.0" fill="#b8412c"/>
+<polygon points="272.0,334.2 257.0,334.2 257.0,337.8 272.0,337.8" fill="#b8412c"/>
+<polygon points="246.0,336.0 257.0,331.0 257.0,341.0" fill="#b8412c"/>
 <text x="85.0" y="184.0" font-size="24" text-anchor="middle" fill="#000080" font-style="normal" font-weight="normal">5</text>
 <text x="85.0" y="236.0" font-size="24" text-anchor="middle" fill="#000080" font-style="normal" font-weight="normal">4</text>
 <text x="85.0" y="289.0" font-size="24" text-anchor="middle" fill="#000080" font-style="normal" font-weight="normal">3</text>
@@ -49,9 +49,8 @@
 <text x="74.0" y="132.0" font-size="20" text-anchor="middle" fill="#000080" font-style="normal" font-weight="normal">...</text>
 <text x="74.0" y="404.0" font-size="20" text-anchor="middle" fill="#000080" font-style="normal" font-weight="normal">...</text>
 <text x="340.0" y="404.0" font-size="20" text-anchor="middle" fill="#000080" font-style="normal" font-weight="normal">...</text>
-<text x="340.0" y="132.0" font-size="20" text-anchor="middle" fill="#000080" font-style="normal" font-weight="normal">...</text>
-<text x="420.0" y="186.0" font-size="20" text-anchor="start" fill="#ff6600" font-style="normal" font-weight="normal">2 5 5 N</text>
-<text x="420.0" y="222.0" font-size="20" text-anchor="start" fill="#ff6600" font-style="normal" font-weight="normal">5 5 2 E</text>
+<text x="394.0" y="197.0" font-size="20" text-anchor="start" fill="#ff6600" font-style="normal" font-weight="normal">2 5 5 N</text>
+<text x="394.0" y="230.0" font-size="20" text-anchor="start" fill="#ff6600" font-style="normal" font-weight="normal">5 5 2 E</text>
 <polygon points="592.3,143.0 592.3,353.0 593.7,353.0 593.7,143.0" fill="#595959"/>
 <polygon points="643.3,143.0 643.3,353.0 644.7,353.0 644.7,143.0" fill="#595959"/>
 <polygon points="696.3,143.0 696.3,353.0 697.7,353.0 697.7,143.0" fill="#595959"/>
@@ -76,22 +75,22 @@
 <rect x="746.0" y="243.0" width="9.0" height="62.0" fill="#ff8500"/>
 <rect x="644.0" y="296.0" width="111.0" height="9.0" fill="#ff8500"/>
 <rect x="640.0" y="190.0" width="9.0" height="115.0" fill="#ff8500"/>
-<polygon points="725.8,247.0 725.8,242.0 722.2,242.0 722.2,247.0" fill="#b8412c"/>
-<polygon points="724.0,231.0 729.0,242.0 719.0,242.0" fill="#b8412c"/>
-<polygon points="668.2,194.0 668.2,198.0 671.8,198.0 671.8,194.0" fill="#b8412c"/>
-<polygon points="670.0,209.0 665.0,198.0 675.0,198.0" fill="#b8412c"/>
-<polygon points="645.0,223.8 647.0,223.8 647.0,220.2 645.0,220.2" fill="#b8412c"/>
-<polygon points="658.0,222.0 647.0,227.0 647.0,217.0" fill="#b8412c"/>
-<polygon points="696.0,220.2 694.0,220.2 694.0,223.8 696.0,223.8" fill="#b8412c"/>
-<polygon points="683.0,222.0 694.0,217.0 694.0,227.0" fill="#b8412c"/>
-<polygon points="645.0,274.8 647.0,274.8 647.0,271.2 645.0,271.2" fill="#b8412c"/>
-<polygon points="658.0,273.0 647.0,278.0 647.0,268.0" fill="#b8412c"/>
-<polygon points="672.8,300.0 672.8,297.0 669.2,297.0 669.2,300.0" fill="#b8412c"/>
-<polygon points="671.0,286.0 676.0,297.0 666.0,297.0" fill="#b8412c"/>
-<polygon points="725.8,300.0 725.8,299.0 722.2,299.0 722.2,300.0" fill="#b8412c"/>
-<polygon points="724.0,288.0 729.0,299.0 719.0,299.0" fill="#b8412c"/>
-<polygon points="749.0,273.2 747.0,273.2 747.0,276.8 749.0,276.8" fill="#b8412c"/>
-<polygon points="736.0,275.0 747.0,270.0 747.0,280.0" fill="#b8412c"/>
+<polygon points="722.2,239.0 722.2,256.0 725.8,256.0 725.8,239.0" fill="#b8412c"/>
+<polygon points="724.0,267.0 719.0,256.0 729.0,256.0" fill="#b8412c"/>
+<polygon points="668.2,185.0 668.2,202.0 671.8,202.0 671.8,185.0" fill="#b8412c"/>
+<polygon points="670.0,213.0 665.0,202.0 675.0,202.0" fill="#b8412c"/>
+<polygon points="634.0,221.8 652.0,221.8 652.0,218.2 634.0,218.2" fill="#b8412c"/>
+<polygon points="663.0,220.0 652.0,225.0 652.0,215.0" fill="#b8412c"/>
+<polygon points="707.0,218.2 690.0,218.2 690.0,221.8 707.0,221.8" fill="#b8412c"/>
+<polygon points="679.0,220.0 690.0,215.0 690.0,225.0" fill="#b8412c"/>
+<polygon points="635.0,274.8 653.0,274.8 653.0,271.2 635.0,271.2" fill="#b8412c"/>
+<polygon points="664.0,273.0 653.0,278.0 653.0,268.0" fill="#b8412c"/>
+<polygon points="673.8,310.0 673.8,292.0 670.2,292.0 670.2,310.0" fill="#b8412c"/>
+<polygon points="672.0,281.0 677.0,292.0 667.0,292.0" fill="#b8412c"/>
+<polygon points="723.8,310.0 723.8,292.0 720.2,292.0 720.2,310.0" fill="#b8412c"/>
+<polygon points="722.0,281.0 727.0,292.0 717.0,292.0" fill="#b8412c"/>
+<polygon points="759.0,272.2 742.0,272.2 742.0,275.8 759.0,275.8" fill="#b8412c"/>
+<polygon points="731.0,274.0 742.0,269.0 742.0,279.0" fill="#b8412c"/>
 <text x="572.0" y="176.0" font-size="24" text-anchor="middle" fill="#000080" font-style="normal" font-weight="normal">5</text>
 <text x="572.0" y="228.0" font-size="24" text-anchor="middle" fill="#000080" font-style="normal" font-weight="normal">4</text>
 <text x="572.0" y="281.0" font-size="24" text-anchor="middle" fill="#000080" font-style="normal" font-weight="normal">3</text>
@@ -103,12 +102,11 @@
 <text x="565.0" y="132.0" font-size="20" text-anchor="middle" fill="#000080" font-style="normal" font-weight="normal">...</text>
 <text x="565.0" y="404.0" font-size="20" text-anchor="middle" fill="#000080" font-style="normal" font-weight="normal">...</text>
 <text x="832.0" y="404.0" font-size="20" text-anchor="middle" fill="#000080" font-style="normal" font-weight="normal">...</text>
-<text x="832.0" y="132.0" font-size="20" text-anchor="middle" fill="#000080" font-style="normal" font-weight="normal">...</text>
-<text x="872.0" y="186.0" font-size="20" text-anchor="start" fill="#ff6600" font-style="normal" font-weight="normal">3 5 3 S</text>
-<text x="872.0" y="213.0" font-size="20" text-anchor="start" fill="#ff6600" font-style="normal" font-weight="normal">5 3 4 E</text>
-<text x="872.0" y="240.0" font-size="20" text-anchor="start" fill="#ff6600" font-style="normal" font-weight="normal">5 4 4 N</text>
-<text x="872.0" y="267.0" font-size="20" text-anchor="start" fill="#ff6600" font-style="normal" font-weight="normal">4 4 5 E</text>
-<text x="872.0" y="294.0" font-size="20" text-anchor="start" fill="#ff6600" font-style="normal" font-weight="normal">4 3 5 N</text>
-<text x="872.0" y="321.0" font-size="20" text-anchor="start" fill="#ff6600" font-style="normal" font-weight="normal">3 5 3 W</text>
+<text x="855.0" y="178.0" font-size="20" text-anchor="start" fill="#ff6600" font-style="normal" font-weight="normal">3 5 3 S</text>
+<text x="855.0" y="211.0" font-size="20" text-anchor="start" fill="#ff6600" font-style="normal" font-weight="normal">5 3 4 E</text>
+<text x="855.0" y="244.0" font-size="20" text-anchor="start" fill="#ff6600" font-style="normal" font-weight="normal">5 4 4 N</text>
+<text x="855.0" y="277.0" font-size="20" text-anchor="start" fill="#ff6600" font-style="normal" font-weight="normal">4 4 5 E</text>
+<text x="855.0" y="310.0" font-size="20" text-anchor="start" fill="#ff6600" font-style="normal" font-weight="normal">4 3 5 N</text>
+<text x="855.0" y="343.0" font-size="20" text-anchor="start" fill="#ff6600" font-style="normal" font-weight="normal">3 5 3 W</text>
 </g>
 </svg>

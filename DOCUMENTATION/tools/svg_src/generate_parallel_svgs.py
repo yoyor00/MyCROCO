@@ -528,16 +528,8 @@ def main():
         "parallel_mpi_exchange1.svg": build_exchange_final(),
         "parallel_mpi_index.svg": build_index(),
     }
-    # The two map SVGs were vectorized once from the original PNGs; the PNGs
-    # are removed after replacement, so regeneration is skipped if absent.
-    if (PAR / "parallel_mpi_noland_atlantic.png").is_file():
-        outputs["parallel_mpi_noland_atlantic.svg"] = build_atlantic()
-    else:
-        print("skip parallel_mpi_noland_atlantic.svg: original PNG not present")
-    if (PAR / "parallel_mpi_noland_benguela.png").is_file():
-        outputs["parallel_mpi_noland_benguela.svg"] = build_benguela()
-    else:
-        print("skip parallel_mpi_noland_benguela.svg: original PNG not present")
+    # The two MPI_NOLAND maps are excluded from conversion; their original
+    # PNGs are left untouched and no SVG is generated.
     for name, content in outputs.items():
         path = PAR / name
         path.write_text(content, encoding="utf-8")

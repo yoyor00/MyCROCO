@@ -1,27 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 396" width="600" height="396">
 <g font-family="DejaVu Sans">
-<rect x="10.0" y="20.0" width="162.0" height="365.0" fill="#d9d9d9"/>
-<rect x="425.0" y="20.0" width="162.0" height="365.0" fill="#d9d9d9"/>
-<text x="110.0" y="62.0" font-size="22" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">land</text>
-<text x="300.0" y="62.0" font-size="22" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">water</text>
-<text x="500.0" y="62.0" font-size="22" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">land</text>
-<polygon points="48.0,104.0 248.0,104.0 248.0,102.0 48.0,102.0" fill="#404040"/>
-<polygon points="348.0,104.0 552.0,104.0 552.0,102.0 348.0,102.0" fill="#404040"/>
-<polygon points="48.0,323.0 248.0,323.0 248.0,321.0 48.0,321.0" fill="#404040"/>
-<polygon points="348.0,323.0 552.0,323.0 552.0,321.0 348.0,321.0" fill="#404040"/>
-<text x="266.5" y="96.0" font-size="30" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">v</text>
-<text x="286.2" y="103.8" font-size="18.0" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">i,j+1</text>
-<text x="279.8" y="322.0" font-size="30" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">v</text>
-<text x="299.5" y="329.8" font-size="18.0" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">i,j</text>
-<text x="276.0" y="225.0" font-size="32" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">ρ</text>
-<text x="298.4" y="233.3" font-size="19.2" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">i,j</text>
-<polygon points="140.0,167.0 174.0,167.0 174.0,154.0 200.0,177.0 174.0,200.0 174.0,187.0 140.0,187.0" fill="#5b9bd5"/>
-<polygon points="460.0,167.0 426.0,167.0 426.0,154.0 400.0,177.0 426.0,200.0 426.0,187.0 460.0,187.0" fill="#5b9bd5"/>
-<text x="105.0" y="185.0" font-size="22" text-anchor="middle" fill="#1f4e79" font-style="normal" font-weight="normal">(a)</text>
-<text x="495.0" y="185.0" font-size="22" text-anchor="middle" fill="#1f4e79" font-style="normal" font-weight="normal">(b)</text>
-<text x="160.1" y="222.0" font-size="30" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">u</text>
-<text x="181.1" y="229.8" font-size="18.0" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">i,j</text>
-<text x="360.9" y="222.0" font-size="30" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">u</text>
-<text x="381.9" y="229.8" font-size="18.0" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">i+1,j</text>
+<rect x="10.0" y="15.0" width="164.0" height="359.0" fill="#d9d9d9"/>
+<rect x="422.0" y="15.0" width="165.0" height="359.0" fill="#d9d9d9"/>
+<polygon points="174.6,15.0 174.6,374.0 176.4,374.0 176.4,15.0" fill="#404040"/>
+<polygon points="419.6,15.0 419.6,374.0 421.4,374.0 421.4,15.0" fill="#404040"/>
+<text x="121.0" y="64.0" font-size="18" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">land</text>
+<text x="301.0" y="64.0" font-size="18" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">water</text>
+<text x="478.0" y="64.0" font-size="18" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">land</text>
+<polygon points="48.0,98.4 262.0,98.4 262.0,96.6 48.0,96.6" fill="#404040"/>
+<polygon points="339.0,98.4 553.0,98.4 553.0,96.6 339.0,96.6" fill="#404040"/>
+<polygon points="48.0,320.4 262.0,320.4 262.0,318.6 48.0,318.6" fill="#404040"/>
+<polygon points="339.0,320.4 553.0,320.4 553.0,318.6 339.0,318.6" fill="#404040"/>
+<text x="278.0" y="112.0" font-size="28" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">v</text>
+<text x="294.6" y="120.4" font-size="19.040000000000003" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">i,j+1</text>
+<text x="278.0" y="333.0" font-size="28" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">v</text>
+<text x="294.6" y="341.4" font-size="19.040000000000003" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">i,j</text>
+<text x="281.0" y="220.0" font-size="26" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">ρ</text>
+<text x="297.5" y="227.8" font-size="17.68" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">i,j</text>
+<polygon points="138.0,173.0 180.0,173.0 180.0,166.5 197.0,182.0 180.0,197.5 180.0,191.0 138.0,191.0" fill="#5b9bd5"/>
+<polygon points="460.0,172.0 418.0,172.0 418.0,165.0 400.0,180.5 418.0,196.0 418.0,189.0 460.0,189.0" fill="#5b9bd5"/>
+<text x="104.0" y="190.0" font-size="18" text-anchor="start" fill="#1f4e79" font-style="normal" font-weight="normal">(a)</text>
+<text x="471.0" y="190.0" font-size="18" text-anchor="start" fill="#1f4e79" font-style="normal" font-weight="normal">(b)</text>
+<text x="169.0" y="220.0" font-size="26" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">u</text>
+<text x="185.5" y="227.8" font-size="17.68" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">i,j</text>
+<text x="395.0" y="220.0" font-size="26" text-anchor="start" fill="#000000" font-style="italic" font-weight="normal">u</text>
+<text x="411.5" y="227.8" font-size="17.68" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">i+1,j</text>
 </g>
 </svg>
