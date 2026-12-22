@@ -23,9 +23,9 @@
 <polygon points="311.0,170.0 311.0,210.0 313.0,210.0 313.0,170.0" fill="#000000"/>
 <polygon points="507.0,170.0 507.0,210.0 509.0,210.0 509.0,170.0" fill="#000000"/>
 <polygon points="627.0,170.0 627.0,210.0 629.0,210.0 629.0,170.0" fill="#000000"/>
-<polygon points="100.0,112.0 108.0,105.0 115.0,112.0 112.0,120.0 120.0,128.0 124.0,136.0 114.0,140.0 104.0,136.0 100.0,128.0 102.0,120.0" fill="#000000"/>
-<polygon points="292.0,118.0 298.0,106.0 310.0,102.0 322.0,108.0 330.0,120.0 336.0,130.0 330.0,142.0 318.0,150.0 305.0,148.0 294.0,140.0 288.0,128.0" fill="#000000"/>
-<polygon points="445.0,42.0 456.0,30.0 470.0,28.0 482.0,36.0 488.0,48.0 492.0,60.0 485.0,72.0 472.0,80.0 456.0,82.0 444.0,74.0 438.0,62.0 440.0,50.0" fill="#000000"/>
+<path fill="#000000" d="M 112 110 C 113.7 110.2 118.0 110.8 119 112 C 120.0 113.2 119.0 115.0 118 117 C 117.0 119.0 113.8 122.0 113 124 C 112.2 126.0 112.2 127.8 113 129 C 113.8 130.2 117.0 130.2 118 131 C 119.0 131.8 121.2 133.0 119 134 C 116.8 135.0 107.7 137.3 105 137 C 102.3 136.7 102.8 133.5 103 132 C 103.2 130.5 105.3 130.0 106 128 C 106.7 126.0 106.2 121.8 107 120 C 107.8 118.2 110.7 118.5 111 117 C 111.3 115.5 108.8 112.2 109 111 C 109.2 109.8 110.3 109.8 112 110 Z"/>
+<path fill="#000000" d="M 299 112 C 300.5 111.2 302.0 112.2 303 113 C 304.0 113.8 303.2 116.7 305 117 C 306.8 117.3 310.0 115.2 314 115 C 318.0 114.8 326.5 113.5 329 116 C 331.5 118.5 328.2 127.0 329 130 C 329.8 133.0 333.2 133.0 334 134 C 334.8 135.0 335.0 135.0 334 136 C 333.0 137.0 330.3 139.0 328 140 C 325.7 141.0 322.0 140.5 320 142 C 318.0 143.5 317.8 148.0 316 149 C 314.2 150.0 311.5 149.3 309 148 C 306.5 146.7 303.5 141.8 301 141 C 298.5 140.2 295.8 144.0 294 143 C 292.2 142.0 290.3 136.7 290 135 C 289.7 133.3 291.3 135.8 292 133 C 292.7 130.2 292.8 121.5 294 118 C 295.2 114.5 297.5 112.8 299 112 Z"/>
+<path fill="#000000" d="M 445 35 C 447.8 34.2 457.7 36.0 461 37 C 464.3 38.0 463.3 40.7 465 41 C 466.7 41.3 469.7 39.0 471 39 C 472.3 39.0 472.5 39.5 473 41 C 473.5 42.5 472.8 47.0 474 48 C 475.2 49.0 478.0 46.8 480 47 C 482.0 47.2 485.0 46.3 486 49 C 487.0 51.7 485.7 60.7 486 63 C 486.3 65.3 487.2 62.2 488 63 C 488.8 63.8 491.0 66.7 491 68 C 491.0 69.3 490.5 69.8 488 71 C 485.5 72.2 478.5 73.3 476 75 C 473.5 76.7 474.5 80.0 473 81 C 471.5 82.0 469.7 82.3 467 81 C 464.3 79.7 459.2 73.8 457 73 C 454.8 72.2 455.2 75.7 454 76 C 452.8 76.3 451.2 75.8 450 75 C 448.8 74.2 447.0 74.7 447 71 C 447.0 67.3 450.0 56.0 450 53 C 450.0 50.0 447.7 53.3 447 53 C 446.3 52.7 446.2 52.5 446 51 C 445.8 49.5 446.3 45.5 446 44 C 445.7 42.5 444.2 43.5 444 42 C 443.8 40.5 442.2 35.8 445 35 Z"/>
 <circle cx="122.0" cy="108.0" r="0.9" fill="#000000"/>
 <polygon points="122.7,108.6 127.7,102.9 126.4,101.7 121.3,107.4" fill="#000000"/>
 <circle cx="127.1" cy="102.3" r="0.9" fill="#000000"/>
@@ -85,9 +85,9 @@
 <circle cx="395.9" cy="40.9" r="0.9" fill="#000000"/>
 <polygon points="395.9,41.8 407.9,42.3 408.0,40.5 395.9,40.0" fill="#000000"/>
 <circle cx="408.0" cy="41.4" r="0.9" fill="#000000"/>
-<polygon points="407.9,42.3 420.0,42.9 420.0,41.1 408.0,40.5" fill="#000000"/>
-<circle cx="420.0" cy="42.0" r="0.9" fill="#000000"/>
-<polygon points="420.0,42.0 412.8,45.8 413.2,37.4" fill="#000000"/>
+<polygon points="407.9,42.3 410.0,42.4 410.1,40.6 408.0,40.5" fill="#000000"/>
+<circle cx="410.0" cy="41.5" r="0.9" fill="#000000"/>
+<polygon points="420.0,42.0 409.8,45.7 410.2,37.3" fill="#000000"/>
 <circle cx="312.0" cy="100.0" r="0.9" fill="#000000"/>
 <polygon points="312.6,100.7 317.3,97.0 316.2,95.6 311.4,99.3" fill="#000000"/>
 <circle cx="316.7" cy="96.3" r="0.9" fill="#000000"/>
@@ -133,11 +133,9 @@
 <circle cx="408.8" cy="51.0" r="0.9" fill="#000000"/>
 <polygon points="409.0,51.9 414.2,50.8 413.9,49.0 408.6,50.1" fill="#000000"/>
 <circle cx="414.0" cy="49.9" r="0.9" fill="#000000"/>
-<polygon points="414.2,50.8 419.6,49.8 419.3,48.0 413.9,49.0" fill="#000000"/>
-<circle cx="419.5" cy="48.9" r="0.9" fill="#000000"/>
-<polygon points="419.6,49.8 425.1,48.9 424.9,47.1 419.3,48.0" fill="#000000"/>
-<circle cx="425.0" cy="48.0" r="0.9" fill="#000000"/>
-<polygon points="425.0,48.0 418.8,53.3 417.4,45.0" fill="#000000"/>
+<polygon points="414.2,50.8 415.3,50.6 415.0,48.8 413.9,49.0" fill="#000000"/>
+<circle cx="415.1" cy="49.7" r="0.9" fill="#000000"/>
+<polygon points="425.0,48.0 415.9,53.9 414.4,45.6" fill="#000000"/>
 <circle cx="485.0" cy="72.0" r="0.9" fill="#000000"/>
 <polygon points="484.8,72.9 491.5,74.5 491.9,72.8 485.2,71.1" fill="#000000"/>
 <circle cx="491.7" cy="73.7" r="0.9" fill="#000000"/>
@@ -181,13 +179,9 @@
 <circle cx="558.3" cy="120.8" r="0.9" fill="#000000"/>
 <polygon points="557.4,121.0 558.2,124.4 559.9,124.0 559.1,120.6" fill="#000000"/>
 <circle cx="559.0" cy="124.2" r="0.9" fill="#000000"/>
-<polygon points="558.1,124.4 558.7,127.8 560.5,127.6 559.9,124.1" fill="#000000"/>
-<circle cx="559.6" cy="127.7" r="0.9" fill="#000000"/>
-<polygon points="558.7,127.8 559.0,131.4 560.8,131.2 560.5,127.6" fill="#000000"/>
-<circle cx="559.9" cy="131.3" r="0.9" fill="#000000"/>
-<polygon points="559.0,131.3 559.1,135.0 560.9,135.0 560.8,131.3" fill="#000000"/>
-<circle cx="560.0" cy="135.0" r="0.9" fill="#000000"/>
-<polygon points="560.0,135.0 555.6,128.1 564.0,127.9" fill="#000000"/>
+<polygon points="558.1,124.4 558.3,125.2 560.1,124.9 559.9,124.1" fill="#000000"/>
+<circle cx="559.2" cy="125.0" r="0.9" fill="#000000"/>
+<polygon points="560.0,135.0 555.0,125.4 563.3,124.7" fill="#000000"/>
 <circle cx="555.0" cy="140.0" r="0.9" fill="#000000"/>
 <polygon points="554.5,139.2 552.0,140.9 553.0,142.4 555.5,140.8" fill="#000000"/>
 <circle cx="552.5" cy="141.7" r="0.9" fill="#000000"/>
@@ -217,15 +211,9 @@
 <circle cx="521.1" cy="164.7" r="0.9" fill="#000000"/>
 <polygon points="520.4,164.1 518.3,166.5 519.6,167.7 521.8,165.3" fill="#000000"/>
 <circle cx="518.9" cy="167.1" r="0.9" fill="#000000"/>
-<polygon points="518.2,166.5 516.2,169.1 517.6,170.2 519.6,167.7" fill="#000000"/>
-<circle cx="516.9" cy="169.6" r="0.9" fill="#000000"/>
-<polygon points="516.2,169.1 514.3,171.8 515.8,172.8 517.7,170.1" fill="#000000"/>
-<circle cx="515.1" cy="172.3" r="0.9" fill="#000000"/>
-<polygon points="514.3,171.8 512.7,174.6 514.2,175.5 515.9,172.7" fill="#000000"/>
-<circle cx="513.4" cy="175.1" r="0.9" fill="#000000"/>
-<polygon points="512.6,174.7 511.2,177.6 512.8,178.4 514.2,175.5" fill="#000000"/>
-<circle cx="512.0" cy="178.0" r="0.9" fill="#000000"/>
-<polygon points="512.0,178.0 511.3,169.9 518.9,173.6" fill="#000000"/>
+<polygon points="518.2,166.5 516.4,168.9 517.8,170.0 519.6,167.7" fill="#000000"/>
+<circle cx="517.1" cy="169.4" r="0.9" fill="#000000"/>
+<polygon points="512.0,178.0 513.5,167.3 520.7,171.6" fill="#000000"/>
 <circle cx="565.0" cy="140.0" r="0.9" fill="#000000"/>
 <polygon points="564.7,140.8 568.8,142.5 569.5,140.8 565.3,139.2" fill="#000000"/>
 <circle cx="569.1" cy="141.7" r="0.9" fill="#000000"/>
@@ -257,13 +245,9 @@
 <circle cx="611.9" cy="167.1" r="0.9" fill="#000000"/>
 <polygon points="611.2,167.7 613.5,170.2 614.9,169.0 612.6,166.5" fill="#000000"/>
 <circle cx="614.2" cy="169.6" r="0.9" fill="#000000"/>
-<polygon points="613.5,170.2 615.6,172.8 617.0,171.7 614.9,169.1" fill="#000000"/>
-<circle cx="616.3" cy="172.3" r="0.9" fill="#000000"/>
-<polygon points="615.6,172.8 617.5,175.6 619.0,174.6 617.0,171.8" fill="#000000"/>
-<circle cx="618.2" cy="175.1" r="0.9" fill="#000000"/>
-<polygon points="617.5,175.5 619.2,178.5 620.8,177.5 619.0,174.6" fill="#000000"/>
-<circle cx="620.0" cy="178.0" r="0.9" fill="#000000"/>
-<polygon points="620.0,178.0 612.8,174.2 620.0,169.8" fill="#000000"/>
+<polygon points="613.5,170.2 613.6,170.3 615.0,169.2 614.9,169.1" fill="#000000"/>
+<circle cx="614.3" cy="169.8" r="0.9" fill="#000000"/>
+<polygon points="620.0,178.0 610.9,172.2 617.8,167.4" fill="#000000"/>
 <text x="465.0" y="18.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(i)+m(j)</text>
 <text x="315.0" y="168.0" font-size="12" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">(m(i)+m(j))*</text>
 <polygon points="393.2,163.7 488.4,163.7 488.4,162.3 393.2,162.3" fill="#000000"/>
@@ -273,21 +257,21 @@
 <polygon points="699.3,163.6 785.0,163.6 785.0,162.4 699.3,162.4" fill="#000000"/>
 <text x="742.2" y="157.0" font-size="9" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(k+1)-m(i)+m(j)</text>
 <text x="742.2" y="179.0" font-size="9" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(k+1)-m(k)</text>
-<text x="110.0" y="220.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">class i</text>
-<text x="110.0" y="242.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">D(i)</text>
-<text x="110.0" y="264.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">V(i)</text>
-<text x="110.0" y="286.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(i)</text>
-<text x="310.0" y="220.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">class j</text>
-<text x="310.0" y="242.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">D(j)</text>
-<text x="310.0" y="264.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">V(j)</text>
-<text x="310.0" y="286.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(j)</text>
-<text x="508.0" y="220.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">class k</text>
-<text x="508.0" y="242.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">D(k)</text>
-<text x="508.0" y="264.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">V(k)</text>
-<text x="508.0" y="286.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(k)</text>
-<text x="628.0" y="220.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">class k+1</text>
-<text x="628.0" y="242.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">D(k+1)</text>
-<text x="628.0" y="264.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">V(k+1)</text>
-<text x="628.0" y="286.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(k+1)</text>
+<text x="110.0" y="226.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">class i</text>
+<text x="110.0" y="248.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">D(i)</text>
+<text x="110.0" y="270.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">V(i)</text>
+<text x="110.0" y="292.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(i)</text>
+<text x="310.0" y="226.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">class j</text>
+<text x="310.0" y="248.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">D(j)</text>
+<text x="310.0" y="270.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">V(j)</text>
+<text x="310.0" y="292.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(j)</text>
+<text x="508.0" y="226.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">class k</text>
+<text x="508.0" y="248.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">D(k)</text>
+<text x="508.0" y="270.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">V(k)</text>
+<text x="508.0" y="292.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(k)</text>
+<text x="628.0" y="226.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">class k+1</text>
+<text x="628.0" y="248.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">D(k+1)</text>
+<text x="628.0" y="270.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">V(k+1)</text>
+<text x="628.0" y="292.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">m(k+1)</text>
 </g>
 </svg>

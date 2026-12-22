@@ -122,20 +122,34 @@ def curve_ribbon(points, color, width=5):
     return "\n".join(out)
 
 
-def curve_with_arrow(points, color, width=1.5, head=5):
-    out = [curve_ribbon(points, color, width)]
-    if len(points) >= 2:
-        (x1, y1), (x2, y2) = points[-2], points[-1]
-        dx, dy = x2 - x1, y2 - y1
-        L = math.hypot(dx, dy) or 1.0
-        ux, uy = dx / L, dy / L
-        px, py = -uy, ux
-        base = (x2 - ux * head, y2 - uy * head)
-        out.append(arrow_poly([
-            (x2, y2),
-            (base[0] + px * head * 0.6, base[1] + py * head * 0.6),
-            (base[0] - px * head * 0.6, base[1] - py * head * 0.6),
-        ], color))
+def curve_with_arrow(points, color, width=1.5, head=5, half_w=None):
+    pts = list(points)
+    if len(pts) < 2:
+        return ""
+    if half_w is None:
+        half_w = head * 0.5
+    ex, ey = pts[-1]
+    acc = 0.0
+    base_idx = len(pts) - 1
+    bx, by = pts[0]
+    while base_idx > 0:
+        x1, y1 = pts[base_idx - 1]
+        x2, y2 = pts[base_idx]
+        seg = math.hypot(x2 - x1, y2 - y1)
+        if acc + seg >= head:
+            t = (head - acc) / seg
+            bx, by = x2 + (x1 - x2) * t, y2 + (y1 - y2) * t
+            break
+        acc += seg
+        base_idx -= 1
+    shaft = pts[:base_idx] + [(bx, by)]
+    out = [curve_ribbon(shaft, color, width)]
+    dx, dy = ex - bx, ey - by
+    L = math.hypot(dx, dy) or 1.0
+    ux, uy = dx / L, dy / L
+    px, py = -uy, ux
+    out.append(arrow_poly([(ex, ey), (bx + px * half_w, by + py * half_w),
+                           (bx - px * half_w, by - py * half_w)], color))
     return "\n".join(out)
 
 
@@ -831,27 +845,24 @@ def build():
         b.append(line(xa, 190, xb, 190, BLACK, 2))
     for x in (114, 312, 508, 628):
         b.append(line(x, 170, x, 210, BLACK, 2))
-    # floc silhouettes
-    for pts in [
-        [(100, 112), (108, 105), (115, 112), (112, 120), (120, 128), (124, 136),
-         (114, 140), (104, 136), (100, 128), (102, 120)],
-        [(292, 118), (298, 106), (310, 102), (322, 108), (330, 120), (336, 130),
-         (330, 142), (318, 150), (305, 148), (294, 140), (288, 128)],
-        [(445, 42), (456, 30), (470, 28), (482, 36), (488, 48), (492, 60),
-         (485, 72), (472, 80), (456, 82), (444, 74), (438, 62), (440, 50)],
+    # smooth floc silhouettes traced from the original PNG
+    for blob_path in [
+        "M 112 110 C 113.7 110.2 118.0 110.8 119 112 C 120.0 113.2 119.0 115.0 118 117 C 117.0 119.0 113.8 122.0 113 124 C 112.2 126.0 112.2 127.8 113 129 C 113.8 130.2 117.0 130.2 118 131 C 119.0 131.8 121.2 133.0 119 134 C 116.8 135.0 107.7 137.3 105 137 C 102.3 136.7 102.8 133.5 103 132 C 103.2 130.5 105.3 130.0 106 128 C 106.7 126.0 106.2 121.8 107 120 C 107.8 118.2 110.7 118.5 111 117 C 111.3 115.5 108.8 112.2 109 111 C 109.2 109.8 110.3 109.8 112 110 Z",
+        "M 299 112 C 300.5 111.2 302.0 112.2 303 113 C 304.0 113.8 303.2 116.7 305 117 C 306.8 117.3 310.0 115.2 314 115 C 318.0 114.8 326.5 113.5 329 116 C 331.5 118.5 328.2 127.0 329 130 C 329.8 133.0 333.2 133.0 334 134 C 334.8 135.0 335.0 135.0 334 136 C 333.0 137.0 330.3 139.0 328 140 C 325.7 141.0 322.0 140.5 320 142 C 318.0 143.5 317.8 148.0 316 149 C 314.2 150.0 311.5 149.3 309 148 C 306.5 146.7 303.5 141.8 301 141 C 298.5 140.2 295.8 144.0 294 143 C 292.2 142.0 290.3 136.7 290 135 C 289.7 133.3 291.3 135.8 292 133 C 292.7 130.2 292.8 121.5 294 118 C 295.2 114.5 297.5 112.8 299 112 Z",
+        "M 445 35 C 447.8 34.2 457.7 36.0 461 37 C 464.3 38.0 463.3 40.7 465 41 C 466.7 41.3 469.7 39.0 471 39 C 472.3 39.0 472.5 39.5 473 41 C 473.5 42.5 472.8 47.0 474 48 C 475.2 49.0 478.0 46.8 480 47 C 482.0 47.2 485.0 46.3 486 49 C 487.0 51.7 485.7 60.7 486 63 C 486.3 65.3 487.2 62.2 488 63 C 488.8 63.8 491.0 66.7 491 68 C 491.0 69.3 490.5 69.8 488 71 C 485.5 72.2 478.5 73.3 476 75 C 473.5 76.7 474.5 80.0 473 81 C 471.5 82.0 469.7 82.3 467 81 C 464.3 79.7 459.2 73.8 457 73 C 454.8 72.2 455.2 75.7 454 76 C 452.8 76.3 451.2 75.8 450 75 C 448.8 74.2 447.0 74.7 447 71 C 447.0 67.3 450.0 56.0 450 53 C 450.0 50.0 447.7 53.3 447 53 C 446.3 52.7 446.2 52.5 446 51 C 445.8 49.5 446.3 45.5 446 44 C 445.7 42.5 444.2 43.5 444 42 C 443.8 40.5 442.2 35.8 445 35 Z",
     ]:
-        b.append(arrow_poly(pts, BLACK))
+        b.append(f'<path fill="{BLACK}" d="{blob_path}"/>')
     # curved arrows
     a1 = sample_cubic((122, 108), (170, 50), (300, 35), (420, 42), 30)
-    b.append(curve_with_arrow(a1, BLACK, 1.8, 7))
+    b.append(curve_with_arrow(a1, BLACK, 1.8, 10, 4.2))
     a2 = sample_cubic((312, 100), (350, 70), (380, 55), (425, 48), 24)
-    b.append(curve_with_arrow(a2, BLACK, 1.8, 7))
+    b.append(curve_with_arrow(a2, BLACK, 1.8, 10, 4.2))
     a3 = sample_cubic((485, 72), (540, 85), (560, 105), (560, 135), 24)
-    b.append(curve_with_arrow(a3, BLACK, 1.8, 7))
+    b.append(curve_with_arrow(a3, BLACK, 1.8, 10, 4.2))
     a4 = sample_cubic((555, 140), (540, 150), (520, 160), (512, 178), 18)
-    b.append(curve_with_arrow(a4, BLACK, 1.8, 7))
+    b.append(curve_with_arrow(a4, BLACK, 1.8, 10, 4.2))
     a5 = sample_cubic((565, 140), (590, 150), (610, 160), (620, 178), 18)
-    b.append(curve_with_arrow(a5, BLACK, 1.8, 7))
+    b.append(curve_with_arrow(a5, BLACK, 1.8, 10, 4.2))
     # labels
     b.append(text(465, 18, "m(i)+m(j)", 20, "middle"))
     # left formula
@@ -886,10 +897,10 @@ def build():
         (508, "class k", "D(k)", "V(k)", "m(k)"),
         (628, "class k+1", "D(k+1)", "V(k+1)", "m(k+1)"),
     ]:
-        b.append(text(cx, 220, name, 20, "middle"))
-        b.append(text(cx, 242, d, 20, "middle"))
-        b.append(text(cx, 264, v, 20, "middle"))
-        b.append(text(cx, 286, m, 20, "middle"))
+        b.append(text(cx, 226, name, 20, "middle"))
+        b.append(text(cx, 248, d, 20, "middle"))
+        b.append(text(cx, 270, v, 20, "middle"))
+        b.append(text(cx, 292, m, 20, "middle"))
     out["model/figures/mustang/flocmod/Figure_01.svg"] = svg(793, 304, "\n".join(b))
 
 
