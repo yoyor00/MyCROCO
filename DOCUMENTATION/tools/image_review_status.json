@@ -101,18 +101,6 @@
     "replacement": null,
     "notes": "not-convertible: lossless JPEG re-encode not smaller (36730 vs 35247 bytes); jpeg quality 85 not smaller (36199 vs 35247 bytes); original kept"
   },
-  "model/figures/mustang/fig_bioturb_Db1.jpg": {
-    "kind": "plot",
-    "status": "optimized",
-    "replacement": "model/figures/mustang/fig_bioturb_Db1_opt.jpg",
-    "notes": "generated with magick model/figures/mustang/fig_bioturb_Db1.jpg -strip -quality 85 model/figures/mustang/fig_bioturb_Db1_opt.jpg; 26837 -> 20455 bytes; jpeg quality 85; pixel-identity not enforced, visual legibility checked"
-  },
-  "model/figures/mustang/fig_bioturb_Db1_opt.jpg": {
-    "kind": "plot",
-    "status": "optimized",
-    "replacement": null,
-    "notes": "optimized copy of model/figures/mustang/fig_bioturb_Db1.jpg; see that entry for tool command"
-  },
   "model/figures/mustang/flocmod/Figure_01.png": {
     "kind": "schematic",
     "status": "optimized",

@@ -3706,13 +3706,6 @@ which is added to the physical diffusion coefficient of particulate
     (zdbm on the figure), then decreasing with depth down to the maximum
     bioturbation depth **dbiotu0** (zdb0) below which it is null.
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/mustang/fig_bioturb_Db1_opt.jpg
-   :width: 9cm
-   :align: center
-
 Db is maximum near the sediment surface, constant over a thickness
 **dbiotum**, then decreases exponentially with depth down to a maximum
 bioturbation depth **dbiotu0** below which it is null:
