@@ -9,11 +9,6 @@ MUSTANG presentation
 
 .. figure:: figures/mustang/Logo_Mustang_LR.jpg
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/mustang/Logo_Mustang_LR_opt.jpg
-           
 
 MUSTANG (**MU**\d and **S**\and **T**\ran **ANS**\sport modelli **NG**) is a sediment 
 module. Compared to a pure hydrodynamical simulation, it adds variables related to sediment behaviour 
@@ -51,13 +46,6 @@ non-cohesive sediment, morphodynamic...
     :width: 12cm
     :align: center
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/mustang/main_processes_opt.png
-   :width: 12cm
-   :align: center
-
 
 There are 2 main erosion algorithms for this module, selected at runtime
 via the ``l_erosion_by_class`` namelist flag (see :ref:`namsedim_erosion
@@ -91,13 +79,6 @@ done at the interface between sediment and water.
 .. figure:: figures/mustang/mesh.png
     :width: 10cm
     :align: center
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/mustang/mesh_opt.png
-   :width: 10cm
-   :align: center
 
 MUSTANG considers three types of sediment, but not all features are available for all types of sediment:
 
@@ -2190,13 +2171,6 @@ The shear-stress skin friction is computed following these steps:
     :width: 12cm
     :align: center
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/mustang/shear_stress_opt.png
-   :width: 12cm
-   :align: center
-
 **Current skin friction**
 
 Current skin friction is computed from the friction velocity using a 
@@ -2234,13 +2208,6 @@ The following options are available:
   **This option is not recommended** with MUSTANG due to constant roughness.
 
 .. figure:: figures/mustang/tauskin.png    
-    :width: 14cm
-    :align: center
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/mustang/tauskin_opt.png
     :width: 14cm
     :align: center
 
@@ -2324,13 +2291,6 @@ deposit fluxes.
 .. figure:: figures/mustang/settling.png
     :width: 15cm
     :align: center
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/mustang/settling_opt.png
-   :width: 15cm
-   :align: center
 
 The settling velocity is the main 
 variable of the settling process and is modelled differently for each substance 
@@ -2537,13 +2497,6 @@ For :math:`1.34 <= \frac{W_s}{u_*}`: :math:`Z = 1.2`
     :width: 14cm
     :align: center
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/mustang/sand_suspension_opt.png
-   :width: 14cm
-   :align: center
-
 
 
 .. _mustang_flocculation:
@@ -2604,7 +2557,7 @@ distance.
 ..
    IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
-.. image:: figures/mustang/flocmod/Figure_01_opt.png
+.. image:: figures/mustang/flocmod/Figure_01.svg
    :width: 17cm
    :align: center
 
@@ -2641,13 +2594,6 @@ l_ADS and l_COLLFRAG respectively from the namelist.
 
     Flocmod processes
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/mustang/flocmod/flocmod_opt.png
-    :width: 17cm
-    :align: center
-
 
 Floc fractal approach
 ^^^^^^^^^^^^^^^^^^^^^
@@ -2681,7 +2627,7 @@ structure (~compactivity) is controlled by the fractal dimension
 ..
    IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
-.. image:: figures/mustang/flocmod/Figure_02_opt.png
+.. image:: figures/mustang/flocmod/Figure_02.svg
    :width: 12cm
    :align: center
 
@@ -3207,13 +3153,6 @@ erosion fluxes are put into the water of the same cell.
     :width: 10cm
     :align: center
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/mustang/lateral_erosion_opt.png
-   :width: 10cm
-   :align: center
-
 
 
 .. _mustang_deposit:
@@ -3302,13 +3241,6 @@ greater than the deposit flux computed in the cell.
 .. figure:: figures/mustang/slip_deposit.png
     :width: 10cm
     :align: center
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/mustang/slip_deposit_opt.png
-   :width: 10cm
-   :align: center
 
 
 .. _mustang_depositlayer:
@@ -3774,13 +3706,6 @@ morphodynamic mode.
     :width: 12cm
     :align: center
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/mustang/morpho_opt.png
-   :width: 12cm
-   :align: center
-
 The user can also accelerate morphologic evolution by using the MF parameter 
 (see :ref:`&namsedim_morpho <namsedim_morpho>`). In this case, two options are 
 available to accelerate the changes:
@@ -3799,13 +3724,6 @@ available to accelerate the changes:
 .. figure:: figures/mustang/morpho_MF.png
     :width: 15cm
     :align: center
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/mustang/morpho_MF_opt.png
-   :width: 15cm
-   :align: center
 
 
 Specific features

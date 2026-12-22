@@ -16,7 +16,7 @@ from PIL import Image
 TOOLS_DIR = Path(__file__).resolve().parent
 SOURCE = TOOLS_DIR.parent.parent / "source"
 PAR = SOURCE / "model" / "figures" / "parallel"
-FONT = "DejaVu Sans, Helvetica, Arial, sans-serif"
+FONT = "DejaVu Sans"
 BLUE = "#3465a4"
 BRIGHT = "#0000ff"
 RED = "#dc2300"

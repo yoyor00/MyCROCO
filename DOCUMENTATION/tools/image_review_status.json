@@ -13,27 +13,15 @@
   },
   "_static/croco_index.jpg": {
     "kind": "site-asset",
-    "status": "optimized",
-    "replacement": "_static/croco_index_opt.jpg",
-    "notes": "optimized JPEG copy (66144 -> 66111 bytes, pixel-identical); index.rst foo substitution still uses original; temporary foo-opt review reference added below substitution"
-  },
-  "_static/croco_index_opt.jpg": {
-    "kind": "site-asset",
-    "status": "optimized",
+    "status": "not-convertible",
     "replacement": null,
-    "notes": "optimized copy of _static/croco_index.jpg; see that entry for tool command"
+    "notes": "compressed copy was <10% smaller than the original (below threshold); kept original, no compressed replacement"
   },
   "_static/favicon_CROCO.png": {
     "kind": "site-asset",
-    "status": "optimized",
-    "replacement": "_static/favicon_CROCO_opt.png",
-    "notes": "optimized PNG copy (8840 -> 8506 bytes, pixel-identical); conf.py html_favicon wiring intentionally remains on original PNG for browser/LaTeX reliability"
-  },
-  "_static/favicon_CROCO_opt.png": {
-    "kind": "site-asset",
-    "status": "optimized",
+    "status": "not-convertible",
     "replacement": null,
-    "notes": "optimized copy of _static/favicon_CROCO.png; see that entry for tool command"
+    "notes": "compressed copy was <10% smaller than the original (below threshold); kept original, no compressed replacement"
   },
   "model/figures/MLD_density.png": {
     "kind": "schematic",
@@ -67,15 +55,9 @@
   },
   "model/figures/foil/figure_FOIL.png": {
     "kind": "schematic",
-    "status": "optimized",
-    "replacement": "model/figures/foil/figure_FOIL_opt.png",
-    "notes": "generated with magick model/figures/foil/figure_FOIL.png -strip -define png:compression-level=9 model/figures/foil/figure_FOIL_opt.png; 457512 -> 442519 bytes; pixel-identical"
-  },
-  "model/figures/foil/figure_FOIL_opt.png": {
-    "kind": "schematic",
-    "status": "optimized",
+    "status": "not-convertible",
     "replacement": null,
-    "notes": "optimized copy of model/figures/foil/figure_FOIL.png; see that entry for tool command"
+    "notes": "compressed copy was <10% smaller than the original (below threshold); kept original, no compressed replacement"
   },
   "model/figures/grid_adv.png": {
     "kind": "schematic",
@@ -85,15 +67,9 @@
   },
   "model/figures/mustang/Logo_Mustang_LR.jpg": {
     "kind": "branding",
-    "status": "optimized",
-    "replacement": "model/figures/mustang/Logo_Mustang_LR_opt.jpg",
-    "notes": "generated with magick model/figures/mustang/Logo_Mustang_LR.jpg -strip model/figures/mustang/Logo_Mustang_LR_opt.jpg; 14547 -> 13519 bytes; pixel-identical"
-  },
-  "model/figures/mustang/Logo_Mustang_LR_opt.jpg": {
-    "kind": "branding",
-    "status": "optimized",
+    "status": "not-convertible",
     "replacement": null,
-    "notes": "optimized copy of model/figures/mustang/Logo_Mustang_LR.jpg; see that entry for tool command"
+    "notes": "compressed copy was <10% smaller than the original (below threshold); kept original, no compressed replacement"
   },
   "model/figures/mustang/diffusion_sed11.jpg": {
     "kind": "plot",
@@ -103,159 +79,81 @@
   },
   "model/figures/mustang/flocmod/Figure_01.png": {
     "kind": "schematic",
-    "status": "optimized",
-    "replacement": "model/figures/mustang/flocmod/Figure_01_opt.png",
-    "notes": "generated with magick model/figures/mustang/flocmod/Figure_01.png -strip -define png:compression-level=9 model/figures/mustang/flocmod/Figure_01_opt.png; 43818 -> 23427 bytes; pixel-identical"
-  },
-  "model/figures/mustang/flocmod/Figure_01_opt.png": {
-    "kind": "schematic",
-    "status": "optimized",
-    "replacement": null,
-    "notes": "optimized copy of model/figures/mustang/flocmod/Figure_01.png; see that entry for tool command"
+    "status": "converted",
+    "replacement": "model/figures/mustang/flocmod/Figure_01.svg",
+    "notes": "hand-authored clean fill-only SVG in tools/svg_src/generate_schematics.py"
   },
   "model/figures/mustang/flocmod/Figure_02.png": {
     "kind": "schematic",
-    "status": "optimized",
-    "replacement": "model/figures/mustang/flocmod/Figure_02_opt.png",
-    "notes": "generated with magick model/figures/mustang/flocmod/Figure_02.png -strip -define png:compression-level=9 model/figures/mustang/flocmod/Figure_02_opt.png; 114288 -> 110648 bytes; pixel-identical"
-  },
-  "model/figures/mustang/flocmod/Figure_02_opt.png": {
-    "kind": "schematic",
-    "status": "optimized",
-    "replacement": null,
-    "notes": "optimized copy of model/figures/mustang/flocmod/Figure_02.png; see that entry for tool command"
+    "status": "converted",
+    "replacement": "model/figures/mustang/flocmod/Figure_02.svg",
+    "notes": "hand-authored clean fill-only SVG in tools/svg_src/generate_schematics.py"
   },
   "model/figures/mustang/flocmod/flocmod.png": {
     "kind": "plot",
-    "status": "optimized",
-    "replacement": "model/figures/mustang/flocmod/flocmod_opt.png",
-    "notes": "generated with magick model/figures/mustang/flocmod/flocmod.png -strip -define png:compression-level=9 model/figures/mustang/flocmod/flocmod_opt.png; 1083133 -> 1055077 bytes"
-  },
-  "model/figures/mustang/flocmod/flocmod_opt.png": {
-    "kind": "plot",
-    "status": "optimized",
+    "status": "not-convertible",
     "replacement": null,
-    "notes": "optimized copy of model/figures/mustang/flocmod/flocmod.png; see that entry for tool command"
+    "notes": "compressed copy was <10% smaller than the original (below threshold); kept original, no compressed replacement"
   },
   "model/figures/mustang/lateral_erosion.png": {
     "kind": "schematic",
-    "status": "optimized",
-    "replacement": "model/figures/mustang/lateral_erosion_opt.png",
-    "notes": "generated with magick model/figures/mustang/lateral_erosion.png -strip -define png:compression-level=9 model/figures/mustang/lateral_erosion_opt.png; 523352 -> 504614 bytes; pixel-identical"
-  },
-  "model/figures/mustang/lateral_erosion_opt.png": {
-    "kind": "schematic",
-    "status": "optimized",
+    "status": "not-convertible",
     "replacement": null,
-    "notes": "optimized copy of model/figures/mustang/lateral_erosion.png; see that entry for tool command"
+    "notes": "compressed copy was <10% smaller than the original (below threshold); kept original, no compressed replacement"
   },
   "model/figures/mustang/main_processes.png": {
     "kind": "schematic",
-    "status": "optimized",
-    "replacement": "model/figures/mustang/main_processes_opt.png",
-    "notes": "generated with magick model/figures/mustang/main_processes.png -strip -define png:compression-level=9 model/figures/mustang/main_processes_opt.png; 483785 -> 475304 bytes; pixel-identical"
-  },
-  "model/figures/mustang/main_processes_opt.png": {
-    "kind": "schematic",
-    "status": "optimized",
+    "status": "not-convertible",
     "replacement": null,
-    "notes": "optimized copy of model/figures/mustang/main_processes.png; see that entry for tool command"
+    "notes": "compressed copy was <10% smaller than the original (below threshold); kept original, no compressed replacement"
   },
   "model/figures/mustang/mesh.png": {
     "kind": "schematic",
-    "status": "optimized",
-    "replacement": "model/figures/mustang/mesh_opt.png",
-    "notes": "generated with magick model/figures/mustang/mesh.png -strip -define png:compression-level=9 model/figures/mustang/mesh_opt.png; 316442 -> 311916 bytes; pixel-identical"
-  },
-  "model/figures/mustang/mesh_opt.png": {
-    "kind": "schematic",
-    "status": "optimized",
+    "status": "not-convertible",
     "replacement": null,
-    "notes": "optimized copy of model/figures/mustang/mesh.png; see that entry for tool command"
+    "notes": "compressed copy was <10% smaller than the original (below threshold); kept original, no compressed replacement"
   },
   "model/figures/mustang/morpho.png": {
     "kind": "schematic",
-    "status": "optimized",
-    "replacement": "model/figures/mustang/morpho_opt.png",
-    "notes": "generated with magick model/figures/mustang/morpho.png -strip -define png:compression-level=9 model/figures/mustang/morpho_opt.png; 290577 -> 286375 bytes; pixel-identical"
+    "status": "not-convertible",
+    "replacement": null,
+    "notes": "compressed copy was <10% smaller than the original (below threshold); kept original, no compressed replacement"
   },
   "model/figures/mustang/morpho_MF.png": {
     "kind": "schematic",
-    "status": "optimized",
-    "replacement": "model/figures/mustang/morpho_MF_opt.png",
-    "notes": "generated with magick model/figures/mustang/morpho_MF.png -strip -define png:compression-level=9 model/figures/mustang/morpho_MF_opt.png; 429985 -> 424015 bytes; pixel-identical"
-  },
-  "model/figures/mustang/morpho_MF_opt.png": {
-    "kind": "schematic",
-    "status": "optimized",
+    "status": "not-convertible",
     "replacement": null,
-    "notes": "optimized copy of model/figures/mustang/morpho_MF.png; see that entry for tool command"
-  },
-  "model/figures/mustang/morpho_opt.png": {
-    "kind": "schematic",
-    "status": "optimized",
-    "replacement": null,
-    "notes": "optimized copy of model/figures/mustang/morpho.png; see that entry for tool command"
+    "notes": "compressed copy was <10% smaller than the original (below threshold); kept original, no compressed replacement"
   },
   "model/figures/mustang/sand_suspension.png": {
     "kind": "schematic",
-    "status": "optimized",
-    "replacement": "model/figures/mustang/sand_suspension_opt.png",
-    "notes": "generated with magick model/figures/mustang/sand_suspension.png -strip -define png:compression-level=9 model/figures/mustang/sand_suspension_opt.png; 666567 -> 652923 bytes; pixel-identical"
-  },
-  "model/figures/mustang/sand_suspension_opt.png": {
-    "kind": "schematic",
-    "status": "optimized",
+    "status": "not-convertible",
     "replacement": null,
-    "notes": "optimized copy of model/figures/mustang/sand_suspension.png; see that entry for tool command"
+    "notes": "compressed copy was <10% smaller than the original (below threshold); kept original, no compressed replacement"
   },
   "model/figures/mustang/settling.png": {
     "kind": "schematic",
-    "status": "optimized",
-    "replacement": "model/figures/mustang/settling_opt.png",
-    "notes": "generated with magick model/figures/mustang/settling.png -strip -define png:compression-level=9 model/figures/mustang/settling_opt.png; 583568 -> 576965 bytes; pixel-identical"
-  },
-  "model/figures/mustang/settling_opt.png": {
-    "kind": "schematic",
-    "status": "optimized",
+    "status": "not-convertible",
     "replacement": null,
-    "notes": "optimized copy of model/figures/mustang/settling.png; see that entry for tool command"
+    "notes": "compressed copy was <10% smaller than the original (below threshold); kept original, no compressed replacement"
   },
   "model/figures/mustang/shear_stress.png": {
     "kind": "schematic",
-    "status": "optimized",
-    "replacement": "model/figures/mustang/shear_stress_opt.png",
-    "notes": "generated with magick model/figures/mustang/shear_stress.png -strip -define png:compression-level=9 model/figures/mustang/shear_stress_opt.png; 494278 -> 486777 bytes; pixel-identical"
-  },
-  "model/figures/mustang/shear_stress_opt.png": {
-    "kind": "schematic",
-    "status": "optimized",
+    "status": "not-convertible",
     "replacement": null,
-    "notes": "optimized copy of model/figures/mustang/shear_stress.png; see that entry for tool command"
+    "notes": "compressed copy was <10% smaller than the original (below threshold); kept original, no compressed replacement"
   },
   "model/figures/mustang/slip_deposit.png": {
     "kind": "schematic",
-    "status": "optimized",
-    "replacement": "model/figures/mustang/slip_deposit_opt.png",
-    "notes": "generated with magick model/figures/mustang/slip_deposit.png -strip -define png:compression-level=9 model/figures/mustang/slip_deposit_opt.png; 361745 -> 356587 bytes; pixel-identical"
-  },
-  "model/figures/mustang/slip_deposit_opt.png": {
-    "kind": "schematic",
-    "status": "optimized",
+    "status": "not-convertible",
     "replacement": null,
-    "notes": "optimized copy of model/figures/mustang/slip_deposit.png; see that entry for tool command"
+    "notes": "compressed copy was <10% smaller than the original (below threshold); kept original, no compressed replacement"
   },
   "model/figures/mustang/tauskin.png": {
     "kind": "plot",
-    "status": "optimized",
-    "replacement": "model/figures/mustang/tauskin_opt.png",
-    "notes": "generated with magick model/figures/mustang/tauskin.png -strip -define png:compression-level=9 model/figures/mustang/tauskin_opt.png; 933614 -> 925724 bytes"
-  },
-  "model/figures/mustang/tauskin_opt.png": {
-    "kind": "plot",
-    "status": "optimized",
+    "status": "not-convertible",
     "replacement": null,
-    "notes": "optimized copy of model/figures/mustang/tauskin.png; see that entry for tool command"
+    "notes": "compressed copy was <10% smaller than the original (below threshold); kept original, no compressed replacement"
   },
   "model/figures/nesting_timestepping.png": {
     "kind": "schematic",
@@ -406,12 +304,6 @@
     "status": "converted",
     "replacement": "model/figures/river_riverposition.svg",
     "notes": "hand-authored clean fill-only SVG (transparent background, generic sans-serif stack) generated by tools/svg_src/generate_schematics.py; faithful to original jpg geometry; verified with check_svg.py --render at 150 dpi"
-  },
-  "model/figures/schema_MLD_BLT.png": {
-    "kind": "schematic",
-    "status": "converted",
-    "replacement": "model/figures/schema_MLD_BLT.svg",
-    "notes": "generated with magick model/figures/schema_MLD_BLT.png -strip -define png:compression-level=9 model/figures/schema_MLD_BLT_opt.png; 248424 -> 136870 bytes; pixel-identical; vectorized to model/figures/schema_MLD_BLT.svg by tools/svg_src/generate_figure_svgs.py (fill-only SVG traced from original PNG)"
   },
   "model/figures/stogen_diag.png": {
     "kind": "schematic",

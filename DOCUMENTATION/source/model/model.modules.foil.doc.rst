@@ -27,14 +27,6 @@ equations and parameter values.
 
     Main components and environmental forcing of the FOIL model.
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/foil/figure_FOIL_opt.png
-   :width: 20cm
-   :align: center
-   :alt: Main components and environmental forcing of the FOIL model
-
 The individual-based model (IBM) describes life-history trajectories in time
 and three-dimensional space. Each numerical particle represents a group of
 individuals that share the same properties, following a super-individual

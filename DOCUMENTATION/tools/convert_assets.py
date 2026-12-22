@@ -37,6 +37,7 @@ EXCLUDE_ASSETS = {
     "model/figures/linearADV_Co4.png",
     "model/figures/mustang/fig_bioturb_Db1.jpg",
     "model/figures/mustang/fig_bioturb_Db1_opt.jpg",
+    "model/figures/schema_MLD_BLT.png",
 }
 
 
