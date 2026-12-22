@@ -435,6 +435,65 @@ def block_arrow_h(x0, x1, cy, shaft_h, head_w, head_h, fill):
     return arrow_poly(pts, fill)
 
 
+
+_MATH_FONT_CACHE = {}
+
+
+def _math_font(size, italic):
+    from PIL import ImageFont
+    key = (round(size, 1), italic)
+    if key not in _MATH_FONT_CACHE:
+        path = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf" if italic else "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
+        _MATH_FONT_CACHE[key] = ImageFont.truetype(path, int(round(size)))
+    return _MATH_FONT_CACHE[key]
+
+
+def math_text(x, y, tokens, size=15, color=BLACK):
+    """LaTeX-like math layout: serif italic variables, upright operators,
+    tight sub/superscripts. tokens: (kind, text); kind in n,i,subi,subn,supi,supn,sp."""
+    cx = x
+    out = []
+    for token in tokens:
+        kind = token[0]
+        if kind == "sp":
+            cx += size * float(token[1])
+            continue
+        if kind == "subsup":
+            _, sub, sup, sub_i, sup_i = token
+            sz = size * 0.68
+            cxs = cx
+            cxp = cx + size * 0.05
+            sub_w = _math_font(sz, sub_i).getlength(sub)
+            sup_w = _math_font(sz, sup_i).getlength(sup)
+            for txt, italic, px, dy in ((sub, sub_i, cxs, size * 0.28), (sup, sup_i, cxp, -size * 0.40)):
+                style = "italic" if italic else "normal"
+                out.append(
+                    f'<text x="{px:.1f}" y="{y + dy:.1f}" font-size="{sz:.1f}" '
+                    f'font-family="DejaVu Serif" font-style="{style}" fill="{color}">{escape(txt)}</text>'
+                )
+            cx += max(sub_w, sup_w + size * 0.05)
+            continue
+        txt = token[1]
+        italic = kind in ("i", "subi", "supi")
+        if kind in ("subi", "subn"):
+            sz = size * 0.68
+            dy = size * 0.28
+        elif kind in ("supi", "supn"):
+            sz = size * 0.68
+            dy = -size * 0.40
+        else:
+            sz = size
+            dy = 0.0
+        family = "DejaVu Serif"
+        style = "italic" if italic else "normal"
+        out.append(
+            f'<text x="{cx:.1f}" y="{y + dy:.1f}" font-size="{sz:.1f}" '
+            f'font-family="{family}" font-style="{style}" fill="{color}">{escape(txt)}</text>'
+        )
+        cx += _math_font(sz, italic).getlength(txt)
+    return "\n".join(out)
+
+
 def build():
     out = {}
 
@@ -910,13 +969,12 @@ def build():
     b.append(text(370, 16, "Real floc diameter", 20, "middle"))
     b.append(text(370, 42, "(Fractal approach)", 20, "middle"))
     # Dp double arrow
-    b.append(text(160, 88, "D", 16, "start"))
-    b.append(text(171, 96, "p", 11, "start"))
+    b.append(math_text(160, 88, [("i", "D"), ("subi", "p")], 16))
     b.append(line(144, 102, 178, 102, BLACK, 2))
     b.append(arrow_poly([(140, 102), (150, 97), (150, 107)], BLACK))
     b.append(arrow_poly([(182, 102), (172, 97), (172, 107)], BLACK))
     # D double arrow
-    b.append(text(357, 82, "D", 16, "middle"))
+    b.append(math_text(352, 82, [("i", "D")], 16))
     b.append(line(270, 102, 440, 102, BLACK, 2))
     b.append(arrow_poly([(265, 102), (276, 96), (276, 108)], BLACK))
     b.append(arrow_poly([(445, 102), (434, 96), (434, 108)], BLACK))
@@ -946,14 +1004,25 @@ def build():
     b.append(text(20, 394, "Volume V", 15, "start"))
     b.append(text(20, 410, "Diameter D", 15, "start"))
     b.append(text(20, 426, "Fractal dimension nf", 15, "start"))
-    # bottom-right formulas
-    b.append(rich_text(295, 362, [("N=(D/D", "n"), ("p", "sub"), (")", "n"), ("nf", "sup")], 15))
-    b.append(rich_text(295, 390, [("M=\u03c1", "n"), ("s", "sub"), (" \u03c0/6 D", "n"),
-                                  ("p", "sub"), ("3", "sup"), (" (D/D", "n"), ("p", "sub"),
-                                  (")", "n"), ("nf", "sup")], 15))
-    b.append(rich_text(295, 418, [("\u03c1-\u03c1", "n"), ("w", "sub"), ("=(\u03c1", "n"),
-                                  ("s", "sub"), ("-\u03c1", "n"), ("w", "sub"), (") (D", "n"),
-                                  ("p", "sub"), ("/D)", "n"), ("3-nf", "sup")], 15))
+    # bottom-right formulas (LaTeX-like layout)
+    b.append(math_text(295, 362, [
+        ("i", "N"), ("n", "="), ("n", "("), ("i", "D"), ("n", "/"), ("i", "D"),
+        ("subi", "p"), ("n", ")"), ("supi", "nf"),
+    ], 15))
+    b.append(math_text(295, 390, [
+        ("i", "M"), ("n", "="), ("i", "\u03c1"), ("subi", "s"), ("sp", "0.22"),
+        ("i", "\u03c0"), ("n", "/"), ("n", "6"), ("sp", "0.28"),
+        ("i", "D"), ("subsup", "p", "3", True, False), ("sp", "0.22"),
+        ("n", "("), ("i", "D"), ("n", "/"), ("i", "D"), ("subi", "p"),
+        ("n", ")"), ("supi", "nf"),
+    ], 15))
+    b.append(math_text(295, 418, [
+        ("i", "\u03c1"), ("n", "-"), ("i", "\u03c1"), ("subi", "w"), ("n", "="),
+        ("n", "("), ("i", "\u03c1"), ("subi", "s"), ("n", "-"), ("i", "\u03c1"),
+        ("subi", "w"), ("n", ")"), ("sp", "0.22"), ("n", "("), ("i", "D"),
+        ("subi", "p"), ("n", "/"), ("i", "D"), ("n", ")"),
+        ("supn", "3-"), ("supi", "nf"),
+    ], 15))
     out["model/figures/mustang/flocmod/Figure_02.svg"] = svg(491, 429, "\n".join(b))
 
     return out

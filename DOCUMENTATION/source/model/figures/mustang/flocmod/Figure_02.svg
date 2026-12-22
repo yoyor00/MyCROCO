@@ -3,12 +3,12 @@
 <text x="107.0" y="24.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">Real floc</text>
 <text x="370.0" y="16.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">Real floc diameter</text>
 <text x="370.0" y="42.0" font-size="20" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">(Fractal approach)</text>
-<text x="160.0" y="88.0" font-size="16" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">D</text>
-<text x="171.0" y="96.0" font-size="11" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">p</text>
+<text x="160.0" y="88.0" font-size="16.0" font-family="DejaVu Serif" font-style="italic" fill="#000000">D</text>
+<text x="172.8" y="92.5" font-size="10.9" font-family="DejaVu Serif" font-style="italic" fill="#000000">p</text>
 <polygon points="144.0,103.0 178.0,103.0 178.0,101.0 144.0,101.0" fill="#000000"/>
 <polygon points="140.0,102.0 150.0,97.0 150.0,107.0" fill="#000000"/>
 <polygon points="182.0,102.0 172.0,97.0 172.0,107.0" fill="#000000"/>
-<text x="357.0" y="82.0" font-size="16" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">D</text>
+<text x="352.0" y="82.0" font-size="16.0" font-family="DejaVu Serif" font-style="italic" fill="#000000">D</text>
 <polygon points="270.0,103.0 440.0,103.0 440.0,101.0 270.0,101.0" fill="#000000"/>
 <polygon points="265.0,102.0 276.0,96.0 276.0,108.0" fill="#000000"/>
 <polygon points="445.0,102.0 434.0,96.0 434.0,108.0" fill="#000000"/>
@@ -89,28 +89,51 @@
 <text x="20.0" y="394.0" font-size="15" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">Volume V</text>
 <text x="20.0" y="410.0" font-size="15" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">Diameter D</text>
 <text x="20.0" y="426.0" font-size="15" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">Fractal dimension nf</text>
-<text x="295.0" y="362.0" font-size="15" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">N=(D/D</text>
-<text x="352.8" y="366.5" font-size="10.200000000000001" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">p</text>
-<text x="359.1" y="362.0" font-size="15" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">)</text>
-<text x="365.0" y="356.8" font-size="10.200000000000001" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">nf</text>
-<text x="295.0" y="390.0" font-size="15" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">M=ρ</text>
-<text x="330.0" y="394.5" font-size="10.200000000000001" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">s</text>
-<text x="335.2" y="390.0" font-size="15" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal"> π/6 D</text>
-<text x="379.9" y="394.5" font-size="10.200000000000001" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">p</text>
-<text x="386.3" y="384.8" font-size="10.200000000000001" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">3</text>
-<text x="392.6" y="390.0" font-size="15" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal"> (D/D</text>
-<text x="431.4" y="394.5" font-size="10.200000000000001" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">p</text>
-<text x="437.7" y="390.0" font-size="15" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">)</text>
-<text x="443.6" y="384.8" font-size="10.200000000000001" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">nf</text>
-<text x="295.0" y="418.0" font-size="15" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">ρ-ρ</text>
-<text x="319.4" y="422.5" font-size="10.200000000000001" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">w</text>
-<text x="327.6" y="418.0" font-size="15" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">=(ρ</text>
-<text x="355.5" y="422.5" font-size="10.200000000000001" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">s</text>
-<text x="360.8" y="418.0" font-size="15" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">-ρ</text>
-<text x="375.7" y="422.5" font-size="10.200000000000001" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">w</text>
-<text x="383.8" y="418.0" font-size="15" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">) (D</text>
-<text x="411.9" y="422.5" font-size="10.200000000000001" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">p</text>
-<text x="418.2" y="418.0" font-size="15" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">/D)</text>
-<text x="440.7" y="412.8" font-size="10.200000000000001" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">3-nf</text>
+<text x="295.0" y="362.0" font-size="15.0" font-family="DejaVu Serif" font-style="italic" fill="#000000">N</text>
+<text x="308.1" y="362.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">=</text>
+<text x="320.7" y="362.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">(</text>
+<text x="326.5" y="362.0" font-size="15.0" font-family="DejaVu Serif" font-style="italic" fill="#000000">D</text>
+<text x="338.6" y="362.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">/</text>
+<text x="343.6" y="362.0" font-size="15.0" font-family="DejaVu Serif" font-style="italic" fill="#000000">D</text>
+<text x="355.7" y="366.2" font-size="10.2" font-family="DejaVu Serif" font-style="italic" fill="#000000">p</text>
+<text x="362.1" y="362.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">)</text>
+<text x="367.9" y="356.0" font-size="10.2" font-family="DejaVu Serif" font-style="italic" fill="#000000">nf</text>
+<text x="295.0" y="390.0" font-size="15.0" font-family="DejaVu Serif" font-style="italic" fill="#000000">M</text>
+<text x="310.4" y="390.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">=</text>
+<text x="322.9" y="390.0" font-size="15.0" font-family="DejaVu Serif" font-style="italic" fill="#000000">ρ</text>
+<text x="331.7" y="394.2" font-size="10.2" font-family="DejaVu Serif" font-style="italic" fill="#000000">s</text>
+<text x="340.2" y="390.0" font-size="15.0" font-family="DejaVu Serif" font-style="italic" fill="#000000">π</text>
+<text x="350.0" y="390.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">/</text>
+<text x="355.1" y="390.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">6</text>
+<text x="368.8" y="390.0" font-size="15.0" font-family="DejaVu Serif" font-style="italic" fill="#000000">D</text>
+<text x="380.8" y="394.2" font-size="10.2" font-family="DejaVu Serif" font-style="italic" fill="#000000">p</text>
+<text x="381.6" y="384.0" font-size="10.2" font-family="DejaVu Serif" font-style="normal" fill="#000000">3</text>
+<text x="391.3" y="390.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">(</text>
+<text x="397.1" y="390.0" font-size="15.0" font-family="DejaVu Serif" font-style="italic" fill="#000000">D</text>
+<text x="409.1" y="390.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">/</text>
+<text x="414.2" y="390.0" font-size="15.0" font-family="DejaVu Serif" font-style="italic" fill="#000000">D</text>
+<text x="426.2" y="394.2" font-size="10.2" font-family="DejaVu Serif" font-style="italic" fill="#000000">p</text>
+<text x="432.6" y="390.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">)</text>
+<text x="438.5" y="384.0" font-size="10.2" font-family="DejaVu Serif" font-style="italic" fill="#000000">nf</text>
+<text x="295.0" y="418.0" font-size="15.0" font-family="DejaVu Serif" font-style="italic" fill="#000000">ρ</text>
+<text x="303.8" y="418.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">-</text>
+<text x="308.9" y="418.0" font-size="15.0" font-family="DejaVu Serif" font-style="italic" fill="#000000">ρ</text>
+<text x="317.7" y="422.2" font-size="10.2" font-family="DejaVu Serif" font-style="italic" fill="#000000">w</text>
+<text x="326.2" y="418.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">=</text>
+<text x="338.8" y="418.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">(</text>
+<text x="344.7" y="418.0" font-size="15.0" font-family="DejaVu Serif" font-style="italic" fill="#000000">ρ</text>
+<text x="353.5" y="422.2" font-size="10.2" font-family="DejaVu Serif" font-style="italic" fill="#000000">s</text>
+<text x="358.6" y="418.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">-</text>
+<text x="363.7" y="418.0" font-size="15.0" font-family="DejaVu Serif" font-style="italic" fill="#000000">ρ</text>
+<text x="372.5" y="422.2" font-size="10.2" font-family="DejaVu Serif" font-style="italic" fill="#000000">w</text>
+<text x="381.0" y="418.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">)</text>
+<text x="390.2" y="418.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">(</text>
+<text x="396.1" y="418.0" font-size="15.0" font-family="DejaVu Serif" font-style="italic" fill="#000000">D</text>
+<text x="408.1" y="422.2" font-size="10.2" font-family="DejaVu Serif" font-style="italic" fill="#000000">p</text>
+<text x="414.5" y="418.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">/</text>
+<text x="419.6" y="418.0" font-size="15.0" font-family="DejaVu Serif" font-style="italic" fill="#000000">D</text>
+<text x="431.6" y="418.0" font-size="15.0" font-family="DejaVu Serif" font-style="normal" fill="#000000">)</text>
+<text x="437.4" y="412.0" font-size="10.2" font-family="DejaVu Serif" font-style="normal" fill="#000000">3-</text>
+<text x="447.2" y="412.0" font-size="10.2" font-family="DejaVu Serif" font-style="italic" fill="#000000">nf</text>
 </g>
 </svg>
