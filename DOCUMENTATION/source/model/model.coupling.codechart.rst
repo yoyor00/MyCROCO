@@ -116,11 +116,6 @@ A schematic picture of the calls in WW3 is given here:
 
 .. image:: figures/cpl_in_ww3.png
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/cpl_in_ww3.svg
-
 
 In WRF
 ------

@@ -29,6 +29,7 @@ EXCLUDE_ASSETS = {
     "model/figures/obstruction_intro.png",
     "_static/logo_CROCO.png",
     "_static/logo_CROCO_2.png",
+    "model/figures/cpl_in_ww3.png",
 }
 
 DIRECTIVE_RE = re.compile(

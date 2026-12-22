@@ -53,12 +53,6 @@
     "replacement": "model/figures/Shortstep.svg",
     "notes": "restored old PNG for review; replacement Shortstep.svg referenced directly in model.numerics.timestepping.rst"
   },
-  "model/figures/cpl_in_ww3.png": {
-    "kind": "schematic",
-    "status": "converted",
-    "replacement": "model/figures/cpl_in_ww3.svg",
-    "notes": "not-convertible: lossless recompress not smaller (74775 vs 73840 bytes); lossy downscale to max width 900px not smaller (86977 vs 73840 bytes); original kept; vectorized to model/figures/cpl_in_ww3.svg by tools/svg_src/generate_figure_svgs.py (fill-only SVG traced from original PNG)"
-  },
   "model/figures/cpl_scheme_pour_doc.pdf": {
     "kind": "schematic",
     "status": "converted",
