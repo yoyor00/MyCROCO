@@ -238,15 +238,15 @@
 <text x="60.0" y="150.0" font-size="15" text-anchor="middle" fill="#000000" font-style="italic" font-weight="normal">Δt1</text>
 <text x="200.0" y="150.0" font-size="15" text-anchor="middle" fill="#000000" font-style="italic" font-weight="normal">Δt1</text>
 <text x="335.0" y="150.0" font-size="15" text-anchor="middle" fill="#000000" font-style="italic" font-weight="normal">Δt1</text>
-<polygon points="450.0,48.8 491.0,48.8 491.0,47.2 450.0,47.2" fill="#000000"/>
-<polygon points="498.0,48.0 491.0,43.8 491.0,52.2" fill="#000000"/>
-<text x="506.0" y="53.0" font-size="13" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">Interpolation</text>
-<polygon points="450.0,110.8 456.0,110.8 456.0,109.2 450.0,109.2" fill="#000000"/>
-<polygon points="460.0,110.8 466.0,110.8 466.0,109.2 460.0,109.2" fill="#000000"/>
-<polygon points="470.0,110.8 476.0,110.8 476.0,109.2 470.0,109.2" fill="#000000"/>
-<polygon points="480.0,110.8 486.0,110.8 486.0,109.2 480.0,109.2" fill="#000000"/>
-<polygon points="490.0,110.8 496.0,110.8 496.0,109.2 490.0,109.2" fill="#000000"/>
-<polygon points="498.0,110.0 489.0,104.0 489.0,116.0" fill="#000000"/>
-<text x="506.0" y="115.0" font-size="13" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">Update</text>
+<polygon points="432.8,48.8 473.8,48.8 473.8,47.2 432.8,47.2" fill="#000000"/>
+<polygon points="480.8,48.0 473.8,43.8 473.8,52.2" fill="#000000"/>
+<text x="488.8" y="53.0" font-size="13" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">Interpolation</text>
+<polygon points="432.0,110.8 438.0,110.8 438.0,109.2 432.0,109.2" fill="#000000"/>
+<polygon points="442.0,110.8 448.0,110.8 448.0,109.2 442.0,109.2" fill="#000000"/>
+<polygon points="452.0,110.8 458.0,110.8 458.0,109.2 452.0,109.2" fill="#000000"/>
+<polygon points="462.0,110.8 468.0,110.8 468.0,109.2 462.0,109.2" fill="#000000"/>
+<polygon points="472.0,110.8 478.0,110.8 478.0,109.2 472.0,109.2" fill="#000000"/>
+<polygon points="480.8,110.0 471.8,104.0 471.8,116.0" fill="#000000"/>
+<text x="488.8" y="115.0" font-size="13" text-anchor="start" fill="#000000" font-style="normal" font-weight="normal">Update</text>
 </g>
 </svg>

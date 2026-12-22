@@ -811,13 +811,18 @@ def build():
     b.append(text(190, 15, "\u0394t0", 15, "middle", style="italic"))
     for x in (60, 200, 335):
         b.append(text(x, 150, "\u0394t1", 15, "middle", style="italic"))
-    # legend
-    b.append(h_arrow(450, 498, 48, BLACK, 1.6, 7))
-    b.append(text(506, 53, "Interpolation", 13))
-    for x in range(450, 496, 10):
-        b.append(line(x, 110, x + 6, 110, BLACK, 1.6))
-    b.append(arrow_poly([(498, 110), (489, 104), (489, 116)], BLACK))
-    b.append(text(506, 115, "Update", 13))
+    # legend (keep text fully inside the 582-px canvas)
+    lsize = 13
+    lw = max(_measure("Interpolation", lsize), _measure("Update", lsize))
+    tx = 582 - 10 - lw
+    ax1 = tx - 8
+    ax0 = ax1 - 48
+    b.append(h_arrow(ax0, ax1, 48, BLACK, 1.6, 7))
+    b.append(text(tx, 53, "Interpolation", lsize))
+    for x in range(int(ax0), int(ax1) - 2, 10):
+        b.append(line(x, 110, min(x + 6, ax1 - 2), 110, BLACK, 1.6))
+    b.append(arrow_poly([(ax1, 110), (ax1 - 9, 104), (ax1 - 9, 116)], BLACK))
+    b.append(text(tx, 115, "Update", lsize))
     out["model/figures/nesting_timestepping.svg"] = svg(582, 166, "\n".join(b))
 
     # --- filters: clean two-panel bar plot -------------------------------
