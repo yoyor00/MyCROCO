@@ -21,8 +21,9 @@ OUTPUT = SOURCE_DIR / "image_review.rst"
 
 BITMAP_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff"}
 SKIP_PARTS = {("tutos", "old"), ("_build",)}
-# Directories excluded from the image review/conversion workflow.
+# Directories/assets excluded from the image review/conversion workflow.
 EXCLUDE_PREFIXES = ("model/figures/test_cases/",)
+EXCLUDE_ASSETS = {"model/figures/mld_from_various_criteria.png"}
 
 DIRECTIVE_RE = re.compile(
     r"^(?P<indent>\s*)\.\.\s+(?:\|(?P<subst>[^|]+)\|\s+)?(?P<kind>image|figure)::\s+(?P<target>\S+)\s*$"
@@ -36,7 +37,7 @@ def rel_posix(path, base):
 
 def excluded_rel(rel):
     rel = str(rel).replace("\\", "/")
-    return any(rel.startswith(pref) for pref in EXCLUDE_PREFIXES)
+    return rel in EXCLUDE_ASSETS or any(rel.startswith(pref) for pref in EXCLUDE_PREFIXES)
 
 
 def skipped(path):

@@ -161,18 +161,6 @@
     "replacement": null,
     "notes": "optimized copy of model/figures/linearADV.png; see that entry for tool command"
   },
-  "model/figures/mld_from_various_criteria.png": {
-    "kind": "plot",
-    "status": "optimized",
-    "replacement": "model/figures/mld_from_various_criteria_opt.png",
-    "notes": "generated with magick model/figures/mld_from_various_criteria.png -strip -define png:compression-level=9 model/figures/mld_from_various_criteria_opt.png; 229222 -> 224749 bytes"
-  },
-  "model/figures/mld_from_various_criteria_opt.png": {
-    "kind": "plot",
-    "status": "optimized",
-    "replacement": null,
-    "notes": "optimized copy of model/figures/mld_from_various_criteria.png; see that entry for tool command"
-  },
   "model/figures/mustang/Logo_Mustang_LR.jpg": {
     "kind": "branding",
     "status": "optimized",

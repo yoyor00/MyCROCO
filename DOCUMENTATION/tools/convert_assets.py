@@ -21,6 +21,7 @@ SOURCE_DIR = DOC_DIR / "source"
 MANIFEST = TOOLS_DIR / "image_review_status.json"
 BITMAP_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff"}
 EXCLUDE_PREFIXES = ("model/figures/test_cases/",)
+EXCLUDE_ASSETS = {"model/figures/mld_from_various_criteria.png"}
 
 
 def rel_source(path):
@@ -66,7 +67,8 @@ def update_opt_sibling(asset, opt_rel, status, kind=None, notes=None):
 
 
 def is_excluded(path):
-    return any(rel_source(path).startswith(pref) for pref in EXCLUDE_PREFIXES)
+    rel = rel_source(path)
+    return rel in EXCLUDE_ASSETS or any(rel.startswith(pref) for pref in EXCLUDE_PREFIXES)
 
 
 def resolve_only(only):

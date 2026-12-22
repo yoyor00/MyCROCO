@@ -5,9 +5,10 @@ to SVG / code blocks / optimised PNGs. It is meant to be removed at final cleanu
 Old bitmaps, review markers, `image_review.rst` and this tooling are intentionally
 left in place for user approval; no commit/push or final cleanup is done here.
 
-**Exclusion:** `model/figures/test_cases/` is excluded from the image
-review/conversion workflow. Its images are left untouched, removed from the
-review page/manifest, and skipped by `gen_image_review.py`, `convert_assets.py`,
+**Exclusion:** `model/figures/test_cases/` and
+`model/figures/mld_from_various_criteria.png` are excluded from the image
+review/conversion workflow. They are left untouched, removed from the review
+page/manifest, and skipped by `gen_image_review.py`, `convert_assets.py`,
 `triage_images.py`, and `verify_images.py`.
 
 ## Files
@@ -137,12 +138,11 @@ Insertion rules:
 
 ## Batch outcomes (this pass)
 
-Generator/manifest source of truth: **89 bitmap assets** (51 original bitmap
-assets outside the excluded `model/figures/test_cases/` directory plus 38
-generated `_opt` siblings), **47 page references**, **42 stacked refs** (the 5
-remaining unstacked refs are the `not-convertible` assets, which have no
-replacement). Manifest status counts: `converted: 12`, `optimized: 75`,
-`not-convertible: 5`.
+Generator/manifest source of truth: **87 bitmap assets** (50 original bitmap
+assets outside the excluded paths plus 37 generated `_opt` siblings), **46 page
+references**, **41 stacked refs** (the 5 remaining unstacked refs are the
+`not-convertible` assets, which have no replacement). Manifest status counts:
+`converted: 12`, `optimized: 73`, `not-convertible: 5`.
 (The previous README's `sediment_mustang 17 / sediment 29` counts were stale;
 generator output is authoritative.)
 
