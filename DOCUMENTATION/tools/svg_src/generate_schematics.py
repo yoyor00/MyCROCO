@@ -242,14 +242,26 @@ def build():
     for i, lab in enumerate(labels):
         cx = 15 + (i + 0.5) * 1250 / 6.0
         b.append(ellipse_ring(cx, 155, 34, 34, "#404040", 2))
-        b.append(text(cx - 18, 232, "q", 38, "start", style="italic"))
-        b.append(text(cx + 6, 244, lab, 24, "start"))
+        main_w = 22.0
+        sub_w = 0.56 * 24 * len(lab)
+        start = cx - (main_w + sub_w) / 2.0
+        b.append(text(start, 234, "q", 38, "start", style="italic"))
+        b.append(text(start + main_w - 2, 245, lab, 24, "start"))
     mid = xs[3]
     b.append(f'<ellipse cx="{mid:.1f}" cy="155" rx="12" ry="95" fill="{ORANGE}"/>')
-    b.append(text(mid - 4, 30, "q\u0303", 38, "end", ORANGE, style="italic"))
-    b.append(text(mid + 2, 42, "i-1/2", 24, "start", ORANGE))
-    b.append(text(mid - 14, 172, "u", 34, "end", BLACK, style="italic"))
-    b.append(text(mid - 8, 184, "i-1/2", 22, "start"))
+    # top interfacial value: q-tilde with subscript, centred over the orange face
+    main_w = 22.0
+    sub_w = 0.56 * 24 * len("i-1/2")
+    start = mid - (main_w + sub_w) / 2.0
+    b.append(text(start, 34, "q", 38, "start", ORANGE, style="italic"))
+    b.append(text(start + main_w - 2, 46, "i-1/2", 24, "start", ORANGE))
+    # tilde over the q
+    tx = start + main_w / 2.0
+    b.append(line(tx - 12, 14, tx - 4, 10, ORANGE, 2.2))
+    b.append(line(tx - 4, 10, tx + 4, 14, ORANGE, 2.2))
+    b.append(line(tx + 4, 14, tx + 12, 10, ORANGE, 2.2))
+    b.append(text(mid - 18, 172, "u", 34, "end", BLACK, style="italic"))
+    b.append(text(mid - 14, 183, "i-1/2", 22, "start"))
     out["model/figures/grid_adv.svg"] = svg(1280, 290, "\n".join(b))
 
     # --- Shortstep timeline --------------------------------------------
