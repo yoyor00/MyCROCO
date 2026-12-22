@@ -49,11 +49,6 @@ CROCO does not currently support MPI+OpenMP hybrid parallelization: the CPP keys
 OpenMP (``#define OPENMP``)
 ***************************
 
-.. image:: figures/parallel/parallel_openmp.png
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
 .. image:: figures/parallel/parallel_openmp.svg
 
 
@@ -70,11 +65,6 @@ OpenMP (``#define OPENMP``)
 One node with 8 cores:
 NPP=8, NSUB_X=2, NSUB_E=4
 
-.. image:: figures/parallel/parallel_openmp_example1.png
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
 .. image:: figures/parallel/parallel_openmp_example1.svg
 
 Each thread computes **one** sub-domain.
@@ -83,11 +73,6 @@ Each thread computes **one** sub-domain.
 
 Still one node with 8 cores:
 NPP=8, NSUB_X=2, NSUB_E=8
-
-.. image:: figures/parallel/parallel_openmp_example2.png
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
 .. image:: figures/parallel/parallel_openmp_example2.svg
 
@@ -100,13 +85,7 @@ Each thread computes **two** sub-domains.
 * use of *First touch initialisation* so working arrays are attached to the same thread
 * working arrays have the size of the sub-domain only 
 
-.. figure:: figures/parallel/parallel_openmp_region1.png
-  :scale: 50 %    
-
-  Example of a parallel region
-
-..
-   IMAGE-REVIEW-CODE: temporary transcription of the screenshot above
+Example of a parallel region:
 
 .. code-block:: fortran
 
@@ -115,13 +94,7 @@ Each thread computes **two** sub-domains.
    C$OMP END PARALLEL
 
 
-.. figure:: figures/parallel/parallel_openmp_region2.png
-  :scale: 50 %    
-
-  Inside a parallel region
-
-..
-   IMAGE-REVIEW-CODE: temporary transcription of the screenshot above
+Inside a parallel region:
 
 .. code-block:: fortran
 
@@ -152,12 +125,6 @@ MPI (``#define MPI``)
 * ``NPP = 1``
 * ``NSUB_X`` and ``NSUB_E``, number of sub-tiles (almost always =1)
 
-.. image:: figures/parallel/parallel_mpi.png
-  :scale: 66 %    
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
 .. image:: figures/parallel/parallel_mpi.svg
    :scale: 66 %
 
@@ -169,12 +136,6 @@ MPI (``#define MPI``)
 * NP_XI=2, NP_ETA=4, NNODES=8
 * NPP=1, NSUB_X=1, NSUB_E=1
 
-.. image:: figures/parallel/parallel_mpi_example1.png
-  :scale: 50 %    
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
 .. image:: figures/parallel/parallel_mpi_example1.svg
    :scale: 50 %
 
@@ -184,12 +145,6 @@ MPI (``#define MPI``)
 
 * ``NP_XI=2``, ``NP_ETA=4``, ``NNODES=8``
 * ``NPP=1``, ``NSUB_X=1``, ``NSUB_E=2``
-
-.. image:: figures/parallel/parallel_mpi_example2.png
-  :scale: 50 %
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
 .. image:: figures/parallel/parallel_mpi_example2.svg
    :scale: 50 %
@@ -206,17 +161,11 @@ doing any useful computation. The **MPI_NOLAND** option removes these land-only
 processors from the decomposition, so that only subdomains containing at least one
 ocean point are assigned a CPU.
 
-.. figure:: figures/parallel/parallel_mpi_noland_atlantic.png
+.. figure:: figures/parallel/parallel_mpi_noland_atlantic.svg
   :scale: 60 %
 
   Example of a regular decomposition (left) compared to the same decomposition with
   land-only processors excluded (right, white subdomains).
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/parallel/parallel_mpi_noland_atlantic_opt.png
-   :scale: 60 %
 
 With this option, the relation ``NNODES = NP_XI x NP_ETA`` no longer holds: ``NNODES``
 is the (smaller) number of CPUs actually used, once land-only subdomains have been
@@ -250,18 +199,12 @@ visualize the decomposition:
 
    ./mpp_plot.py croco_grd.nc benguela-008x005_033
 
-.. figure:: figures/parallel/parallel_mpi_noland_benguela.png
+.. figure:: figures/parallel/parallel_mpi_noland_benguela.svg
   :scale: 60 %
 
   Visualization of a decomposition for the Benguela test case: each number is a CPU
   rank assigned to a subdomain containing ocean points; land-only subdomains (shaded)
   are excluded.
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/parallel/parallel_mpi_noland_benguela_opt.png
-   :scale: 60 %
 
 **2. Using the decomposition in CROCO**
 
@@ -300,14 +243,8 @@ Loops and indexes for staggered grids
 Parallel/sequential correspondence:
 ***********************************
 
-.. figure:: figures/parallel/parallel_local_global.png
+.. figure:: figures/parallel/parallel_local_global.svg
   :scale: 50 %
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/parallel/parallel_local_global_opt.png
-   :scale: 50 %
 
 The top image depicts a decomposition of the domain into 2 sub-domains.
 
@@ -319,26 +256,14 @@ Decomposition:
 
 Example : 2 MPI domains, with 2 sub-domains for each MPI rank (with or without OpenMP)
 
-.. image:: figures/parallel/parallel_mpi_decomp.png
-  :scale: 50 %
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/parallel/parallel_mpi_decomp_opt.png
+.. image:: figures/parallel/parallel_mpi_decomp.svg
    :scale: 50 %
 
 ``Istr``, ``Iend`` are the limits of the sub-domains (without overlap).
 They are calculated at the beginning of the subroutine by including
 
 
-.. figure:: figures/parallel/parallel_mpi_routine.png
-  :scale: 50 %
-
-Computation of ``Istr``, ``Iend`` and use of working arrays.
-
-..
-   IMAGE-REVIEW-CODE: temporary transcription of the screenshot above
+Computation of ``Istr``, ``Iend`` and use of working arrays:
 
 .. code-block:: fortran
 
@@ -360,13 +285,7 @@ Halo layer exchanges
 
 CROCO makes use of 2 or 3 ghost cells depending on the chosen numerical schemes.
 
-.. image:: figures/parallel/parallel_mpi_exchange1.png
-  :scale: 50 %
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/parallel/parallel_mpi_exchange1_opt.png
+.. image:: figures/parallel/parallel_mpi_exchange1.svg
    :scale: 50 %
 
 
@@ -375,13 +294,7 @@ In the example above (2 ghost cells), for correct exchanges, after computation:
  * :math:`\eta` has to be valid on ``(1:Iend)``
  * :math:`u` has to be valid on ``(1:Iend)`` except on the left domain ``(2:Iend)``
    
-.. image:: figures/parallel/parallel_mpi_index.png
-  :scale: 50 %
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/parallel/parallel_mpi_index_opt.png
+.. image:: figures/parallel/parallel_mpi_index.svg
    :scale: 50 %
 
 ``IstrU`` is the lower limit of validity of the ``U`` points.

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1602 420" width="1602" height="420">
+<g font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<rect x="66.0" y="222.0" width="1471.0" height="6.0" fill="#3465a4"/>
+<rect x="66.0" y="334.0" width="1471.0" height="6.0" fill="#3465a4"/>
+<rect x="66.0" y="222.0" width="6.0" height="118.0" fill="#3465a4"/>
+<rect x="1531.0" y="222.0" width="6.0" height="118.0" fill="#3465a4"/>
+<rect x="188.0" y="225.0" width="6.0" height="112.0" fill="#3465a4"/>
+<rect x="310.0" y="225.0" width="6.0" height="112.0" fill="#3465a4"/>
+<rect x="434.0" y="225.0" width="6.0" height="112.0" fill="#3465a4"/>
+<rect x="555.0" y="225.0" width="6.0" height="112.0" fill="#3465a4"/>
+<rect x="677.0" y="225.0" width="6.0" height="112.0" fill="#3465a4"/>
+<rect x="799.0" y="225.0" width="6.0" height="112.0" fill="#3465a4"/>
+<rect x="923.0" y="225.0" width="6.0" height="112.0" fill="#3465a4"/>
+<rect x="1048.0" y="225.0" width="6.0" height="112.0" fill="#3465a4"/>
+<rect x="1172.0" y="225.0" width="6.0" height="112.0" fill="#3465a4"/>
+<rect x="1292.0" y="225.0" width="6.0" height="112.0" fill="#3465a4"/>
+<rect x="1411.0" y="225.0" width="6.0" height="112.0" fill="#3465a4"/>
+<ellipse cx="191.0" cy="281.0" rx="11" ry="17" fill="#0000ff"/>
+<ellipse cx="313.0" cy="281.0" rx="11" ry="17" fill="#0000ff"/>
+<ellipse cx="437.0" cy="281.0" rx="11" ry="17" fill="#0000ff"/>
+<ellipse cx="558.0" cy="281.0" rx="11" ry="17" fill="#0000ff"/>
+<ellipse cx="680.0" cy="281.0" rx="11" ry="17" fill="#0000ff"/>
+<ellipse cx="802.0" cy="281.0" rx="11" ry="17" fill="#0000ff"/>
+<ellipse cx="926.0" cy="281.0" rx="11" ry="17" fill="#0000ff"/>
+<ellipse cx="1051.0" cy="281.0" rx="11" ry="17" fill="#0000ff"/>
+<ellipse cx="1175.0" cy="281.0" rx="11" ry="17" fill="#0000ff"/>
+<ellipse cx="1295.0" cy="281.0" rx="11" ry="17" fill="#0000ff"/>
+<ellipse cx="1414.0" cy="281.0" rx="11" ry="17" fill="#0000ff"/>
+<circle cx="130.0" cy="281.0" r="23" fill="#000000"/>
+<circle cx="252.0" cy="281.0" r="23" fill="#000000"/>
+<circle cx="375.0" cy="281.0" r="23" fill="#000000"/>
+<circle cx="497.5" cy="281.0" r="23" fill="#000000"/>
+<circle cx="619.0" cy="281.0" r="23" fill="#000000"/>
+<circle cx="741.0" cy="281.0" r="23" fill="#000000"/>
+<circle cx="864.0" cy="281.0" r="23" fill="#000000"/>
+<circle cx="988.5" cy="281.0" r="23" fill="#000000"/>
+<circle cx="1113.0" cy="281.0" r="23" fill="#000000"/>
+<circle cx="1235.0" cy="281.0" r="23" fill="#000000"/>
+<circle cx="1354.5" cy="281.0" r="23" fill="#000000"/>
+<circle cx="1474.0" cy="281.0" r="23" fill="#000000"/>
+<circle cx="21" cy="281.0" r="24" fill="#dc2300"/>
+<ellipse cx="68" cy="281.0" rx="11" ry="17" fill="#dc2300"/>
+<ellipse cx="1533" cy="281.0" rx="11" ry="17" fill="#dc2300"/>
+<circle cx="1580" cy="281.0" r="24" fill="#dc2300"/>
+<rect x="436.0" y="150.0" width="3.0" height="270.0" fill="#606060"/>
+<rect x="1174.0" y="150.0" width="3.0" height="270.0" fill="#606060"/>
+<rect x="801.0" y="170.0" width="8.0" height="250.0" fill="#000000"/>
+<text x="805.0" y="42.0" font-size="28" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">MPI Boundary</text>
+<rect x="803.8" y="52.0" width="2.5" height="126.0" fill="#000000"/>
+<polygon points="805.0,190.0 798.4,178.0 811.6,178.0" fill="#000000"/>
+<text x="180.0" y="190.0" font-size="26" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">Istr=1</text>
+<text x="365.0" y="190.0" font-size="26" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">Iend</text>
+<text x="490.0" y="190.0" font-size="26" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">Istr</text>
+<text x="700.0" y="162.0" font-size="26" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">Iend=</text>
+<text x="700.0" y="190.0" font-size="26" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">Lmmpi</text>
+<text x="900.0" y="190.0" font-size="26" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">Istr=1</text>
+<text x="1100.0" y="190.0" font-size="26" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">Iend</text>
+<text x="1240.0" y="190.0" font-size="26" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">Istr</text>
+<text x="1455.0" y="162.0" font-size="26" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">Iend=</text>
+<text x="1455.0" y="190.0" font-size="26" text-anchor="middle" fill="#000000" font-style="normal" font-weight="normal">Lmmpi</text>
+</g>
+</svg>
