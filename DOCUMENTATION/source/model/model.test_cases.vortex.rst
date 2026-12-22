@@ -95,11 +95,6 @@ TEST_CASES/VORTEX directory.
             parent (grey lines) and child (black line) surface elevation (left) 
             difference between parent and child grid (cm) (right)
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/test_cases/test_cases_vortex_opt.png
-
 .. raw:: latex
 
     \clearpage

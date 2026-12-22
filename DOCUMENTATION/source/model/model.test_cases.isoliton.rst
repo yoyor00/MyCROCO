@@ -80,12 +80,6 @@ Then compile and run the test case in it:
 
             ISOLITON results : generation of a train of internal solitons from a basin-scale internal seiche
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/test_cases/test_cases_isoliton_opt.png
-   :scale: 70 %
-
 .. raw:: latex
 
     \clearpage

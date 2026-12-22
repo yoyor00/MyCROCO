@@ -65,12 +65,6 @@ Then compile and run the test case in it:
 
             SOLITON results : sea surface evolution
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/test_cases/test_cases_soliton_opt.png
-   :scale: 50 %
-
 
 .. raw:: latex
 

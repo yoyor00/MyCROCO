@@ -20,6 +20,7 @@ DOC_DIR = TOOLS_DIR.parent
 SOURCE_DIR = DOC_DIR / "source"
 MANIFEST = TOOLS_DIR / "image_review_status.json"
 BITMAP_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff"}
+EXCLUDE_PREFIXES = ("model/figures/test_cases/",)
 
 
 def rel_source(path):
@@ -64,6 +65,10 @@ def update_opt_sibling(asset, opt_rel, status, kind=None, notes=None):
     save_manifest(data)
 
 
+def is_excluded(path):
+    return any(rel_source(path).startswith(pref) for pref in EXCLUDE_PREFIXES)
+
+
 def resolve_only(only):
     p = Path(only)
     candidates = [p, SOURCE_DIR / p, DOC_DIR / p, Path.cwd() / p]
@@ -75,10 +80,13 @@ def resolve_only(only):
 
 def find_inputs(mode, only):
     if only:
-        return [resolve_only(only)]
+        p = resolve_only(only)
+        return [] if is_excluded(p) else [p]
     out = []
     for p in sorted(SOURCE_DIR.rglob("*")):
         if not p.is_file():
+            continue
+        if is_excluded(p):
             continue
         parts = p.parts
         if "old" in parts or "_build" in parts:

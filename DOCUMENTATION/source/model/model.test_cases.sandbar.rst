@@ -214,12 +214,6 @@ Then compile and run the test case in it:
 
             SANDBAR results : validation of offshore sandbar migration against LIP-1B flume experiment
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/test_cases/test_cases_sandbar_valid_opt.png
-   :scale: 70 %
-
 
 .. raw:: latex
 

@@ -130,12 +130,6 @@ Then compile and run the test case in it:
 
             INNERSHELF EKMAN results : comparison with analytical solution
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/test_cases/test_cases_innershelf_opt.png
-   :scale: 50 %
-
 
 .. raw:: latex
 

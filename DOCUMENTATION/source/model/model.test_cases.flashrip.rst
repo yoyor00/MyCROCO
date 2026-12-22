@@ -167,12 +167,6 @@ Then compile and run the test case in it:
 
             FLASH_RIP results : sea level and wave-mean vorticity
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/test_cases/test_cases_flashrip_opt.png
-   :scale: 50 %
-
 
 .. raw:: latex
 

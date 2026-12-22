@@ -99,12 +99,6 @@ Then compile and run the test case in it:
 
             Cold-to-warm case of Kilpatrick - sensitivity to bulk parametrizations
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/test_cases/test_cases_kilpatrick_ctow_opt.png
-   :align: center
-
 .. raw:: latex
 
     \clearpage

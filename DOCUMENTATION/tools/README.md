@@ -5,6 +5,11 @@ to SVG / code blocks / optimised PNGs. It is meant to be removed at final cleanu
 Old bitmaps, review markers, `image_review.rst` and this tooling are intentionally
 left in place for user approval; no commit/push or final cleanup is done here.
 
+**Exclusion:** `model/figures/test_cases/` is excluded from the image
+review/conversion workflow. Its images are left untouched, removed from the
+review page/manifest, and skipped by `gen_image_review.py`, `convert_assets.py`,
+`triage_images.py`, and `verify_images.py`.
+
 ## Files
 
 - `gen_image_review.py` — scans `DOCUMENTATION/source/**/*.rst` and `conf.py`,
@@ -129,11 +134,12 @@ Insertion rules:
 
 ## Batch outcomes (this pass)
 
-Generator/manifest source of truth: **213 bitmap assets** (126 original bitmap
-assets plus generated `_opt`/converted siblings), **115 page references**,
-**108 stacked refs** (the 7 remaining unstacked refs are the `not-convertible`
-assets, which have no replacement). Manifest status counts: `converted: 22`
-(includes SVG targets and code-block assets), `optimized: 187`, `not-convertible: 7`.
+Generator/manifest source of truth: **111 bitmap assets** (67 original bitmap
+assets outside the excluded `model/figures/test_cases/` directory plus 44
+generated `_opt` siblings), **63 page references**, **58 stacked refs** (the 5
+remaining unstacked refs are the `not-convertible` assets, which have no
+replacement). Manifest status counts: `converted: 22` (includes SVG targets and
+code-block assets), `optimized: 87`, `not-convertible: 5`.
 (The previous README's `sediment_mustang 17 / sediment 29` counts were stale;
 generator output is authoritative.)
 
@@ -170,7 +176,7 @@ generator output is authoritative.)
   `conf.py html_favicon` / `latex_logo` wiring deliberately remains on the
   original PNGs (browser/LaTeX reliability; multi-institution logo strip has no
   clean vector reconstruction).
-- **Plots (matplotlib-style, ~61 original assets)**:
+- **Plots (matplotlib-style, outside the excluded `test_cases/` directory)**:
   no generating scripts/data exist in the repository, so plots were not
   silently reconstructed. Lossless `magick -strip` recompression succeeded and
   was stacked as `*_opt.png` for the large majority (pixel-identical, smaller).
@@ -181,11 +187,9 @@ generator output is authoritative.)
   (bathymetry screenshot) and large PNG/JPEG rasters were losslessly optimized
   with `*_opt.*` siblings; `fig_bioturb_Db1.jpg` used explicit JPEG quality 85
   with visual legibility checked.
-- **Not-convertible (7 assets, original kept and referenced)**:
+- **Not-convertible (5 assets, original kept and referenced)**:
   - `model/figures/cpl_in_ww3.png` — lossless and 900px downscale both larger.
   - `model/figures/mustang/diffusion_sed11.jpg` — lossless and quality-85 both larger.
-  - `model/figures/test_cases/test_cases_equator_sections.png` — lossless and 700px downscale larger.
-  - `model/figures/test_cases/test_cases_tank_series.png` — lossless and 600px downscale larger.
   - `tutos/figures/tuto_littoral_bathy.png` — lossless recompress larger.
   - `tutos/figures/Non_monotonic_advection_schemes.jpeg` — jpeg2png pixel-identical but larger.
   - `tutos/figures/monotonic_or_quasi_monotonic_advection_schemes.jpeg` — jpeg2png pixel-identical but larger.

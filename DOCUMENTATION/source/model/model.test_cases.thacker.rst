@@ -62,12 +62,6 @@ Then compile and run the test case in it:
 
             THACKER results : elevation
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/test_cases/test_cases_thacker_zcomp_opt.png
-   :scale: 50 %
-
 
 .. raw:: latex
 

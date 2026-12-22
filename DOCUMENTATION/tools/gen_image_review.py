@@ -21,6 +21,8 @@ OUTPUT = SOURCE_DIR / "image_review.rst"
 
 BITMAP_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff"}
 SKIP_PARTS = {("tutos", "old"), ("_build",)}
+# Directories excluded from the image review/conversion workflow.
+EXCLUDE_PREFIXES = ("model/figures/test_cases/",)
 
 DIRECTIVE_RE = re.compile(
     r"^(?P<indent>\s*)\.\.\s+(?:\|(?P<subst>[^|]+)\|\s+)?(?P<kind>image|figure)::\s+(?P<target>\S+)\s*$"
@@ -32,7 +34,18 @@ def rel_posix(path, base):
     return Path(os.path.relpath(str(path), str(base))).as_posix()
 
 
+def excluded_rel(rel):
+    rel = str(rel).replace("\\", "/")
+    return any(rel.startswith(pref) for pref in EXCLUDE_PREFIXES)
+
+
 def skipped(path):
+    try:
+        rel = rel_posix(path, SOURCE_DIR)
+    except ValueError:
+        rel = str(path)
+    if excluded_rel(rel):
+        return True
     parts = Path(path).parts
     for i in range(len(parts) - 1):
         if (parts[i], parts[i + 1]) in SKIP_PARTS:
@@ -119,6 +132,8 @@ def parse_rst_refs(assets):
                 asset_rel = rel_posix(resolved, SOURCE_DIR.resolve())
             except ValueError:
                 asset_rel = target
+            if excluded_rel(asset_rel):
+                continue
             exists = resolved.is_file()
             if not exists:
                 unresolved.append((rst_rel, idx + 1, target))
