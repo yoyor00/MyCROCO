@@ -1,0 +1,61 @@
+% svg-size: 600x396
+% River position on the C-grid: land on both sides, water in the middle,
+% v-faces (v_{i,j+1}, v_{i,j}), tracer cell rho_{i,j} and u-face arrows
+% u_{i,j} (a) and u_{i+1,j} (b).
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble.tex}
+\definecolor{landgray}{HTML}{D9D9D9}
+\definecolor{linegray}{HTML}{404040}
+\definecolor{arrowfill}{HTML}{6CA1E3}
+\definecolor{arrowdraw}{HTML}{4F7AAD}
+\definecolor{labelblue}{HTML}{1F4E79}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  % nominal canvas: original bitmap 600x396 px (1 unit = 1 px, y up)
+  \useasboundingbox (0,0) rectangle (600,396);
+
+  % ---- land blocks ----
+  \fill[landgray] (9,22) rectangle (177,382);
+  \fill[landgray] (420,22) rectangle (587,382);
+
+  % ---- coastline / boundary lines ----
+  \draw[linegray, line width=2pt] (176,22) -- (176,381);
+  \draw[linegray, line width=2pt] (421,22) -- (421,381);
+
+  % ---- v-face lines (top and bottom) ----
+  \draw[linegray, line width=2pt] (48,298) -- (262,298);
+  \draw[linegray, line width=2pt] (339,298) -- (553,298);
+  \draw[linegray, line width=2pt] (48,76) -- (262,76);
+  \draw[linegray, line width=2pt] (339,76) -- (552,76);
+
+  % ---- land / water labels ----
+  \tikzset{plainlabel/.style={anchor=base, inner sep=0pt,
+    font=\fontsize{17}{20}\selectfont}}
+  \node[plainlabel] at (121.5,330) {land};
+  \node[plainlabel] at (301.5,330) {water};
+  \node[plainlabel] at (475.5,330) {land};
+
+  % ---- math labels ----
+  \tikzset{mathlabel/.style={anchor=base west, inner sep=0pt,
+    font=\fontsize{27}{32}\selectfont}}
+  \node[mathlabel] at (275,291) {$v_{i,j+1}$};
+  \node[mathlabel] at (274,69) {$v_{i,j}$};
+  \node[mathlabel] at (280,176) {$\rho_{i,j}$};
+  \node[mathlabel] at (168,178) {$u_{i,j}$};
+  \node[mathlabel] at (394,178) {$u_{i+1,j}$};
+
+  % ---- u-face arrows ----
+  \filldraw[fill=arrowfill, draw=arrowdraw, line width=1.2pt]
+    (138,222) -- (181,222) -- (181,229) -- (197,213.5) -- (181,198)
+    -- (181,205) -- (138,205) -- cycle;
+  \filldraw[fill=arrowfill, draw=arrowdraw, line width=1.2pt]
+    (459,224) -- (417,224) -- (417,231) -- (400,215.5) -- (417,200)
+    -- (417,207) -- (459,207) -- cycle;
+
+  % ---- case labels ----
+  \node[anchor=base, inner sep=0pt, text=labelblue,
+        font=\fontsize{17}{20}\selectfont] at (115,205.5) {(a)};
+  \node[anchor=base, inner sep=0pt, text=labelblue,
+        font=\fontsize{17}{20}\selectfont] at (482.5,205.5) {(b)};
+\end{tikzpicture}
+\end{document}

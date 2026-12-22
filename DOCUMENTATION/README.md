@@ -12,6 +12,7 @@ https://zenodo.org/records/7400758 (all versions).
 ## Layout
 
 ```
+tikz_figures/          TikZ sources for schematic figures (mirrors source/ paths)
 source/
 ├── index.rst          entry point (toctree: model.rst, tutos.rst, ref.rst)
 ├── model.rst          toctree for the model documentation
@@ -33,10 +34,14 @@ make html      # -> build/html/index.html
 make latexpdf  # -> build/latex/crocodoc.pdf (needs a LaTeX distribution)
 ```
 
-PDF builds need `imagemagick` installed: `sphinx.ext.imgconverter` rasterizes SVG
-to PNG (capped at 150 dpi by `image_conversion_dpi`) for the LaTeX builder rather
-than embedding vector SVG. Detailed schematics such as `cpl_scheme_pour_doc.svg`
-will lose sharpness in PDF output at that resolution.
+PDF builds embed SVG images as vector graphics: `sphinxcontrib.cairosvgconverter`
+(from `sphinxcontrib-svg2pdfconverter`, using `cairosvg`) converts SVG to vector
+PDF for the LaTeX builder; nothing is rasterized. No ImageMagick or TeX is needed
+for normal HTML/PDF documentation builds.
+
+Figures drawn with TikZ live in `tikz_figures/` and are committed as SVG under
+`source/`; see `tikz_figures/README.md` (requires `lualatex` + `pdftocairo` only
+when regenerating them).
 
 `make help` lists the other available builders (epub, texinfo, man pages...).
 To build in the exact same environment as CI, use the

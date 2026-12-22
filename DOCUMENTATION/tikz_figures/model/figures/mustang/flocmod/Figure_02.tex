@@ -1,0 +1,58 @@
+% svg-size: 491x429
+% Floc fractal approach: real floc (cluster of primary particles of diameter
+% D_p) and the equivalent fractal-diameter circle D enclosing the same
+% particles, with the mass/density relations.
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble.tex}
+\definecolor{grayring}{HTML}{C0C0C0}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  % nominal canvas: original bitmap 491x429 px (1 unit = 1 px, y up)
+  \useasboundingbox (0,0) rectangle (491,429);
+
+  % ---- titles ----
+  \node[anchor=base] at (100.5,414.5) {\fontsize{17}{20}\selectfont Real floc};
+  \node[anchor=base] at (353,414.5) {\fontsize{17}{20}\selectfont Real floc diameter};
+  \node[anchor=base] at (353,393) {\fontsize{17}{20}\selectfont (Fractal approach)};
+
+  % ---- diameter labels and double arrows ----
+  \node[anchor=base] at (167,343.5) {\fontsize{15}{18}\selectfont$D_p$};
+  \node[anchor=base] at (351.5,344.5) {\fontsize{15}{18}\selectfont$D$};
+  \draw[{Latex[length=7pt,width=6pt]}-{Latex[length=7pt,width=6pt]}, line width=1.2pt]
+    (142,327.5) -- (177,327.5);
+  \draw[{Latex[length=7pt,width=6pt]}-{Latex[length=7pt,width=6pt]}, line width=1.2pt]
+    (264,328.5) -- (441,328.5);
+
+  % ---- real floc: 15 primary particles (black rings) ----
+  \foreach \cx/\cy in {%
+    21/194, 46/274, 58/189, 72/249, 81/286, 83/213, 90/143, 91/179,
+    108/240, 123/162, 134/215, 143/250, 159/281, 160/164, 169/226
+  }{%
+    \draw[black, line width=1.5pt] (\cx,\cy) circle [radius=18];
+  }
+
+  % ---- fractal-diameter circle: same particles (gray rings) + big circle ----
+  \foreach \cx/\cy in {%
+    275/194, 300/274, 311/190, 326/249, 334/285, 336/213, 344/178, 343/143,
+    362/241, 376/161, 388/215, 396/250, 412/282, 414/164, 422/226
+  }{%
+    \draw[grayring, line width=1.1pt] (\cx,\cy) circle [radius=18];
+  }
+  \draw[black, line width=1.5pt] (352.75,218.25) circle [radius=88.75];
+
+  % ---- bottom-left definitions ----
+  \tikzset{deflabel/.style={anchor=base west, inner sep=0pt}}
+  \node[deflabel] at (18,70.5) {\fontsize{13.5}{16}\selectfont $N$ number of primary particles $D_p$};
+  \node[deflabel] at (18,53.5) {\fontsize{13.5}{16}\selectfont Mass $M$};
+  \node[deflabel] at (18,36.5) {\fontsize{13.5}{16}\selectfont Volume $V$};
+  \node[deflabel] at (18,19.5) {\fontsize{13.5}{16}\selectfont Diameter $D$};
+  \node[deflabel] at (18,2.5)  {\fontsize{13.5}{16}\selectfont Fractal dimension $nf$};
+
+  % ---- bottom-right relations ----
+  \tikzset{formula/.style={anchor=base west, inner sep=0pt,
+    execute at begin node={\thickmuskip=1mu\medmuskip=0mu}}}
+  \node[formula] at (295,73.5) {\fontsize{13.5}{16}\selectfont$N=(D/D_p)^{nf}$};
+  \node[formula] at (295,43.5) {\fontsize{13.5}{16}\selectfont$M=\rho_s\,\pi/6\,D_p^{3}\,(D/D_p)^{nf}$};
+  \node[formula] at (295,14.5) {\fontsize{13.5}{16}\selectfont$\rho-\rho_w=(\rho_s-\rho_w)(D_p/D)^{3-nf}$};
+\end{tikzpicture}
+\end{document}

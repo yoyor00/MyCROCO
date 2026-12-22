@@ -3,8 +3,6 @@ sphinx-tabs
 sphinxcontrib.bibtex
 sphinx-book-theme
 matplotlib
-
-# For `make latexpdf`, the bundled sphinx.ext.imgconverter extension uses the
-# system `imagemagick` package to rasterize SVG to PNG (150 dpi, set by
-# image_conversion_dpi in conf.py), not vector PDF. If the CI image ImageMagick
-# policy blocks conversion, fall back to sphinxcontrib-svg2pdfconverter + cairosvg.
+# LaTeX builds convert SVG images to vector PDF with CairoSVG (no rasterization).
+sphinxcontrib-svg2pdfconverter
+cairosvg

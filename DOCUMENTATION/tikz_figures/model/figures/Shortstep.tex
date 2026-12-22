@@ -1,0 +1,39 @@
+% svg-size: 497x200
+% Barotropic time stepping: barotropic steps between m=0 (n) and m=M (n+1),
+% up to m=M*, with a brace spanning the barotropic sub-steps.
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  % nominal canvas: original bitmap 497x200 px (1 unit = 1 px, y up)
+  \useasboundingbox (0,0) rectangle (497,200);
+
+  % horizontal curly bracket above the barotropic steps (TikZ brace decoration)
+  \draw[decorate, decoration={brace, amplitude=49pt}, line width=1.4pt]
+    (82,116) -- (432,116);
+
+  % axis (y_px = 119.5 -> y = 80.5) with stealth arrow head
+  \draw[line width=2pt] (2,80.5) -- (480,80.5);
+  \fill (471,85) -- (491,80.5) -- (471,76) -- (476,80.5) -- cycle;
+
+  % short vertical ticks above the axis, every 10 px from m=0 to m=M*
+  \foreach \x in {82,92,...,432}{%
+    \draw[line width=1pt] (\x,80.5) -- (\x,100);
+  }
+
+  % long vertical lines at m=0 (x=82) and m=M (x=362)
+  \draw[line width=1.8pt] (82,61) -- (82,130);
+  \draw[line width=1.8pt] (362,61) -- (362,130);
+
+  % title
+  \node[anchor=base] at (257,175.5)
+    {\fontsize{24}{28}\selectfont Barotropic steps};
+
+  % time-level labels
+  \node[anchor=base] at (81.5,45.5) {\fontsize{16}{20}\selectfont$m=0$};
+  \node[anchor=base] at (81,20.5)   {\fontsize{16}{20}\selectfont$n$};
+  \node[anchor=base] at (361,45.5)  {\fontsize{16}{20}\selectfont$m=M$};
+  \node[anchor=base] at (361,20.5)  {\fontsize{16}{20}\selectfont$n+1$};
+  \node[anchor=base] at (430.5,45.5) {\fontsize{16}{20}\selectfont$m=M^*$};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,65 @@
+% svg-size: 1602x420
+% MPI domain decomposition along x: global domain split into subdomains
+% delimited by MPI boundaries (black vertical bars), with local index ranges
+% (Istr, lend) and cell/interfaces markers.
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble.tex}
+\definecolor{gridblue}{HTML}{3465A4}
+\definecolor{procblue}{HTML}{0000FF}
+\definecolor{procred}{HTML}{DC2300}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  % nominal canvas: original bitmap 1602x420 px (1 unit = 1 px, y up)
+  \useasboundingbox (0,0) rectangle (1602,420);
+
+  % ---- grid (y_px 225..336 -> y 195..84) ----
+  \foreach \x in {68.5, 191, 313.5, 436.5, 558, 680, 803, 926.5, 1050.5,
+                  1175, 1295, 1413.5, 1534}{%
+    \draw[gridblue, line width=7pt] (\x,195) -- (\x,84);
+  }
+  \draw[gridblue, line width=7pt] (68.5,195) -- (1534,195);
+  \draw[gridblue, line width=7pt] (68.5,84) -- (1534,84);
+
+  % ---- cell-center ellipses (black) ----
+  \foreach \x in {132.5, 261.5, 380.5, 502.5, 621.5, 750.5, 869.5, 987.5,
+                  1111.5, 1230.5, 1348.5, 1472.5}{%
+    \fill[black] (\x,139.5) ellipse [x radius=20, y radius=17];
+  }
+
+  % ---- interface ellipses (blue, internal boundaries) ----
+  \foreach \x in {191, 313.5, 436.5, 558, 680, 803, 926.5, 1050.5, 1175,
+                  1295, 1413.5}{%
+    \fill[procblue] (\x,139.5) ellipse [x radius=10, y radius=17];
+  }
+
+  % ---- process boundary ellipses (red) and outer red markers ----
+  \fill[procred] (68.5,135.5) ellipse [x radius=10.5, y radius=17];
+  \fill[procred] (1533.5,139.5) ellipse [x radius=10.5, y radius=17];
+  \fill[procred] (21.5,136) ellipse [x radius=21, y radius=17.5];
+  \fill[procred] (1580,140) ellipse [x radius=21, y radius=17.5];
+
+  % ---- MPI boundary bars (black vertical lines) ----
+  \draw[black, line width=2pt] (437,266) -- (437,1);
+  \draw[black, line width=10pt] (803,266) -- (803,1);
+  \draw[black, line width=2pt] (1175,266) -- (1175,2);
+
+  % ---- MPI boundary label and arrow ----
+  \node[anchor=base] at (807.5,376) {\fontsize{34}{38}\selectfont MPI Boundary};
+  \draw[line width=1.6pt, -{Stealth[length=14pt, width=10pt]}]
+    (803.5,352) -- (803.5,284);
+
+  % ---- local index labels ----
+  \tikzset{idxlabel/.style={anchor=base, inner sep=0pt,
+    font=\fontsize{22}{26}\selectfont}}
+  \node[idxlabel] at (139,230) {Istr=1};
+  \node[idxlabel] at (377.5,230) {lend};
+  \node[idxlabel] at (500.5,230) {Istr};
+  \node[idxlabel] at (731.5,248) {lend=};
+  \node[idxlabel] at (731.5,214) {Lmmpi};
+  \node[idxlabel] at (874.5,230) {Istr=1};
+  \node[idxlabel] at (1107.5,230) {lend};
+  \node[idxlabel] at (1228,230) {Istr};
+  \node[idxlabel] at (1483.5,242) {lend=};
+  \node[idxlabel] at (1483.5,208) {Lmmpi};
+\end{tikzpicture}
+\end{document}

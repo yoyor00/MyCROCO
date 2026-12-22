@@ -1,0 +1,51 @@
+% svg-size: 1280x290
+% Staggered (Arakawa-C) 1D grid: cell centers q_{i-3}..q_{i+2}, cell faces
+% drawn as tall ellipses, and the highlighted face q~_{i-1/2} (orange) with
+% the face velocity u_{i-1/2}.
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble.tex}
+\definecolor{gridline}{HTML}{404040}
+\definecolor{orangehl}{HTML}{F38D18}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  % nominal canvas: original bitmap 1280x290 px (1 unit = 1 px, y up)
+  \useasboundingbox (0,0) rectangle (1280,290);
+
+  % horizontal grid lines (y_px = 84.5 and 271.5)
+  \draw[gridline, line width=1.6pt] (19,205.5) -- (1251,205.5);
+  \draw[gridline, line width=1.6pt] (19,18.5) -- (1251,18.5);
+
+  % vertical cell faces: connector line, tall ellipse, connector line
+  \foreach \cx in {19, 224.5, 430, 840.5, 1046, 1251}{%
+    \draw[gridline, line width=1.6pt] (\cx,205.5) -- (\cx,188);
+    \draw[gridline, line width=1.6pt]
+      (\cx,109.5) ellipse [x radius=11, y radius=78.5];
+    \draw[gridline, line width=1.6pt] (\cx,31) -- (\cx,18.5);
+  }
+
+  % highlighted cell face at x = 635.5 (orange ellipse)
+  \draw[gridline, line width=1.6pt] (635.5,205.5) -- (635.5,188);
+  \draw[gridline, line width=1.6pt, fill=orangehl]
+    (635.5,109.5) ellipse [x radius=11, y radius=78.5];
+  \draw[gridline, line width=1.6pt] (635.5,31) -- (635.5,18.5);
+
+  % cell-center circles (y_px = 181.5, radius 27)
+  \foreach \cx in {123.5, 327, 532.5, 737.5, 943, 1148.5}{%
+    \draw[gridline, line width=1.6pt] (\cx,108.5) circle [radius=27];
+  }
+
+  % cell-center labels
+  \node[anchor=base] at (120.5,50) {\fontsize{32}{38}\selectfont$q_{i-3}$};
+  \node[anchor=base] at (326.5,50) {\fontsize{32}{38}\selectfont$q_{i-2}$};
+  \node[anchor=base] at (531.5,50) {\fontsize{32}{38}\selectfont$q_{i-1}$};
+  \node[anchor=base] at (737.5,50) {\fontsize{32}{38}\selectfont$q_{i}$};
+  \node[anchor=base] at (943.5,50) {\fontsize{32}{38}\selectfont$q_{i+1}$};
+  \node[anchor=base] at (1148,50) {\fontsize{32}{38}\selectfont$q_{i+2}$};
+
+  % highlighted face labels
+  \node[anchor=base, text=orangehl] at (654,250)
+    {\fontsize{34}{40}\selectfont$\widetilde{\mathbf{q}}_{i-\frac{1}{2}}$};
+  \node[anchor=base west] at (597,110)
+    {\fontsize{31}{37}\selectfont$u_{i-\frac{1}{2}}$};
+\end{tikzpicture}
+\end{document}

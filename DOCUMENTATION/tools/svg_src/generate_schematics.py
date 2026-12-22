@@ -4,9 +4,10 @@
 Writes SVGs beside the original bitmaps under DOCUMENTATION/source/.
 Style: transparent background, generic sans-serif font stack, explicit viewBox,
 no embedded rasters/external URLs/scripts. Shapes use solid fills only (no SVG
-strokes/patterns) because ImageMagick's built-in SVG renderer (used by Sphinx
-imgconverter for the LaTeX build when rsvg-convert is unavailable) does not
-render stroke attributes reliably. Verified with check_svg.py --render.
+strokes/patterns) because ImageMagick's built-in SVG renderer (used by
+check_svg.py --render) does not render stroke attributes reliably.
+Verified with check_svg.py --render. (TikZ-generated figures live in
+DOCUMENTATION/tikz_figures/ instead.)
 """
 import math
 from pathlib import Path
@@ -535,91 +536,6 @@ def build():
     g += "\n" + arrow_poly([(326, 315), (bx + px * 5, by + py * 5), (bx - px * 5, by - py * 5)], BLACK)
     out["model/figures/parallel/parallel_openmp.svg"] = svg(630, 407, g)
 
-    # --- grid_adv: 1D Arakawa-C stencil --------------------------------
-    # horizontal box lines only: the left/right boundary ellipses must not
-    # have a vertical line running through their centre
-    b = [line(15, 55, 1265, 55, "#404040", 2), line(15, 255, 1265, 255, "#404040", 2)]
-    xs = [15 + i * 1250 / 6.0 for i in range(7)]
-    for x in xs:
-        b.append(ellipse_ring(x, 155, 10, 98, "#404040", 2))
-    labels = ["i-3", "i-2", "i-1", "i", "i+1", "i+2"]
-    for i, lab in enumerate(labels):
-        cx = 15 + (i + 0.5) * 1250 / 6.0
-        b.append(ellipse_ring(cx, 155, 34, 34, "#404040", 2))
-        main_w = 22.0
-        sub_w = 0.56 * 24 * len(lab)
-        start = cx - (main_w + sub_w) / 2.0
-        b.append(text(start, 234, "q", 38, "start", style="italic"))
-        b.append(text(start + main_w - 2, 245, lab, 24, "start"))
-    mid = xs[3]
-    b.append(f'<ellipse cx="{mid:.1f}" cy="155" rx="12" ry="95" fill="{ORANGE}"/>')
-    # top interfacial value: q-tilde with subscript, centred over the orange face
-    main_w = 22.0
-    sub_w = 0.56 * 24 * len("i-1/2")
-    start = mid - (main_w + sub_w) / 2.0
-    b.append(text(start, 34, "q", 38, "start", ORANGE, style="italic"))
-    b.append(text(start + main_w - 2, 46, "i-1/2", 24, "start", ORANGE))
-    # tilde over the q
-    tx = start + main_w / 2.0
-    b.append(line(tx - 12, 14, tx - 4, 10, ORANGE, 2.2))
-    b.append(line(tx - 4, 10, tx + 4, 14, ORANGE, 2.2))
-    b.append(line(tx + 4, 14, tx + 12, 10, ORANGE, 2.2))
-    b.append(text(mid - 18, 172, "u", 34, "end", BLACK, style="italic"))
-    b.append(text(mid - 14, 183, "i-1/2", 22, "start"))
-    out["model/figures/grid_adv.svg"] = svg(1280, 290, "\n".join(b))
-
-    # --- Shortstep timeline --------------------------------------------
-    b = []
-    # axis with open arrowhead
-    b.append(line(2, 120, 480, 120, BLACK, 2.5))
-    b.append(line(478, 112, 492, 120, BLACK, 2.5))
-    b.append(line(492, 120, 478, 128, BLACK, 2.5))
-    # 36 ticks from m=0 to m=M* (x=82..432, spacing 10)
-    for i in range(36):
-        x = 82 + i * 10
-        b.append(line(x, 100, x, 120, BLACK, 1.4))
-    # taller vertical lines at m=0 and m=M (extend below the axis)
-    for x in (82, 362):
-        b.append(line(x, 70, x, 139, BLACK, 1.8))
-    # curly over-brace pointing up to "Barotropic steps"
-    brace_pts = []
-    brace_pts += sample_cubic((82, 90), (88, 74), (110, 63), (140, 60), 20)
-    brace_pts += sample_cubic((140, 60), (160, 58), (182, 61), (202, 65), 20)
-    brace_pts += sample_cubic((202, 65), (222, 64), (245, 56), (257, 47), 18)
-    brace_pts += sample_cubic((257, 47), (269, 56), (292, 63), (312, 65), 18)
-    brace_pts += sample_cubic((312, 65), (330, 64), (360, 58), (382, 61), 20)
-    brace_pts += sample_cubic((382, 61), (408, 62), (426, 74), (432, 93), 20)
-    b.append(curve_ribbon(brace_pts, BLACK, 1.6))
-    b.append(text(257, 36, "Barotropic steps", 24, "middle"))
-    b.append(text(82, 158, "m=0", 20, "middle", style="italic"))
-    b.append(text(82, 180, "n", 20, "middle", style="italic"))
-    b.append(text(372, 158, "m=M", 20, "middle", style="italic"))
-    b.append(text(372, 180, "n+1", 20, "middle", style="italic"))
-    b.append(text(431, 158, "m=M*", 20, "middle", style="italic"))
-    out["model/figures/Shortstep.svg"] = svg(497, 200, "\n".join(b))
-
-    # --- river_riverposition: land/water grid diagram ------------------
-    b = [rect(10, 15, 164, 359, "#d9d9d9"), rect(422, 15, 165, 359, "#d9d9d9")]
-    # vertical separating lines at the land/water boundaries
-    b.append(line(175.5, 15, 175.5, 374, "#404040", 1.8))
-    b.append(line(420.5, 15, 420.5, 374, "#404040", 1.8))
-    b.append(text(121, 64, "land", 18, "middle"))
-    b.append(text(301, 64, "water", 18, "middle"))
-    b.append(text(478, 64, "land", 18, "middle"))
-    # horizontal grid lines interrupted by the v labels
-    for y in (97.5, 319.5):
-        b.append(line(48, y, 262, y, "#404040", 1.8))
-        b.append(line(339, y, 553, y, "#404040", 1.8))
-    b.append(rich_text(278, 106, [("v", "n"), ("i,j+1", "sub")], 28, italic=True))
-    b.append(rich_text(278, 327, [("v", "n"), ("i,j", "sub")], 28, italic=True))
-    b.append(rich_text(281, 220, [("\u03c1", "n"), ("i,j", "sub")], 26, italic=True))
-    b.append(block_arrow_h(138, 197, 182, 18, 17, 31, "#5b9bd5"))
-    b.append(block_arrow_h(460, 400, 180.5, 17, 18, 31, "#5b9bd5"))
-    b.append(text(104, 190, "(a)", 18, "start", "#1f4e79"))
-    b.append(text(471, 190, "(b)", 18, "start", "#1f4e79"))
-    b.append(rich_text(169, 220, [("u", "n"), ("i,j", "sub")], 26, italic=True))
-    b.append(rich_text(395, 220, [("u", "n"), ("i+1,j", "sub")], 26, italic=True))
-    out["model/figures/river_riverposition.svg"] = svg(600, 396, "\n".join(b))
 
     # --- Metropolis_3 fish move cross ----------------------------------
     b = [rect_outline(125, 158, 157, 97, BLACK, 2),
@@ -640,66 +556,6 @@ def build():
           text(560, 107, "Final position of the fish", 18)]
     out["model/figures/foil/Metropolis_3.svg"] = svg(798, 371, "\n".join(b))
 
-    # --- weno5z stencil -------------------------------------------------
-    b = []
-    axis_y = 566
-    b.append(line(12, axis_y, 1180, axis_y, BLACK, 3))
-    b.append(arrow_poly([(1178, axis_y - 13), (1222, axis_y), (1178, axis_y + 13)], WHITE))
-    b.append(line(1178, axis_y - 13, 1222, axis_y, BLACK, 3))
-    b.append(line(1222, axis_y, 1178, axis_y + 13, BLACK, 3))
-    b.append(line(1178, axis_y + 13, 1178, axis_y - 13, BLACK, 3))
-    nodes = [(193, 80), (397, 260), (608, 337), (807, 154), (1009, 259)]
-    subs = ["i-3", "i-2", "i-1", "i", "i+1"]
-    # small intermediate ticks
-    for x in (88, 300, 504, 708, 909, 1092, 1180):
-        b.append(line(x, axis_y - 14, x, axis_y + 14, BLACK, 3))
-    for (x, y), lab in zip(nodes, subs):
-        b.append(dashed_line(x, y + 14, x, axis_y - 12, BLACK, 1.6, 9, 6))
-        b.append(circle_ring(x, y, 13, "#404040", 2))
-        # cross on axis
-        b.append(line(x - 9, axis_y - 9, x + 9, axis_y + 9, BLACK, 2.5))
-        b.append(line(x - 9, axis_y + 9, x + 9, axis_y - 9, BLACK, 2.5))
-    # curves
-    purple = (sample_cubic((193, 80), (255, 135), (325, 215), (397, 260), 18)
-              + sample_cubic((397, 260), (465, 300), (540, 330), (608, 337), 18)
-              + sample_cubic((608, 337), (645, 337), (675, 322), (705, 300), 12))
-    red = (sample_cubic((397, 260), (470, 305), (540, 334), (608, 337), 18)
-           + sample_cubic((608, 337), (655, 325), (690, 275), (705, 266), 14)
-           + sample_cubic((705, 266), (740, 235), (775, 185), (807, 154), 14))
-    gray = (sample_cubic((608, 337), (650, 295), (680, 245), (705, 225), 14)
-            + sample_cubic((705, 225), (740, 195), (775, 160), (807, 154), 14)
-            + sample_cubic((807, 154), (860, 168), (925, 215), (1009, 259), 18))
-    b.append(curve_ribbon(purple, "#5b2c8d", 5.5))
-    b.append(curve_ribbon(red, "#c00000", 5.5))
-    b.append(curve_ribbon(gray, "#7f7f7f", 5.5))
-    # blue interfacial line, arrows and dots
-    xm = 705
-    b.append(dashed_line(xm, 145, xm, 600, "#0000ff", 2.2, 9, 6))
-    b.append(v_arrow(xm, 130, 178, "#0000ff", 3, 12))
-    b.append(v_arrow(xm, 655, 600, "#0000ff", 3, 12))
-    for y in (225, 266, 300):
-        b.append(f'<circle cx="{xm}" cy="{y}" r="7" fill="#7f7f7f"/>')
-    # q labels
-    qpos = [(193, 80, 150, 45), (397, 260, 355, 220), (608, 337, 612, 372),
-            (807, 154, 797, 100), (1009, 259, 995, 215)]
-    for (nx, ny, qx, qy), lab in zip(qpos, subs):
-        b.append(mlabel(qx, qy, "q", lab, 38))
-    # x labels
-    xpos = [(193, 615, "i-3"), (397, 615, "i-2"), (608, 615, "i-1"),
-            (807, 615, "i"), (1009, 615, "i+1")]
-    for x, y, lab in xpos:
-        b.append(mlabel(x, y, "x", lab, 36))
-    # blue interfacial labels
-    b.append(text(xm - 38, 78, "q", 40, "start", "#0000ff", style="italic"))
-    b.append(text(xm + 3, 92, "k-1/2", 25, "start", "#0000ff"))
-    # tilde over q
-    tx = xm - 22
-    b.append(line(tx - 12, 42, tx - 4, 36, "#0000ff", 2.5))
-    b.append(line(tx - 4, 36, tx + 4, 42, "#0000ff", 2.5))
-    b.append(line(tx + 4, 42, tx + 12, 36, "#0000ff", 2.5))
-    b.append(text(xm - 30, 678, "x", 36, "start", "#0000ff", style="italic"))
-    b.append(text(xm + 12, 692, "i-1/2", 24, "start", "#0000ff"))
-    out["model/figures/weno5z.svg"] = svg(1280, 760, "\n".join(b))
 
     # --- river_dsrc_qbardir: four masked-cell diagrams + warning -------
     b = [text(480, 110, "qbar dir = 1", 44, "middle"),
@@ -763,10 +619,18 @@ def build():
     b.append(hatch_rect(112, 104, 1999, 76, STEEL, spacing=17, thickness=7))
     b.append(hatch_rect(112, 420, 1999, 72, STEEL, spacing=17, thickness=7))
     b.append(hatch_rect(1706, 180, 405, 240, STEEL, spacing=17, thickness=7))
-    # orange hatching strips
-    for xa, xb in [(443, 687), (704, 938), (955, 1199), (1216, 1444), (1461, 1690)]:
-        b.append(hatch_rect(xa, 179, xb - xa, 82, "#e88c45", spacing=16, thickness=7))
-        b.append(hatch_rect(xa, 341, xb - xa, 82, "#e88c45", spacing=16, thickness=7))
+    # orange hatching strips: the left group (Reduc_u = 0.5) has thinner
+    # strips, the right group (Reduc_u = 0.25) extends closer to the centre
+    # (x0, x1, top y, top h, bottom y, bottom h)
+    for xa, xb, yt, ht, yb, hb in [
+        (443, 687, 180, 49, 369, 53),
+        (704, 938, 180, 49, 369, 53),
+        (955, 1199, 180, 49, 369, 53),
+        (1216, 1444, 180, 79, 343, 79),
+        (1461, 1690, 180, 79, 343, 79),
+    ]:
+        b.append(hatch_rect(xa, yt, xb - xa, ht, "#e88c45", spacing=16, thickness=7))
+        b.append(hatch_rect(xa, yb, xb - xa, hb, "#e88c45", spacing=16, thickness=7))
     # grid lines on top
     b.append(rect(112, 104, 5, 388, DARK))
     b.append(rect(2107, 104, 5, 388, DARK))
@@ -794,250 +658,8 @@ def build():
     b.append(text(1158, 685, "Reduc_u = 0.25", 68))
     out["model/figures/river_reducsection.svg"] = svg(W, H, "\n".join(b))
 
-    # --- nesting_timestepping: coarse/fine interpolation ----------------
-    b = [line(0, 21, 384, 21, BLACK, 2), line(0, 157, 400, 157, BLACK, 2)]
-    b += [circle_ring(392, 21, 8, BLACK, 2), circle_ring(111, 157, 8, BLACK, 2),
-          circle_ring(254, 157, 8, BLACK, 2), circle_ring(392, 157, 8, BLACK, 2)]
-    curves = [
-        ((0, 21), (20, 95), (65, 140), (105, 150)),
-        ((0, 21), (75, 75), (175, 133), (247, 151)),
-        ((384, 23), (300, 55), (165, 118), (118, 150)),
-        ((384, 23), (350, 60), (300, 118), (262, 151)),
-    ]
-    for p0, p1, p2, p3 in curves:
-        b.append(curve_with_arrow(sample_cubic(p0, p1, p2, p3, 26), BLACK, 1.6, 7))
-    # dashed update arrow from bottom-right circle up to top-right circle
-    dashed = sample_cubic((393, 149), (428, 112), (428, 62), (400, 29), 26)
-    for i in range(0, len(dashed) - 1, 2):
-        b.append(line(dashed[i][0], dashed[i][1], dashed[i + 1][0], dashed[i + 1][1], BLACK, 1.5))
-    (x1, y1), (x2, y2) = dashed[-2], dashed[-1]
-    dx, dy = x2 - x1, y2 - y1
-    L = math.hypot(dx, dy) or 1.0
-    ux, uy = dx / L, dy / L
-    px, py = -uy, ux
-    bx, by = x2 - ux * 9, y2 - uy * 9
-    b.append(arrow_poly([(x2, y2), (bx + px * 4.5, by + py * 4.5), (bx - px * 4.5, by - py * 4.5)], BLACK))
-    b.append(text(190, 15, "\u0394t0", 15, "middle", style="italic"))
-    for x in (60, 200, 335):
-        b.append(text(x, 150, "\u0394t1", 15, "middle", style="italic"))
-    # legend (keep text fully inside the 582-px canvas)
-    lsize = 13
-    lw = max(_measure("Interpolation", lsize), _measure("Update", lsize))
-    tx = 582 - 10 - lw
-    ax1 = tx - 8
-    ax0 = ax1 - 48
-    b.append(h_arrow(ax0, ax1, 48, BLACK, 1.6, 7))
-    b.append(text(tx, 53, "Interpolation", lsize))
-    for x in range(int(ax0), int(ax1) - 2, 10):
-        b.append(line(x, 110, min(x + 6, ax1 - 2), 110, BLACK, 1.6))
-    b.append(arrow_poly([(ax1, 110), (ax1 - 9, 104), (ax1 - 9, 116)], BLACK))
-    b.append(text(tx, 115, "Update", lsize))
-    out["model/figures/nesting_timestepping.svg"] = svg(582, 166, "\n".join(b))
-
-    # --- filters: clean two-panel bar plot -------------------------------
-    b = []
-    b.append(rect(5, 4, 627, 252, "#dedede"))
-    b.append(rect(649, 4, 627, 252, "#dedede"))
-    # axes
-    b.append(line(21, 4, 21, 212, BLACK, 2))
-    b.append(line(21, 212, 631, 212, BLACK, 2))
-    b.append(line(669, 4, 669, 212, BLACK, 2))
-    b.append(line(669, 212, 1276, 212, BLACK, 2))
-    for x in (431, 613):
-        b.append(line(x, 212, x, 218, BLACK, 2))
-    for x in (1080, 1245):
-        b.append(line(x, 212, x, 218, BLACK, 2))
-    # left bars: (x0, x1, top, bottom)
-    left_bars = [
-        (31, 44, 212, 217), (48, 61, 212, 219), (65, 78, 212, 220),
-        (82, 95, 212, 219), (99, 112, 212, 215), (116, 129, 209, 212),
-        (129, 143, 208, 212), (146, 159, 202, 212), (163, 176, 195, 212),
-        (179, 192, 187, 212), (196, 208, 178, 212), (212, 225, 168, 212),
-        (228, 241, 158, 212), (244, 258, 146, 212), (261, 274, 134, 212),
-        (278, 290, 121, 212), (294, 307, 108, 212), (310, 323, 94, 212),
-        (327, 340, 80, 212), (343, 356, 67, 212), (359, 372, 54, 212),
-        (376, 388, 42, 212), (392, 405, 31, 212), (408, 421, 22, 212),
-        (424, 438, 15, 212), (441, 454, 10, 212), (457, 471, 8, 212),
-        (474, 487, 11, 212), (490, 503, 17, 212), (506, 520, 30, 212),
-        (523, 536, 48, 212), (540, 552, 74, 212), (556, 568, 109, 212),
-        (572, 585, 154, 212), (588, 601, 209, 212),
-    ]
-    right_bars = [
-        (679, 692, 83), (696, 709, 83), (713, 725, 83), (728, 742, 83),
-        (745, 758, 82), (762, 774, 82), (778, 791, 82), (795, 807, 82),
-        (811, 824, 82), (827, 840, 84), (843, 856, 85), (860, 873, 86),
-        (876, 889, 88), (893, 906, 91), (909, 922, 93), (925, 938, 96),
-        (942, 955, 100), (958, 971, 105), (975, 987, 109), (991, 1004, 114),
-        (1008, 1020, 120), (1024, 1036, 127), (1040, 1053, 134), (1056, 1069, 141),
-        (1072, 1086, 149), (1089, 1102, 157), (1105, 1118, 165), (1122, 1135, 172),
-        (1138, 1151, 181), (1154, 1168, 189), (1171, 1184, 197), (1188, 1200, 203),
-        (1204, 1216, 208),
-    ]
-    for x0, x1, top, bot in left_bars:
-        w = max(2, x1 - x0 - 1)
-        b.append(rect(x0 + 1, top, w, bot - top, "#4d4d4d"))
-        b.append(rect(x0 + 2, top + 1, max(1, w - 2), max(1, bot - top - 2), "#999999"))
-    for x0, x1, top in right_bars:
-        w = max(2, x1 - x0 - 1)
-        b.append(rect(x0 + 1, top, w, 212 - top, "#4d4d4d"))
-        b.append(rect(x0 + 2, top + 1, max(1, w - 2), max(1, 212 - top - 2), "#e89294"))
-    # angle-bracket expectation symbols (drawn as lines; font may lack glyphs)
-    b.append(line(338, 6, 324, 24, BLACK, 2.5))
-    b.append(line(324, 24, 338, 42, BLACK, 2.5))
-    b.append(line(378, 6, 392, 24, BLACK, 2.5))
-    b.append(line(392, 24, 378, 42, BLACK, 2.5))
-    b.append(f'<circle cx="358" cy="25" r="3" fill="{BLACK}"/>')
-    b.append(line(985, 54, 978, 68, BLACK, 2))
-    b.append(line(978, 68, 985, 82, BLACK, 2))
-    b.append(line(992, 56, 986, 68, BLACK, 2))
-    b.append(line(986, 68, 992, 80, BLACK, 2))
-    b.append(line(1017, 54, 1024, 68, BLACK, 2))
-    b.append(line(1024, 68, 1017, 82, BLACK, 2))
-    b.append(line(1010, 56, 1016, 68, BLACK, 2))
-    b.append(line(1016, 68, 1010, 80, BLACK, 2))
-    b.append(f'<circle cx="1001" cy="68" r="2.5" fill="{BLACK}"/>')
-    b.append(text(24, 244, "m=0", 20, "middle", style="italic"))
-    b.append(text(431, 244, "m=M", 20, "middle", style="italic"))
-    b.append(text(613, 244, "m=M*", 20, "middle", style="italic"))
-    b.append(text(671, 244, "m=0", 20, "middle", style="italic"))
-    b.append(text(1080, 244, "m=M", 20, "middle", style="italic"))
-    b.append(text(1245, 244, "m=M*", 20, "middle", style="italic"))
-    out["model/figures/filters.svg"] = svg(1280, 261, "\n".join(b))
 
 
-    # --- MUSTANG flocmod Figure_01: discrete class redistribution -------
-    b = []
-    # axis with dashed/solid sections and class ticks
-    for xa, xb in [(0, 7), (12, 18), (24, 30), (36, 38)]:
-        b.append(line(xa, 190, xb, 190, BLACK, 2))
-    for xa, xb in [(42, 188), (239, 385), (435, 701)]:
-        b.append(line(xa, 190, xb, 190, BLACK, 2))
-    for xa, xb in [(194, 200), (206, 212), (218, 224), (229, 232),
-                   (391, 397), (402, 408), (414, 420), (426, 429),
-                   (706, 712), (718, 724), (730, 736), (742, 744)]:
-        b.append(line(xa, 190, xb, 190, BLACK, 2))
-    for x in (114, 312, 508, 628):
-        b.append(line(x, 170, x, 210, BLACK, 2))
-    # smooth floc silhouettes traced from the original PNG
-    for blob_path in [
-        "M 112 110 C 113.7 110.2 118.0 110.8 119 112 C 120.0 113.2 119.0 115.0 118 117 C 117.0 119.0 113.8 122.0 113 124 C 112.2 126.0 112.2 127.8 113 129 C 113.8 130.2 117.0 130.2 118 131 C 119.0 131.8 121.2 133.0 119 134 C 116.8 135.0 107.7 137.3 105 137 C 102.3 136.7 102.8 133.5 103 132 C 103.2 130.5 105.3 130.0 106 128 C 106.7 126.0 106.2 121.8 107 120 C 107.8 118.2 110.7 118.5 111 117 C 111.3 115.5 108.8 112.2 109 111 C 109.2 109.8 110.3 109.8 112 110 Z",
-        "M 299 112 C 300.5 111.2 302.0 112.2 303 113 C 304.0 113.8 303.2 116.7 305 117 C 306.8 117.3 310.0 115.2 314 115 C 318.0 114.8 326.5 113.5 329 116 C 331.5 118.5 328.2 127.0 329 130 C 329.8 133.0 333.2 133.0 334 134 C 334.8 135.0 335.0 135.0 334 136 C 333.0 137.0 330.3 139.0 328 140 C 325.7 141.0 322.0 140.5 320 142 C 318.0 143.5 317.8 148.0 316 149 C 314.2 150.0 311.5 149.3 309 148 C 306.5 146.7 303.5 141.8 301 141 C 298.5 140.2 295.8 144.0 294 143 C 292.2 142.0 290.3 136.7 290 135 C 289.7 133.3 291.3 135.8 292 133 C 292.7 130.2 292.8 121.5 294 118 C 295.2 114.5 297.5 112.8 299 112 Z",
-        "M 445 35 C 447.8 34.2 457.7 36.0 461 37 C 464.3 38.0 463.3 40.7 465 41 C 466.7 41.3 469.7 39.0 471 39 C 472.3 39.0 472.5 39.5 473 41 C 473.5 42.5 472.8 47.0 474 48 C 475.2 49.0 478.0 46.8 480 47 C 482.0 47.2 485.0 46.3 486 49 C 487.0 51.7 485.7 60.7 486 63 C 486.3 65.3 487.2 62.2 488 63 C 488.8 63.8 491.0 66.7 491 68 C 491.0 69.3 490.5 69.8 488 71 C 485.5 72.2 478.5 73.3 476 75 C 473.5 76.7 474.5 80.0 473 81 C 471.5 82.0 469.7 82.3 467 81 C 464.3 79.7 459.2 73.8 457 73 C 454.8 72.2 455.2 75.7 454 76 C 452.8 76.3 451.2 75.8 450 75 C 448.8 74.2 447.0 74.7 447 71 C 447.0 67.3 450.0 56.0 450 53 C 450.0 50.0 447.7 53.3 447 53 C 446.3 52.7 446.2 52.5 446 51 C 445.8 49.5 446.3 45.5 446 44 C 445.7 42.5 444.2 43.5 444 42 C 443.8 40.5 442.2 35.8 445 35 Z",
-    ]:
-        b.append(f'<path fill="{BLACK}" d="{blob_path}"/>')
-    # curved arrows
-    a1 = sample_cubic((122, 108), (170, 50), (300, 35), (420, 42), 30)
-    b.append(curve_with_arrow(a1, BLACK, 1.8, 10, 4.2))
-    a2 = sample_cubic((312, 100), (350, 70), (380, 55), (425, 48), 24)
-    b.append(curve_with_arrow(a2, BLACK, 1.8, 10, 4.2))
-    a3 = sample_cubic((485, 72), (540, 85), (560, 105), (560, 135), 24)
-    b.append(curve_with_arrow(a3, BLACK, 1.8, 10, 4.2))
-    a4 = sample_cubic((555, 140), (540, 150), (520, 160), (512, 178), 18)
-    b.append(curve_with_arrow(a4, BLACK, 1.8, 10, 4.2))
-    a5 = sample_cubic((565, 140), (590, 150), (610, 160), (620, 178), 18)
-    b.append(curve_with_arrow(a5, BLACK, 1.8, 10, 4.2))
-    # labels
-    b.append(text(465, 18, "m(i)+m(j)", 20, "middle"))
-    # left formula
-    lsize = 12
-    lnum = "m(i)+m(j)-m(k)"
-    lden = "m(k+1)-m(k)"
-    lw = _measure("(m(i)+m(j))*", lsize)
-    lfw = max(_measure(lnum, lsize), _measure(lden, lsize)) + 4
-    lx = 315
-    b.append(text(lx, 168, "(m(i)+m(j))*", lsize, "start"))
-    lb0 = lx + lw + 4
-    lb1 = lb0 + lfw
-    b.append(line(lb0, 163, lb1, 163, BLACK, 1.3))
-    b.append(text((lb0 + lb1) / 2, 157, lnum, lsize, "middle"))
-    b.append(text((lb0 + lb1) / 2, 179, lden, lsize, "middle"))
-    # right formula (kept inside the 793-px canvas)
-    rsize = 9
-    rnum = "m(k+1)-m(i)+m(j)"
-    rden = "m(k+1)-m(k)"
-    rw = _measure("(m(i)+m(j))*", rsize)
-    rfw = max(_measure(rnum, rsize), _measure(rden, rsize)) + 4
-    rx = 793 - 8 - (rw + 4 + rfw)
-    b.append(text(rx, 168, "(m(i)+m(j))*", rsize, "start"))
-    rb0 = rx + rw + 4
-    rb1 = rb0 + rfw
-    b.append(line(rb0, 163, rb1, 163, BLACK, 1.1))
-    b.append(text((rb0 + rb1) / 2, 157, rnum, rsize, "middle"))
-    b.append(text((rb0 + rb1) / 2, 179, rden, rsize, "middle"))
-    for cx, name, d, v, m in [
-        (110, "class i", "D(i)", "V(i)", "m(i)"),
-        (310, "class j", "D(j)", "V(j)", "m(j)"),
-        (508, "class k", "D(k)", "V(k)", "m(k)"),
-        (628, "class k+1", "D(k+1)", "V(k+1)", "m(k+1)"),
-    ]:
-        b.append(text(cx, 226, name, 20, "middle"))
-        b.append(text(cx, 248, d, 20, "middle"))
-        b.append(text(cx, 270, v, 20, "middle"))
-        b.append(text(cx, 292, m, 20, "middle"))
-    out["model/figures/mustang/flocmod/Figure_01.svg"] = svg(793, 304, "\n".join(b))
-
-
-    # --- MUSTANG flocmod Figure_02: fractal approach ---------------------
-    b = []
-    b.append(text(107, 24, "Real floc", 20, "middle"))
-    b.append(text(370, 16, "Real floc diameter", 20, "middle"))
-    b.append(text(370, 42, "(Fractal approach)", 20, "middle"))
-    # Dp double arrow
-    b.append(math_text(160, 88, [("i", "D"), ("subi", "p")], 16))
-    b.append(line(144, 102, 178, 102, BLACK, 2))
-    b.append(arrow_poly([(140, 102), (150, 97), (150, 107)], BLACK))
-    b.append(arrow_poly([(182, 102), (172, 97), (172, 107)], BLACK))
-    # D double arrow
-    b.append(math_text(352, 82, [("i", "D")], 16))
-    b.append(line(270, 102, 440, 102, BLACK, 2))
-    b.append(arrow_poly([(265, 102), (276, 96), (276, 108)], BLACK))
-    b.append(arrow_poly([(445, 102), (434, 96), (434, 108)], BLACK))
-    # left cluster of primary-particle circles
-    r = 19
-    for cx, cy in [
-        (78, 148), (112, 133), (83, 181), (113, 167), (140, 178), (163, 168),
-        (148, 200), (177, 210), (92, 214), (150, 233), (95, 238), (35, 230),
-        (62, 225), (85, 255), (135, 258), (160, 255), (95, 278),
-    ]:
-        b.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="white"/>')
-        b.append(ellipse_ring(cx, cy, r, r, BLACK, 2))
-    # right: light gray primary circles fully inside the big floc
-    for dx, dy in [
-        (-17, -66), (-52, -42), (13, -57), (-30, -25), (32, -28), (-72, 28),
-        (2, -12), (-28, 12), (18, 15), (52, 8), (-45, 36), (-5, 36),
-        (34, 38), (66, -12), (-20, 74), (20, 74), (72, 38), (-76, 5),
-    ]:
-        cx, cy = 357 + dx, 220 + dy
-        b.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="white"/>')
-        b.append(ellipse_ring(cx, cy, r, r, "#c8c8c8", 2))
-    # big floc outline
-    b.append(ellipse_ring(357, 220, 90, 90, BLACK, 2.5))
-    # bottom-left legend
-    b.append(rich_text(20, 362, [("N number of primary particles D", "n"), ("p", "sub")], 15))
-    b.append(text(20, 378, "Mass M", 15, "start"))
-    b.append(text(20, 394, "Volume V", 15, "start"))
-    b.append(text(20, 410, "Diameter D", 15, "start"))
-    b.append(text(20, 426, "Fractal dimension nf", 15, "start"))
-    # bottom-right formulas (LaTeX-like layout)
-    b.append(math_text(295, 362, [
-        ("i", "N"), ("n", "="), ("n", "("), ("i", "D"), ("n", "/"), ("i", "D"),
-        ("subi", "p"), ("n", ")"), ("supi", "nf"),
-    ], 15))
-    b.append(math_text(295, 390, [
-        ("i", "M"), ("n", "="), ("i", "\u03c1"), ("subi", "s"), ("sp", "0.22"),
-        ("i", "\u03c0"), ("n", "/"), ("n", "6"), ("sp", "0.28"),
-        ("i", "D"), ("subsup", "p", "3", True, False), ("sp", "0.22"),
-        ("n", "("), ("i", "D"), ("n", "/"), ("i", "D"), ("subi", "p"),
-        ("n", ")"), ("supi", "nf"),
-    ], 15))
-    b.append(math_text(295, 418, [
-        ("i", "\u03c1"), ("n", "-"), ("i", "\u03c1"), ("subi", "w"), ("n", "="),
-        ("n", "("), ("i", "\u03c1"), ("subi", "s"), ("n", "-"), ("i", "\u03c1"),
-        ("subi", "w"), ("n", ")"), ("sp", "0.22"), ("n", "("), ("i", "D"),
-        ("subi", "p"), ("n", "/"), ("i", "D"), ("n", ")"),
-        ("supn", "3-"), ("supi", "nf"),
-    ], 15))
-    out["model/figures/mustang/flocmod/Figure_02.svg"] = svg(491, 429, "\n".join(b))
 
     return out
 

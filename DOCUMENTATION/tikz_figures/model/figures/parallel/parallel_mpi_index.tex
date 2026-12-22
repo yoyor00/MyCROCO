@@ -1,0 +1,67 @@
+% svg-size: 1669x250
+% MPI local/global index conventions: three neighbouring subdomains with
+% IstrR/IendR (received), IstrU (updated) and Istr/Iend (local) index labels.
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble.tex}
+\definecolor{gridblue}{HTML}{3465A4}
+\definecolor{labelblue}{HTML}{0066CC}
+\definecolor{labelgreen}{HTML}{008000}
+\definecolor{labelpink}{HTML}{FF3366}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  % nominal canvas: original bitmap 1669x250 px (1 unit = 1 px, y up)
+  \useasboundingbox (0,0) rectangle (1669,250);
+
+  % ---- grid: three 3-cell blocks (y_px 7.5..158.5 -> y 242.5..91.5) ----
+  \foreach \x in {115.5, 255.5, 395.5, 534.5, 611.5, 751.5, 891.5, 1031.5,
+                  1137.5, 1277.5, 1416.5, 1556.5}{%
+    \draw[gridblue, line width=6pt] (\x,242.5) -- (\x,91.5);
+  }
+  \foreach \xa/\xb in {115.5/534.5, 611.5/1031.5, 1137.5/1556.5}{%
+    \draw[gridblue, line width=6pt] (\xa,242.5) -- (\xb,242.5);
+    \draw[gridblue, line width=6pt] (\xa,91.5) -- (\xb,91.5);
+  }
+
+  % ---- boundary ellipses (black) ----
+  \foreach \x/\y in {258/173.5, 612/172, 1138/172}{%
+    \fill[black] (\x,\y) ellipse [x radius=11.5, y radius=29];
+  }
+
+  % ---- cell/interface circles (black) ----
+  \foreach \x in {63, 193, 476.5}{%
+    \fill[black] (\x,167.5) circle [radius=23];
+  }
+  \foreach \x in {683.5, 966.5, 1208.5, 1480.5, 1598.5}{%
+    \fill[black] (\x,166) circle [radius=23];
+  }
+
+  % ---- index labels (bold serif) ----
+  \tikzset{idxlabel/.style={anchor=base, inner sep=0pt,
+    font=\bfseries\fontsize{25}{30}\selectfont}}
+  % received indices (blue)
+  \node[idxlabel, text=labelblue] at (53.5,205.5) {IstrR};
+  \node[idxlabel, text=labelblue] at (697,204) {IstrR};
+  \node[idxlabel, text=labelblue] at (1217,204) {IstrR};
+  \node[idxlabel, text=labelblue] at (479,199.5) {IendR};
+  \node[idxlabel, text=labelblue] at (969,199) {IendR};
+  \node[idxlabel, text=labelblue] at (1607,199) {IendR};
+  % updated indices (green)
+  \node[idxlabel, text=labelgreen] at (259.5,205) {IstrU};
+  \node[idxlabel, text=labelgreen] at (614.5,204) {IstrU};
+  \node[idxlabel, text=labelgreen] at (1133.5,204) {IstrU};
+  % local indices (pink)
+  \node[idxlabel, text=labelpink] at (189.5,110.5) {Istr};
+  \node[idxlabel, text=labelpink] at (691.5,109) {Istr};
+  \node[idxlabel, text=labelpink] at (1211.5,109) {Istr};
+  \node[idxlabel, text=labelpink] at (473,111.5) {Iend};
+  \node[idxlabel, text=labelpink] at (963.5,110) {Iend};
+  \node[idxlabel, text=labelpink] at (1471,110) {Iend};
+  % ---- global cell indices (serif) ----
+  \tikzset{cidxlabel/.style={anchor=base, inner sep=0pt,
+    font=\fontsize{34}{40}\selectfont}}
+  \foreach \x/\t in {57/0, 193/1, 322.5/2, 463/3, 676.5/4, 829.5/5, 960/6,
+                     1214/7, 1344/8, 1492/9, 1597/10}{%
+    \node[cidxlabel] at (\x,30) {\t};
+  }
+\end{tikzpicture}
+\end{document}

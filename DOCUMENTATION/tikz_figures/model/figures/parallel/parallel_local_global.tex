@@ -1,0 +1,90 @@
+% svg-size: 1609x860
+% MPI domain decomposition: local (per-MPI-process) index ranges stacked on
+% three rows, with the local/global index relation
+% i_global = i_local + iminmpi - 1.
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble.tex}
+\definecolor{gridblue}{HTML}{3465A4}
+\definecolor{procblue}{HTML}{0000FF}
+\definecolor{procred}{HTML}{DC2300}
+\definecolor{formulabg}{HTML}{E6E6E6}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  % nominal canvas: original bitmap 1609x860 px (1 unit = 1 px, y up)
+  \useasboundingbox (0,0) rectangle (1609,860);
+
+  % ---- row 1: x 87.5..1073.5, y_px 62.5..213.5 (y 797.5..646.5) ----
+  \foreach \x in {87.5, 227.5, 367.5, 508.5, 649.5, 791.5, 933.5, 1073.5}{%
+    \draw[gridblue, line width=6pt] (\x,797.5) -- (\x,646.5);
+  }
+  \draw[gridblue, line width=6pt] (87.5,797.5) -- (1073.5,797.5);
+  \draw[gridblue, line width=6pt] (87.5,646.5) -- (1073.5,646.5);
+
+  % ---- row 2: x 514.5..1500.5, y_px 251.5..402.5 (y 608.5..457.5) ----
+  \foreach \x in {514.5, 654.5, 794.5, 934.5, 1076.5, 1218.5, 1359.5, 1500.5}{%
+    \draw[gridblue, line width=6pt] (\x,608.5) -- (\x,457.5);
+  }
+  \draw[gridblue, line width=6pt] (514.5,608.5) -- (1500.5,608.5);
+  \draw[gridblue, line width=6pt] (514.5,457.5) -- (1500.5,457.5);
+
+  % ---- row 3: x 94.5..1500.5, y_px 564.5..715.5 (y 295.5..144.5) ----
+  \foreach \x in {94.5, 234.5, 375.5, 515.5, 654.5, 794.5, 934.5, 1076.5,
+                  1218.5, 1359.5, 1500.5}{%
+    \draw[gridblue, line width=6pt] (\x,295.5) -- (\x,144.5);
+  }
+  \draw[gridblue, line width=6pt] (94.5,295.5) -- (1500.5,295.5);
+  \draw[gridblue, line width=6pt] (94.5,144.5) -- (1500.5,144.5);
+
+  % ---- cell-center circles (black) ----
+  \foreach \x in {165, 301.5, 448.5, 584.5, 720.5, 862.5, 998}{%
+    \fill[black] (\x,722.25) circle [radius=22.75];
+  }
+  \foreach \x in {591.5, 728, 875.5, 1011.5, 1147, 1288.5, 1424.5}{%
+    \fill[black] (\x,533.25) circle [radius=22.75];
+  }
+  \foreach \x in {168.5, 315.5, 451.5, 591.5, 728, 875.5, 1011.5, 1147,
+                  1288.5, 1424.5}{%
+    \fill[black] (\x,220.25) circle [radius=22.75];
+  }
+
+  % ---- interface markers (ellipses) ----
+  \foreach \x in {224.5, 366, 508, 649.5, 791.5, 933}{%
+    \fill[procblue] (\x,722.25) ellipse [x radius=11.5, y radius=22.5];
+  }
+  \foreach \x in {514, 656, 797.5, 939.5, 1081, 1217, 1359}{%
+    \fill[procblue] (\x,533) ellipse [x radius=11.5, y radius=22.5];
+  }
+  \foreach \x in {238, 380, 515, 656, 797.5, 939.5, 1081, 1217, 1359}{%
+    \fill[procblue] (\x,220.25) ellipse [x radius=11.5, y radius=22.5];
+  }
+
+  % ---- process boundary markers (red) ----
+  \foreach \x/\y in {88.5/722.5, 1500/533, 94.5/214.5, 1500/220}{%
+    \fill[procred] (\x,\y) ellipse [x radius=11.5, y radius=22.5];
+  }
+  \foreach \x/\y in {34.5/723, 1554/534, 40.5/215, 1554/221}{%
+    \fill[procred] (\x,\y) circle [radius=23.5];
+  }
+
+  % ---- labels (serif, as in the original figure) ----
+  \tikzset{idxlabel/.style={anchor=base, inner sep=0pt, font=\fontsize{24}{28}\selectfont}}
+  \foreach \x/\t in {39/0, 162.5/1, 304/2, 587.5/Lmmpi-1, 718.5/Lmmpi,
+                     885.5/Lmmpi+1, 1064.5/Lmmpi+2}{%
+    \node[idxlabel] at (\x,824) {\t};
+  }
+  \foreach \x/\t in {586/-1, 724/0, 871.5/1, 1013/2, 1296.5/Lmmpi-1,
+                     1433/Lmmpi}{%
+    \node[idxlabel] at (\x,411) {\t};
+  }
+  \foreach \x/\t in {39/0, 162.5/1, 304/2, 1288.5/LLm-1, 1419.5/LLm}{%
+    \node[idxlabel] at (\x,98) {\t};
+  }
+
+  % ---- formula box ----
+  \fill[formulabg] (522,12) rectangle (1143,76);
+  \draw[gridblue, line width=3pt] (522,12) rectangle (1143,76);
+  \node[anchor=base west, inner sep=0pt,
+        font=\fontsize{29}{34}\selectfont] at (540,23)
+    {i\_global=i\_local+iminmpi-1};
+\end{tikzpicture}
+\end{document}

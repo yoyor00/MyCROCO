@@ -308,10 +308,11 @@ def fmt_format(path):
     return suf.upper() if suf else "?"
 
 
-def download_link(path):
+def download_link(path, label=None):
     if not path or path == "code-block":
         return path or "-"
-    return f":download:`{path} <{path}>`"
+    text = label or path
+    return f":download:`{text} <{path}>`"
 
 
 def fmt_ratio(old, new):
@@ -330,7 +331,7 @@ def _is_opt_artifact(asset):
     return Path(asset).stem.endswith("_opt")
 
 
-def _table_rows(entries):
+def _table_rows(entries, button_links=False):
     rows = []
     for e in entries:
         docs = sorted({r["doc"] for r in e["refs"]})
@@ -338,9 +339,9 @@ def _table_rows(entries):
         if e["conf"]:
             conf_desc = ", ".join(f"conf.py ({c['name']})" for c in e["conf"])
             pages = (pages + ", " if pages != "-" else "") + conf_desc
-        repl = download_link(e["replacement"]) if e["replacement"] and e["replacement"] != "code-block" else (e["replacement"] or "-")
+        repl = download_link(e["replacement"], "New version" if button_links else None) if e["replacement"] and e["replacement"] != "code-block" else (e["replacement"] or "-")
         rows.append([
-            download_link(e["asset"]),
+            download_link(e["asset"], "Old version" if button_links else None),
             e["old_format"],
             fmt_size(e["old_size"]),
             repl,
@@ -354,7 +355,7 @@ def _table_rows(entries):
     return rows
 
 
-def _emit_table(lines, entries, css_class=None):
+def _emit_table(lines, entries, css_class=None, button_links=False):
     headers = ["Old file", "Old format", "Size before", "New file", "New format",
                "Size after", "Change", "Kind", "Status", "Pages"]
     lines.append(".. list-table::")
@@ -364,14 +365,14 @@ def _emit_table(lines, entries, css_class=None):
     lines.append("")
     for h in headers:
         lines.append(f"   * - {h}" if h == headers[0] else f"     - {h}")
-    for row in _table_rows(entries):
+    for row in _table_rows(entries, button_links):
         for i, cell in enumerate(row):
             prefix = "   * - " if i == 0 else "     - "
             lines.append(prefix + escape_cell(cell))
     lines.append("")
 
 
-def _emit_details(lines, entries):
+def _emit_details(lines, entries, button_links=False):
     for e in entries:
         title = e["asset"]
         lines.append(title)
@@ -381,19 +382,36 @@ def _emit_details(lines, entries):
         lines.append("")
         lines.append(f"**Status:** {e['status']}")
         lines.append("")
-        lines.append(f"**Old file:** {download_link(e['asset'])} — format **{e['old_format']}**, size **{fmt_size(e['old_size'])}**")
+        old_link = download_link(e["asset"], "Old version" if button_links else None)
+        old_line = f"**Old file:** {old_link} — format **{e['old_format']}**, size **{fmt_size(e['old_size'])}**"
+        if button_links:
+            lines.append(".. container:: svg-btn-wrap")
+            lines.append("")
+            lines.append("   " + old_line)
+        else:
+            lines.append(old_line)
         lines.append("")
         if e["replacement"] == "code-block":
-            lines.append(f"**New file:** transcribed code block (format **reST code-block**, size **{fmt_size(e['new_size'])}**)")
+            new_line = f"**New file:** transcribed code block (format **reST code-block**, size **{fmt_size(e['new_size'])}**)"
         elif e["replacement"]:
-            lines.append(f"**New file:** {download_link(e['replacement'])} — format **{e['new_format']}**, size **{fmt_size(e['new_size'])}**")
+            new_link = download_link(e["replacement"], "New version" if button_links else None)
+            new_line = f"**New file:** {new_link} — format **{e['new_format']}**, size **{fmt_size(e['new_size'])}**"
         else:
-            lines.append("**New file:** *(none)* — format **-**, size **-**")
+            new_line = "**New file:** *(none)* — format **-**, size **-**"
+        if button_links:
+            lines.append(".. container:: svg-btn-wrap")
+            lines.append("")
+            lines.append("   " + new_line)
+        else:
+            lines.append(new_line)
         lines.append("")
         lines.append(f"**Size change:** {fmt_size(e['old_size'])} → {fmt_size(e['new_size'])} ({fmt_delta(e['old_size'], e['new_size'])})")
         lines.append("")
         lines.append(f"**Notes:** {e['notes'] if e['notes'] else '*(none)*'}")
         lines.append("")
+        if e.get("tikz_source"):
+            lines.append(f"**TikZ source:** `{e['tikz_source']}`")
+            lines.append("")
         lines.append("**Used in:**")
         lines.append("")
         if e["refs"]:
@@ -453,6 +471,7 @@ def build_body(assets, refs, conf_assets, manifest, unresolved):
         kind = meta.get("kind", "unknown")
         status = meta.get("status", "pending")
         notes = meta.get("notes", "")
+        tikz_source = meta.get("tikz_source", "")
         replacement = detect_replacement(asset, meta, assets)
         asset_refs = refs.get(asset, [])
         old_size = file_size(SOURCE_DIR / asset)
@@ -473,6 +492,7 @@ def build_body(assets, refs, conf_assets, manifest, unresolved):
                 "kind": kind,
                 "status": status,
                 "notes": notes,
+                "tikz_source": tikz_source,
                 "replacement": replacement,
                 "refs": asset_refs,
                 "conf": conf_assets.get(asset, []),
@@ -504,6 +524,31 @@ def build_body(assets, refs, conf_assets, manifest, unresolved):
     lines.append("   table.svg-table { font-size: 0.78em; }")
     lines.append("   table.svg-table td, table.svg-table th { padding: 2px 4px; }")
     lines.append("   table.svg-table td { word-break: break-word; }")
+    lines.append("   table.svg-table a.reference.download,")
+    lines.append("   .svg-btn-wrap a.reference.download {")
+    lines.append("     display: inline-block;")
+    lines.append("     padding: 2px 9px;")
+    lines.append("     border: 1px solid #8a94a6;")
+    lines.append("     border-radius: 3px;")
+    lines.append("     background: #eef2f7;")
+    lines.append("     color: #1f2d3d;")
+    lines.append("     text-decoration: none;")
+    lines.append("     white-space: nowrap;")
+    lines.append("   }")
+    lines.append("   table.svg-table a.reference.download:hover,")
+    lines.append("   .svg-btn-wrap a.reference.download:hover {")
+    lines.append("     background: #dce4ee;")
+    lines.append("     text-decoration: none;")
+    lines.append("   }")
+    lines.append("   table.svg-table a.reference.download code,")
+    lines.append("   .svg-btn-wrap a.reference.download code {")
+    lines.append("     font-family: inherit;")
+    lines.append("     font-size: 0.92em;")
+    lines.append("     background: transparent;")
+    lines.append("     border: none;")
+    lines.append("     padding: 0;")
+    lines.append("     color: inherit;")
+    lines.append("   }")
     lines.append("   </style>")
     lines.append("")
     lines.append("Image conversion review")
@@ -555,8 +600,9 @@ def build_body(assets, refs, conf_assets, manifest, unresolved):
         lines.append(intro)
         lines.append("")
         if group:
-            _emit_table(lines, group, css_class)
-            _emit_details(lines, group)
+            button_links = heading == "Converted to SVG"
+            _emit_table(lines, group, css_class, button_links)
+            _emit_details(lines, group, button_links)
         else:
             lines.append("*(none)*")
             lines.append("")

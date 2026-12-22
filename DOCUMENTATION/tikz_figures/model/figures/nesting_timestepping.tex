@@ -1,0 +1,55 @@
+% svg-size: 582x166
+% Nesting time stepping: baroclinic time steps Delta t0 (top) and nested
+% barotropic steps Delta t1 (bottom), with interpolation (solid arrows) and
+% update (dashed arrow) exchanges between the two time levels.
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble.tex}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  % nominal canvas: original bitmap 582x166 px (1 unit = 1 px, y up)
+  \useasboundingbox (0,0) rectangle (582,166);
+
+  % time-level lines
+  \draw[line width=1.2pt] (0,145) -- (384.5,145);
+  \draw[line width=1.2pt] (0,9) -- (384.5,9);
+
+  % time-level nodes
+  \foreach \cx/\cy/\r in {391.5/146/7.5, 111/9/7, 253.5/9.5/7.5, 392/9/7}{%
+    \draw[line width=1.2pt, fill=white] (\cx,\cy) circle [radius=\r];
+  }
+
+  % interpolation arrows (solid, smooth cubic Beziers)
+  \tikzset{interp/.style={line width=0.9pt,
+    -{Stealth[length=5pt, width=3.5pt]}}}
+  % left -> first nested node (steep)
+  \draw[interp] (0,131) .. controls (50.3,109.6) and (88.4,70.8) .. (111,21);
+  % left -> second nested node (shallow)
+  \draw[interp] (0,144) .. controls (95.9,136.9) and (180.8,92.7) .. (245,21.5);
+  % top node -> second nested node (steep)
+  \draw[interp] (384,143) .. controls (322.4,119.9) and (277.1,91.7) .. (258,26);
+  % top node -> first nested node (shallow)
+  \draw[interp] (384,143) .. controls (275.9,142.6) and (185.5,98.2) .. (111,21);
+
+  % update arrow (dashed) from last nested node up to the top node
+  \draw[line width=0.9pt, dash pattern=on 4pt off 3.5pt,
+    -{Stealth[length=5pt, width=3.5pt]}]
+    (392,16) .. controls (412.0,65.7) and (433.5,84.7) .. (394,138);
+
+  % time-step labels
+  \node[anchor=base] at (169,156) {\fontsize{13}{16}\selectfont$\Delta t_0$};
+  \node[anchor=base] at (34,20)  {\fontsize{12.5}{15}\selectfont$\Delta t_1$};
+  \node[anchor=base] at (198,20) {\fontsize{12.5}{15}\selectfont$\Delta t_1$};
+  \node[anchor=base] at (321,20) {\fontsize{12.5}{15}\selectfont$\Delta t_1$};
+
+  % legend
+  \draw[line width=0.9pt, -{Stealth[length=5pt, width=3.5pt]}]
+    (462,123) -- (532,123);
+  \node[anchor=base west, inner sep=0pt] at (539,122.5)
+    {\fontsize{13.5}{16}\selectfont\rmfamily Interpolation};
+  \draw[line width=0.9pt, dash pattern=on 4pt off 3.5pt,
+    -{Stealth[length=5pt, width=3.5pt]}]
+    (462,55) -- (532,55);
+  \node[anchor=base west, inner sep=0pt] at (539,55)
+    {\fontsize{13.5}{16}\selectfont\rmfamily Update};
+\end{tikzpicture}
+\end{document}

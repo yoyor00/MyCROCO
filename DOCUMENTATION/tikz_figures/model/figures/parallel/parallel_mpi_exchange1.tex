@@ -1,0 +1,76 @@
+% svg-size: 1567x653
+% MPI exchange between two subdomains (rows): overlapping ghost cells across
+% the MPI boundary (dashed vertical line) are exchanged with alternating
+% send (down) and receive (up) arrows.
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble.tex}
+\definecolor{gridblue}{HTML}{3465A4}
+\definecolor{procblue}{HTML}{0000FF}
+\definecolor{procred}{HTML}{DC2300}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  % nominal canvas: original bitmap 1567x653 px (1 unit = 1 px, y up)
+  \useasboundingbox (0,0) rectangle (1567,653);
+
+  % ---- MPI boundary dashed line (full height, behind the grid) ----
+  \draw[black, line width=6pt, dash pattern=on 12pt off 11.5pt]
+    (785.5,651) -- (785.5,2);
+
+  % ---- top row (y_px 102.5..253.5 -> y 550.5..399.5) ----
+  \foreach \x in {76.5, 216.5, 356.5, 496.5, 638.5, 780.5, 922.5, 1062.5}{%
+    \draw[gridblue, line width=6pt] (\x,550.5) -- (\x,399.5);
+  }
+  \draw[gridblue, line width=6pt] (76.5,550.5) -- (1062.5,550.5);
+  \draw[gridblue, line width=6pt] (76.5,399.5) -- (1062.5,399.5);
+
+  % ---- bottom row (y_px 397.5..548.5 -> y 255.5..104.5) ----
+  \foreach \x in {503.5, 643.5, 782.5, 923.5, 1065.5, 1207.5, 1348.5, 1489.5}{%
+    \draw[gridblue, line width=6pt] (\x,255.5) -- (\x,104.5);
+  }
+  \draw[gridblue, line width=6pt] (503.5,255.5) -- (1489.5,255.5);
+  \draw[gridblue, line width=6pt] (503.5,104.5) -- (1489.5,104.5);
+
+  % ---- cell ellipses (black) ----
+  \foreach \x in {154, 290, 437.5, 573.5, 709.5, 851, 987}{%
+    \fill[black] (\x,475.5) ellipse [x radius=23, y radius=22.75];
+  }
+  \foreach \x in {580.5, 716.5, 864.5, 1000.5, 1136, 1277.5, 1413.5}{%
+    \fill[black] (\x,180.5) ellipse [x radius=23, y radius=22.75];
+  }
+
+  % ---- interface ellipses (blue) ----
+  \foreach \x in {213.5, 355, 497, 638.5, 780.5, 922}{%
+    \fill[procblue] (\x,475.5) ellipse [x radius=10.5, y radius=22.5];
+  }
+  \foreach \x in {503, 645, 786.5, 928.5, 1070, 1206, 1348}{%
+    \fill[procblue] (\x,180) ellipse [x radius=10.5, y radius=22.5];
+  }
+
+  % ---- process boundary markers (red) ----
+  \fill[procred] (77.5,476) ellipse [x radius=11.5, y radius=23];
+  \fill[procred] (23.5,476) circle [radius=23.5];
+  \fill[procred] (1489,180) ellipse [x radius=11.5, y radius=23];
+  \fill[procred] (1543,181) circle [radius=23.5];
+
+  % ---- exchange arrows ----
+  \tikzset{exch/.style={line width=2.5pt,
+    -{Stealth[length=14pt, width=11pt]}}}
+  \draw[procblue, exch] (502,387) -- (502,262);
+  \draw[black, exch]    (567,387) -- (567,262);
+  \draw[procblue, exch] (644,387) -- (644,262);
+  \draw[black, exch]    (709,387) -- (709,262);
+  \draw[procblue, exch] (785,261) -- (785,386);
+  \draw[black, exch]    (851,261) -- (851,386);
+  \draw[procblue, exch] (922,261) -- (922,386);
+  \draw[black, exch]    (987,261) -- (987,386);
+  % ---- index labels (serif) ----
+  \tikzset{idxlabel/.style={anchor=base, inner sep=0pt,
+    font=\fontsize{20.5}{24}\selectfont}}
+  \foreach \x/\t in {569/Lmmpi-1, 705/LLmpi, 867/Lmmpi+1, 1046/Lmmpi+2}{%
+    \node[idxlabel] at (\x,577) {\t};
+  }
+  \foreach \x/\t in {575/-1, 713/0, 860.5/1, 1002/2}{%
+    \node[idxlabel] at (\x,28) {\t};
+  }
+\end{tikzpicture}
+\end{document}

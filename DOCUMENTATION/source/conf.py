@@ -64,8 +64,8 @@ extensions = [
     "sphinx.ext.mathjax",
     "sphinx_tabs.tabs",
     "sphinxcontrib.bibtex",
-    # HTML renders SVG natively; LaTeX builds rasterize SVG to PNG (150 dpi) through ImageMagick.
-    "sphinx.ext.imgconverter",
+    # HTML embeds SVG natively; LaTeX builds convert SVG to vector PDF with CairoSVG.
+    "sphinxcontrib.cairosvgconverter",
 ]
 
 # Add options for bibliography
@@ -257,9 +257,6 @@ epub_exclude_files = ["search.html"]
 
 
 # -- Extension configuration -------------------------------------------------
-
-# Raster fallback DPI for sphinx.ext.imgconverter (only affects raster conversions).
-image_conversion_dpi = 150
 
 # -- Options for intersphinx extension ---------------------------------------
 

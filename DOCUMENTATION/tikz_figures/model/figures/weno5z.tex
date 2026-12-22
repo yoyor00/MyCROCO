@@ -1,0 +1,82 @@
+% svg-size: 1280x760
+% WENO5-Z reconstruction stencil: cell-center values q_{i-3}..q_{i+1} on the
+% x axis, the three candidate stencil curves (purple, red, gray) and the
+% reconstructed interface value q~_{k-1/2} at x_{i-1/2}.
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble.tex}
+\definecolor{stencilpurple}{HTML}{3E1375}
+\definecolor{stencilred}{HTML}{B81F27}
+\definecolor{stencilgray}{HTML}{7F7F7F}
+\definecolor{dotfill}{HTML}{798AAE}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  % nominal canvas: original bitmap 1280x760 px (1 unit = 1 px, y up)
+  \useasboundingbox (0,0) rectangle (1280,760);
+
+  % ---- x axis with open arrow head (y_px 566 -> y 194) ----
+  \draw[line width=3.5pt] (9,194) -- (1181,194);
+  \draw[line width=4pt] (1181,211) -- (1181,177) -- (1224,194) -- cycle;
+
+  % ---- axis ticks and cell-interface crosses ----
+  \foreach \x in {87, 291.5, 496.5, 907.5, 1086.5}{%
+    \draw[line width=3.5pt] (\x,208) -- (\x,180);
+  }
+  \foreach \x in {191.5, 394.5, 599.5, 804.5, 1010}{%
+    \draw[line width=3pt] (\x-12.5,182) -- (\x+12.5,206);
+    \draw[line width=3pt] (\x+12.5,182) -- (\x-12.5,206);
+  }
+
+  % ---- vertical dashed lines from nodes to the axis ----
+  \foreach \x/\y in {191/678.5, 394/501.5, 599.5/425, 803.5/604.5, 1010.5/502}{%
+    \draw[line width=2.5pt, dash pattern=on 8pt off 8pt] (\x,\y) -- (\x,194);
+  }
+
+  % ---- stencil curves (smooth cubic Beziers, G1-continuous joins) ----
+  \draw[stencilpurple, line width=6pt]
+    (191,678.5) .. controls (308.8,565.9) and (424.7,446.0) .. (591,411)
+    .. controls (649.9,398.6) and (661.9,442.7) .. (702,459);
+  \draw[stencilred, line width=6pt]
+    (394,501.5) .. controls (540.6,433.6) and (576.9,357.4) .. (714,511)
+    .. controls (742.4,542.8) and (775.7,573.8) .. (803.5,604.5);
+  \draw[stencilgray, line width=6pt]
+    (599.5,425) .. controls (660.7,473.2) and (743.4,610.3) .. (825,604.5)
+    .. controls (890.9,599.8) and (951.2,527.2) .. (1010.5,502);
+
+  % ---- blue dashed line at x_{i-1/2} with arrows and interface tick ----
+  \draw[blue, line width=3pt, dash pattern=on 9pt off 7pt]
+    (702,570) -- (702,226);
+  \draw[blue, line width=3.5pt] (702,208) -- (702,180);
+  % top arrow (pointing down)
+  \draw[blue, line width=3pt] (702,631) -- (702,608);
+  \fill[blue] (692.5,604) -- (711.5,604) -- (702,582) -- cycle;
+  % bottom arrow (pointing up)
+  \draw[blue, line width=3pt] (702,116) -- (702,136);
+  \fill[blue] (692.5,140) -- (711.5,140) -- (702,164) -- cycle;
+
+  % ---- interface dots (blue-gray with black outline) ----
+  \foreach \y in {533, 496.5, 459}{%
+    \draw[black, line width=2.5pt, fill=dotfill] (702,\y) circle [radius=9];
+  }
+
+  % ---- node circles (white fill, black outline) ----
+  \foreach \x/\y in {191/678.5, 394/501.5, 599.5/425, 803.5/604.5, 1010.5/502}{%
+    \draw[black, line width=3pt, fill=white] (\x,\y) circle [radius=12.5];
+  }
+
+  % ---- labels ----
+  \tikzset{mathlabel/.style={anchor=base, inner sep=0pt,
+    font=\fontsize{49}{55}\selectfont}}
+  \node[mathlabel] at (183,717) {$q_{i-3}$};
+  \node[mathlabel] at (397,537) {$q_{i-2}$};
+  \node[mathlabel] at (652.5,387) {$q_{i-1}$};
+  \node[mathlabel] at (811,656) {$q_i$};
+  \node[mathlabel] at (1028,541) {$q_{i+1}$};
+  \node[mathlabel] at (196.5,148) {$x_{i-3}$};
+  \node[mathlabel] at (401.5,148) {$x_{i-2}$};
+  \node[mathlabel] at (605.5,147) {$x_{i-1}$};
+  \node[mathlabel] at (810.5,148) {$x_i$};
+  \node[mathlabel] at (1016,148) {$x_{i+1}$};
+  \node[mathlabel, text=blue] at (700.5,656) {$\widetilde{q}_{k-\frac{1}{2}}$};
+  \node[anchor=base, inner sep=0pt, font=\fontsize{55}{61}\selectfont, text=blue] at (740,78) {$x_{i-\frac{1}{2}}$};
+\end{tikzpicture}
+\end{document}

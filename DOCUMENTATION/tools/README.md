@@ -38,7 +38,9 @@ markup are removed and the original is listed under "Not converted".
   The page is split into "Converted to SVG", "Compressed images (optimized)" and
   "Not converted" sections, shows a compression-ratio box, old/new file names,
   formats and sizes before/after, and links old/new files directly to the files
-  via `:download:`. The "Converted to SVG" table uses a smaller CSS font size.
+  via `:download:`. The "Converted to SVG" table uses a smaller CSS font size;
+  in that section the download links are shown as "Old version" / "New version"
+  buttons instead of file paths.
   Supports `replacement: "code-block"` by extracting the transcribed code block
   after the `IMAGE-REVIEW-CODE` marker. `--check` exits non-zero when the
   generated page is stale (timestamps ignored).
@@ -66,13 +68,21 @@ markup are removed and the original is listed under "Not converted".
   text/fonts/size; `--render` rasterizes with ImageMagick at 150 dpi to `/tmp`
   and checks non-empty output.
 - `svg_src/generate_schematics.py` — reproducible generator for the
-  hand-authored SVGs (Shortstep, filters, river, weno5z, nesting, grid_adv,
-  Metropolis_3, parallel grids/diagrams, flocmod figures).
+  hand-authored SVGs (river_dsrc_qbardir, river_reducsection, Metropolis_3,
+  parallel grids, flocmod Figure_02).
+- `../tikz_figures/` (permanent, outside `tools/`) — TikZ sources mirroring
+  `source/` paths and `build_tikz.py` (lualatex + pdftocairo) that writes the
+  SVG next to the original figure in `source/`. The following SVGs are now
+  generated from `tikz_figures/model/figures/*.tex` (see
+  `tikz_figures/README.md`): `filters`, `Shortstep`, `grid_adv`, `weno5z`,
+  `nesting_timestepping`, `river_riverposition`, `mustang/flocmod/Figure_01`,
+  `Figure_02` and the
+  `parallel/` diagrams `parallel_local_global`, `parallel_mpi_decomp`,
+  `parallel_mpi_exchange1`, `parallel_mpi_index`.
 - `svg_src/generate_diagram_svgs.py` — hand-authored SUBMASSBALANCE grids.
-- `svg_src/generate_parallel_svgs.py` — generator for the parallel diagrams.
 - `svg_src/generate_figure_svgs.py` — reserved (all figures now hand-authored).
-- `TIKZ_PLAN.md` — plan for migrating math-heavy diagrams (starting with
-  `weno5z`) to TikZ sources under `tools/tikz/`.
+- `TIKZ_PLAN.md` — background notes on the TikZ migration (implemented
+  workflow now lives in `../tikz_figures/README.md`).
 - `image_review_status.json` — manifest keyed by source-relative asset path.
   Allowed `kind`: `code | branding | plot | schematic | raster | site-asset`.
   Allowed `status`: `pending | converted | optimized | not-convertible | dead | site-asset`.
@@ -95,6 +105,10 @@ python3 DOCUMENTATION/tools/convert_assets.py --mode jpeg2png --only <asset> --a
 python3 DOCUMENTATION/tools/svg_src/generate_schematics.py
 python3 DOCUMENTATION/tools/check_svg.py --render
 
+# Regenerate / check TikZ-generated SVGs (requires lualatex + pdftocairo)
+python3 DOCUMENTATION/tikz_figures/build_tikz.py
+python3 DOCUMENTATION/tikz_figures/build_tikz.py --check
+
 # Regenerate review page, staleness check, strict verification
 python3 DOCUMENTATION/tools/gen_image_review.py
 python3 DOCUMENTATION/tools/gen_image_review.py --check
@@ -111,12 +125,13 @@ python3 DOCUMENTATION/tools/verify_images.py
 - Clean explicit `viewBox` plus width/height; transparent background.
 - Generic font stack `DejaVu Sans, Helvetica, Arial, sans-serif`; text is
   verified through `check_svg.py --render` (ImageMagick 150 dpi) and through the
-  LaTeX build, which rasterizes SVG via `sphinx.ext.imgconverter`/ImageMagick.
-- Shapes use **solid fills only** (rectangles/polygons/paths, filled rings and
-  ribbons for lines/curves). ImageMagick's built-in SVG renderer (used when
-  `rsvg-convert` is unavailable, as in CI) does not render SVG `stroke`
-  attributes reliably and ignores `<pattern>` fills, so fill-only SVG is
-  required for predictable PDF output.
+  LaTeX build, which embeds SVG as vector PDF via
+  `sphinxcontrib.cairosvgconverter` (CairoSVG).
+- Hand-authored SVGs use **solid fills only** (rectangles/polygons/paths, filled
+  rings and ribbons for lines/curves), because ImageMagick's built-in SVG
+  renderer does not render `stroke` attributes reliably and ignores `<pattern>`
+  fills. TikZ-generated SVGs keep `stroke` attributes and are fine: they are
+  rendered by browsers (HTML) and CairoSVG (vector PDF), not ImageMagick.
 - No embedded raster `<image>`, external CSS/fonts/URLs, or scripts.
 - Palette/stroke widths/arrows consistent with the original documentation
   diagrams; labels readable at the original `:scale:`/`:width:` display size.
@@ -175,9 +190,15 @@ Generator/manifest source of truth: **50 bitmap assets** in the manifest
   `Shortstep.png` have SVG replacements stacked above/below the original PNGs in
   the RST pages. The parallel code screenshots are replaced by native `fortran`
   code blocks. The two MPI_NOLAND maps are excluded/untouched.
-- **Hand-authored SVGs**: `filters` (bar plot), `river_*`, `weno5z`,
-  `nesting_timestepping`, `grid_adv`, `Shortstep`, `Metropolis_3`, parallel
-  grids/diagrams, `mustang/flocmod/Figure_01`/`Figure_02`, and both
+- **TikZ-generated SVGs**: `filters` (bar plot, pgfplots), `Shortstep`
+  (timeline with brace), `grid_adv` (Arakawa-C grid), `weno5z` (WENO5-Z
+  stencil), `nesting_timestepping`, `river_riverposition`,
+  `mustang/flocmod/Figure_01` and `Figure_02`, and the `parallel/` diagrams (`parallel_local_global`,
+  `parallel_mpi_decomp`, `parallel_mpi_exchange1`, `parallel_mpi_index`) are
+  drawn in `tikz_figures/model/figures/*.tex` (reproducible
+  `tikz_figures/build_tikz.py` pipeline).
+- **Hand-authored SVGs**: `river_dsrc_qbardir`, `river_reducsection`,
+  `Metropolis_3`, parallel grids, `mustang/flocmod/Figure_02`, and both
   `substance/*` figures are clean fill-only SVGs drawn from scratch.
 - **Excluded assets** are listed above; `timestepping*`, `stogen_diag`,
   `schema_MLD_BLT`, `linearADV*`, `cpl_in_ww3`, `cpl_scheme_pour_doc`,
@@ -192,24 +213,22 @@ Generator/manifest source of truth: **50 bitmap assets** in the manifest
 ## WebP / AVIF decision
 
 WebP/AVIF are intentionally **not** adopted for replacements. The LaTeX builder
-rasterizes/converts SVG and image formats through ImageMagick, and CI codec
-support is not guaranteed; the review workflow requires predictable Sphinx HTML
-and PDF handling across the local and CI toolchains.
+converts SVG to vector PDF through CairoSVG and other image formats through
+ImageMagick, and CI codec support is not guaranteed; the review workflow
+requires predictable Sphinx HTML and PDF handling across the local and CI
+toolchains.
 
-## CI SVG finding
+## SVG / PDF pipeline
 
-CI builds from the `croco_docker_REPOS/sphinx_pdf` image (which installs its own
-requirements, not `DOCUMENTATION/requirements.txt`) and has `imagemagick` but no
-`inkscape`/`rsvg-convert`/`cairosvg`. `sphinx.ext.imgconverter` is enabled in
-`conf.py`; a local probe showed Sphinx converts SVG to a raster image through
-ImageMagick for the LaTeX builder, and the HTML build embeds the SVG natively.
-`image_conversion_dpi = 150` controls only that raster fallback. All new SVGs
-are fill-only and were checked with `check_svg.py --render` so they rasterize
-correctly with ImageMagick's internal SVG renderer. If the CI ImageMagick policy
-blocks conversion, the documented fallback is `sphinxcontrib-svg2pdfconverter`
-+ `cairosvg` in `DOCUMENTATION/requirements.txt` and
-`pip install sphinxcontrib-svg2pdfconverter cairosvg` in the `.docs` job of
-`.gitlab-ci.yml`, switching the extension name in `conf.py`.
+`conf.py` uses `sphinxcontrib.cairosvgconverter` (from
+`sphinxcontrib-svg2pdfconverter`, with `cairosvg`): HTML embeds SVG natively and
+the LaTeX builder embeds vector PDF converted by CairoSVG — no rasterization and
+no ImageMagick. Both packages are listed in `DOCUMENTATION/requirements.txt`.
+
+CI builds from the `croco_docker_REPOS/sphinx_pdf` image, which installs its own
+requirements (not `DOCUMENTATION/requirements.txt`): that image must include
+`sphinxcontrib-svg2pdfconverter`, `cairosvg` and the system cairo library.
+There is no raster fallback.
 
 Note: a branch push alone does not trigger a GitLab pipeline with the current
 `workflow:rules` (only default branch / MR / web / api / schedule); CI logs for
@@ -226,7 +245,8 @@ this branch require opening an MR or running a web pipeline.
    review row/paragraph if added).
 3. Delete `DOCUMENTATION/tools/gen_image_review.py`, `convert_assets.py`,
    `triage_images.py`, `check_svg.py`, `verify_images.py`, `svg_src/`,
-   `image_review_status.json`, `README.md`.
+   `image_review_status.json`, `README.md`. Keep
+   `DOCUMENTATION/tikz_figures/` (permanent TikZ sources + `build_tikz.py`).
 4. Remove old bitmaps that have an accepted replacement (and any JPEG originals
    superseded by a PNG).
 5. Re-run `make -C DOCUMENTATION html` and `make -C DOCUMENTATION latexpdf` and
