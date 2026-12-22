@@ -34,6 +34,7 @@ EXCLUDE_ASSETS = {
     "model/figures/grid/vcoord_ex6.png",
     "model/figures/grid/vcoord_ex6_opt.png",
     "model/figures/linearADV.png",
+    "model/figures/linearADV_Co4.png",
 }
 
 

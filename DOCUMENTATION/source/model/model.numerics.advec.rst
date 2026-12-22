@@ -225,13 +225,6 @@ where :math:`\overline{q}_{k}` values should be understood in a finite-volume se
   
    Fig: amplification errors (left) and phase errors (right) for linear advection of order 5 and 6 and for Splines reconstruction.
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/linearADV_Co4.svg
-   :scale: 35 %
-   :align: center
-
 Adaptively implicit vertical advection
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
