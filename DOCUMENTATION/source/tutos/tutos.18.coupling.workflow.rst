@@ -55,9 +55,3 @@ The coupling toolbox manages:
 .. image:: figures/cpl_workflow.png
    :align: center
 
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/cpl_workflow_opt.png
-   :align: center
-

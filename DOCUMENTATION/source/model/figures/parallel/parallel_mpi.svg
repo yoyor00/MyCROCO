@@ -1,16 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 511" width="810" height="511">
-<g font-family="DejaVu Sans">
-<rect x="1.0" y="1.0" width="808.0" height="14.0" fill="#0000ff"/>
-<rect x="1.0" y="496.0" width="808.0" height="14.0" fill="#0000ff"/>
-<rect x="1.0" y="1.0" width="14.0" height="509.0" fill="#0000ff"/>
-<rect x="795.0" y="1.0" width="14.0" height="509.0" fill="#0000ff"/>
-<rect x="136.8" y="8.0" width="7.0" height="495.0" fill="#0000ff"/>
-<rect x="269.2" y="8.0" width="7.0" height="495.0" fill="#0000ff"/>
-<rect x="401.5" y="8.0" width="7.0" height="495.0" fill="#0000ff"/>
-<rect x="533.8" y="8.0" width="7.0" height="495.0" fill="#0000ff"/>
-<rect x="666.2" y="8.0" width="7.0" height="495.0" fill="#0000ff"/>
-<rect x="8.0" y="128.2" width="794.0" height="7.0" fill="#0000ff"/>
-<rect x="8.0" y="252.0" width="794.0" height="7.0" fill="#0000ff"/>
-<rect x="8.0" y="375.8" width="794.0" height="7.0" fill="#0000ff"/>
-</g>
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from tikz_figures/model/figures/parallel/parallel_mpi.tex by tikz_figures/build_tikz.py; do not edit by hand. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="810" height="511" viewBox="0 0 806.974 509.091">
+<path fill="none" stroke-width="13.94788" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.972092 501.127588 L 7.972092 7.971265 L 799.014822 7.971265 L 799.014822 501.127588 Z M 7.972092 501.127588 " transform="matrix(0.998218, 0, 0, -0.998218, 0.706179, 508.18362)"/>
+<path fill="none" stroke-width="6.97394" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 139.812547 501.127588 L 139.812547 7.971265 " transform="matrix(0.998218, 0, 0, -0.998218, 0.706179, 508.18362)"/>
+<path fill="none" stroke-width="6.97394" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 271.653002 501.127588 L 271.653002 7.971265 " transform="matrix(0.998218, 0, 0, -0.998218, 0.706179, 508.18362)"/>
+<path fill="none" stroke-width="6.97394" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 403.493457 501.127588 L 403.493457 7.971265 " transform="matrix(0.998218, 0, 0, -0.998218, 0.706179, 508.18362)"/>
+<path fill="none" stroke-width="6.97394" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 535.333912 501.127588 L 535.333912 7.971265 " transform="matrix(0.998218, 0, 0, -0.998218, 0.706179, 508.18362)"/>
+<path fill="none" stroke-width="6.97394" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 667.174367 501.127588 L 667.174367 7.971265 " transform="matrix(0.998218, 0, 0, -0.998218, 0.706179, 508.18362)"/>
+<path fill="none" stroke-width="6.97394" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.972092 377.837529 L 799.014822 377.837529 " transform="matrix(0.998218, 0, 0, -0.998218, 0.706179, 508.18362)"/>
+<path fill="none" stroke-width="6.97394" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.972092 254.54747 L 799.014822 254.54747 " transform="matrix(0.998218, 0, 0, -0.998218, 0.706179, 508.18362)"/>
+<path fill="none" stroke-width="6.97394" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.972092 131.261324 L 799.014822 131.261324 " transform="matrix(0.998218, 0, 0, -0.998218, 0.706179, 508.18362)"/>
 </svg>

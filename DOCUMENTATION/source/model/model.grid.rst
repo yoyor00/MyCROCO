@@ -153,18 +153,12 @@ as multiplicative coefficients on the corresponding face width (``on_u``,
 proportionally. Values are clipped to a maximum of ``1``; keep them
 non-negative.
 
-.. figure:: figures/river_reducsection.png
+.. figure:: figures/river_reducsection.svg
   :scale: 60 %
 
   Example of section reduction at u-faces along a river channel: full faces
   (``reduc_u`` not set, i.e. ``=1``), faces reduced by half (``reduc_u=0.5``)
   and faces reduced to a quarter (``reduc_u=0.25``).
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/river_reducsection.svg
-   :scale: 60 %
 
 .. note::
 

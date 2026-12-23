@@ -49,11 +49,6 @@ CROCO does not currently support MPI+OpenMP hybrid parallelization: the CPP keys
 OpenMP (``#define OPENMP``)
 ***************************
 
-.. image:: figures/parallel/parallel_openmp.png
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
 .. image:: figures/parallel/parallel_openmp.svg
 
 
@@ -70,11 +65,6 @@ OpenMP (``#define OPENMP``)
 One node with 8 cores:
 NPP=8, NSUB_X=2, NSUB_E=4
 
-.. image:: figures/parallel/parallel_openmp_example1.png
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
 .. image:: figures/parallel/parallel_openmp_example1.svg
 
 Each thread computes **one** sub-domain.
@@ -83,11 +73,6 @@ Each thread computes **one** sub-domain.
 
 Still one node with 8 cores:
 NPP=8, NSUB_X=2, NSUB_E=8
-
-.. image:: figures/parallel/parallel_openmp_example2.png
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
 .. image:: figures/parallel/parallel_openmp_example2.svg
 
@@ -100,30 +85,16 @@ Each thread computes **two** sub-domains.
 * use of *First touch initialisation* so working arrays are attached to the same thread
 * working arrays have the size of the sub-domain only 
 
-.. figure:: figures/parallel/parallel_openmp_region1.png
-  :scale: 50 %
-
-  Example of a parallel region
-
-..
-   IMAGE-REVIEW-CODE: temporary transcription of the screenshot above
-
 .. code-block:: fortran
+   :caption: Example of a parallel region
 
    C$OMP PARALLEL
        CALL step3D_t_thread()
    C$OMP END PARALLEL
 
 
-.. figure:: figures/parallel/parallel_openmp_region2.png
-  :scale: 50 %
-
-  Inside a parallel region
-
-..
-   IMAGE-REVIEW-CODE: temporary transcription of the screenshot above
-
 .. code-block:: fortran
+   :caption: Inside a parallel region
 
    DO tile=my_first,my_last  ! Loop on the tiles computed
                              ! by the current thread
@@ -152,14 +123,8 @@ MPI (``#define MPI``)
 * ``NPP = 1``
 * ``NSUB_X`` and ``NSUB_E``, number of sub-tiles (almost always =1)
 
-.. image:: figures/parallel/parallel_mpi.png
-  :scale: 66 %
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
 .. image:: figures/parallel/parallel_mpi.svg
-   :scale: 66 %
+  :scale: 66 %
 
 
 **Example 1:**
@@ -169,14 +134,8 @@ MPI (``#define MPI``)
 * NP_XI=2, NP_ETA=4, NNODES=8
 * NPP=1, NSUB_X=1, NSUB_E=1
 
-.. image:: figures/parallel/parallel_mpi_example1.png
-  :scale: 50 %
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
 .. image:: figures/parallel/parallel_mpi_example1.svg
-   :scale: 50 %
+  :scale: 50 %
 
 **Example 2:**
 
@@ -185,14 +144,8 @@ MPI (``#define MPI``)
 * ``NP_XI=2``, ``NP_ETA=4``, ``NNODES=8``
 * ``NPP=1``, ``NSUB_X=1``, ``NSUB_E=2``
 
-.. image:: figures/parallel/parallel_mpi_example2.png
-  :scale: 50 %
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
 .. image:: figures/parallel/parallel_mpi_example2.svg
-   :scale: 50 %
+  :scale: 50 %
 
 
 .. _parallel_mpi_noland:
@@ -288,12 +241,6 @@ Loops and indexes for staggered grids
 Parallel/sequential correspondence:
 ***********************************
 
-.. figure:: figures/parallel/parallel_local_global.png
-  :scale: 50 %
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
 .. figure:: figures/parallel/parallel_local_global.svg
   :scale: 50 %
 
@@ -307,28 +254,15 @@ Decomposition:
 
 Example : 2 MPI domains, with 2 sub-domains for each MPI rank (with or without OpenMP)
 
-.. image:: figures/parallel/parallel_mpi_decomp.png
-  :scale: 50 %
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
 .. image:: figures/parallel/parallel_mpi_decomp.svg
-   :scale: 50 %
+  :scale: 50 %
 
 ``Istr``, ``Iend`` are the limits of the sub-domains (without overlap).
 They are calculated at the beginning of the subroutine by including
 
 
-.. figure:: figures/parallel/parallel_mpi_routine.png
-  :scale: 50 %
-
-Computation of ``Istr``, ``Iend`` and use of working arrays.
-
-..
-   IMAGE-REVIEW-CODE: temporary transcription of the screenshot above
-
 .. code-block:: fortran
+   :caption: Computation of ``Istr``, ``Iend`` and use of working arrays.
 
    SUBROUTINE compute_1(tile)
        INTEGER tile, trd
@@ -347,14 +281,8 @@ Halo layer exchanges
 
 CROCO makes use of 2 or 3 ghost cells depending on the chosen numerical schemes.
 
-.. image:: figures/parallel/parallel_mpi_exchange1.png
-  :scale: 50 %
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
 .. image:: figures/parallel/parallel_mpi_exchange1.svg
-   :scale: 50 %
+  :scale: 50 %
 
 
 In the example above (2 ghost cells), for correct exchanges, after computation:
@@ -362,14 +290,8 @@ In the example above (2 ghost cells), for correct exchanges, after computation:
  * :math:`\eta` has to be valid on ``(1:Iend)``
  * :math:`u` has to be valid on ``(1:Iend)`` except on the left domain ``(2:Iend)``
    
-.. image:: figures/parallel/parallel_mpi_index.png
-  :scale: 50 %
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
 .. image:: figures/parallel/parallel_mpi_index.svg
-   :scale: 50 %
+  :scale: 50 %
 
 ``IstrU`` is the lower limit of validity of the ``U`` points.
 

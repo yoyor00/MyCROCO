@@ -1,0 +1,111 @@
+% svg-size: 2194x908
+% Dsrc direction and qbar sign conventions for point-source river forcing:
+% four masked-cell configurations (qbar dir = +/-1, Dsrc = 0/1) and a warning.
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble.tex}
+\definecolor{darkline}{HTML}{1F4E63}
+\definecolor{hatchsteel}{HTML}{3D7F9D}
+\definecolor{arroworange}{HTML}{ED7D31}
+\definecolor{labelgray}{HTML}{404040}
+\newcommand{\hatchrect}[6]{% x0, y0, x1, y1, color, spacing
+  \begin{scope}
+    \clip (#1,#2) rectangle (#3,#4);
+    \pgfmathsetmacro{\hh}{#4-#2}
+    \pgfmathsetmacro{\xmin}{#1-\hh-20}
+    \pgfmathtruncatemacro{\nh}{int((#3-\xmin)/#6)+2}
+    \foreach \i in {0,...,\nh}{%
+      \pgfmathsetmacro{\xx}{\xmin+\i*#6}
+      \draw[#5, line width=6pt] (\xx,#2) -- ({\xx+\hh},#4);
+    }
+  \end{scope}
+}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  % nominal canvas: original bitmap 2194x908 px (1 unit = 1 px, y up)
+  \useasboundingbox (0,0) rectangle (2194,908);
+
+  % ---- titles ----
+  \node[anchor=base, inner sep=0pt,
+        font=\fontsize{58}{64}\selectfont] at (450,810) {qbar dir = 1};
+  \node[anchor=base, inner sep=0pt,
+        font=\fontsize{51}{57}\selectfont] at (532.5,735) {Qbar > 0};
+  \node[anchor=base, inner sep=0pt,
+        font=\fontsize{58}{64}\selectfont] at (951,810) {qbar dir = -1};
+  \node[anchor=base, inner sep=0pt,
+        font=\fontsize{51}{57}\selectfont] at (923,735) {Qbar < 0};
+  \node[anchor=base west, inner sep=0pt,
+        font=\fontsize{53}{59}\selectfont] at (59,529) {Dsrc = 0};
+  \node[anchor=base west, inner sep=0pt,
+        font=\fontsize{53}{59}\selectfont] at (59,214) {Dsrc = 1};
+
+  % ---- top-left diagram: source cell left of interface, arrow right ----
+  \foreach \x in {461,591}{%
+    \fill[darkline] ({\x-4},409) rectangle ({\x+4},693);
+  }
+  \foreach \y in {655,510}{%
+    \fill[darkline] (324,{\y-4}) rectangle (650,{\y+4});
+  }
+  \hatchrect{325}{510}{457}{655}{hatchsteel}{17}
+  \fill[arroworange] (423,600) -- (478,600) -- (478,615) -- (507,585)
+    -- (478,554) -- (478,569) -- (423,569) -- cycle;
+  \node[anchor=base, inner sep=0pt, text=labelgray, font=\itshape\fontsize{50}{56}\selectfont]
+    at (386,541) {j};
+  \node[anchor=base, inner sep=0pt, text=labelgray, font=\itshape\fontsize{50}{56}\selectfont]
+    at (526,396) {i};
+
+  % ---- top-right diagram: source cell right of interface, arrow left ----
+  \foreach \x in {823,959}{%
+    \fill[darkline] ({\x-4},409) rectangle ({\x+4},693);
+  }
+  \foreach \y in {655,510}{%
+    \fill[darkline] (690,{\y-4}) rectangle (1040,{\y+4});
+  }
+  \hatchrect{826}{510}{956}{655}{hatchsteel}{17}
+  \fill[arroworange] (872,600) -- (817,600) -- (817,615) -- (784,585)
+    -- (817,554) -- (817,569) -- (872,569) -- cycle;
+  \node[anchor=base, inner sep=0pt, text=labelgray, font=\itshape\fontsize{50}{56}\selectfont]
+    at (750,547) {j};
+  \node[anchor=base, inner sep=0pt, text=labelgray, font=\itshape\fontsize{50}{56}\selectfont]
+    at (876,401) {i};
+
+  % ---- bottom-left diagram: source cell below interface, arrow up ----
+  \foreach \x in {462,596}{%
+    \fill[darkline] ({\x-4},30) rectangle ({\x+4},351);
+  }
+  \foreach \y in {313,173}{%
+    \fill[darkline] (360,{\y-4}) rectangle (650,{\y+4});
+  }
+  \hatchrect{465}{30}{593}{173}{hatchsteel}{17}
+  \fill[arroworange] (510,139) -- (510,196) -- (496,196) -- (524,231)
+    -- (552,196) -- (538,196) -- (538,139) -- cycle;
+  \node[anchor=base, inner sep=0pt, text=labelgray, font=\itshape\fontsize{50}{56}\selectfont]
+    at (386,210) {j};
+  \node[anchor=base, inner sep=0pt, text=labelgray, font=\itshape\fontsize{50}{56}\selectfont]
+    at (524,58) {i};
+
+  % ---- bottom-right diagram: source cell above interface, arrow down ----
+  \foreach \x in {823,964}{%
+    \fill[darkline] ({\x-4},30) rectangle ({\x+4},351);
+  }
+  \foreach \y in {313,167}{%
+    \fill[darkline] (700,{\y-4}) rectangle (1050,{\y+4});
+  }
+  \hatchrect{826}{170}{962}{310}{hatchsteel}{17}
+  \fill[arroworange] (874,227) -- (874,166) -- (860,166) -- (888,131)
+    -- (916,166) -- (902,166) -- (902,227) -- cycle;
+  \node[anchor=base, inner sep=0pt, text=labelgray, font=\itshape\fontsize{50}{56}\selectfont]
+    at (747,206) {j};
+  \node[anchor=base, inner sep=0pt, text=labelgray, font=\itshape\fontsize{50}{56}\selectfont]
+    at (893,52) {i};
+
+  % ---- warning block ----
+  \node[anchor=base west, inner sep=0pt, text=arroworange,
+        font=\bfseries\fontsize{63}{69}\selectfont] at (1303,677) {WARNINGS :};
+  \node[anchor=base west, inner sep=0pt,
+        font=\fontsize{65}{71}\selectfont] at (1304,595) {The cell FROM which the};
+  \node[anchor=base west, inner sep=0pt,
+        font=\fontsize{65}{71}\selectfont] at (1303,513) {flowrate comes MUST be};
+  \node[anchor=base west, inner sep=0pt,
+        font=\fontsize{65}{71}\selectfont] at (1308,429) {MASKED};
+\end{tikzpicture}
+\end{document}

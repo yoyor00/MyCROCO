@@ -1,0 +1,17 @@
+% svg-size: 804x511
+% MPI domain decomposition grid example: 2 columns x 4 rows.
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble.tex}
+\definecolor{gridblue}{HTML}{0000FF}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  \useasboundingbox (0,0) rectangle (804,511);
+  \draw[gridblue, line width=12pt] (8,503) rectangle (796,8);
+  \foreach \i in {1,...,1}{%
+    \draw[gridblue, line width=6pt] ({8+788*\i/2},503) -- ({8+788*\i/2},8);
+  }
+  \foreach \j in {1,...,3}{%
+    \draw[gridblue, line width=6pt] (8,{503-495*\j/4}) -- (796,{503-495*\j/4});
+  }
+\end{tikzpicture}
+\end{document}

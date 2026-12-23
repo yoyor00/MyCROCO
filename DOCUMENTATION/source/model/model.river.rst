@@ -74,12 +74,6 @@ by the source.
 It is very easy to misconfigure source/sink locations so caution and careful checking is 
 required.
 
-.. image:: figures/river_riverposition.jpg
-	:scale: 75 %
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
 .. image:: figures/river_riverposition.svg
    :scale: 75 %
 
@@ -170,12 +164,6 @@ meaning differs between **PSOURCE** and **PSOURCE_MASS**:
 
 - For **PSOURCE**, it gives the sign of the runoff relative to ``Dsrc`` (the u/v-face
   crossing direction), as shown below:
-
-  .. image:: figures/river_dsrc_qbardir.png
-     :width: 50%
-
-  ..
-     IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
 
   .. image:: figures/river_dsrc_qbardir.svg
      :width: 50%

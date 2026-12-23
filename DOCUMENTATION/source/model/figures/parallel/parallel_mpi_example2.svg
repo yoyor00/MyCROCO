@@ -1,16 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 804 511" width="804" height="511">
-<g font-family="DejaVu Sans">
-<rect x="2.0" y="2.0" width="800.0" height="12.0" fill="#0000ff"/>
-<rect x="2.0" y="497.0" width="800.0" height="12.0" fill="#0000ff"/>
-<rect x="2.0" y="2.0" width="12.0" height="507.0" fill="#0000ff"/>
-<rect x="790.0" y="2.0" width="12.0" height="507.0" fill="#0000ff"/>
-<rect x="399.0" y="8.0" width="6.0" height="495.0" fill="#0000ff"/>
-<rect x="8.0" y="66.9" width="788.0" height="6.0" fill="#0000ff"/>
-<rect x="8.0" y="128.8" width="788.0" height="6.0" fill="#0000ff"/>
-<rect x="8.0" y="190.6" width="788.0" height="6.0" fill="#0000ff"/>
-<rect x="8.0" y="252.5" width="788.0" height="6.0" fill="#0000ff"/>
-<rect x="8.0" y="314.4" width="788.0" height="6.0" fill="#0000ff"/>
-<rect x="8.0" y="376.2" width="788.0" height="6.0" fill="#0000ff"/>
-<rect x="8.0" y="438.1" width="788.0" height="6.0" fill="#0000ff"/>
-</g>
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from tikz_figures/model/figures/parallel/parallel_mpi_example2.tex by tikz_figures/build_tikz.py; do not edit by hand. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="804" height="511" viewBox="0 0 800.996 509.091">
+<path fill="none" stroke-width="11.95532" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.970342 501.127588 L 7.970342 7.971265 L 793.037578 7.971265 L 793.037578 501.127588 Z M 7.970342 501.127588 " transform="matrix(0.998218, 0, 0, -0.998218, 0.711832, 508.18362)"/>
+<path fill="none" stroke-width="5.97766" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 400.502004 501.127588 L 400.502004 7.971265 " transform="matrix(0.998218, 0, 0, -0.998218, 0.711832, 508.18362)"/>
+<path fill="none" stroke-width="5.97766" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.970342 439.482558 L 793.037578 439.482558 " transform="matrix(0.998218, 0, 0, -0.998218, 0.711832, 508.18362)"/>
+<path fill="none" stroke-width="5.97766" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.970342 377.837529 L 793.037578 377.837529 " transform="matrix(0.998218, 0, 0, -0.998218, 0.711832, 508.18362)"/>
+<path fill="none" stroke-width="5.97766" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.970342 316.192499 L 793.037578 316.192499 " transform="matrix(0.998218, 0, 0, -0.998218, 0.711832, 508.18362)"/>
+<path fill="none" stroke-width="5.97766" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.970342 254.54747 L 793.037578 254.54747 " transform="matrix(0.998218, 0, 0, -0.998218, 0.711832, 508.18362)"/>
+<path fill="none" stroke-width="5.97766" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.970342 192.90244 L 793.037578 192.90244 " transform="matrix(0.998218, 0, 0, -0.998218, 0.711832, 508.18362)"/>
+<path fill="none" stroke-width="5.97766" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.970342 131.261324 L 793.037578 131.261324 " transform="matrix(0.998218, 0, 0, -0.998218, 0.711832, 508.18362)"/>
+<path fill="none" stroke-width="5.97766" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.970342 69.616295 L 793.037578 69.616295 " transform="matrix(0.998218, 0, 0, -0.998218, 0.711832, 508.18362)"/>
 </svg>

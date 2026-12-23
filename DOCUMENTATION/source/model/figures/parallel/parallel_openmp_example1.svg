@@ -1,12 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 402 256" width="402" height="256">
-<g font-family="DejaVu Sans">
-<rect x="3.5" y="3.5" width="395.0" height="9.0" fill="#0000ff"/>
-<rect x="3.5" y="243.5" width="395.0" height="9.0" fill="#0000ff"/>
-<rect x="3.5" y="3.5" width="9.0" height="249.0" fill="#0000ff"/>
-<rect x="389.5" y="3.5" width="9.0" height="249.0" fill="#0000ff"/>
-<rect x="199.5" y="8.0" width="3.0" height="240.0" fill="#000000"/>
-<rect x="8.0" y="66.5" width="386.0" height="3.0" fill="#000000"/>
-<rect x="8.0" y="126.5" width="386.0" height="3.0" fill="#000000"/>
-<rect x="8.0" y="186.5" width="386.0" height="3.0" fill="#000000"/>
-</g>
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from tikz_figures/model/figures/parallel/parallel_openmp_example1.tex by tikz_figures/build_tikz.py; do not edit by hand. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="402" height="256" viewBox="0 0 400.498 255.044">
+<path fill="none" stroke-width="8.96649" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.969519 247.076747 L 7.969519 7.968985 L 392.534535 7.968985 L 392.534535 247.076747 Z M 7.969519 247.076747 " transform="matrix(0.996266, 0, 0, -0.996266, 0.497742, 254.09157)"/>
+<path fill="none" stroke-width="2.98883" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 200.250067 247.076747 L 200.250067 7.968985 " transform="matrix(0.996266, 0, 0, -0.996266, 0.497742, 254.09157)"/>
+<path fill="none" stroke-width="2.98883" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.969519 187.298827 L 392.534535 187.298827 " transform="matrix(0.996266, 0, 0, -0.996266, 0.497742, 254.09157)"/>
+<path fill="none" stroke-width="2.98883" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.969519 127.524827 L 392.534535 127.524827 " transform="matrix(0.996266, 0, 0, -0.996266, 0.497742, 254.09157)"/>
+<path fill="none" stroke-width="2.98883" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 0%, 0%)" stroke-opacity="1" stroke-miterlimit="10" d="M 7.969519 67.746906 L 392.534535 67.746906 " transform="matrix(0.996266, 0, 0, -0.996266, 0.497742, 254.09157)"/>
 </svg>

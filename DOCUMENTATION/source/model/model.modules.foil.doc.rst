@@ -282,20 +282,12 @@ population converge toward the selected size- and season-dependent probability
 distribution.
 
 
-.. figure:: figures/foil/Metropolis_3.png
+.. figure:: figures/foil/Metropolis_3.svg
     :width: 10cm
     :align: center
     :alt: Illustration of active movement for juvenile and adult fish
 
     Illustration of active movement for juvenile and adult fish.
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/foil/Metropolis_3.svg
-   :width: 10cm
-   :align: center
-   :alt: Illustration of active movement for juvenile and adult fish
 
 After an accepted move, the particle is placed randomly within the destination
 cell. Movement attempts are scheduled according to fish length and the CROCO

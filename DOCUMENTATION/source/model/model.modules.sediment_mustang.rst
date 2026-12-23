@@ -2548,18 +2548,11 @@ aggregation or fragmentation are redistributed along the two nearest classes
 (in floc mass) using a mass-conservative interpolation scheme based on inverse 
 distance.
 
-.. figure:: figures/mustang/flocmod/Figure_01.png
+.. figure:: figures/mustang/flocmod/Figure_01.svg
     :width: 17cm
     :align: center
 
     Flocmod redistribution on discrete classes
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/mustang/flocmod/Figure_01.svg
-   :width: 17cm
-   :align: center
 
 
 FLOCMOD parameters are all defined in :ref:`MUSTANG namelist <mustang_nml>` 
@@ -2618,18 +2611,11 @@ structure (~compactivity) is controlled by the fractal dimension
 :math:`\Delta \rho = (\rho_p - \rho_w) \cdot (\frac{D} {D_p})^{3-n_f}` 
 
 
-.. figure:: figures/mustang/flocmod/Figure_02.png
+.. figure:: figures/mustang/flocmod/Figure_02.svg
     :width: 12cm
     :align: center
 
     Flocmod fractal approach
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/mustang/flocmod/Figure_02.svg
-   :width: 12cm
-   :align: center
 
 
 Shear rate G

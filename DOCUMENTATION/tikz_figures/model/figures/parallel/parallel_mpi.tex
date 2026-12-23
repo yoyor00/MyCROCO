@@ -1,0 +1,17 @@
+% svg-size: 810x511
+% MPI domain decomposition grid: 6 columns x 4 rows.
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble.tex}
+\definecolor{gridblue}{HTML}{0000FF}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  \useasboundingbox (0,0) rectangle (810,511);
+  \draw[gridblue, line width=14pt] (8,503) rectangle (802,8);
+  \foreach \i in {1,...,5}{%
+    \draw[gridblue, line width=7pt] ({8+794*\i/6},503) -- ({8+794*\i/6},8);
+  }
+  \foreach \j in {1,...,3}{%
+    \draw[gridblue, line width=7pt] (8,{503-495*\j/4}) -- (802,{503-495*\j/4});
+  }
+\end{tikzpicture}
+\end{document}

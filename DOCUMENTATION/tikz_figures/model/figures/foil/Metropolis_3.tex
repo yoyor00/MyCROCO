@@ -1,0 +1,50 @@
+% svg-size: 798x371
+% Metropolis move for the fish: five-cell cross (classes 0..3), initial and
+% final fish positions and probabilities Pi, Pj, Pj > Pi.
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble.tex}
+\definecolor{fishyellow}{HTML}{FFD966}
+\definecolor{fishpurple}{HTML}{9900FF}
+\definecolor{graytext}{HTML}{595959}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  % nominal canvas: original bitmap 798x371 px (1 unit = 1 px, y up)
+  \useasboundingbox (0,0) rectangle (798,371);
+
+  % five cells
+  \draw[black, line width=2pt] (125,213) rectangle (282,116);
+  \draw[black, line width=2pt] (282,309) rectangle (440,213);
+  \draw[black, line width=2pt] (282,213) rectangle (440,116);
+  \draw[black, line width=2pt] (440,213) rectangle (597,116);
+  \draw[black, line width=2pt] (282,116) rectangle (440,19);
+
+  % class labels
+  \tikzset{numlabel/.style={anchor=base, inner sep=0pt,
+    font=\fontsize{22}{26}\selectfont}}
+  \node[numlabel] at (203,156) {0};
+  \node[numlabel] at (361,251) {3};
+  \node[numlabel] at (518,156) {2};
+  \node[numlabel] at (361,58)  {1};
+
+  % probability labels
+  \tikzset{problabel/.style={anchor=base west, inner sep=0pt,
+    text=graytext, font=\fontsize{19}{23}\selectfont}}
+  \node[problabel] at (399,192) {Pi};
+  \node[problabel] at (405,60)  {Pj};
+  \node[problabel, font=\fontsize{17}{20}\selectfont] at (481,71) {Pj > Pi};
+
+  % fish positions inside the cells
+  \fill[fishyellow] (320,163) ellipse [x radius=17, y radius=14];
+  \fill[fishpurple] (418,66) ellipse [x radius=17, y radius=14];
+
+  % legend
+  \fill[fishyellow] (530,316) ellipse [x radius=18, y radius=14];
+  \node[anchor=base west, inner sep=0pt,
+        font=\fontsize{18}{22}\selectfont] at (551,315)
+    {initial position of the fish};
+  \fill[fishpurple] (530,271) ellipse [x radius=18, y radius=14];
+  \node[anchor=base west, inner sep=0pt,
+        font=\fontsize{18}{22}\selectfont] at (550,271)
+    {final position of the fish};
+\end{tikzpicture}
+\end{document}

@@ -38,15 +38,5 @@ in the following years.
 
    ref.rst
 
-.. IMAGE-REVIEW-BEGIN (temporary): remove this block and image_review.rst at final cleanup
-
-.. only:: html
-
-   * :doc:`image_review` — temporary image conversion review page
-
-.. IMAGE-REVIEW-END
-
-
-
 .. |foo| image:: _static/croco_index.jpg
          :scale: 15 %

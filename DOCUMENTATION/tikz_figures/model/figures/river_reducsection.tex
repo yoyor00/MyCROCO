@@ -1,0 +1,82 @@
+% svg-size: 2222x810
+% Sub-grid channel section (REDUC_SECTION): reduced u-face widths along a
+% river channel, with hatched blocked cells and two reduction groups
+% (Reduc_u = 0.5 and Reduc_u = 0.25).
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble.tex}
+\definecolor{darkframe}{HTML}{1F4E63}
+\definecolor{steel}{HTML}{3D7F9D}
+\definecolor{orangehatch}{HTML}{E88C45}
+\newcommand{\hatchrect}[6]{% x0, y0, x1, y1, color, spacing
+  \begin{scope}
+    \clip (#1,#2) rectangle (#3,#4);
+    \pgfmathsetmacro{\hh}{#4-#2}
+    \pgfmathsetmacro{\xmin}{#1-\hh-20}
+    \pgfmathtruncatemacro{\nh}{int((#3-\xmin)/#6)+2}
+    \foreach \i in {0,...,\nh}{%
+      \pgfmathsetmacro{\xx}{\xmin+\i*#6}
+      \draw[#5, line width=7pt] (\xx,#2) -- ({\xx+\hh},#4);
+    }
+  \end{scope}
+}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  % nominal canvas: original bitmap 2222x810 px (1 unit = 1 px, y up)
+  \useasboundingbox (0,0) rectangle (2222,810);
+
+  % outer frame
+  \draw[darkframe, line width=8pt] (31,796) rectangle (2187,16);
+
+  % blue hatched bands and right block
+  \hatchrect{112}{630}{2111}{706}{steel}{17}
+  \hatchrect{112}{318}{2111}{390}{steel}{17}
+  \hatchrect{1706}{390}{2111}{630}{steel}{17}
+
+  % orange hatched strips (left group: thinner, right group: closer to centre)
+  \hatchrect{443}{581}{687}{630}{orangehatch}{16}
+  \hatchrect{443}{388}{687}{441}{orangehatch}{16}
+  \hatchrect{704}{581}{938}{630}{orangehatch}{16}
+  \hatchrect{704}{388}{938}{441}{orangehatch}{16}
+  \hatchrect{955}{581}{1199}{630}{orangehatch}{16}
+  \hatchrect{955}{388}{1199}{441}{orangehatch}{16}
+  \hatchrect{1216}{551}{1444}{630}{orangehatch}{16}
+  \hatchrect{1216}{388}{1444}{467}{orangehatch}{16}
+  \hatchrect{1461}{551}{1690}{630}{orangehatch}{16}
+  \hatchrect{1461}{388}{1690}{467}{orangehatch}{16}
+
+  % grid lines
+  \fill[darkframe] (112,318) rectangle (117,706);
+  \fill[darkframe] (2107,318) rectangle (2112,706);
+  \fill[darkframe] (112,701) rectangle (2111,706);
+  \fill[darkframe] (112,317) rectangle (2111,322);
+  \fill[steel] (112,632) rectangle (2111,642);
+  \fill[steel] (112,375) rectangle (2111,385);
+  \foreach \xc in {178,434,695,946,1207,1452,1698,1943}{%
+    \fill[steel] ({\xc-8},318) rectangle ({\xc+8},706);
+  }
+
+  % braces below the two reduction groups
+  \draw[black, line width=10pt, line cap=round, line join=round]
+    (435,289) .. controls (435,260) and (440,251) .. (449,251)
+    -- (806,251)
+    .. controls (814,251) and (816,247) .. (817,242)
+    -- (818,206) -- (819,242)
+    .. controls (820,247) and (822,251) .. (832,251)
+    -- (1187,251)
+    .. controls (1196,251) and (1201,260) .. (1201,289);
+  \draw[black, line width=10pt, line cap=round, line join=round]
+    (1238,282) .. controls (1238,256) and (1243,247) .. (1252,247)
+    -- (1456,247)
+    .. controls (1464,247) and (1466,243) .. (1467,238)
+    -- (1468,203) -- (1469,238)
+    .. controls (1470,243) and (1472,247) .. (1482,247)
+    -- (1683,247)
+    .. controls (1692,247) and (1697,256) .. (1697,282);
+
+  % labels
+  \node[anchor=base west, inner sep=0pt,
+        font=\fontsize{68}{76}\selectfont] at (376,125) {Reduc\_u = 0.5};
+  \node[anchor=base west, inner sep=0pt,
+        font=\fontsize{68}{76}\selectfont] at (1158,125) {Reduc\_u = 0.25};
+\end{tikzpicture}
+\end{document}

@@ -725,16 +725,9 @@ For north and south segments, the 3 indices are i_start i_end j.
 
 For west and east segments, the 3 indices are i j_start j_end.
 
-.. figure:: figures/substance/submassbalance_lines_def.png
+.. figure:: figures/substance/submassbalance_lines_def.svg
     :width: 16cm
     :align: center
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/substance/submassbalance_lines_def.svg
-   :width: 16cm
-   :align: center
 
 Open boundaries are assigned FIRST and closed boundaries next.
 
@@ -745,16 +738,9 @@ east of the closed area. “South” segments are borders placed at the
 south of the area, etc. Budgets are computed only inside subdomains
 surrounded by closed boundaries.
 
-.. figure:: figures/substance/submassbalance_ex.png
+.. figure:: figures/substance/submassbalance_ex.svg
     :width: 16cm
     :align: center
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/substance/submassbalance_ex.svg
-   :width: 16cm
-   :align: center
 
 
 You can verify your domains masks in the output file, see

@@ -162,13 +162,6 @@ M2\_FILTER\_POWER option
 
 Barotropic integration from :math:`n` to :math:`n+M^{*} \Delta \tau`  (:math:`M^{*} \le 1.5 M`)
 
-.. figure:: figures/Shortstep.png
-   :scale: 50 %
-   :align: center
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
 .. figure:: figures/Shortstep.svg
    :scale: 50 %
    :align: center
@@ -179,14 +172,7 @@ Because of predictor-corrector integration two barotropic filters are needed
 * :math:`\left< U \right>^{n+1} \rightarrow \;` correction of baroclinic velocities at time :math:`n+1` 
 * :math:`\left<\left< U \right>\right>^{n+\frac{1}{2}} \rightarrow \;` correction of baroclinic velocities at time :math:`n+\frac{1}{2}` 
 
-.. figure:: figures/filters.png
-   :scale: 50 %
-   :align: center
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/filters.svg
+.. figure:: figures/filters.svg
    :scale: 50 %
    :align: center
 

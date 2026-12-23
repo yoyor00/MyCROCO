@@ -25,45 +25,41 @@
   }
 
   % ---- class labels below the axis ----
-  \tikzset{classlabel/.style={anchor=base, align=center}}
+  \tikzset{classlabel/.style={anchor=base, align=center,
+    execute at begin node={\thickmuskip=1mu\medmuskip=0mu}}}
   % class i (baselines y_px 230.5, 251.5, 273.5, 295.5)
-  \node[classlabel] at (114.5,73.5) {\fontsize{20}{24}\selectfont class i};
-  \node[classlabel] at (114.5,52.5) {\fontsize{20}{24}\selectfont D(i)};
-  \node[classlabel] at (114.5,30.5) {\fontsize{20}{24}\selectfont V(i)};
-  \node[classlabel] at (114.5,8.5)  {\fontsize{20}{24}\selectfont m(i)};
+  \node[classlabel] at (114.5,73.5) {\fontsize{20}{24}\selectfont class $i$};
+  \node[classlabel] at (114.5,52.5) {\fontsize{20}{24}\selectfont$D(i)$};
+  \node[classlabel] at (114.5,30.5) {\fontsize{20}{24}\selectfont$V(i)$};
+  \node[classlabel] at (114.5,8.5)  {\fontsize{20}{24}\selectfont$m(i)$};
   % class j (baselines y_px 232.5, 254.5, 276.5, 298)
-  \node[classlabel] at (311.5,71.5) {\fontsize{20}{24}\selectfont class j};
-  \node[classlabel] at (311.5,49.5) {\fontsize{20}{24}\selectfont D(j)};
-  \node[classlabel] at (311.5,27.5) {\fontsize{20}{24}\selectfont V(j)};
-  \node[classlabel] at (311.5,6)    {\fontsize{20}{24}\selectfont m(j)};
+  \node[classlabel] at (311.5,71.5) {\fontsize{20}{24}\selectfont class $j$};
+  \node[classlabel] at (311.5,49.5) {\fontsize{20}{24}\selectfont$D(j)$};
+  \node[classlabel] at (311.5,27.5) {\fontsize{20}{24}\selectfont$V(j)$};
+  \node[classlabel] at (311.5,6)    {\fontsize{20}{24}\selectfont$m(j)$};
   % class k (baselines y_px 225.5, 247.5, 269.5, 291)
-  \node[classlabel] at (508.5,78.5) {\fontsize{20}{24}\selectfont class k};
-  \node[classlabel] at (508.5,56.5) {\fontsize{20}{24}\selectfont D(k)};
-  \node[classlabel] at (508.5,34.5) {\fontsize{20}{24}\selectfont V(k)};
-  \node[classlabel] at (508.5,13)   {\fontsize{20}{24}\selectfont m(k)};
+  \node[classlabel] at (508.5,78.5) {\fontsize{20}{24}\selectfont class $k$};
+  \node[classlabel] at (508.5,56.5) {\fontsize{20}{24}\selectfont$D(k)$};
+  \node[classlabel] at (508.5,34.5) {\fontsize{20}{24}\selectfont$V(k)$};
+  \node[classlabel] at (508.5,13)   {\fontsize{20}{24}\selectfont$m(k)$};
   % class k+1
-  \node[classlabel] at (626.5,78.5) {\fontsize{20}{24}\selectfont class k+1};
-  \node[classlabel] at (628.5,56.5) {\fontsize{20}{24}\selectfont D(k+1)};
-  \node[classlabel] at (628.5,34.5) {\fontsize{20}{24}\selectfont V(k+1)};
-  \node[classlabel] at (628.5,13)   {\fontsize{20}{24}\selectfont m(k+1)};
+  \node[classlabel] at (626.5,78.5) {\fontsize{20}{24}\selectfont class $k+1$};
+  \node[classlabel] at (628.5,56.5) {\fontsize{20}{24}\selectfont$D(k+1)$};
+  \node[classlabel] at (628.5,34.5) {\fontsize{20}{24}\selectfont$V(k+1)$};
+  \node[classlabel] at (628.5,13)   {\fontsize{20}{24}\selectfont$m(k+1)$};
 
   % ---- aggregate mass label at the top ----
-  \node[anchor=base] at (467,285.5)
-    {\fontsize{18}{22}\selectfont m(i)+m(j)};
+  \node[anchor=base, execute at begin node={\thickmuskip=1mu\medmuskip=0mu}]
+    at (467,285.5) {\fontsize{18}{22}\selectfont$m(i)+m(j)$};
 
-  % ---- redistribution fraction labels ----
-  \tikzset{fraclabel/.style={anchor=base, inner sep=0pt,
-    font=\fontsize{9.5}{11.5}\selectfont}}
-  % left: (m(i)+m(j))* [m(i)+m(j)-m(k)] / [m(k+1)-m(k)]
-  \node[fraclabel] at (375,138.5) {(m(i)+m(j))*};
-  \node[fraclabel] at (454.5,146.5) {m(i)+m(j)-m(k)};
-  \draw[line width=1.4pt] (409,142.5) -- (500,142.5);
-  \node[fraclabel] at (454.5,129.5) {m(k+1)-m(k)};
-  % right: (m(i)+m(j))* [m(k+1)-m(i)+m(j)] / [m(k+1)-m(k)]
-  \node[fraclabel] at (666,138.5) {(m(i)+m(j))*};
-  \node[fraclabel] at (745,146.5) {m(k+1)-m(i)+m(j)};
-  \draw[line width=1.4pt] (699,142.5) -- (792,142.5);
-  \node[fraclabel] at (745,129.5) {m(k+1)-m(k)};
+  % ---- redistribution fraction labels (LaTeX math) ----
+  \tikzset{fraclabel/.style={inner sep=0pt,
+    font=\fontsize{9.5}{11.5}\selectfont,
+    execute at begin node={\thickmuskip=0.5mu\medmuskip=0mu}}}
+  \node[fraclabel, anchor=east] at (503,140)
+    {$(m(i)+m(j))\,\displaystyle\frac{m(i)+m(j)-m(k)}{m(k+1)-m(k)}$};
+  \node[fraclabel, anchor=east] at (792,140)
+    {$(m(i)+m(j))\,\displaystyle\frac{m(k+1)-m(i)+m(j)}{m(k+1)-m(k)}$};
 
   % ---- arrows ----
   \tikzset{arrowline/.style={line width=1.3pt,

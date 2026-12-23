@@ -52,9 +52,7 @@ toolchain.
 ## Validation
 
 ```bash
-python3 tools/check_svg.py --render source/model/figures/filters.svg
-python3 tools/verify_images.py
-python3 tools/gen_image_review.py --check
+make tikz-check
 ```
 
 LaTeX builds embed the SVG as vector PDF through `sphinxcontrib.cairosvgconverter`

@@ -1,0 +1,17 @@
+% svg-size: 402x256
+% OpenMP thread decomposition grid example: 2 columns x 8 rows.
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble.tex}
+\definecolor{gridblue}{HTML}{0000FF}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt]
+  \useasboundingbox (0,0) rectangle (402,256);
+  \draw[gridblue, line width=9pt] (8,248) rectangle (394,8);
+  \foreach \i in {1,...,1}{%
+    \draw[black, line width=3pt] ({8+386*\i/2},248) -- ({8+386*\i/2},8);
+  }
+  \foreach \j in {1,...,7}{%
+    \draw[black, line width=3pt] (8,{248-240*\j/8}) -- (394,{248-240*\j/8});
+  }
+\end{tikzpicture}
+\end{document}

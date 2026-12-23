@@ -159,18 +159,11 @@ VADV_ADAPT_PRED  Adaptive treatment at both predictor and corrector steps
 Numerical details on advection schemes
 --------------------------------------
 
-.. figure:: figures/grid_adv.png
+.. figure:: figures/grid_adv.svg
    :scale: 50 %
    :align: center
    
    Fig: variable location on an Arakawa C-grid. Tracer values are cell centered while velocities are defined on interfaces.
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/grid_adv.svg
-   :scale: 50 %
-   :align: center
 
 .. math::
    \left. \partial_x( u q ) \right|_{x=x_i} = \frac{1}{\varDelta x_i} \left\{  u_{i+\frac{1}{2}} \widetilde{q}_{i+\frac{1}{2}}
@@ -246,18 +239,11 @@ The current implementation is based on the SPLINES scheme for the explicit part.
 Total variation bounded scheme (WENO5)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. figure:: figures/weno5z.png
+.. figure:: figures/weno5z.svg
    :scale: 45 %
    :align: center
    
    Fig: different stencils used to evaluate the interfacial value :math:`\widetilde{q}_{k+\frac{1}{2}}` with WENO5 scheme
-
-..
-   IMAGE-REVIEW-NEW: temporary pair, remove old image + this marker at final cleanup
-
-.. image:: figures/weno5z.svg
-   :scale: 45 %
-   :align: center
      
 Nonlinear weighting between 3 evaluations of interfacial values based on 3 different stencils
 
