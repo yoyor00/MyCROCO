@@ -127,6 +127,26 @@
   lcheck_velocity = .true.
 /
 
+&croco_ols
+  ! CPP: MPI_OLS_2D_MAX_ADD_LAYERS > 0 (MPI only; capacity 0 disables OLS)
+  ! Overlapping Schwarz (OLS) latency hiding for the 2-D barotropic
+  ! exchanges. The former compile-time keys MPI_OLS_2D,
+  ! MPI_OLS_2D_ADD_LAYERS, MPI_OLS_2D_COMM_N_TIMES and
+  ! MPI_OLS_2D_TS_HALO_REDUCTION are now runtime namelist parameters;
+  ! only the capacity MPI_OLS_2D_MAX_ADD_LAYERS remains a CPP key.
+  ! Enable OLS 2D latency hiding.
+  lols_2d = .false.
+  ! Extra halo layers to communicate (1 <= ols_2d_add_layers <=
+  ! MPI_OLS_2D_MAX_ADD_LAYERS).
+  ols_2d_add_layers = 1
+  ! Number of barotropic steps per exchange block.
+  ols_2d_comm_n_times = 1
+  ! Layers removed from the computed range per barotropic step.
+  ! Must satisfy ols_2d_add_layers >=
+  ! ols_2d_ts_halo_reduction*(ols_2d_comm_n_times-1)+1.
+  ols_2d_ts_halo_reduction = 1
+/
+
 &croco_time_stepping_nbq
   ! CPP: NBQ
   ! Non-hydrostatic (NBQ) acoustic sub-stepping parameters.

@@ -510,6 +510,28 @@ corresponding forcing file.
      - ``D_wavedry``
      - Minimum water depth above which wave forcing is applied [m] (should be > D_wetdry when WET_DRY is also active).
      - ``1.0``
+   * - ``&croco_ols``
+     - ``MPI_OLS_2D_MAX_ADD_LAYERS > 0``
+     - .. _namelist-ols:
+
+       ``lols_2d``
+     - Enable Overlapping Schwarz (OLS) 2-D latency hiding. Requires an MPI build with ``MPI_OLS_2D_MAX_ADD_LAYERS > 0``.
+     - ``.false.``
+   * -
+     -
+     - ``ols_2d_add_layers``
+     - Extra halo layers to communicate (1 <= value <= ``MPI_OLS_2D_MAX_ADD_LAYERS``).
+     - ``1``
+   * -
+     -
+     - ``ols_2d_comm_n_times``
+     - Number of barotropic steps per exchange block.
+     - ``1``
+   * -
+     -
+     - ``ols_2d_ts_halo_reduction``
+     - Layers removed from the computed range per barotropic step. Must satisfy ``ols_2d_add_layers >= ols_2d_ts_halo_reduction*(ols_2d_comm_n_times-1)+1``.
+     - ``1``
    * - ``&croco_nudging``
      - ``any of T_FRC_BRY, M2_FRC_BRY, M3_FRC_BRY, Z_FRC_BRY, W_FRC_BRY, NBQ_FRC_BRY, TCLIMATOLOGY, M2CLIMATOLOGY, M3CLIMATOLOGY, ZCLIMATOLOGY, WCLIMATOLOGY, NBQCLIMATOLOGY, TNUDGING, ZNUDGING, M2NUDGING, M3NUDGING, NBQ_NUDGING, SPONGE``
      - ``tauT_in``

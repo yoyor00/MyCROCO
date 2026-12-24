@@ -33,14 +33,16 @@
 # elif defined MP_3PTS
       parameter (Npts=3)
 # elif defined MP_OLS_PTS
-      ! OLS: communicate more layers than needed, at least 2
-      parameter (Npts=2+MPI_OLS_2D_ADD_LAYERS)
+      ! OLS: Npts is assigned at runtime from ols_2d_add_layers
 # endif
       real A(GLOBAL_2D_ARRAY)
       integer Istr,Iend,Jstr,Jend, i,j
 !
 #include "compute_auxiliary_bounds.h"
 !
+# if defined MP_OLS_PTS
+      Npts = MAX(2 + ols_2d_add_layers, OLS_BASE_GHOST_LAYERS)
+# endif
 
 
 !$acc kernels if(compute_on_device) default(present)  
@@ -182,7 +184,7 @@ C$OMP BARRIER
 #  define MP_1PTS
 #  include "exchange_2d_tile.h"
 #  undef MP_1PTS
-#  ifdef MPI_OLS_2D
+#  if MPI_OLS_2D_MAX_ADD_LAYERS > 0
 #    define MP_OLS_PTS
 #    include "exchange_2d_tile.h"
 #    undef MP_OLS_PTS

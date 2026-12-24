@@ -21,8 +21,9 @@
  by "compute_auxiliary_bounds.h".
 */
       integer IstrR,IendR,JstrR,JendR
-#ifdef MPI_OLS_2D
+#if MPI_OLS_2D_MAX_ADD_LAYERS > 0
       integer :: IstrO, IendO, JstrO, JendO
+      integer :: ols_ext_layers
 #endif
 
       if (Istr.eq.1) then
@@ -106,42 +107,44 @@
       endif
 
 
-#ifdef MPI_OLS_2D
+#if MPI_OLS_2D_MAX_ADD_LAYERS > 0
       ! Bounds of the OLS-extended tile; `IstrR`..`JendR` are extended as well,
       ! while `Istr`..`Jend` keep their original meaning.
+      ols_ext_layers = 0
+      if (lols_2d) ols_ext_layers = ols_2d_add_layers
 # ifdef EW_PERIODIC
-      IstrO = Istr - MPI_OLS_2D_ADD_LAYERS
-      IendO = Iend + MPI_OLS_2D_ADD_LAYERS
-      IstrR = IstrR - MPI_OLS_2D_ADD_LAYERS
-      IendR = IendR + MPI_OLS_2D_ADD_LAYERS
+      IstrO = Istr - ols_ext_layers
+      IendO = Iend + ols_ext_layers
+      IstrR = IstrR - ols_ext_layers
+      IendR = IendR + ols_ext_layers
 # else
       IstrO = Istr
       IendO = Iend
       if (.not. (WESTERN_EDGE)) then
-        IstrO = IstrO - MPI_OLS_2D_ADD_LAYERS
-        IstrR = IstrR - MPI_OLS_2D_ADD_LAYERS
+        IstrO = IstrO - ols_ext_layers
+        IstrR = IstrR - ols_ext_layers
       endif
       if (.not. (EASTERN_EDGE)) then
-        IendO = IendO + MPI_OLS_2D_ADD_LAYERS
-        IendR = IendR + MPI_OLS_2D_ADD_LAYERS
+        IendO = IendO + ols_ext_layers
+        IendR = IendR + ols_ext_layers
       endif
 # endif
 
 # ifdef NS_PERIODIC
-      JstrO = Jstr - MPI_OLS_2D_ADD_LAYERS
-      JendO = Jend + MPI_OLS_2D_ADD_LAYERS
-      JstrR = JstrR - MPI_OLS_2D_ADD_LAYERS
-      JendR = JendR + MPI_OLS_2D_ADD_LAYERS
+      JstrO = Jstr - ols_ext_layers
+      JendO = Jend + ols_ext_layers
+      JstrR = JstrR - ols_ext_layers
+      JendR = JendR + ols_ext_layers
 # else
       JstrO = Jstr
       JendO = Jend
       if (.not. (SOUTHERN_EDGE)) then
-        JstrO = JstrO - MPI_OLS_2D_ADD_LAYERS
-        JstrR = JstrR - MPI_OLS_2D_ADD_LAYERS
+        JstrO = JstrO - ols_ext_layers
+        JstrR = JstrR - ols_ext_layers
       endif
       if (.not. (NORTHERN_EDGE)) then
-        JendO = JendO + MPI_OLS_2D_ADD_LAYERS
-        JendR = JendR + MPI_OLS_2D_ADD_LAYERS
+        JendO = JendO + ols_ext_layers
+        JendR = JendR + ols_ext_layers
       endif
 # endif
 #else

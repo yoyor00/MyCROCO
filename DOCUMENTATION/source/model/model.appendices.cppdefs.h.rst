@@ -67,6 +67,20 @@ Output :
      - /
      - Write fill value in masked land points
 
+Overlapping Schwarz (OLS)
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 18 60
+
+   * - CPP key
+     - Requires
+     - Description
+   * - ``MPI_OLS_2D_MAX_ADD_LAYERS``
+     - ``MPI``
+     - Compile-time OLS capacity: maximum number of extra halo layers (integer, ``0`` = no OLS capacity, zero extra memory; forced to ``0`` without MPI). Runtime parameters are set in the ``&croco_ols`` namelist section. The old keys ``MPI_OLS_2D``, ``MPI_OLS_2D_ADD_LAYERS``, ``MPI_OLS_2D_COMM_N_TIMES`` and ``MPI_OLS_2D_TS_HALO_REDUCTION`` are no longer supported. The OLS capacity is added on top of the active base ghost width (``OLS_BASE_GHOST_LAYERS``: 2, or 3 when ``THREE_GHOST_POINTS`` is set by high-order schemes). In MPI builds with capacity > 0, ``set_depth`` uses extended loop bounds (including internal MPI edges) even when ``lols_2d=.false.``; capacity 0 uses the auxiliary bounds.
+
 Logging
 ^^^^^^^
 

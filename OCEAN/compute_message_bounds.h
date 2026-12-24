@@ -9,7 +9,6 @@
 ! CROCO website : https://www.croco-ocean.org
 !======================================================================
 !
-      integer imin,imax,ishft, jmin,jmax,jshft
 #ifdef EW_PERIODIC
       if (NP_XI.eq.1) then                ! This means that if there
         imin=Istr-Npts                    ! is no partition in XI-

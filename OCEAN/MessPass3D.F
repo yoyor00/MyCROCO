@@ -59,6 +59,7 @@ CSDISTRIBUTE_RESHAPE A(BLOCK_PATTERN) BLOCK_CLAUSE
       integer Istr,Iend,Jstr,Jend, i,j,k, isize,jsize,ksize,
      &        req(8), status(MPI_STATUS_SIZE,8), ierr
       integer iter, mdii, mdjj
+      integer imin,imax,ishft, jmin,jmax,jshft
 !
 # include "compute_message_bounds.h"
 

@@ -11,7 +11,7 @@
 # define exchange_2d_tile exchange_r2d_tile
 # define exchange_2d_3pts_tile exchange_r2d_3pts_tile
 # define exchange_2d_1pts_tile exchange_r2d_1pts_tile
-#if defined MPI_OLS_2D
+#if MPI_OLS_2D_MAX_ADD_LAYERS > 0
 # define exchange_2d_ols_tile exchange_r2d_ols_tile
 #endif
 # define JSTART JstrR
@@ -19,7 +19,7 @@
 # include "exchange_2d_tile.h"
 # undef ISTART
 # undef JSTART
-#if defined MPI_OLS_2D
+#if MPI_OLS_2D_MAX_ADD_LAYERS > 0
 # undef exchange_2d_ols_tile
 #endif
 # undef exchange_2d_tile
@@ -29,7 +29,7 @@
 # define exchange_2d_tile exchange_u2d_tile
 # define exchange_2d_3pts_tile exchange_u2d_3pts_tile
 # define exchange_2d_1pts_tile exchange_u2d_1pts_tile
-#if defined MPI_OLS_2D
+#if MPI_OLS_2D_MAX_ADD_LAYERS > 0
 # define exchange_2d_ols_tile exchange_u2d_ols_tile
 #endif
 # define JSTART JstrR
@@ -37,7 +37,7 @@
 # include "exchange_2d_tile.h"
 # undef ISTART
 # undef JSTART
-#if defined MPI_OLS_2D
+#if MPI_OLS_2D_MAX_ADD_LAYERS > 0
 # undef exchange_2d_ols_tile
 #endif
 # undef exchange_2d_tile
@@ -47,7 +47,7 @@
 # define exchange_2d_tile exchange_v2d_tile
 # define exchange_2d_3pts_tile exchange_v2d_3pts_tile
 # define exchange_2d_1pts_tile exchange_v2d_1pts_tile
-#if defined MPI_OLS_2D
+#if MPI_OLS_2D_MAX_ADD_LAYERS > 0
 # define exchange_2d_ols_tile exchange_v2d_ols_tile
 #endif
 # define JSTART Jstr
@@ -55,7 +55,7 @@
 # include "exchange_2d_tile.h"
 # undef ISTART
 # undef JSTART
-#if defined MPI_OLS_2D
+#if MPI_OLS_2D_MAX_ADD_LAYERS > 0
 # undef exchange_2d_ols_tile
 #endif
 # undef exchange_2d_tile
@@ -65,7 +65,7 @@
 # define exchange_2d_tile exchange_p2d_tile
 # define exchange_2d_3pts_tile exchange_p2d_3pts_tile
 # define exchange_2d_1pts_tile exchange_p2d_1pts_tile
-#if defined MPI_OLS_2D
+#if MPI_OLS_2D_MAX_ADD_LAYERS > 0
 # define exchange_2d_ols_tile exchange_p2d_ols_tile
 #endif
 # define JSTART Jstr
@@ -73,12 +73,126 @@
 # include "exchange_2d_tile.h"
 # undef ISTART
 # undef JSTART
-#if defined MPI_OLS_2D
+#if MPI_OLS_2D_MAX_ADD_LAYERS > 0
 # undef exchange_2d_ols_tile
 #endif
 # undef exchange_2d_tile
 # undef exchange_2d_3pts_tile
 # undef exchange_2d_1pts_tile
+
+# if MPI_OLS_2D_MAX_ADD_LAYERS > 0
+      subroutine exchange_r2d_auto_tile (Istr,Iend,Jstr,Jend, A)
+      implicit none
+# include "param.h"
+# include "scalars.h"
+      integer Istr,Iend,Jstr,Jend
+      real A(GLOBAL_2D_ARRAY)
+      if (lols_2d) then
+        call exchange_r2d_ols_tile (Istr,Iend,Jstr,Jend, A)
+      else
+        call exchange_r2d_tile (Istr,Iend,Jstr,Jend, A)
+      endif
+      return
+      end
+
+      subroutine exchange_u2d_auto_tile (Istr,Iend,Jstr,Jend, A)
+      implicit none
+# include "param.h"
+# include "scalars.h"
+      integer Istr,Iend,Jstr,Jend
+      real A(GLOBAL_2D_ARRAY)
+      if (lols_2d) then
+        call exchange_u2d_ols_tile (Istr,Iend,Jstr,Jend, A)
+      else
+        call exchange_u2d_tile (Istr,Iend,Jstr,Jend, A)
+      endif
+      return
+      end
+
+      subroutine exchange_v2d_auto_tile (Istr,Iend,Jstr,Jend, A)
+      implicit none
+# include "param.h"
+# include "scalars.h"
+      integer Istr,Iend,Jstr,Jend
+      real A(GLOBAL_2D_ARRAY)
+      if (lols_2d) then
+        call exchange_v2d_ols_tile (Istr,Iend,Jstr,Jend, A)
+      else
+        call exchange_v2d_tile (Istr,Iend,Jstr,Jend, A)
+      endif
+      return
+      end
+
+      subroutine exchange_p2d_auto_tile (Istr,Iend,Jstr,Jend, A)
+      implicit none
+# include "param.h"
+# include "scalars.h"
+      integer Istr,Iend,Jstr,Jend
+      real A(GLOBAL_2D_ARRAY)
+      if (lols_2d) then
+        call exchange_p2d_ols_tile (Istr,Iend,Jstr,Jend, A)
+      else
+        call exchange_p2d_tile (Istr,Iend,Jstr,Jend, A)
+      endif
+      return
+      end
+
+      subroutine exchange_r2d_3pts_auto_tile (Istr,Iend,Jstr,Jend, A)
+      implicit none
+# include "param.h"
+# include "scalars.h"
+      integer Istr,Iend,Jstr,Jend
+      real A(GLOBAL_2D_ARRAY)
+      if (lols_2d) then
+        call exchange_r2d_ols_tile (Istr,Iend,Jstr,Jend, A)
+      else
+        call exchange_r2d_3pts_tile (Istr,Iend,Jstr,Jend, A)
+      endif
+      return
+      end
+
+      subroutine exchange_u2d_3pts_auto_tile (Istr,Iend,Jstr,Jend, A)
+      implicit none
+# include "param.h"
+# include "scalars.h"
+      integer Istr,Iend,Jstr,Jend
+      real A(GLOBAL_2D_ARRAY)
+      if (lols_2d) then
+        call exchange_u2d_ols_tile (Istr,Iend,Jstr,Jend, A)
+      else
+        call exchange_u2d_3pts_tile (Istr,Iend,Jstr,Jend, A)
+      endif
+      return
+      end
+
+      subroutine exchange_v2d_3pts_auto_tile (Istr,Iend,Jstr,Jend, A)
+      implicit none
+# include "param.h"
+# include "scalars.h"
+      integer Istr,Iend,Jstr,Jend
+      real A(GLOBAL_2D_ARRAY)
+      if (lols_2d) then
+        call exchange_v2d_ols_tile (Istr,Iend,Jstr,Jend, A)
+      else
+        call exchange_v2d_3pts_tile (Istr,Iend,Jstr,Jend, A)
+      endif
+      return
+      end
+
+      subroutine exchange_p2d_3pts_auto_tile (Istr,Iend,Jstr,Jend, A)
+      implicit none
+# include "param.h"
+# include "scalars.h"
+      integer Istr,Iend,Jstr,Jend
+      real A(GLOBAL_2D_ARRAY)
+      if (lols_2d) then
+        call exchange_p2d_ols_tile (Istr,Iend,Jstr,Jend, A)
+      else
+        call exchange_p2d_3pts_tile (Istr,Iend,Jstr,Jend, A)
+      endif
+      return
+      end
+# endif
 
 # ifdef SOLVE3D
 #  define KSTART 1

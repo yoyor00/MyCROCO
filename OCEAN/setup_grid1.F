@@ -270,17 +270,17 @@ C$    integer omp_get_thread_num
 
 !$acc end kernels
 
-#ifdef MPI_OLS_2D
-# define exchange_r2d_tile exchange_r2d_ols_tile
-# define exchange_u2d_tile exchange_u2d_ols_tile
-# define exchange_v2d_tile exchange_v2d_ols_tile
-# define exchange_p2d_tile exchange_p2d_ols_tile
+#if MPI_OLS_2D_MAX_ADD_LAYERS > 0
+# define exchange_r2d_tile exchange_r2d_auto_tile
+# define exchange_u2d_tile exchange_u2d_auto_tile
+# define exchange_v2d_tile exchange_v2d_auto_tile
+# define exchange_p2d_tile exchange_p2d_auto_tile
 
-# define exchange_r2d_3pts_tile exchange_r2d_ols_tile
-# define exchange_u2d_3pts_tile exchange_u2d_ols_tile
-# define exchange_v2d_3pts_tile exchange_v2d_ols_tile
-# define exchange_p2d_3pts_tile exchange_p2d_ols_tile
-#endif /* MPI_OLS_2D */
+# define exchange_r2d_3pts_tile exchange_r2d_3pts_auto_tile
+# define exchange_u2d_3pts_tile exchange_u2d_3pts_auto_tile
+# define exchange_v2d_3pts_tile exchange_v2d_3pts_auto_tile
+# define exchange_p2d_3pts_tile exchange_p2d_3pts_auto_tile
+#endif /* MPI_OLS_2D_MAX_ADD_LAYERS > 0 */
 
 #ifdef BD_EXCHANGE
       call exchange_r2d_tile (Istr,Iend,Jstr,Jend,   zob)
@@ -333,7 +333,7 @@ C$    integer omp_get_thread_num
 # endif
 #endif
 
-#ifdef MPI_OLS_2D
+#if MPI_OLS_2D_MAX_ADD_LAYERS > 0
 
 # undef exchange_r2d_tile
 # undef exchange_u2d_tile
@@ -344,6 +344,16 @@ C$    integer omp_get_thread_num
 # undef exchange_u2d_3pts_tile
 # undef exchange_v2d_3pts_tile
 # undef exchange_p2d_3pts_tile
+
+# undef exchange_r2d_auto_tile
+# undef exchange_u2d_auto_tile
+# undef exchange_v2d_auto_tile
+# undef exchange_p2d_auto_tile
+
+# undef exchange_r2d_3pts_auto_tile
+# undef exchange_u2d_3pts_auto_tile
+# undef exchange_v2d_3pts_auto_tile
+# undef exchange_p2d_3pts_auto_tile
 
 #endif
 

@@ -49,64 +49,45 @@
 #endif
 
 
-#ifdef MPI_OLS_2D
-# include "overlapping_schwarz_2d.h"
+#if MPI_OLS_2D_MAX_ADD_LAYERS > 0
       integer :: IstrO, IendO, JstrO, JendO
-      integer :: ols_barotropic_timestep
+      integer :: ols_barotropic_timestep, ols_aux_layers
 
-      ! Phase within a block of `MPI_OLS_2D_COMM_N_TIMES` barotropic steps.
-      ! With `SOLVE3D`, `step2d` runs `nfast` times per baroclinic step while
-      ! `iic` advances only once, hence use `iif` (1..nfast).
+      ols_barotropic_timestep = 0
+      ols_aux_layers = 0
+      if (lols_2d) then
 # ifdef SOLVE3D
-      if (iif.ge.1) then
-        ols_barotropic_timestep = MOD(iif-1,
-     &              MPI_OLS_2D_COMM_N_TIMES)
-      else
-        ols_barotropic_timestep = 0
+        if (iif.ge.1) then
+          ols_barotropic_timestep = MOD(MAX(0,iif-1),
+     &                    MAX(1,ols_2d_comm_n_times))
+        endif
+# else
+        ols_barotropic_timestep = MOD(MAX(0,iic-1),
+     &                  MAX(1,ols_2d_comm_n_times))
+# endif
+        ols_aux_layers = ols_2d_add_layers
+     &       - ols_2d_ts_halo_reduction*ols_barotropic_timestep
+        if (ols_aux_layers.lt.0) ols_aux_layers = 0
       endif
-# else
-      ols_barotropic_timestep = MOD(iic-1,
-     &              MPI_OLS_2D_COMM_N_TIMES)
-# endif
-
-      ! Reduce the extended halo layers within the block by
-      ! `MPI_OLS_2D_TS_HALO_REDUCTION` per barotropic step.
-# ifdef MPI_OLS_2D_TS_HALO_REDUCTION
-#  define MPI_OLS_2D_ADD_AUX_LAYERS (MPI_OLS_2D_ADD_LAYERS-MPI_OLS_2D_TS_HALO_REDUCTION*ols_barotropic_timestep)
-# else
-#  define MPI_OLS_2D_ADD_AUX_LAYERS MPI_OLS_2D_ADD_LAYERS
-# endif
-
 
 # ifdef MPI_OLS_2D_EXTEND_IJ
-      ! Bounds of the OLS-extended tile. `Istr`..`Jend` keep their original
-      ! meaning; the extended bounds are used at the exchange call sites.
 #  ifdef EW_PERIODIC
-      IstrO = Istr - MPI_OLS_2D_ADD_AUX_LAYERS
-      IendO = Iend + MPI_OLS_2D_ADD_AUX_LAYERS
+      IstrO = Istr - ols_aux_layers
+      IendO = Iend + ols_aux_layers
 #  else
       IstrO = Istr
       IendO = Iend
-      if (.not. (WESTERN_EDGE)) then
-        IstrO = IstrO - MPI_OLS_2D_ADD_AUX_LAYERS
-      endif
-      if (.not. (EASTERN_EDGE)) then
-        IendO = IendO + MPI_OLS_2D_ADD_AUX_LAYERS
-      endif
+      if (.not. (WESTERN_EDGE)) IstrO = IstrO - ols_aux_layers
+      if (.not. (EASTERN_EDGE)) IendO = IendO + ols_aux_layers
 #  endif
-
 #  ifdef NS_PERIODIC
-      JstrO = Jstr - MPI_OLS_2D_ADD_AUX_LAYERS
-      JendO = Jend + MPI_OLS_2D_ADD_AUX_LAYERS
+      JstrO = Jstr - ols_aux_layers
+      JendO = Jend + ols_aux_layers
 #  else
       JstrO = Jstr
       JendO = Jend
-      if (.not. (SOUTHERN_EDGE)) then
-        JstrO = JstrO - MPI_OLS_2D_ADD_AUX_LAYERS
-      endif
-      if (.not. (NORTHERN_EDGE)) then
-        JendO = JendO + MPI_OLS_2D_ADD_AUX_LAYERS
-      endif
+      if (.not. (SOUTHERN_EDGE)) JstrO = JstrO - ols_aux_layers
+      if (.not. (NORTHERN_EDGE)) JendO = JendO + ols_aux_layers
 #  endif
 # else
       IstrO = Istr
@@ -115,28 +96,19 @@
       JendO = Jend
 # endif
 
-#else
-
-#  define IstrO Istr
-#  define IendO Iend
-#  define JstrO Jstr
-#  define JendO Jend
-
-#endif
-
-
-      ! With OLS the derived bounds (`IstrR`, `IstrU`, ...) must be based on
-      ! the extended tile, exactly as if `Istr`..`Jend` had been widened.
-#ifdef MPI_OLS_2D
 # define Istr_ IstrO
 # define Iend_ IendO
 # define Jstr_ JstrO
 # define Jend_ JendO
 #else
-# define Istr_ Istr
-# define Iend_ Iend
-# define Jstr_ Jstr
-# define Jend_ Jend
+#  define IstrO Istr
+#  define IendO Iend
+#  define JstrO Jstr
+#  define JendO Jend
+#  define Istr_ Istr
+#  define Iend_ Iend
+#  define Jstr_ Jstr
+#  define Jend_ Jend
 #endif
 
       if (WESTERN_EDGE) then

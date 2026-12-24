@@ -5,11 +5,7 @@
 # undef  NP1
 # define NP1 N+N_sl+1
 #endif 
-#ifdef MPI_OLS_2D
-# define MAXNPTS (3+MPI_OLS_2D_ADD_LAYERS)
-#else
-# define MAXNPTS 3
-#endif
+# define MAXNPTS (OLS_MAX_BASE_GHOST_LAYERS+MPI_OLS_2D_MAX_ADD_LAYERS)
       integer sub_X,size_X, sub_E,size_E   
 # ifndef AGRIF
       parameter (sub_X=Lm,  size_X=MAXNPTS*(sub_X+2*MAXNPTS)-1,

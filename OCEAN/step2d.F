@@ -260,8 +260,8 @@ C$    trd=omp_get_thread_num()
       jmax=min(JendO+2,Mm+1)
 #  define JU_EXT_RANGE max(JstrO-2,0),min(JendO+2,Mm+1)
 # endif
-#ifdef MPI_OLS_2D
-      if (ols_barotropic_timestep .eq. 0) then
+#if MPI_OLS_2D_MAX_ADD_LAYERS > 0
+      if (lols_2d .and. ols_barotropic_timestep .eq. 0) then
         call exchange_r2d_ols_tile (Istr,Iend,Jstr,Jend,
      &                              zeta(START_2D_ARRAY,kstp))
         call exchange_u2d_ols_tile (Istr,Iend,Jstr,Jend,
@@ -379,9 +379,6 @@ C$    trd=omp_get_thread_num()
 
 # ifdef M2_HADV_UP3
 #  if defined EW_PERIODIC || defined NS_PERIODIC || defined  MPI
-#   ifdef MPI_OLS_2D
-#    error "TODO: Also merge with the OLS precompiler statement below"
-#   endif
       call exchange_u2d_tile (IstrO,IendO,JstrO,JendO,
      &                   urhs(START_2D_ARRAY))
       call exchange_v2d_tile (IstrO,IendO,JstrO,JendO,
@@ -618,9 +615,6 @@ C$OMP END MASTER
       endif
 
 #  if defined BD_EXCHANGE
-#    ifdef MPI_OLS_2D
-#      error "TODO"
-#    endif
       call exchange_r2d_tile (IstrO,IendO,JstrO,JendO,
      &                   Zt_avg3(START_2D_ARRAY,0))
       call exchange_u2d_tile (IstrO,IendO,JstrO,JendO,
@@ -1842,7 +1836,9 @@ C$OMP END MASTER
 !-----------------------------------------------------------------------
 !
 # if defined BD_EXCHANGE
-#  ifndef MPI_OLS_2D
+#  if MPI_OLS_2D_MAX_ADD_LAYERS > 0
+      if (.not. lols_2d) then
+#  endif
       call exchange_r2d_tile (IstrO,IendO,JstrO,JendO,
      &                   zeta(START_2D_ARRAY,knew))
       call exchange_u2d_1pts_tile (IstrO,IendO,JstrO,JendO,
@@ -1855,7 +1851,9 @@ C$OMP END MASTER
       call exchange_v2d_tile (IstrO,IendO,JstrO,JendO,
      &                   vst2d(START_2D_ARRAY))
 #   endif
-#  endif /* ifndef MPI_OLS_2D */
+#  if MPI_OLS_2D_MAX_ADD_LAYERS > 0
+      endif
+#  endif
 # endif
 !
 !
@@ -1885,9 +1883,6 @@ C$OMP END MASTER
         enddo
 
 #  if defined BD_EXCHANGE
-#    ifdef MPI_OLS_2D
-#      error "TODO"
-#    endif
       call exchange_r2d_tile (IstrO,IendO,JstrO,JendO,
      &                        Zt_avg3(START_2D_ARRAY,iif))
       call exchange_u2d_tile (IstrO,IendO,JstrO,JendO,

@@ -29,6 +29,12 @@ Output :
 
 ---
 
+## Overlapping Schwarz (OLS)
+
+- `MPI_OLS_2D_MAX_ADD_LAYERS` — compile-time OLS capacity: maximum number of extra halo layers (integer, `0` = no OLS capacity, zero extra memory). Only effective in MPI builds; forced to `0` without MPI. The runtime parameters `lols_2d`, `ols_2d_add_layers`, `ols_2d_comm_n_times` and `ols_2d_ts_halo_reduction` are set in the `&croco_ols` namelist section. The old compile-time keys `MPI_OLS_2D`, `MPI_OLS_2D_ADD_LAYERS`, `MPI_OLS_2D_COMM_N_TIMES` and `MPI_OLS_2D_TS_HALO_REDUCTION` are no longer supported. The OLS capacity is added on top of the active base ghost width (`OLS_BASE_GHOST_LAYERS`: 2, or 3 when `THREE_GHOST_POINTS` is set by high-order schemes). In MPI builds with capacity > 0, `set_depth` uses extended loop bounds (including internal MPI edges) even when `lols_2d=.false.`; capacity 0 uses the auxiliary bounds.
+
+---
+
 ## Logging
 
 - `LOGFILE` — Redirect STDOUT to a dedicated `croco.log` file

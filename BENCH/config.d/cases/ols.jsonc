@@ -1,28 +1,33 @@
 {
   // Overlapping Schwarz (OLS) latency hiding.
   //
-  // The OLS parameters are cppkeys with values, which BENCH passes to
-  // `configure` as `--with-keys=+KEY=VALUE` and which end up as
+  // OLS uses a single compile-time capacity key, which BENCH passes to
+  // `configure` as `--with-keys=+KEY=VALUE` and which ends up as
   // `# define KEY VALUE` in the case scope of `cppdefs.h`:
   //
-  //   MPI_OLS_2D                     enable the method
-  //   MPI_OLS_2D_COMM_N_TIMES        barotropic steps per exchange block
-  //   MPI_OLS_2D_ADD_LAYERS          extra halo layers to communicate
-  //   MPI_OLS_2D_TS_HALO_REDUCTION   layers removed from the computed range
+  //   MPI_OLS_2D_MAX_ADD_LAYERS      maximum extra halo layers (0 = no OLS)
+  //
+  // The runtime parameters are set in the case namelist `&croco_ols`:
+  //
+  //   lols_2d                        enable the method
+  //   ols_2d_add_layers              extra halo layers to communicate
+  //   ols_2d_comm_n_times            barotropic steps per exchange block
+  //   ols_2d_ts_halo_reduction       layers removed from the computed range
   //                                  per barotropic step
   //
-  // `ADD_LAYERS` must be at least `TS_HALO_REDUCTION*(COMM_N_TIMES-1) + 1`,
-  // otherwise the extended halo shrinks into the tile interior and the run
-  // either diverges or is silently wrong (see the CROCO test cases and
+  // `ols_2d_add_layers` must be at least
+  // `ols_2d_ts_halo_reduction*(ols_2d_comm_n_times-1) + 1`, otherwise the
+  // extended halo shrinks into the tile interior and the run either diverges
+  // or is silently wrong (see the CROCO test cases and
   // `croco/tests/70_hpc_overlapping_schwarz` in MULE). The `+ 1` is needed
   // because the outermost interior column uses the outermost halo layer as
   // stencil input; with `EW_PERIODIC` it is required as well, as the periodic
   // margins are filled by mirroring. Hence, for the default
-  // `TS_HALO_REDUCTION = 1`:
+  // `ols_2d_ts_halo_reduction = 1`:
   //
-  //   COMM_N_TIMES = 1 -> ADD_LAYERS = 1
-  //   COMM_N_TIMES = 4 -> ADD_LAYERS = 4
-  //   COMM_N_TIMES = 8 -> ADD_LAYERS = 8
+  //   ols_2d_comm_n_times = 1 -> ols_2d_add_layers = 1
+  //   ols_2d_comm_n_times = 4 -> ols_2d_add_layers = 4
+  //   ols_2d_comm_n_times = 8 -> ols_2d_add_layers = 8
   //
   // OLS is bit exact: for the same MPI decomposition the results are bit
   // identical to the plain run (measured on BASIN, all output records,
@@ -36,9 +41,10 @@
   // (`croco/tests/70_hpc_overlapping_schwarz`), which compare every OLS job
   // against a CROCO v2.1.0 reference with `--bit-reproducible=1`.
   //
-  // The OLS cases are not part of `default_selection`; select them explicitly:
+  // The OLS cases are not part of `default_selection`; select them explicitly
+  // on an MPI variant:
   //
-  //   ./bench-croco.py --case '*-OLS-*' --variants 'sequential,mpi-4' -r --report
+  //   ./bench-croco.py --case '*-OLS-*' --variants 'mpi-4' -r --report
   //
 
   // BASIN with OLS, one exchange per barotropic step (baseline, must be
@@ -58,14 +64,20 @@
       "64": "1x64",
     },
     "cppkeys": {
-      "MPI_OLS_2D": true,
-      "MPI_OLS_2D_COMM_N_TIMES": 1,
-      "MPI_OLS_2D_ADD_LAYERS": 1,
-      "MPI_OLS_2D_TS_HALO_REDUCTION": 1,
+      "MPI_OLS_2D_MAX_ADD_LAYERS": 8,
     },
-    "patches": {},
+    "patches": {
+      "croco_BASIN.nml": [
+        {
+          "mode": "replace",
+          "what": "lols_2d = .false.",
+          "by": "lols_2d = .true.",
+          "descr": "Enable OLS 2D",
+        },
+      ],
+    },
     "check_outputs": ["basin_his.nc"],
-    "unsupported": ["restart"],
+    "unsupported": ["restart", "sequential", "openmp", "openacc", "poseidon"],
   },
 
   // BASIN with OLS, exchange every 4th barotropic step
@@ -84,14 +96,32 @@
       "64": "1x64",
     },
     "cppkeys": {
-      "MPI_OLS_2D": true,
-      "MPI_OLS_2D_COMM_N_TIMES": 4,
-      "MPI_OLS_2D_ADD_LAYERS": 4,
-      "MPI_OLS_2D_TS_HALO_REDUCTION": 1,
+      "MPI_OLS_2D_MAX_ADD_LAYERS": 8,
     },
-    "patches": {},
+    "patches": {
+      "croco_BASIN.nml": [
+        {
+          "mode": "replace",
+          "what": "lols_2d = .false.",
+          "by": "lols_2d = .true.",
+          "descr": "Enable OLS 2D",
+        },
+        {
+          "mode": "replace",
+          "what": "ols_2d_add_layers = 1",
+          "by": "ols_2d_add_layers = 4",
+          "descr": "OLS halo layers",
+        },
+        {
+          "mode": "replace",
+          "what": "ols_2d_comm_n_times = 1",
+          "by": "ols_2d_comm_n_times = 4",
+          "descr": "OLS exchange block",
+        },
+      ],
+    },
     "check_outputs": ["basin_his.nc"],
-    "unsupported": ["restart"],
+    "unsupported": ["restart", "sequential", "openmp", "openacc", "poseidon"],
   },
 
   // BASIN with OLS, exchange every 8th barotropic step
@@ -110,14 +140,32 @@
       "64": "1x64",
     },
     "cppkeys": {
-      "MPI_OLS_2D": true,
-      "MPI_OLS_2D_COMM_N_TIMES": 8,
-      "MPI_OLS_2D_ADD_LAYERS": 8,
-      "MPI_OLS_2D_TS_HALO_REDUCTION": 1,
+      "MPI_OLS_2D_MAX_ADD_LAYERS": 8,
     },
-    "patches": {},
+    "patches": {
+      "croco_BASIN.nml": [
+        {
+          "mode": "replace",
+          "what": "lols_2d = .false.",
+          "by": "lols_2d = .true.",
+          "descr": "Enable OLS 2D",
+        },
+        {
+          "mode": "replace",
+          "what": "ols_2d_add_layers = 1",
+          "by": "ols_2d_add_layers = 8",
+          "descr": "OLS halo layers",
+        },
+        {
+          "mode": "replace",
+          "what": "ols_2d_comm_n_times = 1",
+          "by": "ols_2d_comm_n_times = 8",
+          "descr": "OLS exchange block",
+        },
+      ],
+    },
     "check_outputs": ["basin_his.nc"],
-    "unsupported": ["restart"],
+    "unsupported": ["restart", "sequential", "openmp", "openacc", "poseidon"],
   },
 
   // SOLITON with OLS, one exchange per barotropic step (baseline)
@@ -130,14 +178,20 @@
     },
     "splitting": { "1": "1x1", "2": "2x1", "4": "2x2" },
     "cppkeys": {
-      "MPI_OLS_2D": true,
-      "MPI_OLS_2D_COMM_N_TIMES": 1,
-      "MPI_OLS_2D_ADD_LAYERS": 1,
-      "MPI_OLS_2D_TS_HALO_REDUCTION": 1,
+      "MPI_OLS_2D_MAX_ADD_LAYERS": 8,
     },
-    "patches": {},
+    "patches": {
+      "croco_SOLITON.nml": [
+        {
+          "mode": "replace",
+          "what": "lols_2d = .false.",
+          "by": "lols_2d = .true.",
+          "descr": "Enable OLS 2D",
+        },
+      ],
+    },
     "check_outputs": ["soliton_his.nc", "soliton_avg.nc"],
-    "unsupported": ["openacc-native", "openacc-psyclone"],
+    "unsupported": ["sequential", "openmp", "openacc", "poseidon"],
   },
 
   // SOLITON with OLS, exchange every 4th barotropic step
@@ -150,14 +204,32 @@
     },
     "splitting": { "1": "1x1", "2": "2x1", "4": "2x2" },
     "cppkeys": {
-      "MPI_OLS_2D": true,
-      "MPI_OLS_2D_COMM_N_TIMES": 4,
-      "MPI_OLS_2D_ADD_LAYERS": 4,
-      "MPI_OLS_2D_TS_HALO_REDUCTION": 1,
+      "MPI_OLS_2D_MAX_ADD_LAYERS": 8,
     },
-    "patches": {},
+    "patches": {
+      "croco_SOLITON.nml": [
+        {
+          "mode": "replace",
+          "what": "lols_2d = .false.",
+          "by": "lols_2d = .true.",
+          "descr": "Enable OLS 2D",
+        },
+        {
+          "mode": "replace",
+          "what": "ols_2d_add_layers = 1",
+          "by": "ols_2d_add_layers = 4",
+          "descr": "OLS halo layers",
+        },
+        {
+          "mode": "replace",
+          "what": "ols_2d_comm_n_times = 1",
+          "by": "ols_2d_comm_n_times = 4",
+          "descr": "OLS exchange block",
+        },
+      ],
+    },
     "check_outputs": ["soliton_his.nc", "soliton_avg.nc"],
-    "unsupported": ["openacc-native", "openacc-psyclone"],
+    "unsupported": ["sequential", "openmp", "openacc", "poseidon"],
   },
 
   // SOLITON with OLS, exchange every 8th barotropic step
@@ -170,13 +242,31 @@
     },
     "splitting": { "1": "1x1", "2": "2x1", "4": "2x2" },
     "cppkeys": {
-      "MPI_OLS_2D": true,
-      "MPI_OLS_2D_COMM_N_TIMES": 8,
-      "MPI_OLS_2D_ADD_LAYERS": 8,
-      "MPI_OLS_2D_TS_HALO_REDUCTION": 1,
+      "MPI_OLS_2D_MAX_ADD_LAYERS": 8,
     },
-    "patches": {},
+    "patches": {
+      "croco_SOLITON.nml": [
+        {
+          "mode": "replace",
+          "what": "lols_2d = .false.",
+          "by": "lols_2d = .true.",
+          "descr": "Enable OLS 2D",
+        },
+        {
+          "mode": "replace",
+          "what": "ols_2d_add_layers = 1",
+          "by": "ols_2d_add_layers = 8",
+          "descr": "OLS halo layers",
+        },
+        {
+          "mode": "replace",
+          "what": "ols_2d_comm_n_times = 1",
+          "by": "ols_2d_comm_n_times = 8",
+          "descr": "OLS exchange block",
+        },
+      ],
+    },
     "check_outputs": ["soliton_his.nc", "soliton_avg.nc"],
-    "unsupported": ["openacc-native", "openacc-psyclone"],
+    "unsupported": ["sequential", "openmp", "openacc", "poseidon"],
   },
 }

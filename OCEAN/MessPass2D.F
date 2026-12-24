@@ -37,7 +37,7 @@
 # elif defined MP_3PTS
       parameter (Npts=3)
 # elif defined MP_OLS_PTS
-      parameter (Npts=2+MPI_OLS_2D_ADD_LAYERS)
+      ! OLS: Npts is assigned at runtime from ols_2d_add_layers
 # endif
       logical, parameter :: use_host_device = .TRUE.
 # include "mpi_buffers.h"
@@ -51,9 +51,13 @@ CSDISTRIBUTE_RESHAPE A(BLOCK_PATTERN) BLOCK_CLAUSE
      &        req(8), status(MPI_STATUS_SIZE,8), ierr, mdii,mdjj
      
 # ifdef  BAND_DEBUG         
-      real,dimension(Npts)        :: checksum
+      real,dimension(MAXNPTS)     :: checksum
 # endif
+      integer imin,imax,ishft, jmin,jmax,jshft
 !
+# if defined MP_OLS_PTS
+      Npts = MAX(2 + ols_2d_add_layers, OLS_BASE_GHOST_LAYERS)
+# endif
 # include "compute_message_bounds.h"
 
 # ifdef AGRIF
@@ -524,7 +528,7 @@ c      write(*,*) 'MessPass2D:    ', mynode,' exit'
 #  define MP_1PTS
 #  include "MessPass2D.F"
 #  undef MP_1PTS
-#  ifdef MPI_OLS_2D
+#  if MPI_OLS_2D_MAX_ADD_LAYERS > 0
 #    define MP_OLS_PTS
 #    include "MessPass2D.F"
 #    undef MP_OLS_PTS

@@ -337,3 +337,5 @@
       parameter (spval=-999.0)
       logical mask_val
       parameter (mask_val = .true.)
+
+#include "ols_2d_params.h"

@@ -89,6 +89,8 @@ contains
 #if defined MPI
       use scalars, ONLY: mynode
 #endif
+      use scalars, ONLY: lols_2d, ols_2d_add_layers, &
+     &   ols_2d_comm_n_times, ols_2d_ts_halo_reduction
       implicit none
       integer, intent(out) :: ierr
 
@@ -100,6 +102,8 @@ contains
       namelist /croco_title/ title
       namelist /croco_logfile/ logname
       namelist /croco_time_stepping/ dt, ndtfast, ninfo, m2filter_alpha, lcheck_velocity
+      namelist /croco_ols/ lols_2d, ols_2d_add_layers, &
+     &   ols_2d_comm_n_times, ols_2d_ts_halo_reduction
       namelist /croco_history/ ldefhis, nwrt, nrpfhis, hisname
       namelist /croco_initial/ nrrec, ininame, lresetrec
       namelist /croco_restart/ nrst, nrpfrst, rstname
@@ -579,6 +583,10 @@ contains
 #  endif
 # endif
 #endif
+      lols_2d = .false.
+      ols_2d_add_layers = 1
+      ols_2d_comm_n_times = 1
+      ols_2d_ts_halo_reduction = 1
       ierr = 0
 
       ! Allocate all NT-sized arrays before any namelist read.
@@ -723,6 +731,17 @@ contains
          if (ios /= 0) then
             call fatal_nml_error("croco_time_stepping (parse error)", nmlunit, ios, iomsg)
             MPI_master_only WRITE (stdout, nml=croco_time_stepping)
+            ierr = ierr + 1
+         end if
+      end if
+
+      ! --- croco_ols (optional) ---
+      call check_nml_presence(nmlunit, "croco_ols", .false., found, ierr)
+      if (found) then
+         read (nmlunit, nml=croco_ols, iostat=ios, iomsg=iomsg); rewind (nmlunit)
+         if (ios /= 0) then
+            call fatal_nml_error("croco_ols (parse error)", nmlunit, ios, iomsg)
+            MPI_master_only WRITE (stdout, nml=croco_ols)
             ierr = ierr + 1
          end if
       end if
@@ -2405,6 +2424,7 @@ contains
 
       MPI_master_only WRITE (stdout, *) "2.  TIME STEPPING ----------------------------------"
       MPI_master_only WRITE (stdout, nml=croco_time_stepping)
+      MPI_master_only WRITE (stdout, nml=croco_ols)
 #ifdef NBQ
       MPI_master_only WRITE (stdout, nml=croco_time_stepping_nbq)
 #endif

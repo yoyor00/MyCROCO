@@ -55,8 +55,10 @@ C$    integer omp_get_thread_num
       real eps
       parameter (eps=1.e-14)
 !
-! With OLS, z_w/Hz must also be valid in the extended halo used by rho_eos
-#ifdef MPI_OLS_2D
+! With OLS, z_w/Hz must also be valid in the extended halo used by rho_eos.
+! Note: MPI_OLS_2D_MAX_ADD_LAYERS > 0 selects the extended bounds (including
+! internal MPI edges) even when lols_2d=.false.; capacity 0 uses auxiliary.
+#if MPI_OLS_2D_MAX_ADD_LAYERS > 0
 # include "compute_extended_bounds.h"
 #else
 # include "compute_auxiliary_bounds.h"
@@ -259,8 +261,10 @@ C$    integer omp_get_thread_num
       real eps
       parameter (eps=1.e-14)
 !
-! With OLS, z_w/Hz must also be valid in the extended halo used by rho_eos
-#ifdef MPI_OLS_2D
+! With OLS, z_w/Hz must also be valid in the extended halo used by rho_eos.
+! Note: MPI_OLS_2D_MAX_ADD_LAYERS > 0 selects the extended bounds (including
+! internal MPI edges) even when lols_2d=.false.; capacity 0 uses auxiliary.
+#if MPI_OLS_2D_MAX_ADD_LAYERS > 0
 #   include "compute_extended_bounds.h"
 #else
 #   include "compute_auxiliary_bounds.h"

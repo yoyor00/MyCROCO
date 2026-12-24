@@ -16,6 +16,14 @@
   ninfo = 1
 /
 
+&croco_ols
+  lols_2d = .false.
+  ols_2d_add_layers = 1
+  ols_2d_comm_n_times = 1
+  ols_2d_ts_halo_reduction = 1
+/
+
+
 &croco_calendar
   start_date    = "2000-01-01 00:00:00"
   end_date      = "2000-12-26 00:00:00"

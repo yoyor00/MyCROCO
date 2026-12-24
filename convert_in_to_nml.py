@@ -462,6 +462,7 @@ CANONICAL_BLOCK_ORDER = (
     "&croco_logfile",
     "&croco_testcase",
     "&croco_time_stepping",
+    "&croco_ols",
     "&croco_time_stepping_nbq",
     "&croco_calendar",
     "&croco_s_coord",

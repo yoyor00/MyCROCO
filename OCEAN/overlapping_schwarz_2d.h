@@ -1,38 +1,56 @@
 !
-! OLS (overlapping Schwarz latency hiding) for distributed memory communication.
-!
-! Defining `MPI_OLS_2D` results in
-! - exchanging more halo layers than needed for a single time step,
-! - running multiple barotropic time steps without any data exchange,
-! - computing also in halo layers to compensate for the missing data.
-!
-
-#ifdef MPI_OLS_2D
-
-/*
-  OLS overlaps the halo communication of distributed memory runs. Without MPI
-  there is no communication to overlap at all, so the method degenerates to the
-  plain scheme. Disabling it here keeps serial builds working (the
-  `exchange_*_ols_tile` routines only exist in `MPI` builds). This header is
-  reached via `cppdefs.h` -> `set_global_definitions.h`, i.e. before any
-  `#ifdef MPI_OLS_2D` in the Fortran sources.
-*/
-# ifndef MPI
-#  undef MPI_OLS_2D
-# endif
-
-# ifndef MPI_OLS_2D_ADD_LAYERS
-#  error "MPI_OLS_2D_ADD_LAYERS not defined, but MPI_OLS_2D activated"
-# endif
-
-# ifndef MPI_OLS_2D_COMM_N_TIMES
-#  define MPI_OLS_2D_COMM_N_TIMES (MPI_OLS_2D_ADD_LAYERS)
-#  error "MPI_OLS_2D_COMM_N_TIMES not defined, but MPI_OLS_2D activated"
-# endif
-
-#else
-
-# define MPI_OLS_2D_ADD_LAYERS 0
-
+#ifndef MPI_OLS_2D_MAX_ADD_LAYERS
+# define MPI_OLS_2D_MAX_ADD_LAYERS 0
+#endif
+#if MPI_OLS_2D_MAX_ADD_LAYERS < 0
+# error "MPI_OLS_2D_MAX_ADD_LAYERS must be >= 0"
+#endif
+#ifndef MPI
+# undef MPI_OLS_2D_MAX_ADD_LAYERS
+# define MPI_OLS_2D_MAX_ADD_LAYERS 0
 #endif
 
+#ifndef OVERLAPPING_SCHWARZ_2D_H
+#define OVERLAPPING_SCHWARZ_2D_H
+! OLS (overlapping Schwarz latency hiding) for distributed memory communication.
+!
+! `MPI_OLS_2D_MAX_ADD_LAYERS` is the compile-time capacity (maximum number
+! of extra halo layers, 0 = no OLS capacity, zero extra memory). The runtime
+! parameters `lols_2d`, `ols_2d_add_layers`, `ols_2d_comm_n_times` and
+! `ols_2d_ts_halo_reduction` are read from the `&croco_ols` namelist section.
+!
+! The former compile-time value keys (`MPI_OLS_2D`, `MPI_OLS_2D_ADD_LAYERS`,
+! `MPI_OLS_2D_COMM_N_TIMES`, `MPI_OLS_2D_TS_HALO_REDUCTION`) have been
+! replaced by the capacity key above and the runtime namelist parameters.
+!
+
+#if defined(MPI_OLS_2D)
+# error "MPI_OLS_2D is no longer supported: use MPI_OLS_2D_MAX_ADD_LAYERS and the &croco_ols namelist"
+#endif
+#if defined(MPI_OLS_2D_ADD_LAYERS)
+# error "MPI_OLS_2D_ADD_LAYERS is no longer supported: use MPI_OLS_2D_MAX_ADD_LAYERS and &croco_ols/ols_2d_add_layers"
+#endif
+#if defined(MPI_OLS_2D_COMM_N_TIMES)
+# error "MPI_OLS_2D_COMM_N_TIMES is no longer supported: use &croco_ols/ols_2d_comm_n_times"
+#endif
+#if defined(MPI_OLS_2D_TS_HALO_REDUCTION)
+# error "MPI_OLS_2D_TS_HALO_REDUCTION is no longer supported: use &croco_ols/ols_2d_ts_halo_reduction"
+#endif
+
+/*
+  Base ghost width required by the active numerical schemes.  OLS exchanges
+  at least this many layers, plus the runtime ols_2d_add_layers extra layers.
+  THREE_GHOST_POINTS is set by the high-order 3D advection/sediment options.
+*/
+#ifdef THREE_GHOST_POINTS
+# define OLS_BASE_GHOST_LAYERS 3
+#else
+# define OLS_BASE_GHOST_LAYERS 2
+#endif
+#if OLS_BASE_GHOST_LAYERS > 3
+# define OLS_MAX_BASE_GHOST_LAYERS OLS_BASE_GHOST_LAYERS
+#else
+# define OLS_MAX_BASE_GHOST_LAYERS 3
+#endif
+
+#endif /* OVERLAPPING_SCHWARZ_2D_H */

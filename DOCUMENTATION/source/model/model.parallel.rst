@@ -281,6 +281,12 @@ Computation of auxiliary indexes is done by including a file:
    #include "compute_auxiliary_bounds.h"   ! Compute IstrU, IstrR
 
 
+
+.. seealso::
+
+   See :doc:`model.parallel.ols` for Overlapping Schwarz (OLS) latency hiding.
+
+
 Dealing with outputs
 ####################
 

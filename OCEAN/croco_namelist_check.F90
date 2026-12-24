@@ -44,6 +44,7 @@ contains
 
       call check_testcase(ierr)
       call check_time_stepping(ierr)
+      call check_ols(ierr)
 #ifdef NBQ
       call check_time_stepping_nbq(ierr)
 #endif
@@ -70,6 +71,76 @@ contains
       call check_mld_crit_type(ierr)
 #endif
    end subroutine check_all
+
+   !---------------------------------------------------------------------
+   !  check_ols
+   !  Validate the &croco_ols runtime parameters against the compile-time
+   !  capacity and unsupported feature combinations.
+   !---------------------------------------------------------------------
+   subroutine check_ols(ierr)
+      use param, ONLY: stdout
+      use scalars, ONLY: lols_2d, ols_2d_add_layers, &
+     &   ols_2d_comm_n_times, ols_2d_ts_halo_reduction
+#if defined MPI
+      use scalars, ONLY: mynode
+#endif
+      implicit none
+      integer, intent(inout) :: ierr
+
+      if (.not. lols_2d) return
+
+#if MPI_OLS_2D_MAX_ADD_LAYERS > 0
+      if (ols_2d_add_layers < 1 .or. &
+          ols_2d_add_layers > MPI_OLS_2D_MAX_ADD_LAYERS) then
+         MPI_master_only write (stdout, '(a,i4,a,i4,a)') &
+            'Error - ols_2d_add_layers = ', ols_2d_add_layers, &
+            ' must be in [1, ', MPI_OLS_2D_MAX_ADD_LAYERS, '].'
+         ierr = ierr + 1
+      end if
+      if (2 + ols_2d_add_layers < OLS_BASE_GHOST_LAYERS) then
+         MPI_master_only write (stdout, '(a,i4,a,i4,a)') &
+            'Error - 2 + ols_2d_add_layers = ', 2 + ols_2d_add_layers, &
+            ' must be >= OLS_BASE_GHOST_LAYERS = ', OLS_BASE_GHOST_LAYERS, '.'
+         ierr = ierr + 1
+      end if
+      if (ols_2d_comm_n_times < 1) then
+         MPI_master_only write (stdout, '(a,i4,a)') &
+            'Error - ols_2d_comm_n_times = ', ols_2d_comm_n_times, &
+            ' must be >= 1.'
+         ierr = ierr + 1
+      end if
+      if (ols_2d_ts_halo_reduction < 0) then
+         MPI_master_only write (stdout, '(a,i4,a)') &
+            'Error - ols_2d_ts_halo_reduction = ', ols_2d_ts_halo_reduction, &
+            ' must be >= 0.'
+         ierr = ierr + 1
+      end if
+      if (ols_2d_add_layers < &
+          ols_2d_ts_halo_reduction*(ols_2d_comm_n_times-1)+1) then
+         MPI_master_only write (stdout, '(a,i4,a,i4,a)') &
+            'Error - ols_2d_add_layers = ', ols_2d_add_layers, &
+            ' must be >= ols_2d_ts_halo_reduction*(ols_2d_comm_n_times-1)+1 = ', &
+            ols_2d_ts_halo_reduction*(ols_2d_comm_n_times-1)+1, '.'
+         ierr = ierr + 1
+      end if
+#if defined M2_HADV_UP3
+      MPI_master_only write (stdout, '(a)') &
+         'Error - lols_2d is not supported with M2_HADV_UP3.'
+      ierr = ierr + 1
+#endif
+#if defined AGRIF
+      MPI_master_only write (stdout, '(a)') &
+         'Error - lols_2d is not supported with AGRIF.'
+      ierr = ierr + 1
+#endif
+#else
+      MPI_master_only write (stdout, '(a)') &
+         'Error - lols_2d=.true. requires an MPI build with '// &
+         'MPI_OLS_2D_MAX_ADD_LAYERS > 0.'
+      ierr = ierr + 1
+#endif
+
+   end subroutine check_ols
 
    !---------------------------------------------------------------------
    !  check_testcase

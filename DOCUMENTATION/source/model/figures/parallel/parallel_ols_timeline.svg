@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="40" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold">OLS latency hiding over a block of barotropic steps</text>
+<text x="50" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" fill="#111827" font-weight="bold">Standard MPI</text>
+<text x="50" y="176" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#374151">(exchange every step)</text>
+<rect x="270" y="120" width="90" height="95" rx="8" fill="#fca5a5" stroke="#b91c1c" stroke-width="2"/>
+<text x="315" y="162" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#7f1d1d" font-weight="bold" text-anchor="middle">MPI</text>
+<text x="315" y="184" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#7f1d1d" text-anchor="middle">exchange</text>
+<rect x="370" y="120" width="190" height="95" rx="8" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="465.0" y="176" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" fill="#1e3a8a" font-weight="bold" text-anchor="middle">step 1</text>
+<line x1="563" y1="167.5" x2="586" y2="167.5" stroke="#6b7280" stroke-width="2"/><polyline points="579.1,171.6 586,167.5 579.1,163.4" fill="none" stroke="#6b7280" stroke-width="2"/>
+<rect x="590" y="120" width="90" height="95" rx="8" fill="#fca5a5" stroke="#b91c1c" stroke-width="2"/>
+<text x="635" y="162" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#7f1d1d" font-weight="bold" text-anchor="middle">MPI</text>
+<text x="635" y="184" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#7f1d1d" text-anchor="middle">exchange</text>
+<rect x="690" y="120" width="190" height="95" rx="8" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="785.0" y="176" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" fill="#1e3a8a" font-weight="bold" text-anchor="middle">step 2</text>
+<line x1="883" y1="167.5" x2="906" y2="167.5" stroke="#6b7280" stroke-width="2"/><polyline points="899.1,171.6 906,167.5 899.1,163.4" fill="none" stroke="#6b7280" stroke-width="2"/>
+<rect x="910" y="120" width="90" height="95" rx="8" fill="#fca5a5" stroke="#b91c1c" stroke-width="2"/>
+<text x="955" y="162" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#7f1d1d" font-weight="bold" text-anchor="middle">MPI</text>
+<text x="955" y="184" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#7f1d1d" text-anchor="middle">exchange</text>
+<rect x="1010" y="120" width="190" height="95" rx="8" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1105.0" y="176" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" fill="#1e3a8a" font-weight="bold" text-anchor="middle">step 3</text>
+<line x1="1203" y1="167.5" x2="1226" y2="167.5" stroke="#6b7280" stroke-width="2"/><polyline points="1219.1,171.6 1226,167.5 1219.1,163.4" fill="none" stroke="#6b7280" stroke-width="2"/>
+<rect x="1230" y="120" width="90" height="95" rx="8" fill="#fca5a5" stroke="#b91c1c" stroke-width="2"/>
+<text x="1275" y="162" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#7f1d1d" font-weight="bold" text-anchor="middle">MPI</text>
+<text x="1275" y="184" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#7f1d1d" text-anchor="middle">exchange</text>
+<rect x="1330" y="120" width="190" height="95" rx="8" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1425.0" y="176" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" fill="#1e3a8a" font-weight="bold" text-anchor="middle">step 4</text>
+<text x="50" y="420" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" fill="#111827" font-weight="bold">OLS</text>
+<text x="50" y="446" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#374151">ADD_LAYERS = 4</text>
+<text x="50" y="468" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#374151">COMM_N_TIMES = 4</text>
+<text x="50" y="490" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#374151">TS_HALO_REDUCTION = 1</text>
+<rect x="270" y="400" width="170" height="120" rx="8" fill="#fdba74" stroke="#c2410c" stroke-width="3"/>
+<text x="355.0" y="442" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" fill="#7c2d12" font-weight="bold" text-anchor="middle">MPI exchange</text>
+<text x="355.0" y="468" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#7c2d12" text-anchor="middle">2 + ADD_LAYERS</text>
+<text x="355.0" y="490" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#7c2d12" text-anchor="middle">layers</text>
+<rect x="460" y="400" width="190" height="120" rx="8" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="472" y="428" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#1e3a8a" font-weight="bold">step 1 (p = 0)</text>
+<text x="472" y="452" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#374151">no MPI exchange</text>
+<rect x="474" y="464" width="22" height="22" rx="2" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1"/>
+<rect x="500" y="464" width="22" height="22" rx="2" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1"/>
+<rect x="526" y="464" width="22" height="22" rx="2" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1"/>
+<rect x="552" y="464" width="22" height="22" rx="2" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1"/>
+<text x="474" y="508" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#1e3a8a">ADD_AUX = 4</text>
+<line x1="652" y1="460.0" x2="666" y2="460.0" stroke="#6b7280" stroke-width="2"/><polyline points="659.1,464.1 666,460.0 659.1,455.9" fill="none" stroke="#6b7280" stroke-width="2"/>
+<rect x="670" y="400" width="190" height="120" rx="8" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="682" y="428" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#1e3a8a" font-weight="bold">step 2 (p = 1)</text>
+<text x="682" y="452" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#374151">no MPI exchange</text>
+<rect x="684" y="464" width="22" height="22" rx="2" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1"/>
+<rect x="710" y="464" width="22" height="22" rx="2" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1"/>
+<rect x="736" y="464" width="22" height="22" rx="2" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1"/>
+<rect x="762" y="464" width="22" height="22" rx="2" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="684" y="508" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#1e3a8a">ADD_AUX = 3</text>
+<line x1="862" y1="460.0" x2="876" y2="460.0" stroke="#6b7280" stroke-width="2"/><polyline points="869.1,464.1 876,460.0 869.1,455.9" fill="none" stroke="#6b7280" stroke-width="2"/>
+<rect x="880" y="400" width="190" height="120" rx="8" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="892" y="428" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#1e3a8a" font-weight="bold">step 3 (p = 2)</text>
+<text x="892" y="452" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#374151">no MPI exchange</text>
+<rect x="894" y="464" width="22" height="22" rx="2" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1"/>
+<rect x="920" y="464" width="22" height="22" rx="2" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1"/>
+<rect x="946" y="464" width="22" height="22" rx="2" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="972" y="464" width="22" height="22" rx="2" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="894" y="508" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#1e3a8a">ADD_AUX = 2</text>
+<line x1="1072" y1="460.0" x2="1086" y2="460.0" stroke="#6b7280" stroke-width="2"/><polyline points="1079.1,464.1 1086,460.0 1079.1,455.9" fill="none" stroke="#6b7280" stroke-width="2"/>
+<rect x="1090" y="400" width="190" height="120" rx="8" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1102" y="428" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#1e3a8a" font-weight="bold">step 4 (p = 3)</text>
+<text x="1102" y="452" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#374151">no MPI exchange</text>
+<rect x="1104" y="464" width="22" height="22" rx="2" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1"/>
+<rect x="1130" y="464" width="22" height="22" rx="2" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="1156" y="464" width="22" height="22" rx="2" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="1182" y="464" width="22" height="22" rx="2" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="1104" y="508" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#1e3a8a">ADD_AUX = 1</text>
+<line x1="442" y1="460.0" x2="456" y2="460.0" stroke="#6b7280" stroke-width="2"/><polyline points="449.1,464.1 456,460.0 449.1,455.9" fill="none" stroke="#6b7280" stroke-width="2"/>
+<line x1="1282" y1="460.0" x2="1296" y2="460.0" stroke="#6b7280" stroke-width="2"/><polyline points="1289.1,464.1 1296,460.0 1289.1,455.9" fill="none" stroke="#6b7280" stroke-width="2"/>
+<rect x="1300" y="400" width="160" height="120" rx="8" fill="#fdba74" stroke="#c2410c" stroke-width="2"/>
+<text x="1380" y="446" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#7c2d12" font-weight="bold" text-anchor="middle">next block</text>
+<text x="1380" y="470" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#7c2d12" text-anchor="middle">MPI exchange</text>
+<text x="1380" y="492" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#7c2d12" text-anchor="middle">again</text>
+<line x1="460" y1="558" x2="1280" y2="558" stroke="#374151" stroke-width="2"/><line x1="460" y1="550" x2="460" y2="566" stroke="#374151" stroke-width="2"/><line x1="1280" y1="550" x2="1280" y2="566" stroke="#374151" stroke-width="2"/>
+<text x="870.0" y="582" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#374151" text-anchor="middle">one exchange block (COMM_N_TIMES = 4)</text>
+<rect x="80" y="640" width="1440" height="190" rx="10" fill="#f9fafb" stroke="#9ca3af" stroke-width="2"/>
+<text x="100" y="676" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" fill="#111827" font-weight="bold">At step p of the block:</text>
+<text x="100" y="712" font-family="DejaVu Sans Mono, monospace" font-size="18" fill="#111827">ADD_AUX(p) = ADD_LAYERS - TS_HALO_REDUCTION * p</text>
+<text x="100" y="748" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#374151">No MPI exchange during the block; the valid extra halo shrinks by TS_HALO_REDUCTION per step.</text>
+<text x="100" y="778" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#374151">Constraint: ADD_LAYERS &gt;= TS_HALO_REDUCTION*(COMM_N_TIMES-1) + 1</text>
+<text x="100" y="808" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#6b7280">The standard 2 ghost layers are not included in ADD_AUX; the exchange communicates 2 + ADD_LAYERS layers.</text>
+</svg>

@@ -46,8 +46,8 @@ class JobcompCrocoConfig:
             status_wanted = "undef"
 
         # A value defines the key as `# define KEY VALUE`, which the
-        # overlapping Schwarz (OLS) parameters need, e.g.
-        # `MPI_OLS_2D_COMM_N_TIMES`. Only integers are supported: the C
+        # overlapping Schwarz (OLS) capacity needs, e.g.
+        # `MPI_OLS_2D_MAX_ADD_LAYERS`. Only integers are supported: the C
         # preprocessor cannot define a string key.
         wanted_line = f"# {status_wanted} {key_name}"
         if value is not None:
