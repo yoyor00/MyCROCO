@@ -56,7 +56,8 @@ CSDISTRIBUTE_RESHAPE A(BLOCK_PATTERN) BLOCK_CLAUSE
       integer imin,imax,ishft, jmin,jmax,jshft
 !
 # if defined MP_OLS_PTS
-      Npts = MAX(2 + ols_2d_add_layers, OLS_BASE_GHOST_LAYERS)
+      Npts = MAX(ols_2d_add_layers + OLS_2D_EXCHANGE_BASE,
+     &                OLS_BASE_GHOST_LAYERS)
 # endif
 # include "compute_message_bounds.h"
 

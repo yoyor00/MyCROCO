@@ -530,7 +530,7 @@ corresponding forcing file.
    * -
      -
      - ``ols_2d_ts_halo_reduction``
-     - Layers removed from the computed range per barotropic step. Must satisfy ``ols_2d_add_layers >= ols_2d_ts_halo_reduction*(ols_2d_comm_n_times-1)+1``.
+     - Layers removed from the computed range per barotropic step. Must satisfy ``ols_2d_add_layers >= ols_2d_ts_halo_reduction*(ols_2d_comm_n_times-1)+1``; with ``M2_HADV_UP3`` and ``ols_2d_comm_n_times > 1`` it must be at least 2.
      - ``1``
    * - ``&croco_nudging``
      - ``any of T_FRC_BRY, M2_FRC_BRY, M3_FRC_BRY, Z_FRC_BRY, W_FRC_BRY, NBQ_FRC_BRY, TCLIMATOLOGY, M2CLIMATOLOGY, M3CLIMATOLOGY, ZCLIMATOLOGY, WCLIMATOLOGY, NBQCLIMATOLOGY, TNUDGING, ZNUDGING, M2NUDGING, M3NUDGING, NBQ_NUDGING, SPONGE``

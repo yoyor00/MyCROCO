@@ -39,13 +39,21 @@
 
 /*
   Base ghost width required by the active numerical schemes.  OLS exchanges
-  at least this many layers, plus the runtime ols_2d_add_layers extra layers.
-  THREE_GHOST_POINTS is set by the high-order 3D advection/sediment options.
+  at least OLS_BASE_GHOST_LAYERS layers, using OLS_2D_EXCHANGE_BASE plus
+  the runtime ols_2d_add_layers extra layers.  OLS_2D_EXCHANGE_BASE is 3 for
+  2-D M2_HADV_UP3 because its preliminary fluxes need one more old-state
+  layer.  THREE_GHOST_POINTS is set by the high-order 3D options.
 */
-#ifdef THREE_GHOST_POINTS
+#if defined THREE_GHOST_POINTS || \
+    (defined M2_HADV_UP3 && !defined SOLVE3D && MPI_OLS_2D_MAX_ADD_LAYERS > 0)
 # define OLS_BASE_GHOST_LAYERS 3
 #else
 # define OLS_BASE_GHOST_LAYERS 2
+#endif
+#if defined M2_HADV_UP3 && !defined SOLVE3D && MPI_OLS_2D_MAX_ADD_LAYERS > 0
+# define OLS_2D_EXCHANGE_BASE 3
+#else
+# define OLS_2D_EXCHANGE_BASE 2
 #endif
 #if OLS_BASE_GHOST_LAYERS > 3
 # define OLS_MAX_BASE_GHOST_LAYERS OLS_BASE_GHOST_LAYERS

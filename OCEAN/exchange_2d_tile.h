@@ -41,7 +41,8 @@
 #include "compute_auxiliary_bounds.h"
 !
 # if defined MP_OLS_PTS
-      Npts = MAX(2 + ols_2d_add_layers, OLS_BASE_GHOST_LAYERS)
+      Npts = MAX(ols_2d_add_layers + OLS_2D_EXCHANGE_BASE,
+     &                OLS_BASE_GHOST_LAYERS)
 # endif
 
 

@@ -113,7 +113,7 @@ C$    trd=omp_get_thread_num()
 # if defined PSOURCE || defined PSOURCE_MASS
      &        is,
 # endif
-     &        imin,imax,jmin,jmax
+     &        imin,imax,jmin,jmax,ju_min,ju_max,iv_min,iv_max
       integer,dimension(2) :: ijmax
       real sum_c
       real    VMAX,VMAXL
@@ -245,20 +245,73 @@ C$    trd=omp_get_thread_num()
 # if defined EW_PERIODIC || defined MPI || !defined M2_HADV_UP3
       imin=IstrU-2
       imax=IendO+1
-#  define IV_EXT_RANGE IstrO-1,IendO+1
+      iv_min=IstrO-1
+      iv_max=IendO+1
 # else
       imin=max(IstrU-3,0)
       imax=min(IendO+2,Lm+1)
-#  define IV_EXT_RANGE max(IstrO-2,0),min(IendO+2,Lm+1)
+      iv_min=max(IstrO-2,0)
+      iv_max=min(IendO+2,Lm+1)
 # endif
 # if defined NS_PERIODIC || defined MPI || !defined M2_HADV_UP3
       jmin=JstrV-2
       jmax=JendO+1
-#  define JU_EXT_RANGE JstrO-1,JendO+1
+      ju_min=JstrO-1
+      ju_max=JendO+1
 # else
       jmin=max(JstrV-3,0)
       jmax=min(JendO+2,Mm+1)
-#  define JU_EXT_RANGE max(JstrO-2,0),min(JendO+2,Mm+1)
+      ju_min=max(JstrO-2,0)
+      ju_max=min(JendO+2,Mm+1)
+# endif
+# if defined M2_HADV_UP3 && !defined SOLVE3D
+      if (lols_2d) then
+        ! UP3 advection needs urhs/vrhs/DUon/DVom two layers beyond
+        ! IstrO..JendO; extend the preliminary ranges by one layer on
+        ! non-physical sides.
+#  ifdef EW_PERIODIC
+        imin=IstrU-3
+        imax=IendO+2
+        iv_min=IstrO-2
+        iv_max=IendO+2
+#  else
+        if (WESTERN_EDGE) then
+          imin=IstrU-2
+          iv_min=IstrO-1
+        else
+          imin=IstrU-3
+          iv_min=IstrO-2
+        endif
+        if (EASTERN_EDGE) then
+          imax=IendO+1
+          iv_max=IendO+1
+        else
+          imax=IendO+2
+          iv_max=IendO+2
+        endif
+#  endif
+#  ifdef NS_PERIODIC
+        jmin=JstrV-3
+        jmax=JendO+2
+        ju_min=JstrO-2
+        ju_max=JendO+2
+#  else
+        if (SOUTHERN_EDGE) then
+          jmin=JstrV-2
+          ju_min=JstrO-1
+        else
+          jmin=JstrV-3
+          ju_min=JstrO-2
+        endif
+        if (NORTHERN_EDGE) then
+          jmax=JendO+1
+          ju_max=JendO+1
+        else
+          jmax=JendO+2
+          ju_max=JendO+2
+        endif
+#  endif
+      endif
 # endif
 #if MPI_OLS_2D_MAX_ADD_LAYERS > 0
       if (lols_2d .and. ols_barotropic_timestep .eq. 0) then
@@ -318,7 +371,7 @@ C$    trd=omp_get_thread_num()
         enddo
       enddo
 
-      do j=JU_EXT_RANGE
+      do j=ju_min,ju_max
         do i=imin+1,imax
           urhs(i,j)=cff1*ubar(i,j,kstp) +cff2*ubar(i,j,kbak)
      &                                  +cff3*ubar(i,j,kold)
@@ -332,10 +385,9 @@ C$    trd=omp_get_thread_num()
      &                                                              )
         enddo
       enddo
-# undef JU_EXT_RANGE
 
       do j=jmin+1,jmax
-        do i=IV_EXT_RANGE
+        do i=iv_min,iv_max
           vrhs(i,j)=cff1*vbar(i,j,kstp) +cff2*vbar(i,j,kbak)
      &                                  +cff3*vbar(i,j,kold)
 # if defined MRL_WCI && defined MASKING
@@ -348,7 +400,6 @@ C$    trd=omp_get_thread_num()
      &                                                              )
         enddo
       enddo
-# undef IV_EXT_RANGE
 
 !
 ! Apply point sources for river runoff simulations
@@ -379,14 +430,16 @@ C$    trd=omp_get_thread_num()
 
 # ifdef M2_HADV_UP3
 #  if defined EW_PERIODIC || defined NS_PERIODIC || defined  MPI
-      call exchange_u2d_tile (IstrO,IendO,JstrO,JendO,
+      if (.not. lols_2d) then
+        call exchange_u2d_tile (IstrO,IendO,JstrO,JendO,
      &                   urhs(START_2D_ARRAY))
-      call exchange_v2d_tile (IstrO,IendO,JstrO,JendO,
+        call exchange_v2d_tile (IstrO,IendO,JstrO,JendO,
      &                   vrhs(START_2D_ARRAY))
-      call exchange_u2d_tile (IstrO,IendO,JstrO,JendO,
+        call exchange_u2d_tile (IstrO,IendO,JstrO,JendO,
      &                   Duon (START_2D_ARRAY))
-      call exchange_v2d_tile (IstrO,IendO,JstrO,JendO,
-     &                   Dvom(START_2D_ARRAY))
+        call exchange_v2d_tile (IstrO,IendO,JstrO,JendO,
+     &                   Dvom (START_2D_ARRAY))
+      endif
 #  endif
 # endif
 
@@ -1430,7 +1483,11 @@ C$OMP END MASTER
 !-----------------------------------------------------------------------
 !
 
-# define Dstp DUon
+# ifdef M2_HADV_UP3
+#  define Dstp wrk1
+# else
+#  define Dstp DUon
+# endif
 !$acc kernels if(compute_on_device) default(present) async(1)
       do j=JstrV-1,JendO
         do i=IstrU-1,IendO

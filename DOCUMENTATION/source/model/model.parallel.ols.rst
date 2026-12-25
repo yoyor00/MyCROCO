@@ -55,16 +55,26 @@ The parameters must satisfy:
 Base ghost layers
 #################
 
-The OLS exchange communicates ``max(2 + ols_2d_add_layers,
-OLS_BASE_GHOST_LAYERS)`` layers. The base width is 2 ghost layers for the
-standard schemes and 3 when ``THREE_GHOST_POINTS`` is set by a high-order
-option (``TS_HADV_UP5``, ``TS_HADV_C6``, ``TS_HADV_WENO5``,
+The OLS exchange communicates ``max(ols_2d_add_layers +
+OLS_2D_EXCHANGE_BASE, OLS_BASE_GHOST_LAYERS)`` layers, where
+``OLS_2D_EXCHANGE_BASE`` is 2 for the standard schemes and 3 for the 2-D
+UP3 momentum advection scheme (``M2_HADV_UP3``). ``OLS_BASE_GHOST_LAYERS``
+is 2 for the standard schemes and 3 when ``THREE_GHOST_POINTS`` is set by a
+high-order option (``TS_HADV_UP5``, ``TS_HADV_C6``, ``TS_HADV_WENO5``,
 ``BIO_HADV_WENO5``, ``BEDLOAD_UP5``, ``BEDLOAD_WENO5``, ``UV_HADV_UP5``,
 ``UV_HADV_C6``, ``UV_HADV_WENO5``, ``W_HADV_WENO5``, ``W_HADV_UP5``,
-``W_HADV_C6``). The array dimensions and MPI buffers use
-``OLS_MAX_BASE_GHOST_LAYERS`` (at least 3) plus
+``W_HADV_C6``) or for 2-D ``M2_HADV_UP3`` OLS builds. The array dimensions
+and MPI buffers use ``OLS_MAX_BASE_GHOST_LAYERS`` (at least 3) plus
 ``MPI_OLS_2D_MAX_ADD_LAYERS``, so OLS capacity is added on top of the
 active base ghost width.
+
+With ``M2_HADV_UP3`` the UP3 advection stencil reads the preliminary
+fluxes ``urhs``, ``vrhs``, ``DUon`` and ``DVom`` two layers beyond
+``IstrO..JendO``. Under OLS these fluxes are recomputed locally each
+barotropic step instead of being exchanged, which requires one extra layer
+of the old barotropic state (3 layers beyond ``IstrO``/``JstrO``). This is
+provided by the base-3 OLS exchange and, between exchanges, by requiring
+``ols_2d_ts_halo_reduction >= 2`` when ``ols_2d_comm_n_times > 1``.
 
 Configuration
 #############
@@ -85,8 +95,11 @@ section (see :ref:`namelist-ols`)::
    /
 
 ``ols_2d_add_layers`` must satisfy
-``1 <= ols_2d_add_layers <= MPI_OLS_2D_MAX_ADD_LAYERS``. OLS is not
-supported with ``M2_HADV_UP3`` or ``AGRIF``; the OpenACC variants are not
-part of the validated OLS configuration. The former CPP keys
-``MPI_OLS_2D``, ``MPI_OLS_2D_ADD_LAYERS``, ``MPI_OLS_2D_COMM_N_TIMES`` and
-``MPI_OLS_2D_TS_HALO_REDUCTION`` are replaced by this namelist section.
+``1 <= ols_2d_add_layers <= MPI_OLS_2D_MAX_ADD_LAYERS``. The 2-D
+``M2_HADV_UP3`` momentum advection scheme is supported (in non-``SOLVE3D``
+builds) provided ``ols_2d_ts_halo_reduction >= 2`` when
+``ols_2d_comm_n_times > 1``. OLS is not supported with ``AGRIF``; the
+OpenACC variants are not part of the validated OLS configuration. The
+former CPP keys ``MPI_OLS_2D``, ``MPI_OLS_2D_ADD_LAYERS``,
+``MPI_OLS_2D_COMM_N_TIMES`` and ``MPI_OLS_2D_TS_HALO_REDUCTION`` are
+replaced by this namelist section.

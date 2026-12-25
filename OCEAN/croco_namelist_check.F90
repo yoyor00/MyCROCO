@@ -97,9 +97,11 @@ contains
             ' must be in [1, ', MPI_OLS_2D_MAX_ADD_LAYERS, '].'
          ierr = ierr + 1
       end if
-      if (2 + ols_2d_add_layers < OLS_BASE_GHOST_LAYERS) then
+      if (ols_2d_add_layers + OLS_2D_EXCHANGE_BASE < &
+          OLS_BASE_GHOST_LAYERS) then
          MPI_master_only write (stdout, '(a,i4,a,i4,a)') &
-            'Error - 2 + ols_2d_add_layers = ', 2 + ols_2d_add_layers, &
+            'Error - ols_2d_add_layers + OLS_2D_EXCHANGE_BASE = ', &
+            ols_2d_add_layers + OLS_2D_EXCHANGE_BASE, &
             ' must be >= OLS_BASE_GHOST_LAYERS = ', OLS_BASE_GHOST_LAYERS, '.'
          ierr = ierr + 1
       end if
@@ -123,10 +125,21 @@ contains
             ols_2d_ts_halo_reduction*(ols_2d_comm_n_times-1)+1, '.'
          ierr = ierr + 1
       end if
-#if defined M2_HADV_UP3
+#if defined M2_HADV_UP3 && defined SOLVE3D
       MPI_master_only write (stdout, '(a)') &
-         'Error - lols_2d is not supported with M2_HADV_UP3.'
+         'Error - lols_2d is not supported with M2_HADV_UP3 and SOLVE3D.'
       ierr = ierr + 1
+#endif
+#if defined M2_HADV_UP3 && !defined SOLVE3D
+      if (ols_2d_comm_n_times > 1 .and. &
+          ols_2d_ts_halo_reduction < 2) then
+         MPI_master_only write (stdout, '(a,i4,a)') &
+            'Error - M2_HADV_UP3 requires '// &
+            'ols_2d_ts_halo_reduction >= 2 when '// &
+            'ols_2d_comm_n_times > 1, got ', &
+            ols_2d_ts_halo_reduction, '.'
+         ierr = ierr + 1
+      end if
 #endif
 #if defined AGRIF
       MPI_master_only write (stdout, '(a)') &

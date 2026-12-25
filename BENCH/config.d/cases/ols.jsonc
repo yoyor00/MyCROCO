@@ -22,8 +22,11 @@
   // `croco/tests/70_hpc_overlapping_schwarz` in MULE). The `+ 1` is needed
   // because the outermost interior column uses the outermost halo layer as
   // stencil input; with `EW_PERIODIC` it is required as well, as the periodic
-  // margins are filled by mirroring. Hence, for the default
-  // `ols_2d_ts_halo_reduction = 1`:
+  // margins are filled by mirroring. In 2-D builds with `M2_HADV_UP3`,
+  // `ols_2d_ts_halo_reduction` must additionally be at least 2 when
+  // `ols_2d_comm_n_times > 1`, because the UP3 preliminary fluxes need one
+  // extra layer of old barotropic state. Hence, for the default
+  // `ols_2d_ts_halo_reduction = 1` (without `M2_HADV_UP3`):
   //
   //   ols_2d_comm_n_times = 1 -> ols_2d_add_layers = 1
   //   ols_2d_comm_n_times = 4 -> ols_2d_add_layers = 4
@@ -263,6 +266,53 @@
           "what": "ols_2d_comm_n_times = 1",
           "by": "ols_2d_comm_n_times = 8",
           "descr": "OLS exchange block",
+        },
+      ],
+    },
+    "check_outputs": ["soliton_his.nc", "soliton_avg.nc"],
+    "unsupported": ["sequential", "openmp", "openacc", "poseidon"],
+  },
+
+  // SOLITON (2-D) with OLS and the M2_HADV_UP3 advection scheme, exchange
+  // every 4th barotropic step. M2_HADV_UP3 needs reduction >= 2, hence
+  // add_layers >= 2*(4-1)+1 = 7.
+  "SOLITON-OLS-M2UP3": {
+    "title": "SOLITON + OLS M2_HADV_UP3 N=4 (96 x 32 : 1200)",
+    "case": "SOLITON",
+    "plotphy": {
+      "plotphy_script": "./TEST_CASES/plot_soliton.py",
+      "plotphy_script_input": "soliton_his.nc",
+    },
+    "splitting": { "1": "1x1", "2": "2x1", "4": "2x2" },
+    "cppkeys": {
+      "MPI_OLS_2D_MAX_ADD_LAYERS": 8,
+      "NO_M2_HADV_UP3": false,
+    },
+    "patches": {
+      "croco_SOLITON.nml": [
+        {
+          "mode": "replace",
+          "what": "lols_2d = .false.",
+          "by": "lols_2d = .true.",
+          "descr": "Enable OLS 2D",
+        },
+        {
+          "mode": "replace",
+          "what": "ols_2d_add_layers = 1",
+          "by": "ols_2d_add_layers = 7",
+          "descr": "OLS halo layers",
+        },
+        {
+          "mode": "replace",
+          "what": "ols_2d_comm_n_times = 1",
+          "by": "ols_2d_comm_n_times = 4",
+          "descr": "OLS exchange block",
+        },
+        {
+          "mode": "replace",
+          "what": "ols_2d_ts_halo_reduction = 1",
+          "by": "ols_2d_ts_halo_reduction = 2",
+          "descr": "OLS halo reduction for M2_HADV_UP3",
         },
       ],
     },
