@@ -691,6 +691,7 @@
                   RHI1 = RHI1 + dt*flux_bot
                   RHINM1 = RHINM1 + dt*flux_top
                   tke_new(i,j,N) = trb_sfc
+                  tke_new(i,j,0) = trb_min(itke)
                   tke_new(i,j,KBOTTOM) = trb_bot
                ENDDO
             ELSE
@@ -734,6 +735,7 @@
                   RHI1 = RHI1 + dt*flux_bot
                   RHINM1 = RHINM1 + dt*flux_top
                   gls_new(i,j,N) = trb_sfc
+                  gls_new(i,j,0) = trb_min(igls)
                   gls_new(i,j,KBOTTOM) = trb_bot
                ENDDO
             ENDIF
@@ -834,7 +836,7 @@
 # ifdef PENALIZATION
                cff1=1.-0.5*(pena_r(i,j,k)+pena_r(i,j,k+1))
                trb(i,j,k,nnew,itke)=trb(i,j,k,nnew,itke)*cff1
-               trb(i,j,k,nnew,igls)=trb(i,j,k,nnew,itke)*cff1
+               trb(i,j,k,nnew,igls)=trb(i,j,k,nnew,igls)*cff1
 # endif
                !
                ! Galperin limitation : l <= l_lim
