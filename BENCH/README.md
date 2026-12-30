@@ -212,6 +212,14 @@ to ensure non regression even on the `sequential` run.
 ./bench-croco.py --case '@all' --variants @all -r  --report --use-ref ./croco-refs-2024-05
 ```
 
+Reference hashes
+----------------
+
+For `--debug` runs, `--hash-ref` checks NetCDF outputs against stored
+BLAKE2b-256 digests in `DEV/references/data/` instead of a sequential run.
+Use `DEV/references/update_hashes.py` to update/verify them; see
+`DEV/references/README.md`.
+
 Auto-skip
 ---------
 

@@ -1,0 +1,19 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "isoliton_his.nc": "4b27af915d580260f2cf2d89197e3ed6a07f361a03789192ab3ae32f5a80462f"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "isoliton_his.nc": "4b27af915d580260f2cf2d89197e3ed6a07f361a03789192ab3ae32f5a80462f"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "isoliton_his.nc": "9302813e3e311828767dbc469966bc194e339fe1315b7d24040b1a8f7f693538"
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "thacker_his.nc": "f1c32794307d55c42b281faf1d7d628629619dce771b206cd51fa6e2a0f5b1c6"
+      },
+      "restart_files": {
+        "croco_restart.nc": "db6fcc31be09684afbd47fd8db7828a0656ad034a525fbe48b48034aeeb0d855"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "thacker_his.nc": "76afd319c7d8114630191f467af0fb631e46377f505460d8d87371a7f91061a8"
+      },
+      "restart_files": {
+        "croco_restart.nc": "7f024699a7a2416887d2a4a240a73aacea4a86ad3917d7a5d027210542c349ba"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "thacker_his.nc": "8785dccb8064ab2f2a1ee1b646d71940e543be0e294a853bdf325dfaaaad8d8b"
+      },
+      "restart_files": {
+        "croco_restart.nc": "b059f21937ee1bef55381138c64f8a0dbe1267eff36b26fe2b73ca3de41a1c12"
+      }
+    }
+  }
+}

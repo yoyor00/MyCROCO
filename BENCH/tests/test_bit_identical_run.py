@@ -45,14 +45,6 @@ def test_flag_can_come_last():
     assert options.VARS == ["FC=nvfortran"]
 
 
-def test_legacy_alias_is_accepted():
-    setup = make_setup()
-    options = setup.emulate_cmd_line_parse_args(
-        "/src/configure --with-case=BASIN --with-bit-identical-math FC=nvfortran"
-    )
-    assert options.with_bit_identical_run is True
-
-
 def test_option_defaults_to_off():
     setup = make_setup()
     options = setup.emulate_cmd_line_parse_args(

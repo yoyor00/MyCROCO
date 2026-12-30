@@ -29,6 +29,11 @@ class Messaging:
         print(f"     ---- {message}")
 
     @staticmethod
+    def step_ok(message: str) -> None:
+        """Print progress with a step"""
+        cprint(f"     ---- {message}", "green")
+
+    @staticmethod
     def step_error(message: str) -> None:
         """Print progress with a step"""
         cprint(f"     ---- {message}", "red")

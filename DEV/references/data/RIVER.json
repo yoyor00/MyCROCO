@@ -1,0 +1,19 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "river_his.nc": "857c21ea4231528e995d66398cb7d5567e53235674fe72f8a0ed247f094c2b6a"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "river_his.nc": "e4a5a16c12af7a1a8acac986cb918ac3319a7f0e3621308b0878da0da1c7a91f"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "river_his.nc": "8a5df70649f7840d153d6f26f3a6b7766903e0b239d49f9758837226eb48e9d2"
+      }
+    }
+  }
+}

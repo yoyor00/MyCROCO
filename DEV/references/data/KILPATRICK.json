@@ -1,0 +1,22 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "croco_abl_his.nc": "05c0a8cdfca876316117935f930195febed5daeb776ee43904864061592d8c39",
+        "croco_his.nc": "10b96bb09b41ea993d7aa4c46d35aa2c44291c3bdc0e33ab75df2699aa617b9f"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "croco_abl_his.nc": "05c0a8cdfca876316117935f930195febed5daeb776ee43904864061592d8c39",
+        "croco_his.nc": "e1532b26b6bf3c5de04c630172367f668e9717e6614af76763a6f3bd647f5474"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "croco_abl_his.nc": "05c0a8cdfca876316117935f930195febed5daeb776ee43904864061592d8c39",
+        "croco_his.nc": "cd3f8f7598bf2973aa22ff512818fda0b2612118f754c1eccf699afca1f7c546"
+      }
+    }
+  }
+}

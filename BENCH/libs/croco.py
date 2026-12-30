@@ -30,6 +30,12 @@ from .helpers import (
 )
 from .hyperfine import run_hyperfine
 from .check import compare_netcdf_files
+from .hashref import (
+    load_case_hashes,
+    hash_context,
+    resolve_expected_digest,
+    compare_netcdf_file_to_hash,
+)
 from .crocosetup.jobcomp import JobcompCrocoSetup
 from .rawdrawer import RawDrawer
 
@@ -228,6 +234,7 @@ class Croco:
             cppdefs_file=self.croco_cppdefsfile,
             param_file=self.croco_paramfile,
         )
+        self.write_build_meta()
 
         # files of the case TEST_CASES directory (namelist and input files)
         self.copy_case_files()
@@ -264,6 +271,27 @@ class Croco:
                 )
             self.croco_build.set_xios_dir(xios_dir)
             self.setup_xios()
+
+    def write_build_meta(self):
+        """Following MULE's approach: write build metadata JSON into the rundir."""
+        meta = {
+            "compiler": os.path.basename(self.croco_build.fc),
+            "fc": self.croco_build.fc,
+            "mpif90": self.croco_build.mpif90,
+            "debug": bool(self.config.debug),
+            "fflags": self.croco_build.fflags,
+            "math_bit_identical": bool(
+                getattr(self.croco_build, "bit_identical_run", False)
+            ),
+            "case": self.case_name,
+            "variant": self.variant_name,
+            "host": self.config.use_host_config,
+            "tuning_familly": self.variant.get("tuning_familly"),
+        }
+        path = os.path.join(self.dirname, "bench_build.json")
+        with open(path, "w", encoding="utf-8") as fp:
+            json.dump(meta, fp=fp, indent=2, sort_keys=True)
+            fp.write("\n")
 
     def setup_xios(self):
         """
@@ -853,6 +881,14 @@ class Croco:
         compare_netcdf_files(ref_file, actual_file)
 
     def check_one_file(self, filename: str):
+        # status label (shared by hash-ref, ref-dir and seq-ref checks)
+        hash_ref = getattr(self.config, "hash_ref", False) and getattr(
+            self.config, "debug", False
+        )
+        label = f"Check {self.case_name} / {filename}"
+        if hash_ref:
+            label += " (hash-ref)"
+
         # compare
         if self.config.continue_on_error:
             try:
@@ -860,6 +896,7 @@ class Croco:
             except Exception as e:
                 Messaging.step_error("Comparison failure !")
                 Messaging.step_error(f"With error: {e}")
+                Messaging.step_error(f"{label}: FAILED")
                 self.config.report.report_status(
                     self.case_name,
                     self.variant_name,
@@ -870,16 +907,48 @@ class Croco:
                 )
                 return
         else:
-            self.check_one_file_internal(filename)
+            try:
+                self.check_one_file_internal(filename)
+            except Exception as e:
+                Messaging.step_error(f"With error: {e}")
+                Messaging.step_error(f"{label}: FAILED")
+                raise
+
+        Messaging.step_ok(f"{label}: OK")
 
         # report
         self.config.report.report_status(
             self.case_name, self.variant_name, self.restarted, "check", True
         )
 
+    def check_one_file_hash(self, filename: str):
+        # vars
+        case_name = self.case_name
+        dirname = self.dirname
+        hash_ref = self.config.hash_ref
+
+        # progress
+        Messaging.step(f"Checking {case_name} / {filename} against hash ref={hash_ref}")
+
+        # lookup expected digest
+        data = load_case_hashes(hash_ref, case_name, self.config.croco_source_dir)
+        context = hash_context(self.config, self.variant)
+        expected = resolve_expected_digest(data, context, self.restarted, filename)
+
+        # compare
+        actual_file = os.path.join(dirname, filename)
+        compare_netcdf_file_to_hash(
+            actual_file, expected, self.config.croco_source_dir
+        )
+
     def check_one_file_internal(self, filename: str):
         # vars
         refdir = self.config.use_ref
+
+        # hash reference checking takes precedence when enabled
+        if self.config.hash_ref and self.config.debug:
+            self.check_one_file_hash(filename)
+            return
 
         # swtich
         if refdir:
@@ -888,8 +957,10 @@ class Croco:
             self.check_one_file_from_seq_ref(filename)
 
     def check(self):
+        hash_checking = bool(self.config.hash_ref and self.config.debug)
         if (
-            not self.config.use_ref
+            not hash_checking
+            and not self.config.use_ref
             and self.variant_name == self.config.variant_ref_name
             and not self.restarted
         ):
@@ -898,6 +969,8 @@ class Croco:
         else:
             for filename in self.case["check_outputs"]:
                 self.check_one_file(filename)
+            if hash_checking and self.restarted:
+                self.check_one_file("croco_restart.nc")
 
     def copy_case_files(self):
         """

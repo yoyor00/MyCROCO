@@ -1,0 +1,19 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "upwelling_his.nc": "85c8bf6a3b651895b3191fc39a0e2c836b5b61ffec3ea778e1474d29012bd2a0"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "upwelling_his.nc": "6bfc27fedbf15bbc4b8dd2d8de0ba84c8a761d09a3feaae7cdb3b72acd43a0bb"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "upwelling_his.nc": "5d6f544d93573adb08379c8d0cc6aa5038dfbcfb64c2b6b42a93bf5167b5021e"
+      }
+    }
+  }
+}

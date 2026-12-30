@@ -1,0 +1,14 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "rip_his.nc": "5d3f4f6ba50e19739887552551cef21ab76b07b3dcf64e4dfc891808639e82d7"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "rip_his.nc": "065ae3545035fe586fe1847bdae227820e2de08dc8bb74a68e59a5ece3136da7"
+      }
+    }
+  }
+}

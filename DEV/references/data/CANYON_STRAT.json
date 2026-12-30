@@ -1,0 +1,19 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "canyon_his.nc": "608dde794a6e35cc6c78c78a866fd76f661176cb94f50230cd5b4647727c2d9b"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "canyon_his.nc": "4fa8c03d6df1461127a7d69ee7019c6616674abbab82f148e60acce41292b56f"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "canyon_his.nc": "86001b4375312fbe524364d70c9eb65a9f7b5c3ae14c4681395a95355549d143"
+      }
+    }
+  }
+}

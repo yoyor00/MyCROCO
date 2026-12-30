@@ -151,6 +151,7 @@ make_depend:
   script:
     - cd $CI_PROJECT_DIR
     - python3 -m unittest discover -s DEV/tests -v
+    - python3 -m unittest discover -s DEV/math_bit_identical/tests -v
 
 # BENCH comparison and coverage-gate regressions (the image's venv already
 # contains the BENCH dependencies but not pytest).
@@ -182,16 +183,18 @@ check_compiler_selection:
       echo "CROCO_CI_COMPILERS='$CROCO_CI_COMPILERS' is valid"
 
 # ─── gfortran ─────────────────────────────────────────────────────────────
+# --hash-ref is enabled for supported gfortran/ifx/nvfortran debug matrix entries
+# (see DEV/references/README.md).
 
 gfortran:
   extends: .gfortran
   parallel:
     matrix:
-      - { CASES: "@base",             VARIANTS: "@debug",           TITLE: "debug_base",             OPTIONS: "--debug" }
-      - { CASES: "@nbq",              VARIANTS: "@debug",           TITLE: "debug_nbq",              OPTIONS: "--debug" }
-      - { CASES: "@sediment_mustang", VARIANTS: "@debug",           TITLE: "debug_sediment_mustang", OPTIONS: "--debug" }
-      - { CASES: "@other",            VARIANTS: "@debug",           TITLE: "debug_other",            OPTIONS: "--debug" }
-      - { CASES: "VORTEX*",           VARIANTS: "sequential,mpi-4", TITLE: "debug_vortex",           OPTIONS: "--debug" }
+      - { CASES: "@base",             VARIANTS: "@debug",           TITLE: "debug_base",             OPTIONS: "--debug --hash-ref" }
+      - { CASES: "@nbq",              VARIANTS: "@debug",           TITLE: "debug_nbq",              OPTIONS: "--debug --hash-ref" }
+      - { CASES: "@sediment_mustang", VARIANTS: "@debug",           TITLE: "debug_sediment_mustang", OPTIONS: "--debug --hash-ref" }
+      - { CASES: "@other",            VARIANTS: "@debug",           TITLE: "debug_other",            OPTIONS: "--debug --hash-ref" }
+      - { CASES: "VORTEX*",           VARIANTS: "sequential,mpi-4", TITLE: "debug_vortex",           OPTIONS: "--debug --hash-ref" }
 
 gfortran_parallel_io:
   extends: [.gfortran_parallel_io, .ci_data]
@@ -200,7 +203,7 @@ gfortran_parallel_io:
       - { CASES: "@realist_base",  VARIANTS: "sequential,mpi-4", TITLE: "debug_realist_base",   OPTIONS: "--debug" }
       - { CASES: "@agrif_realist", VARIANTS: "sequential,mpi-4", TITLE: "debug_agrif_realist",  OPTIONS: "--debug" }
       - { CASES: "@realist_base",  VARIANTS: "mpi-4",            TITLE: "restart_realist_base", OPTIONS: "--restart --compare-to mpi-4" }
-      - { CASES: "THACKER",        VARIANTS: "sequential",       TITLE: "restart_wetdry",       OPTIONS: "--debug --restart" }
+      - { CASES: "THACKER",        VARIANTS: "sequential",       TITLE: "restart_wetdry",       OPTIONS: "--debug --restart --hash-ref" }
       - { CASES: "@xios",          VARIANTS: "mpi-2",            TITLE: "debug_xios",           OPTIONS: "--debug" }
 
 gfortran_schedule:
@@ -210,7 +213,7 @@ gfortran_schedule:
     - !reference [.gfortran_rules, rules]
   parallel:
     matrix:
-      - { CASES: "@complement",                 VARIANTS: "@debug",     TITLE: "debug-complement",              OPTIONS: "--debug" }
+      - { CASES: "@complement",                 VARIANTS: "@debug",     TITLE: "debug-complement",              OPTIONS: "--debug --hash-ref" }
       - { CASES: "@base",                       VARIANTS: "mpi-2",      TITLE: "plotphy_base",                  OPTIONS: "-s build,run,plotphy" }
       - { CASES: "@nbq",                        VARIANTS: "mpi-2",      TITLE: "plotphy_nbq",                   OPTIONS: "-s build,run,plotphy" }
       - { CASES: "@sediment_mustang",           VARIANTS: "mpi-2",      TITLE: "plotphy_sediment_mustang",      OPTIONS: "-s build,run,plotphy" }
@@ -243,11 +246,11 @@ ifx:
   extends: .ifx
   parallel:
     matrix:
-      - { CASES: "@base",             VARIANTS: "@debug-ifx",               TITLE: "debug_ifx-base",             OPTIONS: "--debug --compare-to sequential-ifx" }
-      - { CASES: "@nbq",              VARIANTS: "@debug-ifx",               TITLE: "debug_ifx-nbq",              OPTIONS: "--debug --compare-to sequential-ifx" }
-      - { CASES: "@sediment_mustang", VARIANTS: "@debug-ifx",               TITLE: "debug_ifx-sediment_mustang", OPTIONS: "--debug --compare-to sequential-ifx" }
-      - { CASES: "@other",            VARIANTS: "@debug-ifx",               TITLE: "debug_ifx-other",            OPTIONS: "--debug --compare-to sequential-ifx" }
-      - { CASES: "VORTEX*",           VARIANTS: "sequential-ifx,mpi-ifx-4", TITLE: "debug_ifx-vortex",           OPTIONS: "--debug --compare-to sequential-ifx" }
+      - { CASES: "@base",             VARIANTS: "@debug-ifx",               TITLE: "debug_ifx-base",             OPTIONS: "--debug --compare-to sequential-ifx --hash-ref" }
+      - { CASES: "@nbq",              VARIANTS: "@debug-ifx",               TITLE: "debug_ifx-nbq",              OPTIONS: "--debug --compare-to sequential-ifx --hash-ref" }
+      - { CASES: "@sediment_mustang", VARIANTS: "@debug-ifx",               TITLE: "debug_ifx-sediment_mustang", OPTIONS: "--debug --compare-to sequential-ifx --hash-ref" }
+      - { CASES: "@other",            VARIANTS: "@debug-ifx",               TITLE: "debug_ifx-other",            OPTIONS: "--debug --compare-to sequential-ifx --hash-ref" }
+      - { CASES: "VORTEX*",           VARIANTS: "sequential-ifx,mpi-ifx-4", TITLE: "debug_ifx-vortex",           OPTIONS: "--debug --compare-to sequential-ifx --hash-ref" }
 
 ifx_parallel_io:
   extends: [.ifx, .ci_data]
@@ -256,7 +259,7 @@ ifx_parallel_io:
       - { CASES: "@realist_base",  VARIANTS: "sequential-ifx,mpi-ifx-4", TITLE: "debug_ifx-realist_base",   OPTIONS: "--debug --compare-to sequential-ifx" }
       - { CASES: "@agrif_realist", VARIANTS: "sequential-ifx,mpi-ifx-4", TITLE: "debug_ifx-agrif_realist",  OPTIONS: "--debug --compare-to sequential-ifx" }
       - { CASES: "@realist_base",  VARIANTS: "mpi-ifx-4",                TITLE: "restart_ifx-realist_base", OPTIONS: "--restart --compare-to mpi-ifx-4" }
-      - { CASES: "THACKER",        VARIANTS: "sequential-ifx",           TITLE: "restart_ifx-wetdry",       OPTIONS: "--debug --restart --compare-to sequential-ifx" }
+      - { CASES: "THACKER",        VARIANTS: "sequential-ifx",           TITLE: "restart_ifx-wetdry",       OPTIONS: "--debug --restart --compare-to sequential-ifx --hash-ref" }
       # XIOS forces MPI and has no sequential reference, exactly as for gfortran.
       - { CASES: "@xios",          VARIANTS: "mpi-ifx-2",                TITLE: "debug_ifx-xios",           OPTIONS: "--debug" }
 
@@ -271,7 +274,7 @@ ifx_schedule:
     - !reference [.ifx_rules, rules]
   parallel:
     matrix:
-      - { CASES: "@complement",                 VARIANTS: "@debug-ifx",     TITLE: "debug_ifx-complement",              OPTIONS: "--debug --compare-to sequential-ifx" }
+      - { CASES: "@complement",                 VARIANTS: "@debug-ifx",     TITLE: "debug_ifx-complement",              OPTIONS: "--debug --compare-to sequential-ifx --hash-ref" }
       - { CASES: "@base",                       VARIANTS: "mpi-ifx-2",      TITLE: "plotphy_ifx_base",                  OPTIONS: "-s build,run,plotphy" }
       - { CASES: "@nbq",                        VARIANTS: "mpi-ifx-2",      TITLE: "plotphy_ifx_nbq",                   OPTIONS: "-s build,run,plotphy" }
       - { CASES: "@sediment_mustang",           VARIANTS: "mpi-ifx-2",      TITLE: "plotphy_ifx_sediment_mustang",      OPTIONS: "-s build,run,plotphy" }
@@ -306,7 +309,7 @@ nvfortran_openacc_gpu:
   extends: .nvfortran_gpu
   variables:
     VARIANTS: "sequential-nvfortran-bitident,openacc-native-gpu-bitident"
-    OPTIONS: "--debug --compare-to sequential-nvfortran-bitident"
+    OPTIONS: "--debug --compare-to sequential-nvfortran-bitident --hash-ref"
   parallel:
     matrix:
       - { CASES: "BASIN",    TITLE: "gpu_basin" }
@@ -330,6 +333,8 @@ nvfortran_openacc_gpu:
 nvfortran_openacc_gpu_allow_failure:
   extends: nvfortran_openacc_gpu
   allow_failure: true
+  variables:
+    OPTIONS: "--debug --compare-to sequential-nvfortran-bitident --hash-ref"
   parallel:
     matrix:
       - { CASES: "@base,-BASIN,-SOLITON,-EQUATOR,-OVERFLOW", TITLE: "gpu_base" }
@@ -343,7 +348,7 @@ nvfortran_openacc_gpu_parallel_io:
   extends: .nvfortran_gpu
   variables:
     VARIANTS: "mpi-nvfortran-bitident-2,mpi-nvfortran-gpu-bitident-2"
-    OPTIONS: "--debug --compare-to mpi-nvfortran-bitident-2"
+    OPTIONS: "--debug --compare-to mpi-nvfortran-bitident-2 --hash-ref"
   parallel:
     matrix:
       - { CASES: "BASIN",   TITLE: "gpu_mpi_basin" }
@@ -360,7 +365,7 @@ nvfortran_openacc_gpu_parallel_io_allow_failure:
       - { CASES: "@realist_base",  VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-4,mpi-nvfortran-gpu-bitident-4", TITLE: "gpu_realist_base" }
       - { CASES: "@agrif_realist", VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-4,mpi-nvfortran-gpu-bitident-4", TITLE: "gpu_agrif_realist" }
       - { CASES: "@realist_base",  VARIANTS: "mpi-nvfortran-bitident-4",      TITLE: "gpu_restart_realist_base", OPTIONS: "--restart --compare-to mpi-nvfortran-bitident-4" }
-      - { CASES: "THACKER",        VARIANTS: "sequential-nvfortran-bitident", TITLE: "gpu_restart_wetdry",       OPTIONS: "--debug --restart --compare-to sequential-nvfortran-bitident" }
+      - { CASES: "THACKER",        VARIANTS: "sequential-nvfortran-bitident", TITLE: "gpu_restart_wetdry",       OPTIONS: "--debug --restart --compare-to sequential-nvfortran-bitident --hash-ref" }
       - { CASES: "@xios",          VARIANTS: "sequential-nvfortran-bitident,mpi-nvfortran-bitident-2,mpi-nvfortran-gpu-bitident-2", TITLE: "gpu_xios" }
 
 # Same case split as gfortran_schedule.  The CPU bit-identical variants are
@@ -374,7 +379,7 @@ nvfortran_schedule:
   allow_failure: true
   parallel:
     matrix:
-      - { CASES: "@complement",                 VARIANTS: "sequential-nvfortran-bitident,openacc-native-gpu-bitident", TITLE: "gpu_debug-complement",              OPTIONS: "--debug --compare-to sequential-nvfortran-bitident" }
+      - { CASES: "@complement",                 VARIANTS: "sequential-nvfortran-bitident,openacc-native-gpu-bitident", TITLE: "gpu_debug-complement",              OPTIONS: "--debug --compare-to sequential-nvfortran-bitident --hash-ref" }
       - { CASES: "@base",                       VARIANTS: "mpi-nvfortran-bitident-2",      TITLE: "gpu_plotphy_base",                  OPTIONS: "-s build,run,plotphy" }
       - { CASES: "@nbq",                        VARIANTS: "mpi-nvfortran-bitident-2",      TITLE: "gpu_plotphy_nbq",                   OPTIONS: "-s build,run,plotphy" }
       - { CASES: "@sediment_mustang",           VARIANTS: "mpi-nvfortran-bitident-2",      TITLE: "gpu_plotphy_sediment_mustang",      OPTIONS: "-s build,run,plotphy" }

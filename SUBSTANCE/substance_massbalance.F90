@@ -905,6 +905,7 @@ contains
       integer, dimension(3) :: start_border, count_border
       real(kind=rlg), dimension(:), allocatable :: border_var
       character(len=lchain), dimension(:), allocatable :: border_name
+      real, dimension(:, :), allocatable :: buf
       integer ::  mask_border_N_varid, mask_border_E_varid
       integer, dimension(2) :: dimids2_border
       integer, dimension(3) :: dimids3_border, dimids3_border_t
@@ -1142,17 +1143,24 @@ contains
       call submassbalance_check(nf90_put_var(submassbalance_ncid, y_varid, y(:), &
                                              start=(/starty/), count=(/county/)))
 
+      ! Copy strided GLOBAL_2D_ARRAY sections into a contiguous buffer first.
+      allocate (buf(countx, county))
 #ifdef SPHERICAL
-      call submassbalance_check(nf90_put_var(submassbalance_ncid, lonr_varid, lonr(imin:imax, jmin:jmax), &
+      buf = lonr(imin:imax, jmin:jmax)
+      call submassbalance_check(nf90_put_var(submassbalance_ncid, lonr_varid, buf, &
                                              start=(/startx, starty/), count=(/countx, county/)))
-      call submassbalance_check(nf90_put_var(submassbalance_ncid, latr_varid, latr(imin:imax, jmin:jmax), &
+      buf = latr(imin:imax, jmin:jmax)
+      call submassbalance_check(nf90_put_var(submassbalance_ncid, latr_varid, buf, &
                                              start=(/startx, starty/), count=(/countx, county/)))
 #else
-      call submassbalance_check(nf90_put_var(submassbalance_ncid, xr_varid, xr(imin:imax, jmin:jmax), &
+      buf = xr(imin:imax, jmin:jmax)
+      call submassbalance_check(nf90_put_var(submassbalance_ncid, xr_varid, buf, &
                                              start=(/startx, starty/), count=(/countx, county/)))
-      call submassbalance_check(nf90_put_var(submassbalance_ncid, yr_varid, yr(imin:imax, jmin:jmax), &
+      buf = yr(imin:imax, jmin:jmax)
+      call submassbalance_check(nf90_put_var(submassbalance_ncid, yr_varid, buf, &
                                              start=(/startx, starty/), count=(/countx, county/)))
 #endif
+      deallocate (buf)
 
       if (submassbalance_nb_open .gt. 0) then
          allocate (border_var(submassbalance_nb_open))

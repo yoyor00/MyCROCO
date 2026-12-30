@@ -1,0 +1,22 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "soliton_avg.nc": "b43f544dd2dd5e88a316de075163dea2d01574898db9d0e1ce27ca3f750a91db",
+        "soliton_his.nc": "acb5732268ea83601bc9ca849bf3afac81da4bd2a11111f52924ba265caf4cc6"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "soliton_avg.nc": "58d34a669a4dc6e5cec970f2fa5b214f5980d845c00858b80fecd844930a01b3",
+        "soliton_his.nc": "26bc000999f1973d4f8fd66d1016f509b745cd6bb0450afe444ecbbb5503c226"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "soliton_avg.nc": "553681d944b3dca162c69d77e9c7d1b3bc862a9f1c3faff691258db8be3634e5",
+        "soliton_his.nc": "c4318b73c3f269deb96aed4712cfde9abd780069dfb6d5a1680299489cf82958"
+      }
+    }
+  }
+}

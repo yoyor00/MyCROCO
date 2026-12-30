@@ -1,0 +1,19 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "dune3d_his.nc": "f62daba168cb234275cda965ba0cb51c789a30880ae2e2b520f5c5a86e0e651a"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "dune3d_his.nc": "34a50ec95eaf52ce18c9e3c2434f012953b053915bef4b0d3fb9d8b1b2f2efa0"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "dune3d_his.nc": "e6d0527281b31781147b5118efbb912771b222112d82b9b9ad7d1e09100b1b77"
+      }
+    }
+  }
+}

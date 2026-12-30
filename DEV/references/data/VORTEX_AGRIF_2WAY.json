@@ -1,0 +1,19 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "vortex_his.nc": "737553be89435c4bc7b05314d1aa02c422efc22a1711dd5c1e62c78c92c998ac"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "vortex_his.nc": "94c71d541578a612b474d5552a30b8fbc87c2df41ae79e932f3e5066dbea0c64"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "vortex_his.nc": "7b4da44b3cd3a13bf87c48d2305906a3fdc7c7fe84c1ad82948cb584f08cf783"
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "equator_his.nc": "1a9ec9e7b3eed7404baf64c0996dcb866307964bd0a869fa3fef29b2577331cf"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "equator_his.nc": "dca00b255c37e2003aa67197281cd50de55bb4a11e0a3d37ab71d9276a5248bf"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "equator_his.nc": "1992ffef31c9f964f5112c8f027501635e1ebaabe6d0a16fcb026134f5208ea6"
+      }
+    }
+  }
+}

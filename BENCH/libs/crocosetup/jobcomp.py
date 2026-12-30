@@ -364,7 +364,6 @@ class JobcompCrocoSetup(AbstractCrocoSetup):
         )
         parser.add_argument(
             "--with-bit-identical-run",
-            "--with-bit-identical-math",
             dest="with_bit_identical_run",
             required=False,
             action="store_true",

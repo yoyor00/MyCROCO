@@ -1,0 +1,19 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "croco_his_body_rot.nc": "a66f360ead031fbbea5f8c9c3bed85befad1ee7f1183c38f4ce6f9ca4d0fb716"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "croco_his_body_rot.nc": "f4bd41df424f3d72e230562042b33aee4974025510ea175395855002bb62a50b"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "croco_his_body_rot.nc": "e4b49f5f09f786532b8b892ade1c9b38ff850945eb9b1fca5217398d49ba66f3"
+      }
+    }
+  }
+}

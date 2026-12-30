@@ -1,0 +1,19 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "shoreface_his.nc": "f3420df60dc8ba780a01f77e2030712bfa5697c3390189e6e4d2e44f5e38c5ce"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "shoreface_his.nc": "54963e9bebf6488833ac79eb3c210c1beb22286d5cd197344db71924cda5fb76"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "shoreface_his.nc": "caf0af341ffe788eb9b707eee11e93d03da73e911ec27acfcc8b1362d9737e02"
+      }
+    }
+  }
+}

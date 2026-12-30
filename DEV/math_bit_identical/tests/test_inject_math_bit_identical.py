@@ -1,4 +1,4 @@
-"""Tests for DEV/inject_math_bit_identical.py.
+"""Tests for DEV/math_bit_identical/inject_math_bit_identical.py.
 
 Pins continuation handling (free and fixed form), idempotency/interface/module
 skipping and non-UTF-8 sources; standard library only.

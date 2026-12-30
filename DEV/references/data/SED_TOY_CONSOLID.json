@@ -1,0 +1,19 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "sed_toy_consolid_his.nc": "41233281e4e1b8f6c4f079eaa78c43a8f7d107eb89e8cff4a0abd5b69e7d709e"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "sed_toy_consolid_his.nc": "41233281e4e1b8f6c4f079eaa78c43a8f7d107eb89e8cff4a0abd5b69e7d709e"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "sed_toy_consolid_his.nc": "41233281e4e1b8f6c4f079eaa78c43a8f7d107eb89e8cff4a0abd5b69e7d709e"
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "gravadj_his.nc": "1d00a4c60c900fd916c37b559cd13d12aadeb01803583e5beb05870b7258a2ab"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "gravadj_his.nc": "2f2472642480a393d755152301e80052df3281c91a3325d5a3645d12f667bec8"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "gravadj_his.nc": "5275163c9cdeaf7a8275b03d787a1213698b0a92d69d7aca1a56dfffd4b6e995"
+      }
+    }
+  }
+}

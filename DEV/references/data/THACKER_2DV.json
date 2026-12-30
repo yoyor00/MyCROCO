@@ -1,0 +1,19 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "thacker_his.nc": "19c1175c677445c46264c093749b996eccbbcb5b16c10113b6d448a3c96d807a"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "thacker_his.nc": "d200dbb5b7f536ddcdcbc76c6cbeade83db0ff9238508117be082259ac62c8ed"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "thacker_his.nc": "19c1175c677445c46264c093749b996eccbbcb5b16c10113b6d448a3c96d807a"
+      }
+    }
+  }
+}

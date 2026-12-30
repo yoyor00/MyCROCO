@@ -1,0 +1,19 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "rip_his.nc": "8dac2c914890c663914380ad60834359b39da06191e39d2fb36de2a071294938"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "rip_his.nc": "a260e5aa08e6c503a8a7ebc0e40091a987ccb7a4051047e13ee1747fd0e2ca3e"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "rip_his.nc": "cae3021d9f98f93f9449e8bff9c1cebf8de5ac0c178587b20b9ad366921bfe1c"
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "seagrass_his.nc": "92c40978b7dfd41e9f1c1bccc8a1a44e455c891aaca192fe050dcb1998f48c02"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "seagrass_his.nc": "4714bc8c8209ca2e4b787f285755c00e02e33bb1a5f039c6747ba27387627025"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "seagrass_his.nc": "a3250aab21c40fcafcf1cf51dea316232d1f41c6c3f295a08d35a0647a11deab"
+      }
+    }
+  }
+}

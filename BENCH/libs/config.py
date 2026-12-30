@@ -17,6 +17,10 @@ from .configfile import ConfigFile
 from .report import Report
 from .htmlreport.htmlreport import generate_global_html
 
+DEFAULT_HASH_REF = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "DEV", "references", "data")
+)
+
 
 ##########################################################
 class Config:
@@ -146,6 +150,14 @@ class Config:
             default=False,
         )
         parser.add_argument(
+            "--hash-ref",
+            help="Directory containing per-case reference hash JSON files (only used with --debug). Defaults to DEV/references/data when passed without a value.",
+            type=str,
+            nargs="?",
+            const=DEFAULT_HASH_REF,
+            default=False,
+        )
+        parser.add_argument(
             "--host",
             help="Force host config to use.",
             type=str,
@@ -238,6 +250,9 @@ class Config:
         self.use_ref = (
             os.path.abspath(self.args.use_ref) if self.args.use_ref else False
         )
+        self.hash_ref = (
+            os.path.abspath(self.args.hash_ref) if self.args.hash_ref else False
+        )
         self.use_host_config = self.args.host
         self.variant_ref_name = self.args.compare_to
         self.cvtk = self.args.cvtk
@@ -293,6 +308,19 @@ class Config:
             raise Exception(
                 f"You gave --use-ref={self.use_ref}, but directory does not exist !"
             )
+        if self.hash_ref:
+            if not self.debug:
+                raise Exception(
+                    "--hash-ref is only supported together with --debug !"
+                )
+            if self.use_ref:
+                raise Exception(
+                    "--hash-ref and --use-ref are mutually exclusive !"
+                )
+            if not os.path.isdir(self.hash_ref):
+                raise Exception(
+                    f"You gave --hash-ref={self.hash_ref}, but directory does not exist !"
+                )
         if self.build_ref and self.variant_ref_name not in self.variant_names:
             raise Exception(
                 f"You gave --build-ref={self.use_ref}, but not using the required '{self.variant_ref_name}' variant !"

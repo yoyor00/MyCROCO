@@ -1,0 +1,19 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "estuary_his.nc": "4bc9265522c3d1c5942f240303c94e4ba77092604bbe3155638724685657b715"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "estuary_his.nc": "165c972714bc2f32bf6af9f2b4c8cd73fd8fbadfec78e014285c639f6cbecd8e"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "estuary_his.nc": "6b9ded95be7ff47d7950e34f69c49e3c8efa3e25c3d2b22a7c201516042cdcc4"
+      }
+    }
+  }
+}

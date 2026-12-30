@@ -1,0 +1,19 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "scm_his.nc": "46a0a41d5ade649c073698fc4ade2b9eeaf62e635932c8ceef28193201073f95"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "scm_his.nc": "46a0a41d5ade649c073698fc4ade2b9eeaf62e635932c8ceef28193201073f95"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "scm_his.nc": "46a0a41d5ade649c073698fc4ade2b9eeaf62e635932c8ceef28193201073f95"
+      }
+    }
+  }
+}

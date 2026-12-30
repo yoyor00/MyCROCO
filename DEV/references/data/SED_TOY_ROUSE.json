@@ -1,0 +1,19 @@
+{
+  "contexts": {
+    "gfortran/debug/bit_identical_math=false": {
+      "files": {
+        "sed_toy_rouse_his.nc": "0f910b9cdc3f30ac6df32ff8e75f19e73aa3a013ec14670065a04e7f48aaa5e3"
+      }
+    },
+    "ifx/debug/bit_identical_math=false": {
+      "files": {
+        "sed_toy_rouse_his.nc": "feffd77e289b246848fe11671f510332081808c17788540f82b8a10868f1ebc8"
+      }
+    },
+    "nvfortran/debug/bit_identical_math=true": {
+      "files": {
+        "sed_toy_rouse_his.nc": "0f910b9cdc3f30ac6df32ff8e75f19e73aa3a013ec14670065a04e7f48aaa5e3"
+      }
+    }
+  }
+}
