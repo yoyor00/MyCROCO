@@ -1853,6 +1853,19 @@ CONTAINS
       !&E          Define ORIGINAL_LAGRANGIAN_HASH to build the former
       !&E          SplitMix64 implementation (which relied on signed 64-bit
       !&E          overflow, undefined in Fortran).
+      !&E
+      !&E ** Reference : the mixing step of the ORIGINAL_LAGRANGIAN_HASH
+      !&E              implementation below (from "x = x + golden-ratio
+      !&E              constant" down to the final IEOR) is the finalizer of
+      !&E              SplitMix64, a public-domain PRNG by Sebastiano Vigna and
+      !&E              Guy Steele ("Fast Splittable Pseudorandom Number
+      !&E              Generators", OOPSLA 2014; reference C code at
+      !&E              https://prng.di.unimi.it/splitmix64.c). Reused here only
+      !&E              for its finalizer (the well-tested xorshift/multiply
+      !&E              mixing that turns a plain integer into a well-scrambled
+      !&E              64-bit value), not the full generator. The combination of
+      !&E              key1/key2/key3 into a single x beforehand, and the
+      !&E              rescale to [0,1) afterwards, are local to this routine.
       !&E---------------------------------------------------------------------
       IMPLICIT NONE
       INTEGER, INTENT(in) :: key1, key2, key3
@@ -1875,7 +1888,7 @@ CONTAINS
       ! any two distinct odd primes here would work equally well.
       x = INT(key1, KIND=8)*1000003_8 + INT(key2, KIND=8)*9973_8 + INT(key3, KIND=8)
 
-      ! SplitMix64 finalizer (Vigna & Steele)
+      ! SplitMix64 finalizer (Vigna & Steele, see Reference above)
       x = x + INT(Z'9E3779B97F4A7C15', KIND=8)
       x = IEOR(x, ISHFT(x, -30)); x = x*INT(Z'BF58476D1CE4E5B9', KIND=8)
       x = IEOR(x, ISHFT(x, -27)); x = x*INT(Z'94D049BB133111EB', KIND=8)
