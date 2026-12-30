@@ -177,6 +177,14 @@ class Croco:
             copy_tree_with_absolute_symlinks(self.input_dir, dirname)
 
     def configure(self):
+        """Configure the CROCO build for this case/variant.
+
+        Creates the run directories, assembles compiler and configure
+        options, merges the case and variant ``cppkeys`` (booleans become
+        ``+KEY``/``-KEY`` and integers become ``+KEY=VALUE``), and invokes
+        the CROCO configure script with optional pre-resolved cppdefs/param
+        files.
+        """
         # Configure
         Messaging.step("Configure")
         # extract some needed vars

@@ -27,14 +27,28 @@ class JobcompCrocoConfig:
     """
 
     def __init__(self, builddir: str):
+        """Initialise the cppdefs/param.h configuration helper.
+
+        Args:
+            builddir: Directory containing the generated build files
+                (``cppdefs.h`` and ``param.h``).
+        """
         self.builddir = builddir
 
     def cppdef_h_set_key(self, key_name: str, status: bool, value=None):
-        """
-        Force enabling or disabling some cppkeys in cppdefs.h.
+        """Force enabling or disabling a key in ``cppdefs.h``.
 
-        Note: It is necessary to put # undef before # define as some keys can be
-              already defined.
+        Args:
+            key_name: Name of the preprocessor key.
+            status: True to ``# define`` the key, False to ``# undef`` it.
+            value: Optional integer value written as ``# define KEY VALUE``
+                (for example ``MPI_OLS_2D_MAX_ADD_LAYERS``). Only integers
+                are supported because a C preprocessor key cannot hold a
+                string.
+
+        Note:
+            It is necessary to put ``# undef`` before ``# define`` as some
+            keys can already be defined.
         """
         # caution here, the space in '# define' is required due to croco tricks
         # do not remove it or it behave strangely
@@ -98,9 +112,14 @@ class JobcompCrocoConfig:
         patch_lines(cppdefs_path, rules)
 
     def cppdef_h_is_defined(self, key_name: str) -> bool:
-        """
-        Check whether a key is currently '# define'd (as opposed to
-        '# undef'd or simply absent) in the resolved cppdefs.h.
+        """Check whether a key is currently defined in ``cppdefs.h``.
+
+        Args:
+            key_name: Name of the preprocessor key to inspect.
+
+        Returns:
+            True if the key is currently ``# define``d, False if it is
+            ``# undef``d or absent.
         """
         cppdefs_path = os.path.join(self.builddir, "cppdefs.h")
         with open(cppdefs_path, "r", encoding="utf-8") as f:
@@ -283,8 +302,12 @@ class JobcompCrocoSetup(AbstractCrocoSetup):
         self.croco_config.cppdef_h_set_key("OPENACC_PSYCLONE", status)
 
     def cppdef_h_set_key(self, key: str, status: bool, value=None) -> None:
-        """
-        Set any cpp key, optionally with a value (`# define KEY VALUE`)
+        """Set a cpp key, optionally with an integer value.
+
+        Args:
+            key: Name of the preprocessor key.
+            status: True to define the key, False to undefine it.
+            value: Optional integer value for ``# define KEY VALUE``.
         """
         self.croco_config.cppdef_h_set_key(key, status, value)
 
@@ -505,11 +528,15 @@ class JobcompCrocoSetup(AbstractCrocoSetup):
             self.croco_config.param_h_configure_mpi_split(options.with_splitting)
 
     def configure_keys(self, options):
-        """Configure additional keys if provided.
+        """Configure additional keys from ``--with-keys``.
 
-        A key is `+NAME` (define), `-NAME` (undef) or `+NAME=VALUE` (define
-        with a value). The value has to be an integer: a C preprocessor key
-        cannot hold a string.
+        Args:
+            options: Parsed command-line options containing ``with_keys``.
+
+        Notes:
+            A key is ``+NAME`` (define), ``-NAME`` (undef) or ``+NAME=VALUE``
+            (define with an integer value). The value has to be an integer:
+            a C preprocessor key cannot hold a string.
         """
         if options.with_keys is not None:
             # Split the string into individual key-value representations
